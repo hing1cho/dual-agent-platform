@@ -49,12 +49,18 @@ run 5 "黄金集deny" $PY scripts/check_golden_deny.py
 # 用例 6：场景包不跨产品混装（E6，check_pack_platform）
 run 6 "包混装校验" $PY scripts/check_pack_platform.py
 
+# 用例 8：依赖锁定（check_deps）
+run 8 "依赖锁定" $PY scripts/check_deps.py
+
+# 用例 9：无网络出站代码（check_network）
+run 9 "无网络出站" $PY scripts/check_network.py
+
 # 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
 run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
 
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（本轮已落地用例：1 2 3 4 5 6 7）"
+  echo "ALL PASS（本轮已落地用例：1-9 + 7）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
