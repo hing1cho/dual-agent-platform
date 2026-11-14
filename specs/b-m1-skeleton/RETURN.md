@@ -85,3 +85,10 @@ PASS 检查9 重算数 == billable_events 行数（recompute=2 events=2）
 ## 7. 停止条件核对
 
 ① Python 3.15.2 ≥3.10 ✓ 依赖装齐 ✓ ② spec/design 歧义：无（判定顺序/审计行数/种子数据均逐字可循） ③ 未改任何契约/阈值/期望 ④ 验收 FAIL 后修实现即绿，无需改检查 ⑤ 依赖仅 fastapi/uvicorn/pytest ✓
+
+## 8. 修复补充（对应 AUDIT.md 第 1 轮 I-1，2026-11-15）
+
+- **修复内容**：`.gitignore` 由单行空格分隔改为逐行模式（7 条规则全部生效）；`git rm --cached` 移除被跟踪的 23 个运行期产物（data/tenants/*.db、logs/audit.jsonl、__pycache__/*.pyc）。commit 见 `git log --oneline -1`（I-1 修复）。
+- **取证**：`git check-ignore -v` 三例全部命中根 .gitignore 规则；`git ls-files | grep -cE "__pycache__|\.pyc$|data/tenants/.*\.db$|logs/audit\.jsonl"` = 0。
+- **回归**：`./scripts/gate.sh` exit=0（pytest 18 passed + 两扫描 PASS + accept 11/11 PASS）；验收运行后 `git status --porcelain` 为空——审计 I-1 指出的"每轮回归后工作区必脏"已消除。
+- 未改任何测试/门禁/期望值；AUDIT.md 未触碰（复审记录由复审 agent 追加）。
