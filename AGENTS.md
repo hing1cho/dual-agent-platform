@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工（2026-11-14）。切片 1 已签收（2026-11-15）。当前：门禁批次 G1 执行中（specs/gates-g1-g3/）；G1 未落地前切片 2 不得派发执行；G2/G3 排切片 2 签收后（顺序理由见 specs/gates-g1-g3/proposal.md）。**
+**已开工。当前切片：B M1 切片 2 租户隔离（specs/b-m2-tenant-isolation/），G1 已落地。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。G2/G3 待本切片签收后执行。**
 
 ## 铁律（零例外，违反即停）
 
@@ -32,7 +32,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && python3
 # 解析基线（120/120；依赖 .venv）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/bin/python parse_baseline.py
 
-# 统一门禁（13 项用例，demo 仓库内执行）
+# 仓库门禁（G1 落地后；13 项用例全 PASS 才算过）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash scripts/gate.sh
 ```
 

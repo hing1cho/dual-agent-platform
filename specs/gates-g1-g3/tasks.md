@@ -92,7 +92,8 @@
 ## T-G2-0 前置确认（切片 2 签收后执行）
 
 1. 确认 `specs/b-m2-tenant-isolation/SIGNOFF.md` 存在（切片 2 已签收）；确认 `tests/pen_test_tenant.py` 存在且全绿。不满足 → 停（停止条件②）。
-2. 同步文档（同 T-G0 清单，若有更新）；commit `TG2-0: G2 基线确认与文档同步`。
+2. 同步文档（同 T-G0 清单，若有更新）。**授权基线更新**：`docs/process/G1-gate用例清单.md` 若有更新（2026-11-15 已在权威源修正"12→13 条"计数矛盾，AUDIT-g1 Minor #1），随本任务整份覆盖入仓并重算 `scripts/protected_baseline.txt` 中该文件条目（E8 授权路径：本条即授权，commit 须含任务号 TG2-0）。
+3. commit `TG2-0: G2 基线确认与文档同步`。
 
 ## T-G2-1 eval 用例生成器（≥50 条）
 
