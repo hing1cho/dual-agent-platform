@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工。当前切片：B M1 切片 2 租户隔离（specs/b-m2-tenant-isolation/），G1 已落地。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。G2/G3 待本切片签收后执行。**
+**已开工。切片 2（租户隔离）已签收（2026-11-15，specs/b-m2-tenant-isolation/SIGNOFF.md；审计 2 轮 Critical=0/Important=0，Minor M-1..M-3 只登记）。当前：G2/G3 第二轮待派发（specs/gates-g1-g3/tasks.md T-G2-0..4 + T-G3-0..4）。切片 2 建议区 A-2/A-3 随下批登记。**
 
 ## 铁律（零例外，违反即停）
 
