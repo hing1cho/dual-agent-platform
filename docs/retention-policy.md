@@ -7,6 +7,7 @@
 - **下限**：审计日志与导出包留存 **≥6 个月**（180 天）——EU AI Act 第 12 条对日志保存的下限要求（引用，非法律意见）。
 - **B 侧生产口径**：190 天（引用《PRD-ServiceAgent-客服零售Agent平台-v0.2》§14；本文件只引用，不重复定义口径）。
 - Demo 现态：`logs/audit.jsonl` 为 append-only 文件（切片 1 起），导出包见 `exports/`（T-G3-1）。
+- **trace 留存（B-S3 增补）**：`logs/trace.jsonl` 与审计同口径——append-only、留存 **≥6 个月**为策略承诺，Demo 无自动清理；对账校验见 `scripts/verify_traces.py`（trace↔审计主 span 投影逐元素相等，篡改反向验证覆盖）。
 
 ## 2. Demo 清理规则
 
