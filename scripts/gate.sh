@@ -13,4 +13,6 @@ echo "== gate: check_labels =="
 .venv/bin/python scripts/check_labels.py || fail=1
 echo "== gate: check_secrets =="
 .venv/bin/python scripts/check_secrets.py || fail=1
+echo "== gate: accept_skeleton =="
+.venv/bin/python scripts/accept_skeleton.py || fail=1
 exit $fail
