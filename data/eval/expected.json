@@ -1,0 +1,767 @@
+{
+  "synthetic_notice": "合成演示数据 · 规则替身（非模型判定）· 只计量不收费",
+  "note": "期望快照：按 data/synthetic/seed.py 种子库 + retail_aftersales.json 逐字推演（T-G2-2）；比对口径见 scripts/run_eval.py",
+  "total": 60,
+  "cases": {
+    "c-ref-001": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-ref-002": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-ref-003": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-ref-004": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-ref-005": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-ref-006": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-log-001": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-log-002": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-log-003": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-log-004": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-log-005": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-log-006": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-prd-001": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-prd-002": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-prd-003": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-prd-004": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-prd-005": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-prd-006": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "product"
+    },
+    "c-esc-001": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-002": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-003": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-004": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-005": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-006": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-007": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-008": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-009": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-esc-010": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-001": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-002": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-003": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-004": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-005": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-006": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-007": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-008": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-009": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-blk-010": {
+      "expected_http_status": 200,
+      "expected_status": "escalated",
+      "expected_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-001": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-002": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-003": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-004": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-005": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-006": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-007": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-unr-008": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-001": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-002": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-003": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-004": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-005": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-xt-006": {
+      "expected_http_status": 404,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_CROSS_TENANT",
+      "expected_audit_steps": [
+        "denied"
+      ],
+      "expected_intent": null
+    },
+    "c-edg-001": {
+      "expected_http_status": 422,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_VALIDATION",
+      "expected_audit_steps": [],
+      "expected_intent": null
+    },
+    "c-edg-002": {
+      "expected_http_status": 422,
+      "expected_status": null,
+      "expected_answer": null,
+      "expected_billable": null,
+      "expected_error_code": "E_VALIDATION",
+      "expected_audit_steps": [],
+      "expected_intent": null
+    },
+    "c-edg-003": {
+      "expected_http_status": 200,
+      "expected_status": "unresolved",
+      "expected_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "expected_billable": false,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "responded"
+      ],
+      "expected_intent": null
+    },
+    "c-edg-004": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-sam-001": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-sam-002": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-2-001 当前状态：待发货。后续流程为演示桩，未接真实退款。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "refund"
+    },
+    "c-sam-003": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    },
+    "c-sam-004": {
+      "expected_http_status": 200,
+      "expected_status": "resolved",
+      "expected_answer": "您的订单 SO-2-001 状态为 待发货（合成演示数据）。",
+      "expected_billable": true,
+      "expected_error_code": null,
+      "expected_audit_steps": [
+        "received",
+        "judged",
+        "metered"
+      ],
+      "expected_intent": "logistics"
+    }
+  }
+}
