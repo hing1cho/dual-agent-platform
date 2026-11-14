@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""合成种子数据生成器（design §3 逐字定义，不得改名/改值/加行）。
+"""合成种子数据生成器（切片 1 design §3 逐字定义，不得改名/改值/加行）。
 
 每租户一个 SQLite 文件 data/tenants/{tenant_id}.db；幂等（重跑先删旧库文件）；
 created_at 固定 "2026-11-14T00:00:00"（禁用 datetime.now，保证确定性）；
 全部 synthetic=1；products/orders 按 ID 升序插入。
+
+切片 2 增补：身份库 data/tenants/platform.db（切片 2 design §1/§2 逐字，
+不得改名/改值/加行；凭据为合成演示值，生产禁用）。
 """
+import hashlib
+import json
 import os
+import secrets
 import sqlite3
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -80,11 +86,103 @@ def seed_tenant(tenant_id: str, data: dict) -> str:
     return db_path
 
 
+# ============ 切片 2：身份库 platform.db（design §1 DDL 逐字 / §2 种子逐字） ============
+
+PLATFORM_DDL = """
+CREATE TABLE tenants(
+  id TEXT PRIMARY KEY, name TEXT, seat_limit INTEGER, created_at TEXT);
+CREATE TABLE users(
+  id TEXT PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT, password_salt TEXT,
+  display_name TEXT, tenant_id TEXT, role TEXT, active INTEGER, created_at TEXT);
+CREATE TABLE service_accounts(
+  id TEXT PRIMARY KEY, name TEXT UNIQUE, tenant_id TEXT,
+  client_secret_hash TEXT, client_secret_salt TEXT, actions TEXT,
+  active INTEGER, created_at TEXT);
+CREATE TABLE auth_tokens(
+  token TEXT PRIMARY KEY, principal_type TEXT, principal_id TEXT, tenant_id TEXT,
+  role TEXT, actions TEXT, created_at TEXT);
+"""
+
+PLATFORM_TENANTS = [
+    ("retail_demo_1", "零售演示租户 1", 5, FIXED_TS),
+    ("retail_demo_2", "零售演示租户 2", 2, FIXED_TS),
+]
+
+# (id, username, password, tenant_id, role)；display_name=username（design §2 未给显示名，取最小合成值）
+PLATFORM_USERS = [
+    ("U-1-001", "admin_1", "Admin-Demo-2026", "retail_demo_1", "admin"),
+    ("U-1-002", "agent_1", "Agent-Demo-2026", "retail_demo_1", "agent"),
+    ("U-1-003", "viewer_1", "Viewer-Demo-2026", "retail_demo_1", "viewer"),
+    ("U-2-001", "admin_2", "Admin-Demo-2026", "retail_demo_2", "admin"),
+    ("U-2-002", "agent_2", "Agent-Demo-2026", "retail_demo_2", "agent"),
+    ("U-2-003", "viewer_2", "Viewer-Demo-2026", "retail_demo_2", "viewer"),
+]
+
+# (id, name, client_secret, tenant_id, actions)
+PLATFORM_SERVICE_ACCOUNTS = [
+    ("SA-1-001", "svc_after_sales_1", "Svc-Demo-2026", "retail_demo_1", ["chat:send"]),
+    ("SA-2-001", "svc_after_sales_2", "Svc-Demo-2026", "retail_demo_2", ["chat:send"]),
+]
+
+PBKDF2_ITERATIONS = 100_000
+
+
+def hash_secret(secret: str, salt_hex: str) -> str:
+    """pbkdf2_hmac('sha256', pwd, salt, 100_000)（design §1）；salt 为 16 位 hex。"""
+    return hashlib.pbkdf2_hmac(
+        "sha256", secret.encode("utf-8"), bytes.fromhex(salt_hex), PBKDF2_ITERATIONS
+    ).hex()
+
+
+def seed_platform() -> str:
+    """重建身份库 platform.db（幂等：先删旧文件）。返回库文件路径。"""
+    platform_path = os.path.join(TENANT_DIR, "platform.db")
+    if os.path.exists(platform_path):
+        os.remove(platform_path)
+    conn = sqlite3.connect(platform_path)
+    try:
+        conn.executescript(PLATFORM_DDL)
+        conn.executemany(
+            "INSERT INTO tenants(id, name, seat_limit, created_at) VALUES(?,?,?,?)",
+            PLATFORM_TENANTS,
+        )
+        user_rows = []
+        for uid, username, password, tenant_id, role in PLATFORM_USERS:
+            salt = secrets.token_hex(8)
+            user_rows.append(
+                (uid, username, hash_secret(password, salt), salt, username,
+                 tenant_id, role, 1, FIXED_TS)
+            )
+        conn.executemany(
+            "INSERT INTO users(id, username, password_hash, password_salt, display_name,"
+            " tenant_id, role, active, created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+            user_rows,
+        )
+        sa_rows = []
+        for sa_id, name, client_secret, tenant_id, actions in PLATFORM_SERVICE_ACCOUNTS:
+            salt = secrets.token_hex(8)
+            sa_rows.append(
+                (sa_id, name, hash_secret(client_secret, salt), salt,
+                 json.dumps(actions), tenant_id, 1, FIXED_TS)
+            )
+        conn.executemany(
+            "INSERT INTO service_accounts(id, name, client_secret_hash, client_secret_salt,"
+            " actions, tenant_id, active, created_at) VALUES(?,?,?,?,?,?,?,?)",
+            sa_rows,
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return platform_path
+
+
 def main() -> None:
     os.makedirs(TENANT_DIR, exist_ok=True)
     for tenant_id, data in TENANTS.items():
         seed_tenant(tenant_id, data)
+    seed_platform()
     print("合成演示数据已生成：2 租户 × 3 商品 × 3 订单")
+    print("合成演示账号已生成：6 用户 + 2 服务账号（凭据为合成演示值，生产禁用）")
 
 
 if __name__ == "__main__":

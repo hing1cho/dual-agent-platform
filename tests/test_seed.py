@@ -1,21 +1,31 @@
-"""T01 种子数据测试：幂等、synthetic 全 1、2 租户×3×3、租户 2 数据差异化。"""
+"""T01 种子数据测试：幂等、synthetic 全 1、2 租户×3×3、租户 2 数据差异化。
+
+切片 2 扩展：身份库 platform.db（2 租户/6 用户/2 服务账号、pbkdf2 可复核、
+svc actions 白名单字面量、幂等重跑计数不变）。
+"""
+import hashlib
 import os
 import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from data.synthetic.seed import TENANT_DIR, main as seed_main  # noqa: E402
+from data.synthetic.seed import PBKDF2_ITERATIONS, main as seed_main  # noqa: E402
 
 
 def _db(name):
     return sqlite3.connect(os.path.join(TENANT_DIR, f"{name}.db"))
 
 
+def _platform_conn(tmp_path):
+    return sqlite3.connect(os.path.join(tmp_path, "platform.db"))
+
+
 def test_seed_builds_two_tenants_with_expected_rows(tmp_path, monkeypatch):
     monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
     seed_main()
     files = sorted(os.listdir(tmp_path))
-    assert files == ["retail_demo_1.db", "retail_demo_2.db"]
+    # 切片 2：身份库 platform.db 与租户库并存
+    assert files == ["platform.db", "retail_demo_1.db", "retail_demo_2.db"]
     for name in ("retail_demo_1", "retail_demo_2"):
         conn = _db(name) if tmp_path is None else sqlite3.connect(os.path.join(tmp_path, f"{name}.db"))
         n_products = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
@@ -50,3 +60,65 @@ def test_seed_first_order_ids_and_tenant2_differentiation(tmp_path, monkeypatch)
     assert c1.execute("SELECT created_at FROM orders LIMIT 1").fetchone()[0] == "2026-11-14T00:00:00"
     c1.close()
     c2.close()
+
+
+# ============ 切片 2：身份库 platform.db ============
+
+
+def test_platform_db_exists_with_expected_counts(tmp_path, monkeypatch):
+    monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
+    seed_main()
+    conn = _platform_conn(tmp_path)
+    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 2
+    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 6
+    assert conn.execute("SELECT COUNT(*) FROM service_accounts").fetchone()[0] == 2
+    seats = dict(conn.execute("SELECT id, seat_limit FROM tenants").fetchall())
+    assert seats == {"retail_demo_1": 5, "retail_demo_2": 2}
+    # 种子不含任何已签发 token（登出=删行，签发只在登录时发生）
+    assert conn.execute("SELECT COUNT(*) FROM auth_tokens").fetchone()[0] == 0
+    conn.close()
+
+
+def test_platform_admin1_password_hash_verifiable(tmp_path, monkeypatch):
+    monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
+    seed_main()
+    conn = _platform_conn(tmp_path)
+    row = conn.execute(
+        "SELECT password_hash, password_salt FROM users WHERE username='admin_1'"
+    ).fetchone()
+    conn.close()
+    assert row is not None
+    stored_hash, salt_hex = row
+    # 同算法+同 salt 复核（pbkdf2_hmac sha256 / 100_000 / salt hex 解码）
+    recomputed = hashlib.pbkdf2_hmac(
+        "sha256", b"Admin-Demo-2026", bytes.fromhex(salt_hex), PBKDF2_ITERATIONS
+    ).hex()
+    assert stored_hash == recomputed
+    # 错误密码不得匹配
+    wrong = hashlib.pbkdf2_hmac(
+        "sha256", b"wrong-password", bytes.fromhex(salt_hex), PBKDF2_ITERATIONS
+    ).hex()
+    assert stored_hash != wrong
+
+
+def test_platform_service_account_actions_whitelist_literal(tmp_path, monkeypatch):
+    monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
+    seed_main()
+    conn = _platform_conn(tmp_path)
+    rows = dict(
+        conn.execute("SELECT name, actions FROM service_accounts").fetchall()
+    )
+    conn.close()
+    assert rows["svc_after_sales_1"] == '["chat:send"]'
+    assert rows["svc_after_sales_2"] == '["chat:send"]'
+
+
+def test_platform_seed_idempotent_counts_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
+    seed_main()
+    seed_main()  # 重跑幂等：先删 platform.db 重建，计数不变
+    conn = _platform_conn(tmp_path)
+    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 2
+    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 6
+    assert conn.execute("SELECT COUNT(*) FROM service_accounts").fetchone()[0] == 2
+    conn.close()
