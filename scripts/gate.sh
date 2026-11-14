@@ -1,18 +1,56 @@
 #!/bin/bash
-# 最小门禁（T00）：pytest + 合成标注扫描 + secret 扫描。三处全过才 exit 0。
+# 统一门禁 gate.sh（G1 批次）：逐项打印 PASS/FAIL <用例号> <名称>，结尾汇总；任一 FAIL → exit 1。
+# 用例编号唯一来源=docs/process/G1-gate用例清单.md（13 条）。CI 与本地同一脚本（E8）。
+# 检查脚本全部只用标准库；本脚本禁改既有检查语义，只增不减（E8 防削弱）。
 set -u
 cd "$(dirname "$0")/.."
-fail=0
-echo "== gate: pytest =="
-.venv/bin/python -m pytest tests/ -q
+PY=.venv/bin/python
+FAILS=0
+
+# run <用例号> <名称> <命令...>：执行命令，rc=0 → PASS 行；否则 FAIL 行
+run() {
+  local n=$1 name=$2
+  shift 2
+  local out rc
+  out=$("$@" 2>&1)
+  rc=$?
+  [ -n "$out" ] && echo "$out"
+  if [ $rc -eq 0 ]; then
+    echo "PASS $n $name"
+  else
+    echo "FAIL $n $name rc=$rc (details above)"
+    FAILS=1
+  fi
+}
+
+echo "===== gate.sh 开始（13 项用例，G1 范围先落地 1-4/7，其余随批次任务追加） ====="
+
+# 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
+pytest_out=$($PY -m pytest tests/ -q 2>&1)
 rc=$?
-if [ $rc -eq 5 ]; then echo "PASS gate.pytest（尚无测试，no tests collected——T01 起不得再出现 5）"
-elif [ $rc -eq 0 ]; then echo "PASS gate.pytest"
-else echo "FAIL gate.pytest"; fail=1; fi
-echo "== gate: check_labels =="
-.venv/bin/python scripts/check_labels.py || fail=1
-echo "== gate: check_secrets =="
-.venv/bin/python scripts/check_secrets.py || fail=1
-echo "== gate: accept_skeleton =="
-.venv/bin/python scripts/accept_skeleton.py || fail=1
-exit $fail
+echo "$pytest_out"
+if [ $rc -eq 0 ]; then
+  echo "PASS 1 pytest 全量绿"
+else
+  echo "FAIL 1 pytest 全量绿 rc=$rc"
+  FAILS=1
+fi
+run 2 "pytest 无skip" $PY scripts/check_no_skip.py <<< "$pytest_out"
+
+# 用例 3：合成标注覆盖（check_labels）
+run 3 "合成标注覆盖" $PY scripts/check_labels.py
+
+# 用例 4：无 key 落盘（check_secrets）
+run 4 "无key落盘" $PY scripts/check_secrets.py
+
+# 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
+run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
+
+echo "===== gate.sh 汇总 ====="
+if [ $FAILS -eq 0 ]; then
+  echo "ALL PASS（本轮已落地用例：1 2 3 4 7）"
+  exit 0
+else
+  echo "存在 FAIL → exit 1"
+  exit 1
+fi
