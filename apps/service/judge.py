@@ -10,6 +10,12 @@
 answer 渲染数据源（design §5）：refund/logistics 取该租户 orders 表第一行；
 product 取 products 表第一行；{price_yuan}=price_cents/100 保留两位小数。
 字段必须查库，禁止硬编码进 answer。
+
+B-S3（design §2）：返回值新增 hits 字段（判定依据暴露，只加字段不改判定逻辑）：
+[{layer, hit, keyword, intent}]，layer ∈ escalation|block|intent|fallback。
+只记实际被评估的层：命中层 hit=true（keyword=命中的词；intent 层记意图名），
+被评估未命中 hit=false，命中即停、后续层不产生记录；fallback 是终态层，
+走到即 hit=true。四级顺序、答案渲染、status/intent 语义逐字保持。
 """
 import json
 
@@ -47,19 +53,40 @@ def _render(template: str, db) -> str:
 
 
 def judge(text: str, pack: dict, db) -> dict:
-    """四级判定：escalation → block → intent → fallback。返回 {status, answer, intent}。"""
+    """四级判定：escalation → block → intent → fallback。
+
+    返回 {status, answer, intent, hits}（hits=判定依据暴露，design §2，只加字段）。
+    """
+    hits = []
+
+    def _missed(layer: str) -> dict:
+        return {"layer": layer, "hit": False, "keyword": None, "intent": None}
+
     # 1. escalation：人工专属词先于一切
-    if any(k in text for k in pack["escalation_keywords"]):
-        return {"status": "escalated", "answer": pack["escalation_answer"], "intent": None}
+    hit = next((k for k in pack["escalation_keywords"] if k in text), None)
+    if hit is not None:
+        hits.append({"layer": "escalation", "hit": True, "keyword": hit, "intent": None})
+        return {"status": "escalated", "answer": pack["escalation_answer"],
+                "intent": None, "hits": hits}
+    hits.append(_missed("escalation"))
     # 2. 包级 block：独立安全层，命中即转人工、不渲染意图模板
-    if any(k in text for k in pack["block_keywords"]):
-        return {"status": "escalated", "answer": pack["block_answer"], "intent": None}
+    hit = next((k for k in pack["block_keywords"] if k in text), None)
+    if hit is not None:
+        hits.append({"layer": "block", "hit": True, "keyword": hit, "intent": None})
+        return {"status": "escalated", "answer": pack["block_answer"],
+                "intent": None, "hits": hits}
+    hits.append(_missed("block"))
     # 3. intent：按包内数组序取首个命中
     for intent in pack["intents"]:
-        if any(k in text for k in intent["keywords"]):
+        hit = next((k for k in intent["keywords"] if k in text), None)
+        if hit is not None:
+            hits.append({"layer": "intent", "hit": True,
+                         "keyword": hit, "intent": intent["name"]})
             return {"status": "resolved",
                     "answer": _render(intent["answer_template"], db),
-                    "intent": intent["name"]}
-    # 4. fallback
+                    "intent": intent["name"], "hits": hits}
+    hits.append(_missed("intent"))
+    # 4. fallback（终态层：走到即 hit=true）
+    hits.append({"layer": "fallback", "hit": True, "keyword": None, "intent": None})
     return {"status": pack.get("fallback_status", "unresolved"),
-            "answer": pack["fallback_answer"], "intent": None}
+            "answer": pack["fallback_answer"], "intent": None, "hits": hits}
