@@ -55,6 +55,9 @@ run 8 "依赖锁定" $PY scripts/check_deps.py
 # 用例 9：无网络出站代码（check_network）
 run 9 "无网络出站" $PY scripts/check_network.py
 
+# 用例 10：控制面哈希（check_control_plane）
+run 10 "控制面哈希" $PY scripts/check_control_plane.py
+
 # 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
 run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
 
