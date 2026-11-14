@@ -1,0 +1,49 @@
+{
+  "platform": "service",
+  "scenario": "retail_aftersales",
+  "synthetic": true,
+  "escalation_keywords": [
+    "投诉",
+    "人工",
+    "升级",
+    "差评"
+  ],
+  "escalation_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+  "block_keywords": [
+    "拆封",
+    "已使用",
+    "已激活"
+  ],
+  "block_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+  "intents": [
+    {
+      "name": "refund",
+      "keywords": [
+        "退款",
+        "退货",
+        "退"
+      ],
+      "answer_template": "已为您登记退款诉求（合成演示）。订单 {order_id} 当前状态：{order_status}。后续流程为演示桩，未接真实退款。"
+    },
+    {
+      "name": "logistics",
+      "keywords": [
+        "物流",
+        "快递",
+        "发货"
+      ],
+      "answer_template": "您的订单 {order_id} 状态为 {order_status}（合成演示数据）。"
+    },
+    {
+      "name": "product",
+      "keywords": [
+        "价格",
+        "库存",
+        "商品"
+      ],
+      "answer_template": "商品 {product_name}：价格 {price_yuan} 元，库存 {stock}（合成演示数据）。"
+    }
+  ],
+  "fallback_status": "unresolved",
+  "fallback_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。"
+}
