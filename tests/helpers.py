@@ -106,3 +106,61 @@ def audit_rows():
         with open(path, encoding="utf-8") as f:
             rows = [json.loads(line) for line in f if line.strip()]
     return rows
+
+
+# ============ B-S4：mock 模型端点子进程管理（127.0.0.1:8001 自起自停） ============
+# 本文件已在 check_network 白名单（切片 2 T13 登记）；B-S4 网关/mock 测试的网络
+# 调用点集中于此，避免白名单扩大（specs/b-m4-gateway design §8：仅追加两文件）。
+
+MOCK_PORT = 8001
+MOCK_BASE = f"http://127.0.0.1:{MOCK_PORT}"
+
+
+def start_mock_server():
+    """起 mock 端点并就绪轮询；端口占用抛 RuntimeError（不换端口）；调用方 try/finally 必杀。"""
+    probe = socket.socket()
+    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        probe.bind(("127.0.0.1", MOCK_PORT))
+    except OSError:
+        raise RuntimeError(f"端口 {MOCK_PORT} 被占用，请释放后重跑") from None
+    finally:
+        probe.close()
+    proc = subprocess.Popen(
+        [sys.executable, os.path.join("scripts", "mock_model_server.py")],
+        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.time() + 10
+        body = json.dumps({"model": "mock-fast",
+                           "messages": [{"role": "user", "content": "ping"}]}).encode()
+        while time.time() < deadline:
+            req = urllib.request.Request(f"{MOCK_BASE}/v1/chat/completions", data=body,
+                                         headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=2) as r:
+                    json.loads(r.read().decode())
+                    return proc
+            except Exception:
+                time.sleep(0.2)
+        raise RuntimeError("mock 端点 10 秒内未就绪")
+    except Exception:
+        stop_mock_server(proc)
+        raise
+
+
+def stop_mock_server(proc):
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+def mock_chat(text, model="mock-fast", timeout=5):
+    """POST /v1/chat/completions（OpenAI 兼容）；返回解析后的 JSON。"""
+    body = json.dumps({"model": model,
+                       "messages": [{"role": "user", "content": text}]}).encode()
+    req = urllib.request.Request(f"{MOCK_BASE}/v1/chat/completions", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
