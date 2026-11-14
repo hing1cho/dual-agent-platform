@@ -67,9 +67,12 @@ run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
 # 用例 11：CI/本地同脚本（check_ci_same_gate，结构性检查）
 run 11 "CI同脚本" $PY scripts/check_ci_same_gate.py
 
+# 用例 13：消费者契约最小形态（D3；并入 pytest 全量，单独打印用例号）
+run 13 "消费者契约" $PY -m pytest tests/contract/ -q
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（本轮已落地用例：1-12，13 随 T-G1-9 追加）"
+  echo "ALL PASS（本轮已落地用例：1-13）"
   exit 0
 else
   echo "存在 FAIL → exit 1"

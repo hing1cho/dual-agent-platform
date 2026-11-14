@@ -1,0 +1,14 @@
+{
+  "platform": "manufacturing_config_only",
+  "scenario": "contract_test_thin",
+  "synthetic": true,
+  "escalation_keywords": ["转人工"],
+  "escalation_answer": "已转人工（合成演示数据）",
+  "block_keywords": ["投诉"],
+  "block_answer": "已拦截并转人工（合成演示数据）",
+  "intents": [
+    {"name": "query", "keywords": ["查询"], "answer_template": "查询结果（合成演示数据）"}
+  ],
+  "fallback_status": "unresolved",
+  "fallback_answer": "未命中（合成演示数据）"
+}
