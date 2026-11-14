@@ -1,0 +1,108 @@
+"""API 级测试公共夹具（design §8）：subprocess 起 uvicorn + urllib 客户端。
+
+禁用 starlette TestClient（其依赖 httpx，不在锁文件=清单外依赖）。
+执行规则同 accept_skeleton §9：端口占用报错不换端口；SO_REUSEADDR 探针与
+uvicorn 绑定条件一致（solutions/0005）；health 轮询 10 秒超时；调用方 try/finally 必杀。
+每用例前 reset_state()：重建种子库 + 清空审计日志（reseed+truncate，与验收脚本同源）。
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = 8000
+BASE = f"http://127.0.0.1:{PORT}"
+
+
+def start_server():
+    """起服务并就绪轮询；返回 Popen。端口占用抛 RuntimeError（不换端口）。"""
+    probe = socket.socket()
+    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        probe.bind(("127.0.0.1", PORT))
+    except OSError:
+        raise RuntimeError(f"端口 {PORT} 被占用，请释放后重跑") from None
+    finally:
+        probe.close()
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
+         "--host", "127.0.0.1", "--port", str(PORT)],
+        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(50):
+            try:
+                with urllib.request.urlopen(f"{BASE}/api/health", timeout=1) as r:
+                    if json.loads(r.read().decode()).get("ok"):
+                        return proc
+            except Exception:
+                time.sleep(0.2)
+        raise RuntimeError("服务 10 秒内未就绪")
+    except Exception:
+        stop_server(proc)
+        raise
+
+
+def stop_server(proc):
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+def reset_state():
+    """每用例重置：重建种子库（含 platform.db）+ 清空审计日志。"""
+    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
+                   cwd=REPO_ROOT, check=True)
+    audit = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+    if os.path.exists(audit):
+        os.remove(audit)
+
+
+def http(base, path, token=None, body=None, method=None):
+    """返回 (status, raw_bytes)；原始字节供逐字节比较（存在性不泄漏取证）。"""
+    data = json.dumps(body).encode() if body is not None else None
+    headers = {}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def post(base, path, token=None, body=None):
+    return http(base, path, token=token, body=body, method="POST")
+
+
+def get(base, path, token=None):
+    return http(base, path, token=token, method="GET")
+
+
+def jbody(raw):
+    return json.loads(raw.decode())
+
+
+def login(base, username, password):
+    """用户登录取 token（断言成功，失败即测试夹具错误）。"""
+    st, raw = post(base, "/api/auth/login", body={"username": username, "password": password})
+    assert st == 200, f"login 失败: {st} {raw[:200]!r}"
+    return jbody(raw)["token"]
+
+
+def audit_rows():
+    path = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+    rows = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if line.strip()]
+    return rows
