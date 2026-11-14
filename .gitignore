@@ -1,1 +1,7 @@
-.venv/ __pycache__/ *.pyc .pytest_cache/ data/tenants/ logs/ *.db
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/tenants/
+logs/
+*.db
