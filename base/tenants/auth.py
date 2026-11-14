@@ -17,6 +17,8 @@ PBKDF2_ITERATIONS = 100_000  # design §1；data/synthetic/seed.py 复用本实�
 
 AUTH_MESSAGE = "认证失败"  # 统一 message：不区分用户不存在/密码错误/已停用
 
+SEAT_MESSAGE = "seat_limit_exceeded"  # specs.md S8：message 含 seat_limit_exceeded
+
 
 class AuthError(Exception):
     """认证失败（统一错误，不携带具体原因）。"""
@@ -24,6 +26,35 @@ class AuthError(Exception):
     def __init__(self, message: str = AUTH_MESSAGE):
         super().__init__(message)
         self.message = message
+
+
+class SeatError(Exception):
+    """席位耗尽（同租户并发人类 token 达 seat_limit；specs.md S8）。"""
+
+    def __init__(self, message: str = SEAT_MESSAGE):
+        super().__init__(message)
+        self.message = message
+
+
+def check_seats(db, tenant_id: str) -> None:
+    """席位薄层（design §2）：同租户有效人类 token 数 >= seat_limit → SeatError。
+
+    只数 principal_type='user'（service token 不占人类席位）；登出=删行即释放。
+    未注册租户 fail closed 按 AuthError（login_user 路径下不可达，保留守护）。
+    """
+    row = db.execute(
+        "SELECT seat_limit FROM tenants WHERE id=?", (tenant_id,)
+    ).fetchone()
+    if row is None:
+        raise AuthError()
+    seat_limit = row[0]
+    n_human = db.execute(
+        "SELECT COUNT(*) FROM auth_tokens"
+        " WHERE tenant_id=? AND principal_type='user'",
+        (tenant_id,),
+    ).fetchone()[0]
+    if n_human >= seat_limit:
+        raise SeatError()
 
 
 def hash_secret(secret: str, salt_hex: str) -> str:
@@ -43,6 +74,7 @@ def login_user(db, username: str, password: str, now: str = DEFAULT_NOW) -> dict
     if row is None or hash_secret(password, row[2]) != row[1]:
         raise AuthError()
     user_id, _stored_hash, _salt, tenant_id, role = row
+    check_seats(db, tenant_id)  # 席位薄层（S8）：仅凭据有效后检查，只约束人类登录
     token = secrets.token_hex(12)
     db.execute(
         "INSERT INTO auth_tokens(token, principal_type, principal_id, tenant_id,"
