@@ -1,0 +1,77 @@
+"""T03 RBAC 纯函数测试：矩阵逐字对齐 specs.md S3 + 4 主体角色×3 动作全组合穷举。"""
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from base.tenants.rbac import ROLE_MATRIX, authorize  # noqa: E402
+
+
+def _user(role):
+    return {"principal_type": "user", "principal_id": f"U-{role}", "role": role, "actions": None}
+
+
+def _svc(actions):
+    return {"principal_type": "service", "principal_id": "SA-X", "role": None, "actions": actions}
+
+
+def _principal(role):
+    return _svc(["chat:send"]) if role == "service" else _user(role)
+
+
+# 逐字对齐 specs.md S3 表：service 行=按白名单（种子白名单 ["chat:send"]）
+EXPECTED = {
+    ("admin", "chat:send"): True,
+    ("admin", "dashboard:view"): True,
+    ("admin", "admin:users"): True,
+    ("agent", "chat:send"): True,
+    ("agent", "dashboard:view"): True,
+    ("agent", "admin:users"): False,
+    ("viewer", "chat:send"): False,
+    ("viewer", "dashboard:view"): True,
+    ("viewer", "admin:users"): False,
+    ("service", "chat:send"): True,
+    ("service", "dashboard:view"): False,
+    ("service", "admin:users"): False,
+}
+
+
+@pytest.mark.parametrize(
+    "role,action,expected", [(role, action, expected) for (role, action), expected in EXPECTED.items()]
+)
+def test_matrix_exhaustive_4_principals_x_3_actions(role, action, expected):
+    assert authorize(_principal(role), action) is expected
+
+
+def test_named_cases_from_tasks():
+    assert authorize(_user("admin"), "chat:send") is True
+    assert authorize(_user("viewer"), "chat:send") is False
+    assert authorize(_user("agent"), "admin:users") is False
+    assert authorize(_user("viewer"), "dashboard:view") is True
+
+
+def test_service_whitelist_outside_and_unknown_action_false():
+    assert authorize(_svc(["chat:send"]), "dashboard:view") is False
+    assert authorize(_svc(["chat:send"]), "admin:users") is False
+    assert authorize(_svc(["chat:send"]), "unknown:action") is False
+
+
+def test_service_whitelist_is_data_driven_not_hardcoded():
+    # 白名单驱动：含 dashboard:view 的 service 放行 dashboard:view（机制证明，非种子特例）
+    assert authorize(_svc(["dashboard:view"]), "dashboard:view") is True
+    assert authorize(_svc([]), "chat:send") is False
+
+
+def test_fail_closed_unknown_role_type_or_none():
+    assert authorize(_user("boss"), "chat:send") is False
+    assert authorize({"principal_type": "robot", "actions": ["chat:send"]}, "chat:send") is False
+    assert authorize(None, "chat:send") is False
+
+
+def test_role_matrix_literal_matches_design_section3():
+    assert ROLE_MATRIX == {
+        "admin": {"chat:send", "dashboard:view", "admin:users"},
+        "agent": {"chat:send", "dashboard:view"},
+        "viewer": {"dashboard:view"},
+    }
