@@ -36,8 +36,6 @@ AUDIT_PATH = os.path.join("logs", "audit.jsonl")
 PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
 PACK = load_pack(PACK_PATH)
 
-SEED_TENANTS = ("retail_demo_1", "retail_demo_2")  # dashboard 全租户表（T08 改单租户渲染）
-
 # 统一错误包络（契约 §2，本切片全端点生效）：code → HTTP
 HTTP_STATUS = {
     "E_TENANT_UNKNOWN": 404,
@@ -317,21 +315,28 @@ def widget_js():
 
 
 @app.get("/dashboard")
-def dashboard():
-    return HTMLResponse(render_dashboard())
+def dashboard(principal: dict = Depends(require_auth("dashboard:view"))):
+    # 仅渲染登录租户 1 行 6 计数；HTML 不得出现他租户名称或计数（specs.md design §6）
+    conn = _platform_conn()
+    try:
+        row = conn.execute("SELECT username FROM users WHERE id=?",
+                           (principal["principal_id"],)).fetchone()
+    finally:
+        conn.close()
+    username = row[0] if row else principal["principal_id"]
+    return HTMLResponse(render_dashboard(principal["tenant_id"], username))
 
 
-def render_dashboard() -> str:
-    """服务端渲染看板（string.Template，不引模板引擎）。
+def render_dashboard(tenant_id: str, username: str) -> str:
+    """服务端渲染看板（string.Template，不引模板引擎）——单租户单行（T08）。
 
     计数来源：sessions/messages/billable_events 查业务库；三态计数查审计日志
     judged 行（与重算同源，保证"看板数=日志重算数"，specs.md S8/检查 5）。
-    T08 改为按登录租户单行渲染（dashboard:view 鉴权）。
     """
     import json
     from string import Template
 
-    status_counts = {t: {"resolved": 0, "escalated": 0, "unresolved": 0} for t in SEED_TENANTS}
+    status_counts = {"resolved": 0, "escalated": 0, "unresolved": 0}
     if os.path.exists(AUDIT_PATH):
         with open(AUDIT_PATH, encoding="utf-8") as f:
             for line in f:
@@ -339,26 +344,25 @@ def render_dashboard() -> str:
                 if not line:
                     continue
                 row = json.loads(line)
-                if row.get("step") == "judged" and row.get("tenant_id") in status_counts:
+                if row.get("step") == "judged" and row.get("tenant_id") == tenant_id:
                     st = row.get("detail", {}).get("status")
-                    if st in status_counts[row["tenant_id"]]:
-                        status_counts[row["tenant_id"]][st] += 1
+                    if st in status_counts:
+                        status_counts[st] += 1
 
-    rows = []
-    for tenant_id in SEED_TENANTS:
-        db = open_tenant_db(tenant_id, readonly=True)  # 看板只读（T04 起走受控入口）
-        try:
-            n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-            n_messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
-            n_events = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
-        finally:
-            db.close()
-        sc = status_counts[tenant_id]
-        rows.append(
-            f"<tr><td>{tenant_id}</td><td>{n_sessions}</td><td>{n_messages}</td>"
-            f"<td>{sc['resolved']}</td><td>{sc['escalated']}</td><td>{sc['unresolved']}</td>"
-            f"<td>{n_events}</td></tr>")
+    db = open_tenant_db(tenant_id, readonly=True)  # 看板只读（受控入口）
+    try:
+        n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        n_messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+        n_events = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
+    finally:
+        db.close()
+    sc = status_counts
+    table_rows = (
+        f"<tr><td>{tenant_id}</td><td>{n_sessions}</td><td>{n_messages}</td>"
+        f"<td>{sc['resolved']}</td><td>{sc['escalated']}</td><td>{sc['unresolved']}</td>"
+        f"<td>{n_events}</td></tr>")
 
     tpl_path = os.path.join("apps", "service", "templates", "dashboard.html")
     with open(tpl_path, encoding="utf-8") as f:
-        return Template(f.read()).safe_substitute(table_rows="\n    ".join(rows))
+        return Template(f.read()).safe_substitute(table_rows=table_rows,
+                                                  logged_in=username)
