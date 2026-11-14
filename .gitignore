@@ -5,3 +5,4 @@ __pycache__/
 data/tenants/
 logs/
 *.db
+.pytest_tmp/
