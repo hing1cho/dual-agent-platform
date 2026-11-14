@@ -8,11 +8,13 @@ created_at 固定 "2026-11-14T00:00:00"（禁用 datetime.now，保证确定性�
 切片 2 增补：身份库 data/tenants/platform.db（切片 2 design §1/§2 逐字，
 不得改名/改值/加行；凭据为合成演示值，生产禁用）。
 """
-import hashlib
 import json
 import os
 import secrets
 import sqlite3
+
+# pbkdf2 哈希算法单一来源：base/tenants/auth.py（种子与认证共用同一实现）
+from base.tenants.auth import PBKDF2_ITERATIONS, hash_secret  # noqa: F401
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TENANT_DIR = os.path.join(BASE, "data", "tenants")
@@ -123,16 +125,6 @@ PLATFORM_SERVICE_ACCOUNTS = [
     ("SA-1-001", "svc_after_sales_1", "Svc-Demo-2026", "retail_demo_1", ["chat:send"]),
     ("SA-2-001", "svc_after_sales_2", "Svc-Demo-2026", "retail_demo_2", ["chat:send"]),
 ]
-
-PBKDF2_ITERATIONS = 100_000
-
-
-def hash_secret(secret: str, salt_hex: str) -> str:
-    """pbkdf2_hmac('sha256', pwd, salt, 100_000)（design §1）；salt 为 16 位 hex。"""
-    return hashlib.pbkdf2_hmac(
-        "sha256", secret.encode("utf-8"), bytes.fromhex(salt_hex), PBKDF2_ITERATIONS
-    ).hex()
-
 
 def seed_platform() -> str:
     """重建身份库 platform.db（幂等：先删旧文件）。返回库文件路径。"""
