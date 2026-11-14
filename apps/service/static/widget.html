@@ -18,22 +18,45 @@
     .inputbar { display: flex; padding: 12px 16px; border-top: 1px solid #eee; }
     .inputbar input { flex: 1; padding: 8px; }
     .inputbar button { padding: 8px 16px; margin-left: 8px; }
+    .loginbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; align-items: center; font-size: 13px; }
+    .loginbar input { padding: 8px; flex: 1 1 120px; }
+    .hint { font-size: 11px; color: #888; padding: 0 16px 10px; }
+    .err { color: #c62828; font-size: 12px; padding: 0 16px 10px; }
+    .who { font-size: 12px; color: #555; }
   </style>
 </head>
 <body>
   <div class="banner">合成演示数据 · 规则替身（非模型判定）· 本页面全部数据与回复均为演示桩，不声称上线</div>
   <div class="wrap">
-    <div class="head">
-      租户（演示租户切换器，生产为鉴权绑定）：
-      <select id="tenant">
-        <option value="retail_demo_1">retail_demo_1</option>
-        <option value="retail_demo_2">retail_demo_2</option>
-      </select>
+    <div id="login-area">
+      <div class="loginbar">
+        <select id="demo-account" onchange="if(this.value) document.getElementById('username').value=this.value">
+          <option value="">演示账号（合成演示值，生产禁用）</option>
+          <option value="admin_1">admin_1 / Admin-Demo-2026</option>
+          <option value="agent_1">agent_1 / Agent-Demo-2026</option>
+          <option value="viewer_1">viewer_1 / Viewer-Demo-2026</option>
+          <option value="admin_2">admin_2 / Admin-Demo-2026</option>
+          <option value="agent_2">agent_2 / Agent-Demo-2026</option>
+          <option value="viewer_2">viewer_2 / Viewer-Demo-2026</option>
+        </select>
+        <input id="username" placeholder="用户名">
+        <input id="password" type="password" placeholder="密码">
+        <button onclick="doLogin()">登录</button>
+      </div>
+      <div class="hint">演示账号：admin_1 / agent_1 / viewer_1 / admin_2 / agent_2 / viewer_2（凭据为合成演示值，生产禁用；合成演示数据）</div>
+      <div class="err" id="login-err"></div>
     </div>
-    <div class="msgs" id="msgs"></div>
-    <div class="inputbar">
-      <input id="text" placeholder="输入消息，如：我要退款">
-      <button onclick="send()">发送</button>
+    <div id="chat-area" style="display:none">
+      <div class="head">
+        <span class="who" id="who"></span>
+        <button style="float:right" onclick="doLogout()">登出</button>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="inputbar">
+        <input id="text" placeholder="输入消息，如：我要退款">
+        <button onclick="send()">发送</button>
+      </div>
+      <div class="err" id="chat-err"></div>
     </div>
   </div>
   <script src="/static/widget.js"></script>
