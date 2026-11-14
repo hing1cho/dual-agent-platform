@@ -6,7 +6,6 @@ received → judged →（resolved: metered；escalated/unresolved: responded）
 """
 import datetime
 import os
-import sqlite3
 import uuid
 
 from fastapi import FastAPI, Request
@@ -16,24 +15,16 @@ from apps.service.judge import load_pack
 from base.audit.log import log_step
 from base.billing.meter import record_event
 from base.gateway.stub import stand_in_reply
+from base.tenants.db import ScopeError, open_tenant_db
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
 PACK_PATH = os.path.join("apps", "service", "packs", "retail_aftersales.json")
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
-TENANT_DIR = os.path.join("data", "tenants")
 PACK = load_pack(PACK_PATH)
 
 SEED_TENANTS = ("retail_demo_1", "retail_demo_2")
-
-
-def _db_path(tenant_id: str) -> str:
-    return os.path.join(TENANT_DIR, f"{tenant_id}.db")
-
-
-def _connect(tenant_id: str) -> sqlite3.Connection:
-    return sqlite3.connect(_db_path(tenant_id))
 
 
 @app.get("/api/health")
@@ -48,15 +39,18 @@ async def chat(req: Request):
     text = body.get("text")
     session_id = body.get("session_id")
 
-    # 错误路径：不写审计（design §9）
-    if tenant_id not in SEED_TENANTS or not os.path.exists(_db_path(tenant_id)):
+    # 错误路径：不写审计（design §9）；T04 起取数唯一入口=open_tenant_db
+    # （穿越/未注册一律 ScopeError；切片 1 契约迁移前保持旧 404 体，T10 统一换包络）
+    try:
+        db = open_tenant_db(tenant_id)
+    except ScopeError:
         return JSONResponse(status_code=404, content={"error": "unknown_tenant"})
     if not isinstance(text, str) or not text.strip():
+        db.close()
         return JSONResponse(status_code=422, content={"error": "empty_text"})
 
     request_id = f"req-{uuid.uuid4().hex[:12]}"
 
-    db = _connect(tenant_id)
     try:
         if session_id is None:
             session_id = f"sess-{uuid.uuid4().hex[:12]}"
@@ -151,7 +145,7 @@ def render_dashboard() -> str:
 
     rows = []
     for tenant_id in SEED_TENANTS:
-        db = _connect(tenant_id)
+        db = open_tenant_db(tenant_id, readonly=True)  # 看板只读（T04 起走受控入口）
         try:
             n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
             n_messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]

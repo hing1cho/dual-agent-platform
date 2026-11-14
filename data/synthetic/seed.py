@@ -12,9 +12,16 @@ import json
 import os
 import secrets
 import sqlite3
+import sys
+
+BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if BASE not in sys.path:
+    # 支持以脚本方式直跑（subprocess: python data/synthetic/seed.py）时 import base.*：
+    # 脚本方式的 sys.path[0] 是脚本目录，不含仓库根，须自举。
+    sys.path.insert(0, BASE)
 
 # pbkdf2 哈希算法单一来源：base/tenants/auth.py（种子与认证共用同一实现）
-from base.tenants.auth import PBKDF2_ITERATIONS, hash_secret  # noqa: F401
+from base.tenants.auth import PBKDF2_ITERATIONS, hash_secret  # noqa: E402,F401
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TENANT_DIR = os.path.join(BASE, "data", "tenants")
