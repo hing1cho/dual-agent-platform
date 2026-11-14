@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工。切片 2（租户隔离）已签收（2026-11-15，specs/b-m2-tenant-isolation/SIGNOFF.md；审计 2 轮 Critical=0/Important=0，Minor M-1..M-3 只登记）。当前：G2/G3 第二轮待派发（specs/gates-g1-g3/tasks.md T-G2-0..4 + T-G3-0..4）。切片 2 建议区 A-2/A-3 随下批登记。**
+**已开工（2026-11-14）。切片 1 已签收（specs/b-m1-skeleton/SIGNOFF.md）；门禁批次 G1 已签收（specs/gates-g1-g3/SIGNOFF-g1.md）；切片 2（租户隔离）已签收（2026-11-15，specs/b-m2-tenant-isolation/SIGNOFF.md；审计 2 轮 Critical=0/Important=0，Minor M-1..M-3 只登记）。产品仓库=demo/（已建仓）。当前：**G2/G3 第二轮待派发**（specs/gates-g1-g3/tasks.md T-G2-0..4 + T-G3-0..4；handoffs/交接指令-gates-g1-g3.md 第二轮提示，必读追加切片 2 design.md）。切片 2 建议区 A-2/A-3 随下批登记。**
 
 ## 铁律（零例外，违反即停）
 
@@ -32,7 +32,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && python3
 # 解析基线（120/120；依赖 .venv）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/bin/python parse_baseline.py
 
-# 仓库门禁（G1 落地后；13 项用例全 PASS 才算过）
+# 仓库门禁（G1 落地后；13 项用例全 PASS 才算过；G2/G3 落地后 15 项）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash scripts/gate.sh
 ```
 
