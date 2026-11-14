@@ -12,6 +12,7 @@ _log_denied 旁并列写单主 span trace 行（两侧 request_id 集合相等�
 """
 import datetime
 import hashlib
+import json
 import os
 import sqlite3
 import uuid
@@ -349,6 +350,37 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         "billable": billable,
         "synthetic": True,
     }
+
+
+@app.get("/api/trace/{request_id}")
+def trace_detail(request_id: str, request: Request,
+                 principal: dict = Depends(require_auth("dashboard:view"))):
+    """trace 查询端点（B-S3 design §4）：dashboard:view 鉴权、本租户限定。
+
+    logs/trace.jsonl 线性查找该 request_id（Demo 尺度可接受，文件索引不做）；
+    属本租户→200 返回该行 JSON（原样，含 spans）；不存在或属他租户→404
+    E_CROSS_TENANT，两响应体逐字节一致（存在性不泄漏）+ 1 行 denied 审计/trace。
+    """
+    tenant_id = principal["tenant_id"]
+    row = None
+    if os.path.exists(TRACE_PATH):
+        with open(TRACE_PATH, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    candidate = json.loads(line)
+                except ValueError:
+                    continue
+                if candidate.get("request_id") == request_id:
+                    row = candidate
+                    break
+    if row is None or row.get("tenant_id") != tenant_id:
+        rid = _request_id(request)
+        _log_denied(rid, tenant_id, "E_CROSS_TENANT", "cross_tenant_or_missing_trace")
+        return _error_response("E_CROSS_TENANT", rid)
+    return row
 
 
 @app.get("/widget")

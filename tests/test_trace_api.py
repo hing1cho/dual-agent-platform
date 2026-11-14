@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests.helpers import (  # noqa: E402
-    BASE, REPO_ROOT, audit_rows, jbody, login, post, reset_state, start_server,
+    BASE, REPO_ROOT, audit_rows, get, jbody, login, post, reset_state, start_server,
     stop_server,
 )
 
@@ -221,3 +221,99 @@ def test_cross_tenant_session_denied_trace(fresh):
     assert row["request_id"] == rid and row["tenant_id"] == "retail_demo_2"
     assert len(row["spans"]) == 1
     assert row["spans"][0]["status"] == "denied"
+
+
+# ---------- T03 trace 查询端点（specs.md S6 / design §4） ----------
+
+def _norm(raw: bytes) -> bytes:
+    """归一 request_id 后逐字节比较（存在性不泄漏，同 test_middleware）。"""
+    import re
+    return re.sub(rb'"req-[0-9a-f]{12}"', b'"req-XXX"', raw)
+
+
+def test_trace_endpoint_200_full_spans_for_own_tenant(fresh):
+    """S6：dashboard:view 有效 token 查本租户 trace→200 返回完整 trace 行 JSON。"""
+    admin = login(fresh, "admin_1", "Admin-Demo-2026")
+    agent = login(fresh, "agent_1", "Agent-Demo-2026")
+    st, raw = post(fresh, "/api/chat", token=agent,
+                   body={"session_id": None, "text": "我要退款"})
+    rid = jbody(raw)["request_id"]
+
+    st, raw = get(fresh, f"/api/trace/{rid}", token=admin)
+    assert st == 200
+    row = jbody(raw)
+    assert set(row.keys()) == {"ts", "request_id", "tenant_id", "session_id",
+                               "answer_source", "spans"}
+    assert row["request_id"] == rid and row["tenant_id"] == "retail_demo_1"
+    assert isinstance(row["spans"], list) and len(row["spans"]) >= 5
+    # 返回内容与 trace.jsonl 落盘行一致（原样）
+    assert row == trace_rows()[-1]
+
+
+def test_trace_endpoint_viewer_can_read_own_tenant(fresh):
+    """S6：viewer 有 dashboard:view（切片 2 矩阵）→可查本租户 trace。"""
+    agent = login(fresh, "agent_1", "Agent-Demo-2026")
+    st, raw = post(fresh, "/api/chat", token=agent,
+                   body={"session_id": None, "text": "我要退款"})
+    rid = jbody(raw)["request_id"]
+    viewer = login(fresh, "viewer_1", "Viewer-Demo-2026")
+    st, raw = get(fresh, f"/api/trace/{rid}", token=viewer)
+    assert st == 200 and jbody(raw)["request_id"] == rid
+
+
+def test_trace_endpoint_cross_tenant_and_missing_identical_404(fresh):
+    """S6：他租户 rid 与不存在 rid→404 E_CROSS_TENANT 两响应体逐字节一致+各 1 行 denied 审计。"""
+    admin = login(fresh, "admin_1", "Admin-Demo-2026")
+    t1 = login(fresh, "agent_1", "Agent-Demo-2026")
+    t2 = login(fresh, "agent_2", "Agent-Demo-2026")
+    st, raw = post(fresh, "/api/chat", token=t1, body={"session_id": None, "text": "我要退款"})
+    rid1 = jbody(raw)["request_id"]
+    st, raw = post(fresh, "/api/chat", token=t2, body={"session_id": None, "text": "我要退款"})
+    rid2 = jbody(raw)["request_id"]
+
+    n_denied_before = len([r for r in audit_rows() if r["step"] == "denied"])
+
+    # 本租户仍 200（对照）
+    assert get(fresh, f"/api/trace/{rid1}", token=admin)[0] == 200
+    # 他租户 → 404 E_CROSS_TENANT
+    st2, raw2 = get(fresh, f"/api/trace/{rid2}", token=admin)
+    assert st2 == 404
+    assert jbody(raw2)["error"]["code"] == "E_CROSS_TENANT"
+    # 不存在 → 404，与"他租户"逐字节一致（归一 request_id 后）
+    st3, raw3 = get(fresh, "/api/trace/req-000000000000", token=admin)
+    assert st3 == 404
+    assert _norm(raw2) == _norm(raw3)
+    # 伪造 request_id 格式 → 404 一致响应
+    st4, raw4 = get(fresh, "/api/trace/not-a-request-id", token=admin)
+    assert st4 == 404
+    assert _norm(raw4) == _norm(raw3)
+
+    # 每个 404 查询（他租户/不存在/伪造格式）恰 1 行 denied 审计 + 对应 1 行 denied trace
+    denied = [r for r in audit_rows() if r["step"] == "denied"]
+    assert len(denied) == n_denied_before + 3
+    assert all(r["detail"]["error_code"] == "E_CROSS_TENANT"
+               for r in denied[n_denied_before:])
+    trace_denied = [r for r in trace_rows() if r["request_id"] not in (rid1, rid2)]
+    assert len(trace_denied) == 3
+    assert all(r["spans"][0]["status"] == "denied" for r in trace_denied)
+
+
+def test_trace_endpoint_service_account_403(fresh):
+    """S6：service account（无 dashboard:view）→403 E_FORBIDDEN + denied 审计。"""
+    agent = login(fresh, "agent_1", "Agent-Demo-2026")
+    st, raw = post(fresh, "/api/chat", token=agent,
+                   body={"session_id": None, "text": "我要退款"})
+    rid = jbody(raw)["request_id"]
+
+    st, raw = post(fresh, "/api/auth/login",
+                   body={"type": "service", "client_id": "svc_after_sales_1",
+                         "client_secret": "Svc-Demo-2026"})
+    assert st == 200
+    sa_token = jbody(raw)["token"]
+
+    st, raw = get(fresh, f"/api/trace/{rid}", token=sa_token)
+    assert st == 403
+    assert jbody(raw)["error"]["code"] == "E_FORBIDDEN"
+    denied = [r for r in audit_rows() if r["step"] == "denied"]
+    assert denied and denied[-1]["detail"]["error_code"] == "E_FORBIDDEN"
+    assert denied[-1]["request_id"] == jbody(raw)["error"]["request_id"]
