@@ -1,0 +1,15 @@
+# CI 工作流（G1 用例 11）：与本地**同一**门禁脚本 scripts/gate.sh（E8：CI 不许有第二套检查口径）。
+# 注：仓库暂无远端，本 workflow 推送前不运行；配置远端后 push/pull_request 自动生效。
+# 本文件不含任何私藏/黄金集路径（E4）。
+name: gate
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: bash scripts/gate.sh

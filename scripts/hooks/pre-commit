@@ -1,0 +1,13 @@
+#!/bin/bash
+# pre-commit 快速拦截（G1/E3/E4）：check_secrets + check_golden_deny，秒级两查。
+# 本 hook 不替代 gate.sh，只做提交前快速拦截；全量门禁以 `bash scripts/gate.sh` 为准。
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+fail=0
+.venv/bin/python scripts/check_secrets.py || fail=1
+.venv/bin/python scripts/check_golden_deny.py || fail=1
+if [ $fail -ne 0 ]; then
+  echo "pre-commit：命中快速拦截（见上方输出）→ commit 被拒绝。修复后重试；全量门禁=bash scripts/gate.sh"
+  exit 1
+fi
+exit 0

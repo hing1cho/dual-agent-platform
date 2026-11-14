@@ -64,9 +64,12 @@ run 12 "检查防削弱" $PY scripts/check_protected.py
 # 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
 run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
 
+# 用例 11：CI/本地同脚本（check_ci_same_gate，结构性检查）
+run 11 "CI同脚本" $PY scripts/check_ci_same_gate.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（本轮已落地用例：1-9 + 7）"
+  echo "ALL PASS（本轮已落地用例：1-12，13 随 T-G1-9 追加）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
