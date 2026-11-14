@@ -6,3 +6,4 @@
 |---|---|---|---|---|
 | CHANGE-B-M1-C08-v1 | 2026-11-14 | approved | 切片 1 最小门禁（C08）例外 | `docs/process/CHANGE-B-M1-C08-v1.md` |
 | CHANGE-DOC-AUDIT-2026-11-14 | 2026-11-14 | approved | 2026-11-14 审计 P0/P1 修复批次 | `docs/process/CHANGE-DOC-AUDIT-2026-11-14.md` |
+| CHANGE-PLAN-S2-ADJ-v1 | 2026-11-15 | approved | 切片 2 规划前裁决批次：铁律 1 扩展 .md 交付物 + denied 审计事件 + §9 23 条裁决 | `docs/process/CHANGE-PLAN-S2-ADJ-v1.md` |

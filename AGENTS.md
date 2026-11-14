@@ -9,11 +9,11 @@
 
 ## 当前阶段
 
-**已开工（2026-11-14）。当前切片：B M1 切片 1 行走骨架（specs/b-m1-skeleton/）。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。**
+**已开工（2026-11-14）。切片 1 已签收（2026-11-15）。当前：门禁批次 G1 执行中（specs/gates-g1-g3/）；G1 未落地前切片 2 不得派发执行；G2/G3 排切片 2 签收后（顺序理由见 specs/gates-g1-g3/proposal.md）。**
 
 ## 铁律（零例外，违反即停）
 
-1. 合成数据强制标注"合成演示数据"——界面、报告、导出物全覆盖。
+1. 合成数据强制标注"合成演示数据"——界面、报告、导出物全覆盖（2026-11-15 起**扩展到全部 .md 交付物**：README/IMPLEMENTATION_STATUS 等状态文档首部加标注行；CHANGE-PLAN-S2-ADJ-v1 C01）。
 2. API key 只走环境变量；不落任何文件、不打印、不进 git。
 3. 黄金集/私藏验收集不进公开仓库目录。
 4. F-xx 验收口径**唯一来源=共享底座规格**；PRD 与本文件只引用，不重复定义。
@@ -31,16 +31,14 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && python3
 
 # 解析基线（120/120；依赖 .venv）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/bin/python parse_baseline.py
+
+# 统一门禁（13 项用例，demo 仓库内执行）
+cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash scripts/gate.sh
 ```
 
 （命令用绝对路径：本文件被复制进 demo/ 仓库后依然可直接执行，无需改路径。）
 
 开工后在此补充：测试 / 构建 / 一条命令验收 / 断网演示。命令变更必须同步本文件。
-
-# 骨架验收（仓库根执行）
-.venv/bin/python scripts/accept_skeleton.py
-# 单测（仓库根执行）
-.venv/bin/python -m pytest tests/ -q
 
 ## 文档地图
 
@@ -61,15 +59,22 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/product/PRD-FactoryAgent-工业知识Agent平台-v0.2.md | 产品 A 需求 FR-A01~A18 | 实现 A 增量前 |
 | docs/product/PRD-ServiceAgent-客服零售Agent平台-v0.2.md | 产品 B 需求 FR-B01~B17 | 实现 B 增量前 |
 | docs/research/开源复用清单.md | 48 项功能复用判定 + 许可证红黑名单（2026-11-14 实测） | 选型/引依赖前 |
-| specs/b-m1-skeleton/ | 当前切片 spec 包（proposal/specs/design/tasks）；AUDIT.md 由审计写入 | 执行/审计本切片前 |
-| handoffs/交接指令-b-m1-skeleton.md | 执行 agent 的粘贴式交接指令 + 用户操作清单 | 派发切片时 |
-| handoffs/审计指令-b-m1-skeleton.md | 审计/复审指令唯一来源（含防过度审计与 2 轮上限机制） | 执行完成后派审计时 |
+| specs/b-m1-skeleton/ | 切片 1 spec 包（已签收）；AUDIT.md/SIGNOFF.md | 查切片 1 口径时 |
+| specs/gates-g1-g3/ | 门禁批次 G1–G3 spec 包（proposal/specs/design/tasks）；执行顺序与逾期记账理由在 proposal | 执行/审计 G 批次前 |
+| specs/b-m2-tenant-isolation/ | 切片 2 spec 包（租户隔离 F-01 真实化）；**G1 签收后才可派发执行** | 执行/审计切片 2 前 |
+| handoffs/交接指令-b-m1-skeleton.md | 切片 1 派发指令（历史件） | 查切片 1 派发口径时 |
+| handoffs/审计指令-b-m1-skeleton.md | 切片 1 审计/复审指令（历史件） | 查切片 1 审计口径时 |
+| handoffs/交接指令-gates-g1-g3.md | G 批次粘贴式交接指令（G1 轮 + G2/G3 第二轮提示）+ 用户操作清单 | 派发 G 批次时 |
+| handoffs/审计指令-gates-g1-g3.md | G 批次审计/复审指令唯一来源（G1 轮 / G2G3 轮分范围） | G 批次执行完成后派审计时 |
+| handoffs/交接指令-b-m2-tenant-isolation.md | 切片 2 粘贴式交接指令 + 用户操作清单（前置=G1 签收） | 派发切片 2 时 |
+| handoffs/审计指令-b-m2-tenant-isolation.md | 切片 2 审计/复审指令唯一来源 | 切片 2 执行完成后派审计时 |
 | docs/plan/验收剧本-v0.1.md | 演示顺序 + JD 能力映射（口径只引用不定义） | 排演示/总装时 |
 | docs/process/文档审计-2026-11-14.md | 全量一致性审计记录 + 未定项归属表 | 查"某项定了没/谁负责定"时 |
 | docs/process/变更单模板.md | 口径/检查变更的流程载体（CHANGE-xx 格式与 stop_conditions） | 发起/执行任何口径变更前 |
 | docs/process/CHANGE-INDEX.md | 变更单登记簿（ID/状态/摘要） | 发起/查找变更单时 |
 | docs/process/CHANGE-B-M1-C08-v1.md | 切片 1 最小门禁（C08）例外 | 审计切片 1 前 |
 | docs/process/CHANGE-DOC-AUDIT-2026-11-14.md | 2026-11-14 审计 P0/P1 修复批次 | 复查本轮修复时 |
+| docs/process/CHANGE-PLAN-S2-ADJ-v1.md | 2026-11-15 裁决批次：铁律 1 扩展 .md 交付物 + denied 审计事件 + 总汇 §9 23 条裁决 | 查裁决口径/执行切片 2 与 G 批次前 |
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
