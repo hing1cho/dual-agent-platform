@@ -4,8 +4,14 @@
 （CHANGE-PLAN-S2-ADJ-v1 C02）。租户身份唯一来源=token，请求体不携带 tenant_id。
 审计不变式（specs.md S7）：成功完成判定=恰好 3 行（received→judged→metered/responded）；
 401/403/E_CROSS_TENANT 恰好 1 行 denied；422/404(E_TENANT_UNKNOWN) 不写审计。
+
+切片 3（B-S3 可观测真实化，design §3）：trace 埋点（base/audit/trace.py，契约 §6 +
+CHANGE-PLAN-B3B4-ADJ-v1 C02 形状）——chat 成功路径 span 串联（received → judge 子 spans
+→ gateway 子 span → judged 主 span → metered/responded 主 span）；denied 路径在
+_log_denied 旁并列写单主 span trace 行（两侧 request_id 集合相等）。审计语义零改动。
 """
 import datetime
+import hashlib
 import os
 import sqlite3
 import uuid
@@ -15,6 +21,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from apps.service.judge import load_pack
 from base.audit.log import log_step
+from base.audit.trace import Trace
 from base.billing.meter import record_event
 from base.gateway.stub import stand_in_reply
 from base.tenants.auth import (
@@ -33,8 +40,24 @@ app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
 PACK_PATH = os.path.join("apps", "service", "packs", "retail_aftersales.json")
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
+TRACE_PATH = os.path.join("logs", "trace.jsonl")
 PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
 PACK = load_pack(PACK_PATH)
+
+
+def _now_ts() -> str:
+    """ISO8601 本地时间字符串（与审计/trace 同口径，契约 §3）。"""
+    return datetime.datetime.now().astimezone().isoformat(timespec="milliseconds")
+
+
+def _pack_version() -> str:
+    """场景包版本（design §2）：scenario@pack 文件 hash 前 8 位。"""
+    with open(PACK_PATH, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()[:8]
+    return f"{PACK['scenario']}@{digest}"
+
+
+PACK_VERSION = _pack_version()
 
 # 统一错误包络（契约 §2，本切片全端点生效）：code → HTTP
 HTTP_STATUS = {
@@ -71,9 +94,17 @@ def _error_response(code: str, request_id: str, message: str = None) -> JSONResp
 
 
 def _log_denied(request_id: str, tenant_id, error_code: str, reason: str) -> None:
-    """1 行 denied 审计（契约 §6 C02：session_id=null；reason 不含堆栈/密钥）。"""
+    """1 行 denied 审计（契约 §6 C02：session_id=null；reason 不含堆栈/密钥）。
+
+    B-S3（design §3）：旁并列写 1 行 denied trace（单主 span，detail 同审计形状）——
+    与审计同路径规则，保证两侧 request_id 集合相等（C02 对账不变式）。
+    """
     log_step(request_id, tenant_id, None, "denied",
              {"error_code": error_code, "reason": reason}, path=AUDIT_PATH)
+    detail = {"error_code": error_code, "reason": reason}
+    trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, None)
+    trace.span("denied", "denied", detail, status="denied")
+    trace.flush()
 
 
 class APIError(Exception):
@@ -262,26 +293,44 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                             "cross_tenant_session")
                 return _error_response("E_CROSS_TENANT", request_id)
 
-        # 1) received
+        # 1) received（审计与 trace 并列埋点；trace 形状=契约 §6 C02）
         log_step(request_id, tenant_id, session_id, "received", {"text_len": len(text)},
                  path=AUDIT_PATH)
+        trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, session_id)
+        trace.span("received", "received", {"text_len": len(text)})
 
         # 2) judge（经网关替身转发）
         result = stand_in_reply(text, PACK, db)
         status, answer, intent = result["status"], result["answer"], result["intent"]
         log_step(request_id, tenant_id, session_id, "judged",
                  {"status": status, "intent": intent}, path=AUDIT_PATH)
+        # judge 子 spans（判定依据回溯，design §3：由 result["hits"] 逐条映射）
+        for h in result["hits"]:
+            trace.span("judged", f"judge:{h['layer']}",
+                       {"hit": h["hit"], "keyword": h["keyword"], "intent": h["intent"]})
+        # gateway 子 span（成本归因骨架，B-S3 usage/cost 恒 null，B-S4 填实）
+        trace.span("judged", "gateway:stand_in",
+                   {"mode": "rule_stand_in", "model": None, "degraded": False,
+                    "degrade_reason": None,
+                    "usage": {"prompt_tokens": None, "completion_tokens": None},
+                    "cost_cents": None})
+        # judged 主 span（含 pack_version 判定依据）
+        trace.span("judged", "judged",
+                   {"status": status, "intent": intent, "pack_version": PACK_VERSION})
 
         # 3) metered（仅 resolved）/ responded（escalated/unresolved，不计量）
         if status == "resolved":
             record_event(db, request_id, session_id, "resolution")
             log_step(request_id, tenant_id, session_id, "metered",
                      {"event_type": "resolution"}, path=AUDIT_PATH)
+            trace.span("metered", "metered", {"event_type": "resolution"})
             billable = True
         else:
             log_step(request_id, tenant_id, session_id, "responded",
                      {"status": status}, path=AUDIT_PATH)
+            trace.span("responded", "responded", {"status": status})
             billable = False
+        trace.flush()  # 成功路径 flush 点：恰 1 行（design §1）
 
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",
