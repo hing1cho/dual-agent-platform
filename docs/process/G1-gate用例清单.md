@@ -2,7 +2,7 @@
 
 > 地位：CONSTRAINTS §1「待落地门禁清单」G1 行验收标准"一条命令逐项输出 PASS/FAIL"的**用例展开**。G1 批次执行 agent 按此逐项实现并自验；审计按此逐项取证。
 > 纪律：每个用例必须"故意喂坏样本能红"——只验证 pass 不验证 fail 的门禁不是门禁（E8 反作弊）。
-> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3），总数 13 条。
+> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3）。**用例 14/15（G2/G3，specs/gates-g1-g3）与用例 16（B-S3，CHANGE-PLAN-B3B4-ADJ-v1 C03）随后续批次落地增补本清单**（2026-11-15 计划会话补登记，RETURN-b-m3 偏差 D3）。当前总数 16 条。
 
 ## gate.sh 输出契约
 
@@ -26,6 +26,9 @@
 | 11 | CI/本地同脚本（契约 §8；E8 管不削弱） | CI workflow 调用同一 gate.sh（grep 取证） | —（结构性检查） |
 | 12 | 检查文件防削弱（E8） | tests/gate/阈值文件 git diff 无未批准改动（用户批准标记核对） | 无标记改动 → FAIL |
 | 13 | 消费者契约最小形态（§9#6，2026-11-15 用户批复 D3） | A/B 各一假消费者测试跑底座 schema 断言（audit 五例 detail 形状 / 错误包络 / 包 schema / 四级判定顺序），两侧全绿 | 断言任一字段形状改错 → FAIL |
+| 14 | eval 回归（G2，T-G2-4） | `scripts/run_eval.py` 重放 data/eval 60 条全过 | 注入坏期望 → FAIL（NEG-14） |
+| 15 | 越权套件（G3，T-G3-4） | `tests/pen_test_tenant.py` 15 例全绿=越权 100% 拦截 | 任一越权用例改放行 → FAIL（NEG-15） |
+| 16 | observability 验收（B-S3，C03 授权） | `scripts/accept_observability.py` 8/8（含 verify_traces 对账） | 篡改 trace 副本 → 复算红（检查 7） |
 
 ## 完成定义（DoD）
 
