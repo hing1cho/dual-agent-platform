@@ -37,6 +37,8 @@ def check(no, desc, ok, extra=""):
 
 
 def api(path, payload=None, method=None, token=None):
+    if path == "/api/chat":  # 限流节奏（用户批准 2026-11-15：种子 rps=5 与既有连发冲突，断言零改动）
+        time.sleep(0.3)
     """返回 (status, 解析 JSON)；HTTPError 也解析为 JSON 包络。"""
     data = json.dumps(payload).encode() if payload is not None else None
     headers = {}

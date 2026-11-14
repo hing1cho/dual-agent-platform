@@ -49,6 +49,10 @@ class Trace:
             "status": status,
         })
 
+    def set_answer_source(self, answer_source: str) -> None:
+        """行级 answer_source 联动网关实际模式（B-S4 design §4；flush 前调用）。"""
+        self._row["answer_source"] = answer_source
+
     def flush(self) -> None:
         """追加恰好 1 行 JSON；自动创建父目录；ensure_ascii=False 保留中文。"""
         parent = os.path.dirname(self.path)

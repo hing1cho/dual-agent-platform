@@ -24,7 +24,7 @@ from apps.service.judge import load_pack
 from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
-from base.gateway.stub import stand_in_reply
+from base.gateway.gateway import RateLimitError, check_rate_limit, load_tenant_config, reply as gateway_reply
 from base.tenants.auth import (
     AuthError,
     SeatError,
@@ -67,6 +67,7 @@ HTTP_STATUS = {
     "E_AUTH": 401,
     "E_FORBIDDEN": 403,
     "E_VALIDATION": 422,
+    "E_RATE_LIMIT": 429,
     "E_INTERNAL": 500,
 }
 
@@ -77,6 +78,7 @@ MESSAGES = {
     "E_AUTH": "认证失败",
     "E_FORBIDDEN": "权限不足",
     "E_VALIDATION": "入参校验失败",
+    "E_RATE_LIMIT": "请求过于频繁",
     "E_INTERNAL": "内部错误",
 }
 
@@ -272,6 +274,19 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
     if not isinstance(text, str) or not text.strip():
         return _error_response("E_VALIDATION", request_id)
 
+    # 网关租户配置（B-S4 design §4；配置优先级照契约 §5，本切片=租户配置层+env key）
+    config_conn = _platform_conn()
+    try:
+        config = load_tenant_config(config_conn, tenant_id)
+    finally:
+        config_conn.close()
+
+    # 限流计数在判定之前（design §2）；429 不写审计/trace（specs.md S6，与 422 同口径）
+    try:
+        check_rate_limit(tenant_id, config["rate_limit_rps"])
+    except RateLimitError:
+        return _error_response("E_RATE_LIMIT", request_id)
+
     try:
         db = open_tenant_db(tenant_id)
     except ScopeError:
@@ -300,8 +315,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, session_id)
         trace.span("received", "received", {"text_len": len(text)})
 
-        # 2) judge（经网关替身转发）
-        result = stand_in_reply(text, PACK, db)
+        # 2) judge+答案生成（经统一网关；判定仍=规则 judge，B-S4 design §2）
+        result = gateway_reply(request_id, tenant_id, config, text, PACK, db, trace)
         status, answer, intent = result["status"], result["answer"], result["intent"]
         log_step(request_id, tenant_id, session_id, "judged",
                  {"status": status, "intent": intent}, path=AUDIT_PATH)
@@ -309,12 +324,16 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         for h in result["hits"]:
             trace.span("judged", f"judge:{h['layer']}",
                        {"hit": h["hit"], "keyword": h["keyword"], "intent": h["intent"]})
-        # gateway 子 span（成本归因骨架，B-S3 usage/cost 恒 null，B-S4 填实）
-        trace.span("judged", "gateway:stand_in",
-                   {"mode": "rule_stand_in", "model": None, "degraded": False,
-                    "degrade_reason": None,
-                    "usage": {"prompt_tokens": None, "completion_tokens": None},
-                    "cost_cents": None})
+        # gateway 子 span（C02 detail 形状；usage/cost 由网关填实或保持 null）
+        trace.span("judged", f"gateway:{'model' if result['mode'] == 'model' else 'stand_in'}",
+                   {"mode": result["mode"], "model": result.get("model"),
+                    "degraded": result.get("degraded", False),
+                    "degrade_reason": result.get("degrade_reason"),
+                    "usage": result.get("usage") or {"prompt_tokens": None,
+                                                     "completion_tokens": None},
+                    "cost_cents": result.get("cost_cents")},
+                   status="degraded" if result.get("degraded") else "ok")
+        trace.set_answer_source(result.get("answer_source", "rule_stand_in"))
         # judged 主 span（含 pack_version 判定依据）
         trace.span("judged", "judged",
                    {"status": status, "intent": intent, "pack_version": PACK_VERSION})
@@ -346,7 +365,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         "session_id": session_id,
         "status": status,
         "answer": answer,
-        "mode": "rule_stand_in",
+        "mode": result["mode"],  # 响应 mode 取网关实际模式（B-S4 design §4）
         "billable": billable,
         "synthetic": True,
     }

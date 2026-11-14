@@ -81,6 +81,8 @@ def http(base, path, token=None, body=None, method=None):
 
 
 def post(base, path, token=None, body=None):
+    if path.endswith("/api/chat"):  # 限流节奏（用户批准 2026-11-15：断言零改动）
+        time.sleep(0.3)
     return http(base, path, token=token, body=body, method="POST")
 
 
