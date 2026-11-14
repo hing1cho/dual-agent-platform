@@ -338,3 +338,126 @@ def test_model_mode_unresolved_skips_model(monkeypatch):
     finally:
         stop_server(main)
         stop_mock_server(mock)
+
+
+# ============ T06：降级链与限流（specs.md S5/S6） ============
+
+DEAD_URL = "http://127.0.0.1:9/v1"  # 不存在端口（design §5 故障注入方式）
+
+
+def test_degrade_all_down_falls_back_to_stand_in(monkeypatch):
+    """fast/quality 端点全不可达 → 规则替身答案可交付，degraded=true 留痕不静默（S5）。"""
+    _fresh_model_env(monkeypatch)
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model", fast=DEAD_URL, quality=DEAD_URL)
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "我要退款"})
+        body = json.loads(raw.decode())
+        assert st == 200 and body["status"] == "resolved"
+        assert body["mode"] == "rule_stand_in"  # 全败 → 替身
+        assert "已为您登记退款诉求" in body["answer"]  # 规则替身答案（查库渲染）
+        assert _calls_rows() == []  # 无成功调用无成本行
+        tr = _trace_row(body["request_id"])
+        gw = [s for s in tr["spans"] if s["name"].startswith("gateway:")]
+        d = gw[0]["detail"]
+        assert d["degraded"] is True and d["degrade_reason"] == "E_UPSTREAM_MODEL"
+        assert gw[0]["status"] == "degraded"  # trace 留痕
+        # 计量语义不受降级影响（S5：degraded 不影响 billable）
+        assert body["billable"] is True
+        rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]
+        assert [r["step"] for r in rows] == ["received", "judged", "metered"]
+    finally:
+        stop_server(main)
+
+
+def test_degrade_quality_reachable_answer_from_quality(monkeypatch):
+    """fast 败 → quality 成功：mode=model、degraded=true reason 记 fast 失败码（S5）。"""
+    _fresh_model_env(monkeypatch)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model", fast=DEAD_URL, quality=MOCK_URL)
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "我要退款"})
+        body = json.loads(raw.decode())
+        assert st == 200 and body["status"] == "resolved"
+        assert body["mode"] == "model"
+        assert "MOCK-REPLY" in body["answer"] and "合成演示数据" in body["answer"]
+        rows = _calls_rows()
+        assert len(rows) == 1 and rows[0]["tier"] == "quality"  # 降级后经 quality 档
+        tr = _trace_row(body["request_id"])
+        gw = [s for s in tr["spans"] if s["name"].startswith("gateway:")]
+        d = gw[0]["detail"]
+        assert d["degraded"] is True and d["degrade_reason"] == "E_UPSTREAM_MODEL"
+        assert d["model"] == "quality"
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
+
+
+def test_key_unset_goes_straight_to_stand_in(monkeypatch):
+    """key 环境变量未设 → 直接 stand_in，reason=key_ref_unset，不崩溃（design §1/S5）。"""
+    monkeypatch.delenv("MODEL_API_KEY", raising=False)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model")  # mock 可达但 key 未设
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "我要退款"})
+        body = json.loads(raw.decode())
+        assert st == 200 and body["status"] == "resolved"
+        assert body["mode"] == "rule_stand_in"
+        assert "已为您登记退款诉求" in body["answer"]
+        assert _calls_rows() == []  # 未发起调用
+        tr = _trace_row(body["request_id"])
+        gw = [s for s in tr["spans"] if s["name"].startswith("gateway:")]
+        d = gw[0]["detail"]
+        assert d["degraded"] is True and d["degrade_reason"] == "key_ref_unset"
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
+
+
+def test_rate_limit_429_and_tenant_independence(monkeypatch):
+    """超 rps → 429 E_RATE_LIMIT 包络；另一租户独立不受影响；429 无审计无 trace（S6）。"""
+    _fresh_model_env(monkeypatch)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "rule_stand_in", rps=2)
+        _set_mode("retail_demo_2", "rule_stand_in", rps=5)
+        t1 = login(BASE, "agent_1", "Agent-Demo-2026")
+        t2 = login(BASE, "agent_2", "Agent-Demo-2026")
+        audit_before = len(audit_rows())
+        statuses = []
+        for _ in range(3):  # rps=2：第 3 条同窗内触发
+            st, raw = post(BASE, "/api/chat", token=t1,
+                           body={"session_id": None, "text": "我要退款"})
+            statuses.append(st)
+        assert statuses == [200, 200, 429]
+        err = json.loads(raw.decode())["error"]
+        assert err["code"] == "E_RATE_LIMIT"
+        rid = err["request_id"]
+        # 429 不写审计/trace（S6 口径）
+        assert all(r["request_id"] != rid for r in audit_rows())
+        assert _trace_row(rid) is None
+        # 另一租户不受影响
+        st2, raw2 = post(BASE, "/api/chat", token=t2,
+                         body={"session_id": None, "text": "我要退款"})
+        assert st2 == 200 and json.loads(raw2.decode())["status"] == "resolved"
+        assert len(audit_rows()) == audit_before + 6 + 3  # tenant1 2 成功×3 行 + tenant2 3 行（429 无行）
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
