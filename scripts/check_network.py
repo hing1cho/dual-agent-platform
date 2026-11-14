@@ -3,7 +3,7 @@
 
 文本扫描 apps/ base/ tests/ scripts/ 全部 .py 中出站调用点：
 requests / httpx / socket. / urllib.request / http.client；
-白名单文件（127.0.0.1 自起自停探针/重放）：scripts/accept_skeleton.py、scripts/run_eval.py（G2 前不存在，白名单先行登记）。
+白名单文件（127.0.0.1 自起自停探针/重放）：scripts/accept_skeleton.py、scripts/accept_tenant.py（切片 2 T13 授权登记，design §10）、scripts/run_eval.py（G2 前不存在，白名单先行登记）、tests/helpers.py（切片 2 T13 授权登记，design §8）。
 白名单外出站点 → FAIL（列出 文件:行）。纯 `import socket` 行不算调用点（仅扫描使用点）。
 """
 import glob
@@ -11,7 +11,8 @@ import os
 import sys
 
 SCAN_GLOB = ["apps/**/*.py", "base/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
-ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/run_eval.py"}
+ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/accept_tenant.py",
+                   "scripts/run_eval.py", "tests/helpers.py"}
 # 本脚本自身含 MARKERS 字面量（自指），非真实调用点，显式排除
 SELF = os.path.normpath("scripts/check_network.py")
 MARKERS = ["requests.", "httpx.", "socket.", "urllib.request", "http.client"]
