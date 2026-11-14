@@ -23,7 +23,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（13 项用例，G1 范围先落地 1-4/7，其余随批次任务追加） ====="
+echo "===== gate.sh 开始（13 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -49,6 +49,9 @@ run 5 "黄金集deny" $PY scripts/check_golden_deny.py
 # 用例 6：场景包不跨产品混装（E6，check_pack_platform）
 run 6 "包混装校验" $PY scripts/check_pack_platform.py
 
+# 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
+run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
+
 # 用例 8：依赖锁定（check_deps）
 run 8 "依赖锁定" $PY scripts/check_deps.py
 
@@ -58,21 +61,18 @@ run 9 "无网络出站" $PY scripts/check_network.py
 # 用例 10：控制面哈希（check_control_plane）
 run 10 "控制面哈希" $PY scripts/check_control_plane.py
 
-# 用例 12：检查文件防削弱（E8，check_protected）
-run 12 "检查防削弱" $PY scripts/check_protected.py
-
-# 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
-run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
-
 # 用例 11：CI/本地同脚本（check_ci_same_gate，结构性检查）
 run 11 "CI同脚本" $PY scripts/check_ci_same_gate.py
+
+# 用例 12：检查文件防削弱（E8，check_protected）
+run 12 "检查防削弱" $PY scripts/check_protected.py
 
 # 用例 13：消费者契约最小形态（D3；并入 pytest 全量，单独打印用例号）
 run 13 "消费者契约" $PY -m pytest tests/contract/ -q
 
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（本轮已落地用例：1-13）"
+  echo "ALL PASS（13 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
