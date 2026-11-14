@@ -2,6 +2,9 @@
 """一条命令验收（specs.md S1-S8 → 检查 1..9，design §9 执行规则）。
 
 - 步骤 0：重建种子 + 清空 logs/audit.jsonl（保证连续两次运行结果一致）。
+- 切片 2 迁移（specs.md S9，断言只增不减）：新增 admin_1 登录取 token 步骤；
+  全部 /api/chat 带 Bearer、body 去 tenant_id；检查 5 改结构化逐项断言（A-2①）；
+  检查 8 强化为"看板 absence + DB 零计数"；其余检查语义不变；EXPECTED_CHECKS 仍 11。
 - 自起自停服务（sys.executable -m uvicorn，cwd=仓库根）；health 轮询 10 秒超时。
 - 端口 8000 被占用：直接报错退出，不换端口。try/finally 必杀服务进程。
 - 仅标准库。逐项打印 PASS/FAIL；全过 exit 0，任一 FAIL exit 1。
@@ -29,11 +32,15 @@ def check(no, desc, ok, extra=""):
     return ok
 
 
-def api(path, payload=None, method=None):
+def api(path, payload=None, method=None, token=None):
     url = f"http://127.0.0.1:8000{path}"
     data = json.dumps(payload).encode() if payload is not None else None
-    req = urllib.request.Request(url, data=data, method=method,
-                                 headers={"Content-Type": "application/json"} if data else {})
+    headers = {}
+    if data:
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"  # 切片 2：鉴权契约（specs.md S9 迁移）
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=5) as r:
             return r.status, json.loads(r.read().decode())
@@ -105,8 +112,16 @@ def main():
         st, body = api("/api/health")
         check(1, "健康检查 {ok:true}", st == 200 and body == {"ok": True})
 
+        # 切片 2 新增步骤：以 admin_1 登录取 token（后续请求全部带 Bearer）
+        st, login_body = api("/api/auth/login", {"username": "admin_1",
+                                                 "password": "Admin-Demo-2026"}, method="POST")
+        if st != 200 or "token" not in login_body:
+            print(f"FAIL 登录步骤 admin_1（rc={st}）")
+            sys.exit(1)
+        TOKEN = login_body["token"]  # 登录为步骤不计检查项（EXPECTED_CHECKS 仍 11）
+
         # 检查 2：退款 resolved + billable + 桩标注 + 订单号来自 DB
-        st, r2 = api("/api/chat", {"tenant_id": TENANT1, "session_id": None, "text": "我要退款"})
+        st, r2 = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=TOKEN)
         ok2 = (st == 200 and r2["status"] == "resolved" and r2["billable"] is True
                and r2["mode"] == "rule_stand_in" and r2["synthetic"] is True
                and "SO-1-001" in r2["answer"] and "已发货" in r2["answer"])
@@ -114,8 +129,8 @@ def main():
               f"request_id={r2.get('request_id')}")
 
         # 检查 2b：同会话第二条消息追加，不新建
-        st, r2b = api("/api/chat", {"tenant_id": TENANT1, "session_id": r2["session_id"],
-                                    "text": "快递到哪了"})
+        st, r2b = api("/api/chat", {"session_id": r2["session_id"], "text": "快递到哪了"},
+                      token=TOKEN)
         db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", f"{TENANT1}.db"))
         n_msgs = db.execute("SELECT COUNT(*) FROM messages WHERE session_id=?",
                             (r2["session_id"],)).fetchone()[0]
@@ -126,7 +141,7 @@ def main():
               st == 200 and n_msgs == 2 and n_sess == 1)
 
         # 检查 3：投诉 escalated（escalation 先于 intent）
-        st, r3 = api("/api/chat", {"tenant_id": TENANT1, "session_id": None, "text": "我要投诉"})
+        st, r3 = api("/api/chat", {"session_id": None, "text": "我要投诉"}, token=TOKEN)
         check(3, "投诉 escalated/billable=false",
               st == 200 and r3["status"] == "escalated" and r3["billable"] is False)
 
@@ -134,8 +149,8 @@ def main():
         db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", f"{TENANT1}.db"))
         events_before = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
         db.close()
-        st, r3b = api("/api/chat", {"tenant_id": TENANT1, "session_id": None,
-                                    "text": "我要退这个已拆封的商品"})
+        st, r3b = api("/api/chat", {"session_id": None,
+                                    "text": "我要退这个已拆封的商品"}, token=TOKEN)
         with open(os.path.join(REPO_ROOT, "apps", "service", "packs",
                                "retail_aftersales.json"), encoding="utf-8") as f:
             block_answer = json.load(f)["block_answer"]
@@ -150,21 +165,29 @@ def main():
         check("3b", "拆封退款：包级 block 拦截/不渲染模板/不计费/judged.intent=null", ok3b)
 
         # 检查 4：未命中 fallback
-        st, r4 = api("/api/chat", {"tenant_id": TENANT1, "session_id": None, "text": "今天天气如何"})
+        st, r4 = api("/api/chat", {"session_id": None, "text": "今天天气如何"}, token=TOKEN)
         with open(os.path.join(REPO_ROOT, "apps", "service", "packs",
                                "retail_aftersales.json"), encoding="utf-8") as f:
             fallback_answer = json.load(f)["fallback_answer"]
         check(4, "未命中 unresolved + fallback_answer",
               st == 200 and r4["status"] == "unresolved" and r4["answer"] == fallback_answer)
 
-        # 检查 5：看板标注 + 租户 1 计数
-        with urllib.request.urlopen("http://127.0.0.1:8000/dashboard", timeout=5) as r:
+        # 检查 5：看板标注 + 租户 1 计数（A-2①：结构化逐项断言，废除 ">1</td>" 泛匹配；
+        # 切片 2 起看板仅渲染登录租户单行，计数由前序检查确定性推出）
+        req = urllib.request.Request("http://127.0.0.1:8000/dashboard",
+                                     headers={"Authorization": f"Bearer {TOKEN}"})
+        with urllib.request.urlopen(req, timeout=5) as r:
             dash = r.read().decode()
-        t1_row = ("retail_demo_1" in dash and ">1</td>" in dash
-                  and "resolved" in dash and "billable" in dash)
+        # 前序检查在租户 1 的确定性累计：检查2 新会话 resolved、检查2b 同会话 resolved、
+        # 检查3 新会话 escalated、检查3b 新会话 escalated(block)、检查4 新会话 unresolved
+        # → sessions=4, messages=5, resolved=2, escalated=2, unresolved=1, events=2
+        expected_t1_row = ("<tr><td>retail_demo_1</td><td>4</td><td>5</td>"
+                           "<td>2</td><td>2</td><td>1</td><td>2</td></tr>")
+        t1_rows = [ln for ln in dash.split("\n") if "<tr><td>retail_demo_1</td>" in ln]
         ok5 = ("合成演示数据" in dash and "非模型判定" in dash and "只计量不收费" in dash
-               and t1_row)
-        check(5, "看板标注齐全 + 租户 1 有计数", ok5)
+               and "已登录：admin_1" in dash
+               and len(t1_rows) == 1 and t1_rows[0].strip() == expected_t1_row)
+        check(5, "看板标注齐全 + 租户 1 行六计数结构化逐项=预期值", ok5)
 
         # 检查 6：widget HTML 源码字面含两标注
         with urllib.request.urlopen("http://127.0.0.1:8000/widget", timeout=5) as r:
@@ -183,16 +206,17 @@ def main():
                and three_lines_ok(r4["request_id"], "responded"))
         check(7, "三类判定各 3 行审计（resolved→metered，其余→responded）", ok7)
 
-        # 检查 8：租户 2 计数不变（未产生任何对话与计量）
+        # 检查 8：租户 2 计数不变（未产生任何对话与计量）+ admin_1 看板无租户 2 痕迹
+        # （切片 2 强化：原"<td>0</td> 在页面出现"泛匹配 → 精确 absence + DB 零计数）
         db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", f"{TENANT2}.db"))
         t2 = (db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0],
               db.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
               db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0])
         db.close()
-        t2_dash_zero = all(f"<td>{t2[i]}</td>" in dash for i in range(3)) and \
-            f"<td>{TENANT2}</td>" in dash
+        t2_absent = ("retail_demo_2" not in dash and "碳钢螺栓" not in dash
+                     and "SO-2-" not in dash)
         check(8, "租户 2 零对话零计量（跨租户不泄漏）",
-              t2 == (0, 0, 0) and t2_dash_zero)
+              t2 == (0, 0, 0) and t2_absent)
 
         # 检查 9：重算一致（审计 resolved 判定数 == billable_events 行数）
         from importlib import util
