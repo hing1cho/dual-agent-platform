@@ -126,3 +126,26 @@ def logout(db, token: str) -> bool:
     if cur.rowcount == 0:
         raise AuthError()
     return True
+
+
+def resolve_token(db, token: str):
+    """按 token 查 principal（design §4 中间件取数）；无效/已登出返回 None。
+
+    返回形状与 login_* 一致（rbac.authorize 直接消费）；actions 为 JSON 白名单。
+    """
+    row = db.execute(
+        "SELECT principal_type, principal_id, tenant_id, role, actions"
+        " FROM auth_tokens WHERE token=?",
+        (token,),
+    ).fetchone()
+    if row is None:
+        return None
+    ptype, principal_id, tenant_id, role, actions_json = row
+    return {
+        "token": token,
+        "principal_type": ptype,
+        "principal_id": principal_id,
+        "tenant_id": tenant_id,
+        "role": role,
+        "actions": json.loads(actions_json) if actions_json else None,
+    }

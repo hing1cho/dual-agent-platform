@@ -1,30 +1,139 @@
 """FastAPI 装配层：无业务逻辑，控制流为确定性代码（design §6）。
 
-每次成功完成判定的 /api/chat 请求恰好写 3 行审计：
-received → judged →（resolved: metered；escalated/unresolved: responded）。
-错误路径（404/422）不写审计（specs.md S5 / design §9）。
+切片 2（B M2 租户隔离）：Bearer 鉴权中间件 + 统一错误包络（契约 §2）+ denied 审计
+（CHANGE-PLAN-S2-ADJ-v1 C02）。租户身份唯一来源=token，请求体不携带 tenant_id。
+审计不变式（specs.md S7）：成功完成判定=恰好 3 行（received→judged→metered/responded）；
+401/403/E_CROSS_TENANT 恰好 1 行 denied；422/404(E_TENANT_UNKNOWN) 不写审计。
 """
 import datetime
 import os
+import sqlite3
 import uuid
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from apps.service.judge import load_pack
 from base.audit.log import log_step
 from base.billing.meter import record_event
 from base.gateway.stub import stand_in_reply
+from base.tenants.auth import (
+    AuthError,
+    SeatError,
+    login_service,
+    login_user,
+    logout,
+    resolve_token,
+)
 from base.tenants.db import ScopeError, open_tenant_db
+from base.tenants.rbac import authorize
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
 PACK_PATH = os.path.join("apps", "service", "packs", "retail_aftersales.json")
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
+PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
 PACK = load_pack(PACK_PATH)
 
-SEED_TENANTS = ("retail_demo_1", "retail_demo_2")
+SEED_TENANTS = ("retail_demo_1", "retail_demo_2")  # dashboard 全租户表（T08 改单租户渲染）
+
+# 统一错误包络（契约 §2，本切片全端点生效）：code → HTTP
+HTTP_STATUS = {
+    "E_TENANT_UNKNOWN": 404,
+    "E_CROSS_TENANT": 404,
+    "E_AUTH": 401,
+    "E_FORBIDDEN": 403,
+    "E_VALIDATION": 422,
+    "E_INTERNAL": 500,
+}
+
+# message 不含堆栈/SQL/密钥；席位耗尽 message 注明 seat_limit（specs.md S6/S8）
+MESSAGES = {
+    "E_TENANT_UNKNOWN": "租户不存在",
+    "E_CROSS_TENANT": "租户资源不可达",
+    "E_AUTH": "认证失败",
+    "E_FORBIDDEN": "权限不足",
+    "E_VALIDATION": "入参校验失败",
+    "E_INTERNAL": "内部错误",
+}
+
+
+def _request_id(request: Request) -> str:
+    return request.state.request_id  # 中间件入口生成（成功与拒绝路径共用）
+
+
+def _error_response(code: str, request_id: str, message: str = None) -> JSONResponse:
+    return JSONResponse(
+        status_code=HTTP_STATUS[code],
+        content={"error": {"code": code,
+                           "message": message or MESSAGES[code],
+                           "request_id": request_id}},
+    )
+
+
+def _log_denied(request_id: str, tenant_id, error_code: str, reason: str) -> None:
+    """1 行 denied 审计（契约 §6 C02：session_id=null；reason 不含堆栈/密钥）。"""
+    log_step(request_id, tenant_id, None, "denied",
+             {"error_code": error_code, "reason": reason}, path=AUDIT_PATH)
+
+
+class APIError(Exception):
+    """业务拒绝（已写完 denied 行后抛出，由 handler 转统一包络）。"""
+
+    def __init__(self, code: str, request_id: str, message: str = None):
+        super().__init__(code)
+        self.code, self.request_id, self.message = code, request_id, message
+
+
+@app.exception_handler(APIError)
+async def api_error_handler(request: Request, exc: APIError):
+    return _error_response(exc.code, exc.request_id, exc.message)
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    # 未分类=E_INTERNAL（S6）；必须带 request_id 可回溯（契约 §2）
+    rid = getattr(request.state, "request_id", None) or f"req-{uuid.uuid4().hex[:12]}"
+    return _error_response("E_INTERNAL", rid)
+
+
+@app.middleware("http")
+async def attach_request_id(request: Request, call_next):
+    request.state.request_id = f"req-{uuid.uuid4().hex[:12]}"
+    return await call_next(request)
+
+
+def _platform_conn() -> sqlite3.Connection:
+    return sqlite3.connect(PLATFORM_PATH)
+
+
+def require_auth(action: str):
+    """鉴权依赖（design §4）：Bearer→auth_tokens→authorize。
+
+    失败路径：写 1 行 denied → 抛 APIError → 统一包络。返回 principal
+    （含 tenant_id/role/actions），端点不得从 body 读租户。
+    """
+    def dependency(request: Request):
+        request_id = _request_id(request)
+        header = request.headers.get("authorization") or ""
+        token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+        principal = None
+        if token:
+            conn = _platform_conn()
+            try:
+                principal = resolve_token(conn, token)
+            finally:
+                conn.close()
+        if principal is None:
+            _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
+            raise APIError("E_AUTH", request_id)
+        if not authorize(principal, action):
+            _log_denied(request_id, principal["tenant_id"], "E_FORBIDDEN",
+                        f"action_not_allowed:{action}")
+            raise APIError("E_FORBIDDEN", request_id)
+        return principal
+    return dependency
 
 
 @app.get("/api/health")
@@ -32,24 +141,112 @@ def health():
     return {"ok": True}
 
 
-@app.post("/api/chat")
-async def chat(req: Request):
-    body = await req.json()
-    tenant_id = body.get("tenant_id")
-    text = body.get("text")
-    session_id = body.get("session_id")
+@app.post("/api/auth/login")
+async def auth_login(req: Request):
+    request_id = _request_id(req)
+    try:
+        body = await req.json()
+    except Exception:
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
+    if not isinstance(body, dict):
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON 对象")
 
-    # 错误路径：不写审计（design §9）；T04 起取数唯一入口=open_tenant_db
-    # （穿越/未注册一律 ScopeError；切片 1 契约迁移前保持旧 404 体，T10 统一换包络）
+    conn = _platform_conn()
+    try:
+        if body.get("type") == "service":
+            client_id = body.get("client_id")
+            client_secret = body.get("client_secret")
+            if not client_id or not client_secret:
+                return _error_response("E_VALIDATION", request_id)
+            try:
+                principal = login_service(conn, client_id, client_secret)
+            except AuthError:
+                _log_denied(request_id, None, "E_AUTH", "invalid_credentials")
+                return _error_response("E_AUTH", request_id)
+            return {"token": principal["token"],
+                    "principal_type": "service",
+                    "tenant_id": principal["tenant_id"],
+                    "actions": principal["actions"],
+                    "request_id": request_id}
+
+        username = body.get("username")
+        password = body.get("password")
+        if not username or not password:
+            return _error_response("E_VALIDATION", request_id)
+        try:
+            principal = login_user(conn, username, password)
+        except AuthError:
+            # 同 message 不区分"用户不存在"与"密码错误"（S1 存在性不泄漏）
+            _log_denied(request_id, None, "E_AUTH", "invalid_credentials")
+            return _error_response("E_AUTH", request_id)
+        except SeatError:
+            tenant = conn.execute("SELECT tenant_id FROM users WHERE username=?",
+                                  (username,)).fetchone()
+            _log_denied(request_id, tenant[0] if tenant else None,
+                        "E_FORBIDDEN", "seat_limit_exceeded")
+            return _error_response("E_FORBIDDEN", request_id, "seat_limit_exceeded")
+        return {"token": principal["token"],
+                "principal_type": "user",
+                "tenant_id": principal["tenant_id"],
+                "role": principal["role"],
+                "request_id": request_id}
+    finally:
+        conn.close()
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request):
+    request_id = _request_id(request)
+    header = request.headers.get("authorization") or ""
+    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+    conn = _platform_conn()
+    try:
+        try:
+            logout(conn, token)
+        except AuthError:
+            _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
+            return _error_response("E_AUTH", request_id)
+    finally:
+        conn.close()
+    return {"ok": True}
+
+
+@app.get("/api/tenant/users")
+def tenant_users(principal: dict = Depends(require_auth("admin:users"))):
+    """本租户 users 最小查询（RBAC 矩阵证明用；不含 hash，specs.md S3）。"""
+    conn = _platform_conn()
+    try:
+        rows = conn.execute(
+            "SELECT id, username, role FROM users WHERE tenant_id=? ORDER BY id",
+            (principal["tenant_id"],)).fetchall()
+    finally:
+        conn.close()
+    return {"tenant_id": principal["tenant_id"],
+            "users": [{"id": r[0], "username": r[1], "role": r[2]} for r in rows]}
+
+
+@app.post("/api/chat")
+async def chat(req: Request, principal: dict = Depends(require_auth("chat:send"))):
+    request_id = _request_id(req)
+    try:
+        body = await req.json()
+    except Exception:
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
+    if not isinstance(body, dict):
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON 对象")
+    session_id = body.get("session_id")
+    text = body.get("text")
+    tenant_id = principal["tenant_id"]  # 租户身份唯一来源=token（design §6）
+
+    # 422 不写审计（C02 口径）
+    if not isinstance(text, str) or not text.strip():
+        return _error_response("E_VALIDATION", request_id)
+
     try:
         db = open_tenant_db(tenant_id)
     except ScopeError:
-        return JSONResponse(status_code=404, content={"error": "unknown_tenant"})
-    if not isinstance(text, str) or not text.strip():
-        db.close()
-        return JSONResponse(status_code=422, content={"error": "empty_text"})
-
-    request_id = f"req-{uuid.uuid4().hex[:12]}"
+        # 理论不可达（token 租户必注册）；保留 E_TENANT_UNKNOWN 码位（design §5）
+        return _error_response("E_TENANT_UNKNOWN", request_id)
 
     try:
         if session_id is None:
@@ -62,7 +259,10 @@ async def chat(req: Request):
             owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
                                (session_id, tenant_id)).fetchone()
             if not owned:
-                return JSONResponse(status_code=404, content={"error": "unknown_session"})
+                # 存在性不泄漏：他租户会话与不存在会话同一响应（S4）
+                _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
+                            "cross_tenant_session")
+                return _error_response("E_CROSS_TENANT", request_id)
 
         # 1) received
         log_step(request_id, tenant_id, session_id, "received", {"text_len": len(text)},
@@ -126,6 +326,7 @@ def render_dashboard() -> str:
 
     计数来源：sessions/messages/billable_events 查业务库；三态计数查审计日志
     judged 行（与重算同源，保证"看板数=日志重算数"，specs.md S8/检查 5）。
+    T08 改为按登录租户单行渲染（dashboard:view 鉴权）。
     """
     import json
     from string import Template
