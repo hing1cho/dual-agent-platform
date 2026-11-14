@@ -1,6 +1,7 @@
 #!/bin/bash
 # 统一门禁 gate.sh（G1–G3 批次）：逐项打印 PASS/FAIL <用例号> <名称>，结尾汇总；任一 FAIL → exit 1。
-# 用例 1–13 编号唯一来源=docs/process/G1-gate用例清单.md（13 条）；用例 14=eval 回归（T-G2-4）。
+# 用例 1–13 编号唯一来源=docs/process/G1-gate用例清单.md（13 条）；用例 14=eval 回归（T-G2-4）；
+# 用例 15=越权套件（T-G3-4）。
 # CI 与本地同一脚本（E8）。检查脚本全部只用标准库；本脚本禁改既有检查语义，只增不减（E8 防削弱）。
 set -u
 cd "$(dirname "$0")/.."
@@ -23,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（14 项用例） ====="
+echo "===== gate.sh 开始（15 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -73,9 +74,12 @@ run 13 "消费者契约" $PY -m pytest tests/contract/ -q
 # 用例 14：eval 回归（G2 仿真回归库，T-G2-4；60 条全过才算过）
 run 14 "eval回归" $PY scripts/run_eval.py
 
+# 用例 15：越权套件（G3 越权闸，T-G3-4；切片 2 pen_test_tenant 100% 拦截才算过）
+run 15 "越权套件" $PY -m pytest tests/pen_test_tenant.py -q
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（14 项用例）"
+  echo "ALL PASS（15 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"

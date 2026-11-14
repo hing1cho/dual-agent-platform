@@ -1,5 +1,6 @@
 #!/bin/bash
-# negative_checks.sh（T-G1-10，design §3；T-G2-4 增用例 14）：对用例逐条喂坏样本 → 捕获 FAIL → 还原。
+# negative_checks.sh（T-G1-10，design §3；T-G2-4 增用例 14，T-G3-4 增用例 15）：
+# 对用例逐条喂坏样本 → 捕获 FAIL → 还原。
 # 只验证 pass 不验证 fail 的门禁不是门禁（E8）。坏样本绝不 commit；脚本结尾断言 git status --porcelain 为空。
 # 用例 11 为结构性检查（CI 调用同一 gate.sh 的 grep 取证），无反向喂坏样本，标注 N/A。
 set -u
@@ -24,7 +25,7 @@ restore() {
   git checkout -- "$1" 2>/dev/null || true
 }
 
-echo "===== negative_checks（13 条反向 + 1 条 N/A） ====="
+echo "===== negative_checks（14 条反向 + 1 条 N/A） ====="
 
 # 清陈旧 pyc（写入+还原可能发生在同一秒，pyc 头的 mtime 秒级校验会复用陈旧字节码）
 find tests -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
@@ -121,6 +122,11 @@ PYEOF
 expect_fail 14 $PY scripts/run_eval.py
 restore data/eval/expected.json
 
+# 用例 15：注入失败断言到越权套件 → 渗透闸红（T-G3-4）
+printf '\n\ndef test_zz_neg_pen_fail():\n    assert False\n' >> tests/pen_test_tenant.py
+expect_fail 15 $PY -m pytest tests/pen_test_tenant.py -q
+restore tests/pen_test_tenant.py
+
 echo "===== negative_checks 汇总 ====="
 find tests -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
 leftover=$(git status --porcelain)
@@ -129,8 +135,8 @@ if [ -n "$leftover" ]; then
   echo "$leftover"
   exit 1
 fi
-if [ $FAIL_COUNT -ne 0 ] || [ $PASS_COUNT -ne 13 ]; then
-  echo "FAIL 反向验证未全捕获: OK=$PASS_COUNT/13 BAD=$FAIL_COUNT"
+if [ $FAIL_COUNT -ne 0 ] || [ $PASS_COUNT -ne 14 ]; then
+  echo "FAIL 反向验证未全捕获: OK=$PASS_COUNT/14 BAD=$FAIL_COUNT"
   exit 1
 fi
-echo "ALL NEG OK：13/13 坏样本全部变红并还原，git status 干净"
+echo "ALL NEG OK：14/14 坏样本全部变红并还原，git status 干净"

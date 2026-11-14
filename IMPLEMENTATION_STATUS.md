@@ -11,9 +11,9 @@
 | F-01 多租户内核 | **已实现（Demo 薄层）** | 身份库 `data/tenants/platform.db`（2 租户/6 用户/2 服务账号，`data/synthetic/seed.py`）+ 登录登出（`base/tenants/auth.py`，pbkdf2）+ Bearer 鉴权中间件与统一错误包络（`apps/service/main.py` `require_auth`）+ RBAC 矩阵（`base/tenants/rbac.py`）+ 数据层强制租户作用域与穿越防护（`base/tenants/db.py`）+ 席位薄层（并发 token 上限）+ service account 动作白名单 + denied 审计（`base/audit/log.py`）；跨租户渗透套件 `tests/pen_test_tenant.py` 15 例全绿。**边界：token 明文存库（生产必须哈希）/无 HTTPS/无 CSRF/密码与 secret 为固定合成演示值（生产禁用，生产换 Keycloak/OIDC）/审批分离未做（F-07 属 M3）** | 生产加固与产品化（Keycloak/OIDC、HTTPS/CSRF、token 哈希）留生产设计；多 Agent 编排=FR-A18/F-07（M4） |
 | F-02 模型网关 | **桩** | 规则替身 `base/gateway/stub.py`（stand_in_reply 转发 judge），`mode:"rule_stand_in"`；零网络出站 | B-S4/M1（待 key） |
 | F-03 知识管道 | 未做 | `base/knowledge/__init__.py` 占位；无解析/检索/引用 | A-S2/B M2 |
-| F-04 评测 Harness | 未做 | `base/eval/__init__.py` 占位（spike-m0 为封存证据，非产品代码）；pytest+accept 脚本是最小手工回归，非 F-04 | B M2-M3 |
+| F-04 评测 Harness | **已实现（最小版，G2）** | 仿真回归库 `data/eval`（gen_eval_set.py 固定种子 60 条合成用例 + expected.json 期望快照 + scripts/run_eval.py 带鉴权重放）纳入 gate.sh 第 14 项；**非产品级 harness：无黄金集 B100/A60、无 judge 协议、无人工标注** | B M3（产品 harness） |
 | F-05 安全三节 | 未做 | `base/security/__init__.py` 占位；无 PII 脱敏/注入防护/数字核验 | B M2 |
-| F-06 可观测审计 | **桩** | jsonl 审计 `base/audit/log.py`（append-only，成功每请求 3 行；切片 2 起 401/403/跨租户拒绝各 +1 行 `denied`，契约 §6 C02）；**无 Langfuse/无哈希链/无告警** | B-S3/M1 |
+| F-06 可观测审计 | **桩（G3 导出已落地）** | jsonl 审计 `base/audit/log.py`（append-only，成功每请求 3 行；切片 2 起 401/403/跨租户拒绝各 +1 行 `denied`，契约 §6 C02）+ 审计包导出 `scripts/export_audit.py` 与离线复算 `scripts/verify_export.py`（Demo 口径=append-only+对账）；**无 Langfuse/无哈希链/无告警；工具调用/人工覆写字段 not_present_in_demo** | B-S3/M1 |
 | F-07 工作流引擎 | 未做 | `base/workflow/__init__.py` 占位；无状态机/审批节点 | A-S4/B M3 |
 | F-08 计费内核 | **桩** | `base/billing/meter.py` 仅 resolved 计数入 billable_events；**无席位/无阶梯/无重开回滚/不收费** | B M4（回滚 M3） |
 | F-09 POC 工作台 | 未做 | `base/poc/__init__.py` 占位 | B M2 |
@@ -33,7 +33,7 @@
 | FR-B05 工单办结闭环 | **桩** | 仅四级判定（escalation→block→intent→fallback，`apps/service/judge.py`）+ 计数；**无状态机/无 24h 重开回滚** | M3/B-S8 |
 | **自动退款/改单等写操作** | **未做（仅桩话术）** | answer 的"已为您登记退款诉求"是演示话术，**不代表任何动作已发生**；真实执行器（工具白名单/动作权限上限/失败回滚/disputed）见 design §7 | B-S8/M3 |
 | FR-B06 转人工 SLA 与兜底 | **桩** | 命中即 escalated 返回话术；**无排队/无上下文交接/无 SLA 告警** | B M3 |
-| FR-B07 会话评测 Harness | 未做 | 无三态评测集；`tests/` 为开发单测非评测 | B M3 |
+| FR-B07 会话评测 Harness | **桩（G2 回归库已落地）** | 门禁级回归库 `data/eval` 60 条合成用例（三态/越权/边缘/同文本异租户覆盖）+ run_eval 重放（gate 第 14 项）；**非 FR-B07 产品 harness：无人工标注协议/无 judge 协议/非产品三态口径** | B M3 |
 | FR-B08 租户看板与对账 | **桩** | 服务端渲染看板（`apps/service/main.py` render_dashboard），按登录租户单行渲染（`dashboard:view` 鉴权，HTML 不含他租户数据），三态计数与审计日志同源；**手写模板非 Superset** | B M4 |
 | FR-B09 席位+用量+按办结计费 | **桩** | 席位薄层已落地（并发有效人类 token 上限，tenant 级 seat_limit，`base/tenants/auth.py` `check_seats`）；计费仍仅 billable_events 计数（只计量不收费）；**无阶梯定价/无订阅产品化/无对账单导出** | B M4（FR-B09 产品化） |
 | FR-B10 影子模式 | 未做 | 未开工 | B M3 |
@@ -53,3 +53,11 @@
 | 功能 | 状态 | 一句实况 |
 |---|---|---|
 | FR-A01..A18 | **未做** | A 产品零代码；A-S0 选型 spike 与本仓库无代码关联（spike-m0 为封存证据）；A 全线自 B M4 底座 v1.0 冻结后起算 |
+
+## 门禁批次 G1–G3（specs/gates-g1-g3，2026-11-15 落地）
+
+| 项 | 状态 | 一句实况 |
+|---|---|---|
+| G1 统一门禁 | **已落地（Demo 口径）** | `scripts/gate.sh` 用例 1–13（pytest 全量/无 skip/合成标注/无 key/黄金集 deny/包混装/验收脚本/依赖锁定/无出站/控制面哈希/CI 同脚本/防削弱基线/消费者契约）+ pre-commit hook；反向验证 12 红+1 N/A（specs/gates-g1-g3/RETURN-g1.md）。**边界：CI workflow 结构落地但未实际运行（无远端，推送后生效）；工具层黄金集 deny 无载体未做（仅 git 层双保险）** |
+| G2 仿真回归库 | **已落地（F-04 最小版）** | `data/eval` 60 条合成用例（gen_eval_set.py 固定种子，design §8 矩阵）+ expected.json 整串快照 + `scripts/run_eval.py` 带鉴权重放（60/60），gate.sh 第 14 项；反向验证 NEG-14。**边界："变更后自动全量重跑"的 Demo 形态=门禁常跑全量，文件级增量触发器不做；数据分层规则（将来私藏数据只跑本地）登记于 data/eval/README.md 未实现拆分** |
+| G3 审计包导出与越权闸 | **已落地（F-06 Demo 口径）** | `scripts/export_audit.py`（--tenant 必填/--session 可选）+ `scripts/verify_export.py`（离线复算四项，仅标准库不依赖仓库模块）+ `docs/retention-policy.md` + pen_test_tenant 纳入 gate.sh 第 15 项；反向验证 NEG-15 与篡改导出包复算红。**边界：无哈希链（Demo 口径=append-only+对账）；答案文本未持久化，导出时按包快照重算（manifest 如实标注）；留存 ≥6 个月为策略文档承诺，无自动清理执行** |
