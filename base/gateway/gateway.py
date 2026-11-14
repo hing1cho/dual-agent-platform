@@ -145,11 +145,19 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
           "cost_cents": None, "answer_source": "rule_stand_in"}
 
     if mode != "model" or result["status"] != "resolved":
-        # stand_in 委托（含 model 模式下的非 resolved：不调模型，行为逐字一致）
-        result["mode"] = "rule_stand_in"
-        result.update(gw)
-        result["answer_source"] = "rule_stand_in"
+        # stand_in 委托；model 模式下的非 resolved：不调模型、status/answer 与
+        # stand_in 逐字一致，span 如实记 mode="model"（model:null、degraded:false，S4）
+        if mode == "model":
+            result["mode"] = "model"
+            result["answer_source"] = "rule_stand_in"  # answer_source 描述答案来源
+        else:
+            result["mode"] = "rule_stand_in"
+            result["answer_source"] = "rule_stand_in"
+        result["model"] = None
         result["degraded"] = False
+        result["degrade_reason"] = None
+        result["usage"] = gw["usage"]
+        result["cost_cents"] = None
         return result
 
     key = _key_value(config.get("api_key_ref"))

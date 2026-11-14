@@ -189,3 +189,152 @@ def test_mock_endpoint_openai_shape():
         assert resp["synthetic"] is True
     finally:
         stop_mock_server(proc)
+
+
+# ============ T05：server 级 model 模式（主服务 + mock 端点子进程） ============
+
+import json  # noqa: E402
+import sqlite3  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+from tests.helpers import (  # noqa: E402
+    BASE,
+    audit_rows,
+    login,
+    post,
+    reset_state,
+    start_server,
+    stop_server,
+)
+
+PLATFORM_DB = os.path.join(REPO_ROOT, "data", "tenants", "platform.db")
+CALLS = os.path.join(REPO_ROOT, "logs", "calls.jsonl")
+TRACE = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
+
+
+def _set_mode(tenant_id, mode, fast=MOCK_URL, quality=MOCK_URL, rps=5):
+    conn = sqlite3.connect(PLATFORM_DB)
+    try:
+        conn.execute("UPDATE tenant_config SET gateway_mode=?, fast_base_url=?,"
+                     " quality_base_url=?, rate_limit_rps=? WHERE tenant_id=?",
+                     (mode, fast, quality, rps, tenant_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _trace_row(rid):
+    with open(TRACE, encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            if row["request_id"] == rid:
+                return row
+    return None
+
+
+def _calls_rows():
+    if not os.path.exists(CALLS):
+        return []
+    with open(CALLS, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def _clear_logs():
+    """隔离：清空 calls/trace（audit 由 reset_state 清）。"""
+    for p in (CALLS, TRACE):
+        if os.path.exists(p):
+            os.remove(p)
+
+
+def _fresh_model_env(monkeypatch):
+    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（design §1 演示值）
+
+
+def test_model_mode_resolved_via_mock(monkeypatch):
+    _fresh_model_env(monkeypatch)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model")
+        _set_mode("retail_demo_2", "rule_stand_in")
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "我要退款"})
+        body = json.loads(raw.decode())
+        # mode="model"、answer 含合成标注（specs.md S4）
+        assert st == 200
+        assert body["mode"] == "model"
+        assert "合成演示数据" in body["answer"]
+        assert body["status"] == "resolved"
+        # calls.jsonl 恰 1 行（S7 形状）
+        rows = _calls_rows()
+        assert len(rows) == 1
+        r = rows[0]
+        assert set(r) >= {"request_id", "tenant_id", "function", "tier",
+                          "model", "prompt_tokens", "completion_tokens", "cost_cents"}
+        assert r["tenant_id"] == "retail_demo_1" and r["function"] == "chat"
+        assert isinstance(r["cost_cents"], int)
+        # trace 行：answer_source=model、gateway 子 span usage/cost 填实（C02）
+        tr = _trace_row(body["request_id"])
+        assert tr["answer_source"] == "model"
+        gw = [s for s in tr["spans"] if s["name"].startswith("gateway:")]
+        assert len(gw) == 1 and gw[0]["name"] == "gateway:model"
+        d = gw[0]["detail"]
+        assert d["mode"] == "model" and d["model"] == "fast"
+        assert d["degraded"] is False and d["degrade_reason"] is None
+        assert d["usage"]["prompt_tokens"] > 0 and d["usage"]["completion_tokens"] == 17
+        assert isinstance(d["cost_cents"], int)
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
+
+
+def test_model_mode_block_hit_skips_model(monkeypatch):
+    """判定铁律不变：model 模式下 block 命中仍 escalated+block_answer，不调模型（S4）。"""
+    _fresh_model_env(monkeypatch)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model")
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "商品已使用还要退款"})
+        body = json.loads(raw.decode())
+        assert st == 200
+        assert body["status"] == "escalated"
+        assert "拦截" in body["answer"]  # block_answer 原文（不渲染模型答案）
+        assert _calls_rows() == []  # calls 0 行
+        tr = _trace_row(body["request_id"])
+        assert tr["answer_source"] == "rule_stand_in"  # 答案来源仍=规则
+        gw = [s for s in tr["spans"] if s["name"].startswith("gateway:")]
+        # S4：未发起调用的情形如实标注——span 记 mode="model"、model:null、degraded:false
+        assert gw[0]["name"] == "gateway:model"
+        assert gw[0]["detail"]["mode"] == "model"
+        assert gw[0]["detail"]["model"] is None and gw[0]["detail"]["degraded"] is False
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
+
+
+def test_model_mode_unresolved_skips_model(monkeypatch):
+    _fresh_model_env(monkeypatch)
+    mock = start_mock_server()
+    main = start_server()
+    try:
+        reset_state()
+        _clear_logs()
+        _set_mode("retail_demo_1", "model")
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "qwertyuiop 完全无关输入"})
+        body = json.loads(raw.decode())
+        assert st == 200 and body["status"] == "unresolved"
+        assert _calls_rows() == []
+    finally:
+        stop_server(main)
+        stop_mock_server(mock)
