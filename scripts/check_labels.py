@@ -20,6 +20,7 @@ MD_TARGETS = [
     "README.md",
     "IMPLEMENTATION_STATUS.md",
     "data/eval/README.md",  # G2 仿真回归库说明（T-G2-4；承载合成口径的 .md 交付物）
+    "docs/retention-policy.md",  # G3 留存策略（T-G3-3；承载演示口径的 .md 交付物）
 ]
 REQUIRED = ["合成演示数据", "非模型判定"]
 fail = False
