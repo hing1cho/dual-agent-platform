@@ -1,0 +1,189 @@
+"""统一模型网关（F-02，B-S4）：唯一入口；apps 层不直接 import LiteLLM。
+
+- mode=rule_stand_in：完全委托 stub.py（零行为差异，specs.md S1 回归保护）。
+- mode=model：仅 resolved 意图答案经 LiteLLM 调用租户配置端点生成；判定仍由
+  规则 judge 承担（判定逻辑零改动，非 resolved 不调模型）。
+- 降级链 fast → quality → rule_stand_in（design §5 纯函数 decide_chain），
+  degraded=true + 原因码留痕，不静默（契约 §2）。
+- key 只从 api_key_ref 指向的环境变量读值（契约 §5；不落库/文件/日志）。
+- LiteLLM 懒加载（函数体内 import；stand_in 模式零加载，对齐 stub.py 先例）。
+- 限流：每租户滑动窗口内存计数，计数在判定之前；触发即抛 RateLimitError。
+"""
+import os
+import time
+from collections import deque
+
+# LiteLLM 调用显式短超时（design §5；降级链总时长有界）
+MODEL_TIMEOUT_SECONDS = 5
+# cost map 走本地备份（断网可用；不改变 litellm 行为语义）
+_LITELLM_ENV = {"LITELLM_LOCAL_MODEL_COST_MAP": "True"}
+
+MOCK_URL = "http://127.0.0.1:8001/v1"  # mock 端点（design §1 种子默认）
+
+CALLS_PATH = os.path.join("logs", "calls.jsonl")  # 成本归因调用日志（specs.md S7）
+
+
+def decide_chain(config: dict, key_available: bool):
+    """降级链决策纯函数（TDD 口径，design §5）。
+
+    返回 (tiers, reason)：tiers ∈ ["fast","quality","rule_stand_in"] 子序列；
+    reason 非 None 时即降级原因码（当前仅 key_ref_unset）。
+    - model 模式 + key 可用 → [fast, quality, rule_stand_in]
+    - model 模式 + key 未设 → [rule_stand_in]，reason=key_ref_unset（不崩溃，S5）
+    - stand_in 模式 → []（不走链，直接替身）
+    """
+    if config.get("gateway_mode") != "model":
+        return [], None
+    if not key_available:
+        return ["rule_stand_in"], "key_ref_unset"
+    return ["fast", "quality", "rule_stand_in"], None
+
+
+def load_tenant_config(conn, tenant_id: str) -> dict:
+    """读 tenant_config 行（platform.db）；无行=代码默认（契约 §5 最低层）。"""
+    row = conn.execute(
+        "SELECT gateway_mode, fast_base_url, quality_base_url, api_key_ref, rate_limit_rps"
+        " FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
+    if row is None:
+        return {"gateway_mode": "rule_stand_in", "fast_base_url": MOCK_URL,
+                "quality_base_url": MOCK_URL, "api_key_ref": None, "rate_limit_rps": 5}
+    return {"gateway_mode": row[0], "fast_base_url": row[1], "quality_base_url": row[2],
+            "api_key_ref": row[3], "rate_limit_rps": row[4]}
+
+
+def _key_value(api_key_ref):
+    """key 值只从环境变量读；ref 为空或环境变量未设 → None（=key 不可用）。"""
+    if not api_key_ref:
+        return None
+    return os.environ.get(api_key_ref) or None
+
+
+class RateLimitError(Exception):
+    """租户级限流触发（main.py 转 429 E_RATE_LIMIT 包络，契约 §2）。"""
+
+    def __init__(self, tenant_id: str):
+        super().__init__("E_RATE_LIMIT")
+        self.tenant_id = tenant_id
+
+
+# 每租户滑动窗口（内存字典，进程生命周期；design §2）
+_RATE_WINDOWS = {}
+
+
+def check_rate_limit(tenant_id: str, rate_limit_rps: int, now=None) -> None:
+    """滑动窗口计数（1 秒窗）；超限抛 RateLimitError。now 可注入（契约 §3 时钟纪律）。"""
+    now = time.monotonic() if now is None else now
+    window = _RATE_WINDOWS.setdefault(tenant_id, deque())
+    while window and window[0] <= now - 1.0:
+        window.popleft()
+    if len(window) >= rate_limit_rps:
+        raise RateLimitError(tenant_id)
+    window.append(now)
+
+
+def _append_call_log(row: dict) -> None:
+    """成功 model 调用恰 1 行 calls.jsonl（append-only；logs/ 已 gitignore）。"""
+    import json
+    parent = os.path.dirname(CALLS_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(CALLS_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_id: str):
+    """经 LiteLLM 调用租户配置端点；返回 (answer, usage, model_name)。
+
+    失败抛异常（由降级链捕获留痕）。model 名=openai/<tier>（OpenAI 兼容端点）。
+    cost_cents 按本仓单价表计算（mock_model_server.PRICE_TABLE，合成演示值），
+    不用 litellm 模型价格表（真端点单价属 B-S6/待 key 范围）。
+    """
+    import litellm  # 懒加载（design §2）
+    from scripts.mock_model_server import cost_cents
+
+    for k, v in _LITELLM_ENV.items():
+        os.environ.setdefault(k, v)
+    resp = litellm.completion(
+        model=f"openai/{tier}",
+        messages=[{"role": "user", "content": prompt}],
+        api_base=base_url,
+        api_key=os.environ.get("MODEL_API_KEY", "MOCK-NO-KEY") or "MOCK-NO-KEY",
+        timeout=MODEL_TIMEOUT_SECONDS,
+        metadata={"tenant_id": tenant_id, "function": "chat", "request_id": request_id},
+    )
+    answer = resp["choices"][0]["message"]["content"]
+    usage = resp.get("usage") or {}
+    prompt_tokens = usage.get("prompt_tokens") or 0
+    completion_tokens = usage.get("completion_tokens") or 0
+    cost = cost_cents(tier, prompt_tokens, completion_tokens)
+    _append_call_log({
+        "request_id": request_id, "tenant_id": tenant_id, "function": "chat",
+        "tier": tier, "model": f"openai/{tier}",
+        "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+        "cost_cents": cost,
+    })
+    return answer, {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens}, cost
+
+
+def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, db,
+          trace=None) -> dict:
+    """网关统一入口（design §2 签名）。
+
+    判定先由规则 judge 完成（零改动）；仅 resolved 且 mode=model 时经模型生成答案。
+    返回 {status, answer, intent, hits, mode, degraded, model, degrade_reason,
+          usage, cost_cents, answer_source}。
+    trace：B-S3 Trace 对象（可 None）；gateway 子 span 由 main.py 写，此处不写
+    （保持 spans 顺序与宿主语义零改动，design §4）。
+    """
+    from apps.service.judge import judge  # 懒加载（stub.py 先例）
+    from base.gateway.stub import stand_in_reply
+
+    result = judge(text, pack, db)
+    mode = config.get("gateway_mode") or "rule_stand_in"
+    gw = {"mode": mode, "model": None, "degraded": False, "degrade_reason": None,
+          "usage": {"prompt_tokens": None, "completion_tokens": None},
+          "cost_cents": None, "answer_source": "rule_stand_in"}
+
+    if mode != "model" or result["status"] != "resolved":
+        # stand_in 委托（含 model 模式下的非 resolved：不调模型，行为逐字一致）
+        result["mode"] = "rule_stand_in"
+        result.update(gw)
+        result["answer_source"] = "rule_stand_in"
+        result["degraded"] = False
+        return result
+
+    key = _key_value(config.get("api_key_ref"))
+    chain, chain_reason = decide_chain(config, key_available=key is not None)
+    degraded = False
+    degrade_reason = chain_reason
+    model_name = None
+    usage = {"prompt_tokens": None, "completion_tokens": None}
+    cost = None
+    answer = None
+    prompt = result["answer"]  # prompt=意图 answer_template 渲染原文（design §2）
+
+    for tier in chain:
+        if tier == "rule_stand_in":
+            result = stand_in_reply(text, pack, db)
+            answer = result["answer"]
+            break
+        base_url = config.get(f"{tier}_base_url") or MOCK_URL
+        try:
+            answer, usage, cost = _model_call(tier, base_url, prompt,
+                                              tenant_id, request_id)
+            model_name = tier
+            break
+        except Exception:
+            degraded = True
+            degrade_reason = "E_UPSTREAM_MODEL"
+            continue
+
+    result["answer"] = answer
+    result["mode"] = "model" if model_name else "rule_stand_in"
+    result["answer_source"] = result["mode"]
+    result["degraded"] = degraded or model_name is None and degrade_reason is not None
+    result["degrade_reason"] = degrade_reason
+    result["model"] = model_name
+    result["usage"] = usage
+    result["cost_cents"] = cost
+    return result
