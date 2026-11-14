@@ -6,3 +6,8 @@ data/tenants/
 logs/
 *.db
 .pytest_tmp/
+gold/
+golden/
+private-eval/
+eval_gold_private/
+*黄金*

@@ -43,12 +43,15 @@ run 3 "合成标注覆盖" $PY scripts/check_labels.py
 # 用例 4：无 key 落盘（check_secrets）
 run 4 "无key落盘" $PY scripts/check_secrets.py
 
+# 用例 5：黄金集不入公开仓库（E4，check_golden_deny）
+run 5 "黄金集deny" $PY scripts/check_golden_deny.py
+
 # 用例 7：验收脚本全绿（accept_skeleton，含 EXPECTED_CHECKS 断言）
 run 7 "验收脚本全绿" $PY scripts/accept_skeleton.py
 
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（本轮已落地用例：1 2 3 4 7）"
+  echo "ALL PASS（本轮已落地用例：1 2 3 4 5 7）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
