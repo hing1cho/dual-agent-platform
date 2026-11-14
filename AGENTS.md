@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工。切片 2 已签收；门禁批次 G1、G2/G3 均已签收（specs/gates-g1-g3/SIGNOFF-g1.md、SIGNOFF-g2g3.md）——强制层 E1–E8 已机器执行（gate.sh 15 项）。当前：G 批次收尾完成，下一批次按《搭建计划 v0.2》与《切片路线图》排。**
+**已开工。当前切片：B M1 切片 3 可观测真实化（specs/b-m3-observability/），前置（切片 2+G1–G3+变更单）已满足。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。B-S4 待本切片签收后派发。**
 
 ## 铁律（零例外，违反即停）
 
@@ -31,9 +31,6 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && python3
 
 # 解析基线（120/120；依赖 .venv）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/bin/python parse_baseline.py
-
-# 仓库门禁（G1 落地后；13 项用例全 PASS 才算过；G2/G3 落地后 15 项）
-cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash scripts/gate.sh
 ```
 
 （命令用绝对路径：本文件被复制进 demo/ 仓库后依然可直接执行，无需改路径。）
@@ -68,6 +65,12 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash script
 | handoffs/审计指令-gates-g1-g3.md | G 批次审计/复审指令唯一来源（G1 轮 / G2G3 轮分范围） | G 批次执行完成后派审计时 |
 | handoffs/交接指令-b-m2-tenant-isolation.md | 切片 2 粘贴式交接指令 + 用户操作清单（前置=G1 签收） | 派发切片 2 时 |
 | handoffs/审计指令-b-m2-tenant-isolation.md | 切片 2 审计/复审指令唯一来源 | 切片 2 执行完成后派审计时 |
+| specs/b-m3-observability/ | 切片 3 spec 包（F-06 可观测：薄层自研 trace，Langfuse 改判生产参考=C01） | 执行/审计切片 3 前 |
+| handoffs/交接指令-b-m3-observability.md | 切片 3 粘贴式交接指令 + 用户操作清单（前置=切片 2+G1–G3+变更单，均已满足） | 派发切片 3 时 |
+| handoffs/审计指令-b-m3-observability.md | 切片 3 审计/复审指令唯一来源 | 切片 3 执行完成后派审计时 |
+| specs/b-m4-gateway/ | 切片 4 spec 包（F-02 模型网关 Demo mock 口径）；**B-S3 签收后才可派发执行** | 执行/审计切片 4 前 |
+| handoffs/交接指令-b-m4-gateway.md | 切片 4 粘贴式交接指令 + 用户操作清单（前置=B-S3 签收） | 派发切片 4 时 |
+| handoffs/审计指令-b-m4-gateway.md | 切片 4 审计/复审指令唯一来源 | 切片 4 执行完成后派审计时 |
 | docs/plan/验收剧本-v0.1.md | 演示顺序 + JD 能力映射（口径只引用不定义） | 排演示/总装时 |
 | docs/process/文档审计-2026-11-14.md | 全量一致性审计记录 + 未定项归属表 | 查"某项定了没/谁负责定"时 |
 | docs/process/变更单模板.md | 口径/检查变更的流程载体（CHANGE-xx 格式与 stop_conditions） | 发起/执行任何口径变更前 |
