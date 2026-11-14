@@ -461,3 +461,19 @@ def test_rate_limit_429_and_tenant_independence(monkeypatch):
     finally:
         stop_server(main)
         stop_mock_server(mock)
+
+
+# ============ T07：成本报表对账（F-02 ≤5% 判据，S7） ============
+
+def test_cost_report_total_matches_calls_log():
+    import subprocess
+    from scripts.cost_report import aggregate, load_calls
+    rows = load_calls(os.path.join(REPO_ROOT, "logs", "calls.jsonl"))
+    agg = aggregate(rows)
+    report_total = sum(c["cost_cents"] for c in agg.values())
+    recomputed = sum(r.get("cost_cents") or 0 for r in rows)
+    assert report_total == recomputed  # 确定性实现误差 0%（判据 ≤5%）
+    # 报表头含合成标注
+    out = subprocess.run([sys.executable, os.path.join("scripts", "cost_report.py")],
+                         cwd=REPO_ROOT, capture_output=True, text=True).stdout
+    assert "合成演示数据" in out
