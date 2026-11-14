@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工（2026-11-14）。切片 1 已签收（specs/b-m1-skeleton/SIGNOFF.md）；门禁批次 G1 已签收（specs/gates-g1-g3/SIGNOFF-g1.md）；切片 2（租户隔离）已签收（2026-11-15，specs/b-m2-tenant-isolation/SIGNOFF.md；审计 2 轮 Critical=0/Important=0，Minor M-1..M-3 只登记）。产品仓库=demo/（已建仓）。当前：**G2/G3 第二轮待派发**（specs/gates-g1-g3/tasks.md T-G2-0..4 + T-G3-0..4；handoffs/交接指令-gates-g1-g3.md 第二轮提示，必读追加切片 2 design.md）。切片 2 建议区 A-2/A-3 随下批登记。**
+**已开工。切片 2 已签收；门禁批次 G1、G2/G3 均已签收（specs/gates-g1-g3/SIGNOFF-g1.md、SIGNOFF-g2g3.md）——强制层 E1–E8 已机器执行（gate.sh 15 项）。当前：G 批次收尾完成，下一批次按《搭建计划 v0.2》与《切片路线图》排。**
 
 ## 铁律（零例外，违反即停）
 
@@ -78,7 +78,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && bash script
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
-| docs/process/G1-gate用例清单.md | G1 gate.sh 的 12 条验收用例（含反向验证） | 落地门禁批次 G1 前 |
+| docs/process/G1-gate用例清单.md | G1 gate.sh 的 13 条验收用例（含反向验证） | 落地门禁批次 G1 前 |
 | docs/product/方向确认书.md / docs/research/竞品对标-2026-11-14.md | 985 统计证据与对标 | 需要市场论据时 |
 
 ## 会话卫生（摘要）

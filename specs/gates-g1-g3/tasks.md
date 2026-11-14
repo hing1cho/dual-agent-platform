@@ -45,7 +45,7 @@
 ## T-G1-5 依赖锁定 + 出站扫描（用例 8/9）
 
 1. 写 `scripts/check_deps.py`：`.venv/bin/pip freeze` 与 `requirements.lock.txt` diff≠0 → FAIL；AST 扫描 `apps/ base/ tests/ scripts/` 全部 .py 的顶层 import，白名单=标准库+fastapi+uvicorn+pytest，白名单外 import → FAIL（列出文件:行）。
-2. 写 `scripts/check_network.py`：文本扫描上述目录 .py 中 `requests`、`httpx`、`socket.`、`urllib.request`、`http.client` 调用点；白名单文件=`scripts/accept_skeleton.py`（127.0.0.1 自起自停）与 `scripts/run_eval.py`（G2 前不存在，白名单先行登记）；白名单外出站点 → FAIL。
+2. 写 `scripts/check_network.py`：文本扫描上述目录 .py 中 `requests`、`httpx`、`socket.`、`urllib.request`、`http.client` 调用点；白名单文件=`scripts/accept_skeleton.py`（127.0.0.1 自起自停）与 `scripts/run_eval.py`（G2 前不存在，白名单先行登记）【prose 同步 2026-11-15：实际白名单 4 文件，切片 2 T13 授权增登记 `scripts/accept_tenant.py`、`tests/helpers.py`（同类 127.0.0.1 探针/重放），见 SIGNOFF-g2g3 Minor#1】；白名单外出站点 → FAIL。
 3. 验证：双 PASS；临时建 `import requests` 的文件 → 各自 FAIL → 还原。
 4. commit `TG1-5: 依赖锁定+出站扫描（用例8/9）`。
 
