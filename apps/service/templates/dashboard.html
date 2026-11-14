@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>ServiceAgent 看板</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", sans-serif; background: #f5f6fa; }
+    .banner { background: #ff9800; color: #fff; padding: 8px 16px; font-size: 13px; font-weight: bold; }
+    table { border-collapse: collapse; margin: 24px auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    th, td { border: 1px solid #ddd; padding: 8px 16px; font-size: 14px; text-align: center; }
+    th { background: #f0f0f0; }
+    h2 { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="banner">合成演示数据 · 规则替身（非模型判定）· 只计量不收费</div>
+  <h2>租户看板（合成演示数据）</h2>
+  <table>
+    <tr><th>租户</th><th>sessions</th><th>messages</th><th>resolved</th><th>escalated</th><th>unresolved</th><th>billable_events</th></tr>
+    $table_rows
+  </table>
+</body>
+</html>

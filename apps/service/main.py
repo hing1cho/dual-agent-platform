@@ -128,5 +128,42 @@ def dashboard():
 
 
 def render_dashboard() -> str:
-    """T09 实现服务端渲染；T07 先占位。"""
-    return "<html><body><h1>dashboard placeholder（T09）</h1></body></html>"
+    """服务端渲染看板（string.Template，不引模板引擎）。
+
+    计数来源：sessions/messages/billable_events 查业务库；三态计数查审计日志
+    judged 行（与重算同源，保证"看板数=日志重算数"，specs.md S8/检查 5）。
+    """
+    import json
+    from string import Template
+
+    status_counts = {t: {"resolved": 0, "escalated": 0, "unresolved": 0} for t in SEED_TENANTS}
+    if os.path.exists(AUDIT_PATH):
+        with open(AUDIT_PATH, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                if row.get("step") == "judged" and row.get("tenant_id") in status_counts:
+                    st = row.get("detail", {}).get("status")
+                    if st in status_counts[row["tenant_id"]]:
+                        status_counts[row["tenant_id"]][st] += 1
+
+    rows = []
+    for tenant_id in SEED_TENANTS:
+        db = _connect(tenant_id)
+        try:
+            n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+            n_messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+            n_events = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
+        finally:
+            db.close()
+        sc = status_counts[tenant_id]
+        rows.append(
+            f"<tr><td>{tenant_id}</td><td>{n_sessions}</td><td>{n_messages}</td>"
+            f"<td>{sc['resolved']}</td><td>{sc['escalated']}</td><td>{sc['unresolved']}</td>"
+            f"<td>{n_events}</td></tr>")
+
+    tpl_path = os.path.join("apps", "service", "templates", "dashboard.html")
+    with open(tpl_path, encoding="utf-8") as f:
+        return Template(f.read()).safe_substitute(table_rows="\n    ".join(rows))
