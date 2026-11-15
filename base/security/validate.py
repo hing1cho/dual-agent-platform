@@ -33,13 +33,18 @@ def collect_sources(db, pack: dict) -> set:
     return sources
 
 
-def validate_numbers(answer: str, sources: set) -> dict:
+def validate_numbers(answer: str, sources: set, sources_extra: set = None) -> dict:
     """纯函数：全部数值 token 可溯源 → {ok: True, offender: None}；
-    任一 token 不在来源集合 → {ok: False, offender: token}。"""
+    任一 token 不在来源集合 → {ok: False, offender: token}。
+    B-S6 扩展（design §3，签名加可选参数）：sources_extra=核验服务返回值集合
+    （base/orders/service.collect_verification_sources），并入同一溯源判定——
+    扩展只增来源、不弱化拒绝（extra 之外数字照拒，E8）。"""
     if not answer:
         return {"ok": True, "offender": None}
+    extra = sources_extra or ()
     for m in NUM_TOKEN_RE.finditer(answer):
         token = m.group()
-        if not any(token in s for s in sources):
+        if not any(token in s for s in sources) \
+                and not any(token in s for s in extra):
             return {"ok": False, "offender": token}
     return {"ok": True, "offender": None}

@@ -43,7 +43,11 @@ from base.gateway.gateway import (
     model_generate,
     reply as gateway_reply,
 )
-from base.orders.service import verify_order, verify_product
+from base.orders.service import (
+    collect_verification_sources,
+    verify_order,
+    verify_product,
+)
 from base.security.mask import mask_pii
 from base.security.validate import collect_sources, validate_numbers
 from base.tenants.auth import (
@@ -129,16 +133,18 @@ def _request_id(request: Request) -> str:
     return request.state.request_id  # 中间件入口生成（成功与拒绝路径共用）
 
 
-def finalize_answer(answer: str, sources: set, fallback_answer: str) -> str:
+def finalize_answer(answer: str, sources: set, fallback_answer: str,
+                    sources_extra: set = None) -> str:
     """chat 答案统一出口（F-05，B-S5 design §4）：渲染后、返回前调用。
 
     1) 数值溯源校验：任一数值 token 不可溯源 → 整条答案降级为 pack fallback
        （校验不可旁路，不静默放行；判定/计量/审计语义不变——被替换答案仍按
-       原判定计量，诚实矩阵标注"校验失败=答案降级"）。B-S6：faq/rag 段的检索
-       片段文本随 sources 并入溯源判定（答案数字必须来自片段/系统核验）。
+       原判定计量，诚实矩阵标注"校验失败=答案降级"）。B-S6（design §3）：
+       sources=渲染模板常量+DB 字段值+检索片段文本；sources_extra=核验服务返回
+       值集合——答案数字唯一来源=检索片段/系统核验，签名加可选参数零改动。
     2) PII 脱敏：中文模式表薄层（S7），命中片段替换 ***。
     """
-    check = validate_numbers(answer, sources)
+    check = validate_numbers(answer, sources, sources_extra=sources_extra)
     if not check["ok"]:
         answer = fallback_answer
     masked, _ = mask_pii(answer)
@@ -529,7 +535,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # B-S6：检索片段文本并入溯源来源，答案数字必须来自片段/系统核验）
         answer = finalize_answer(answer,
                                  collect_sources(db, PACK) | set(fragments),
-                                 PACK["fallback_answer"])
+                                 PACK["fallback_answer"],
+                                 sources_extra=collect_verification_sources(db))
 
         # 3) metered（仅 resolved）/ responded（escalated/unresolved，不计量）
         if status == "resolved":
