@@ -1,19 +1,19 @@
-# IMPLEMENTATION_STATUS.md — 诚实矩阵（切片 3：B M1 可观测真实化 F-06）
+# IMPLEMENTATION_STATUS.md — 诚实矩阵（切片 4：B M1 模型网关真实化 F-02，Demo mock 口径）
 
 > 合成演示数据 · 规则替身（非模型判定）· 只计量不收费
 
-> 更新：2026-11-15（切片 3 B-S3）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**不得把「判定为 resolved」读成「退款已执行」。**
+> 更新：2026-11-15（切片 4 B-S4）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**不得把「判定为 resolved」读成「退款已执行」。**
 
 ## 共享底座 F-01..F-13
 
 | 模块 | 状态 | 一句实况 | 真实化于 |
 |---|---|---|---|
 | F-01 多租户内核 | **已实现（Demo 薄层）** | 身份库 `data/tenants/platform.db`（2 租户/6 用户/2 服务账号，`data/synthetic/seed.py`）+ 登录登出（`base/tenants/auth.py`，pbkdf2）+ Bearer 鉴权中间件与统一错误包络（`apps/service/main.py` `require_auth`）+ RBAC 矩阵（`base/tenants/rbac.py`）+ 数据层强制租户作用域与穿越防护（`base/tenants/db.py`）+ 席位薄层（并发 token 上限）+ service account 动作白名单 + denied 审计（`base/audit/log.py`）；跨租户渗透套件 `tests/pen_test_tenant.py` 15 例全绿。**边界：token 明文存库（生产必须哈希）/无 HTTPS/无 CSRF/密码与 secret 为固定合成演示值（生产禁用，生产换 Keycloak/OIDC）/审批分离未做（F-07 属 M3）** | 生产加固与产品化（Keycloak/OIDC、HTTPS/CSRF、token 哈希）留生产设计；多 Agent 编排=FR-A18/F-07（M4） |
-| F-02 模型网关 | **桩** | 规则替身 `base/gateway/stub.py`（stand_in_reply 转发 judge），`mode:"rule_stand_in"`；零网络出站 | B-S4（待 key） |
+| F-02 模型网关 | **已实现（Demo mock 口径）** | 统一网关 `base/gateway/gateway.py`（唯一入口，apps 层不直接 import LiteLLM；stand_in 模式完全委托 `stub.py` 零行为差异）+ tenant_config 两档租户级配置（platform.db `tenant_config` 表：gateway_mode/fast/quality base_url/api_key_ref=环境变量名引用/rate_limit_rps；种子默认 rule_stand_in+rps=5）+ mock OpenAI 兼容端点 `scripts/mock_model_server.py`（标准库、仅 127.0.0.1:8001、零 key 零真实出站、确定性 usage）+ model 模式经 LiteLLM 1.109.1 调用租户端点生成**仅 resolved 答案**（判定仍由规则 judge 承担，非 resolved 不调模型）+ 降级链 fast→quality→rule_stand_in（decide_chain 纯函数；degraded=true+原因码 trace 留痕不静默；key 未设 reason=key_ref_unset）+ 租户级滑动窗口限流（429 E_RATE_LIMIT，计数独立、429 无审计/trace）+ 成本归因 `logs/calls.jsonl`（tenant/function/request tag、整数分）+ 报表 `scripts/cost_report.py`（对账误差实测 0% ≤5% 判据）+ 验收 `scripts/accept_gateway.py`（gate.sh 用例 17）。ADR-006 落档（LiteLLM vs One-API 裁决）。**边界：无真模型/无 key 实测（配置槽位就绪，真端点待 key）；路由阈值两档未冻结（阈值表 #6 ⏸ 待 key，M0 曲线→B-S9 复冻）；配置管理无端点/UI（Demo 直改 platform.db）；单价表为合成演示值；限流窗口=1 秒滑动窗（进程内存，重启即清）；计费不动（F-08 口径不变）** | 真模型=待 key（B-S6/M0）；路由阈值冻结=B-S9；配置端点=后续切片按需 |
 | F-03 知识管道 | 未做 | `base/knowledge/__init__.py` 占位；无解析/检索/引用 | A-S2/B M2 |
 | F-04 评测 Harness | **已实现（最小版，G2）** | 仿真回归库 `data/eval`（gen_eval_set.py 固定种子 60 条合成用例 + expected.json 期望快照 + scripts/run_eval.py 带鉴权重放）纳入 gate.sh 第 14 项；**非产品级 harness：无黄金集 B100/A60、无 judge 协议、无人工标注** | B M3（产品 harness） |
 | F-05 安全三节 | 未做 | `base/security/__init__.py` 占位；无 PII 脱敏/注入防护/数字核验 | B M2 |
-| F-06 可观测审计 | **已实现（Demo 薄层）** | 请求号全链路串联=trace span 串联真实化（B-S3）：`base/audit/trace.py` + `logs/trace.jsonl`（契约 §6 + CHANGE-PLAN-B3B4-ADJ-v1 C02 形状：主 span 投影与审计 step 序列逐元素相等；judge 子 span 判定依据回溯=四级命中明细 hit/keyword/intent + `pack_version`；gateway 子 span 成本归因骨架 usage/cost 恒 null）+ denied 路径审计/trace 双写（两侧 request_id 集合相等）+ trace 查询端点 `GET /api/trace/{request_id}`（dashboard:view、本租户限定、404 存在性不泄漏）+ 对账 `scripts/verify_traces.py`（含篡改反向红）+ `scripts/accept_observability.py`（gate.sh 用例 16）+ jsonl 审计 `base/audit/log.py`（append-only，成功每请求 3 行；401/403/跨租户拒绝各 +1 行 `denied`）+ 审计包导出 `scripts/export_audit.py` 与离线复算 `scripts/verify_export.py`（G3）。**边界：无 Langfuse（C01 改判：仅生产设计参考，生产可换）；无哈希链（Demo 口径=append-only+对账）；无告警；"检索片段+模型调用"回溯：检索待 F-03（B M2/B-S5）、模型调用待 B-S4，本切片回溯到规则步骤与判定依据；工具调用/人工覆写字段 not_present_in_demo** | 检索片段回溯=F-03（B M2/B-S5）；模型调用回溯与 usage/cost 填实=B-S4；哈希链/告警=生产设计 |
+| F-06 可观测审计 | **已实现（Demo 薄层）** | 请求号全链路串联=trace span 串联真实化（B-S3）：`base/audit/trace.py` + `logs/trace.jsonl`（契约 §6 + CHANGE-PLAN-B3B4-ADJ-v1 C02 形状：主 span 投影与审计 step 序列逐元素相等；judge 子 span 判定依据回溯=四级命中明细 hit/keyword/intent + `pack_version`；gateway 子 span 成本归因骨架 usage/cost 恒 null）+ denied 路径审计/trace 双写（两侧 request_id 集合相等）+ trace 查询端点 `GET /api/trace/{request_id}`（dashboard:view、本租户限定、404 存在性不泄漏）+ 对账 `scripts/verify_traces.py`（含篡改反向红）+ `scripts/accept_observability.py`（gate.sh 用例 16）+ jsonl 审计 `base/audit/log.py`（append-only，成功每请求 3 行；401/403/跨租户拒绝各 +1 行 `denied`）+ 审计包导出 `scripts/export_audit.py` 与离线复算 `scripts/verify_export.py`（G3）。**边界：无 Langfuse（C01 改判：仅生产设计参考，生产可换）；无哈希链（Demo 口径=append-only+对账）；无告警；"检索片段+模型调用"回溯：检索待 F-03（B M2/B-S5）、模型调用回溯与 usage/cost 填实已由 B-S4 落地（gateway 子 span 填实 model/usage/cost_cents/degraded），检索片段回溯待 F-03；工具调用/人工覆写字段 not_present_in_demo** | 检索片段回溯=F-03（B M2/B-S5）；哈希链/告警=生产设计 |
 | F-07 工作流引擎 | 未做 | `base/workflow/__init__.py` 占位；无状态机/审批节点 | A-S4/B M3 |
 | F-08 计费内核 | **桩** | `base/billing/meter.py` 仅 resolved 计数入 billable_events；**无席位/无阶梯/无重开回滚/不收费** | B M4（回滚 M3） |
 | F-09 POC 工作台 | 未做 | `base/poc/__init__.py` 占位 | B M2 |
@@ -29,7 +29,7 @@
 | FR-B01 多渠道接入 | **已实现（Demo 单渠道，widget 鉴权化）** | 原生 JS Web widget（`apps/service/static/widget.html/js`）：登录表单+token 内存保持+全 fetch 带 Bearer+401/403 显示包络 message；**仅单渠道，无公众号/平台 API** | 其余渠道=后续切片 |
 | FR-B02 租户知识接入 | 未做 | 无知识导入；仅种子商品/订单表 | B M2 |
 | FR-B03 意图路由 | **桩** | 三级关键词路由在场景包内（refund/logistics/product）+ 兜底，非模型 | M3 真实化 |
-| FR-B04 智能客服对话 | **桩** | 规则替身回复（`base/gateway/stub.py`），`mode:"rule_stand_in"`；**无真模型** | B-S4（待 key） |
+| FR-B04 智能客服对话 | **桩（网关通道已通，答案生成经 mock，判定仍规则）** | model 租户 resolved 答案经网关→mock 端点生成（`mode:"model"`、answer 含合成标注）；stand_in 租户与全降级路径仍规则替身（`base/gateway/gateway.py` 委托 `stub.py`）；**无真模型** | 真模型=待 key（B-S6/M0） |
 | FR-B05 工单办结闭环 | **桩** | 仅四级判定（escalation→block→intent→fallback，`apps/service/judge.py`）+ 计数；**无状态机/无 24h 重开回滚** | M3/B-S8 |
 | **自动退款/改单等写操作** | **未做（仅桩话术）** | answer 的"已为您登记退款诉求"是演示话术，**不代表任何动作已发生**；真实执行器（工具白名单/动作权限上限/失败回滚/disputed）见 design §7 | B-S8/M3 |
 | FR-B06 转人工 SLA 与兜底 | **桩** | 命中即 escalated 返回话术；**无排队/无上下文交接/无 SLA 告警** | B M3 |
