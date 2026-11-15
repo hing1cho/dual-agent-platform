@@ -27,7 +27,23 @@ from base.audit.log import log_step
 from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.audit.trace import Trace
 from base.billing.meter import record_event
-from base.gateway.gateway import RateLimitError, check_rate_limit, load_tenant_config, reply as gateway_reply
+from apps.service.judge import safety_check
+from base.dialogue.router import (
+    ORDER_ID_RE,
+    PRODUCT_ID_RE,
+    faq_direct_answer,
+    rag_model_prompt,
+    rag_rule_answer,
+    route,
+)
+from base.gateway.gateway import (
+    RateLimitError,
+    check_rate_limit,
+    load_tenant_config,
+    model_generate,
+    reply as gateway_reply,
+)
+from base.orders.service import verify_order, verify_product
 from base.security.mask import mask_pii
 from base.security.validate import collect_sources, validate_numbers
 from base.tenants.auth import (
@@ -118,7 +134,8 @@ def finalize_answer(answer: str, sources: set, fallback_answer: str) -> str:
 
     1) 数值溯源校验：任一数值 token 不可溯源 → 整条答案降级为 pack fallback
        （校验不可旁路，不静默放行；判定/计量/审计语义不变——被替换答案仍按
-       原判定计量，诚实矩阵标注"校验失败=答案降级"）。
+       原判定计量，诚实矩阵标注"校验失败=答案降级"）。B-S6：faq/rag 段的检索
+       片段文本随 sources 并入溯源判定（答案数字必须来自片段/系统核验）。
     2) PII 脱敏：中文模式表薄层（S7），命中片段替换 ***。
     """
     check = validate_numbers(answer, sources)
@@ -126,6 +143,95 @@ def finalize_answer(answer: str, sources: set, fallback_answer: str) -> str:
         answer = fallback_answer
     masked, _ = mask_pii(answer)
     return masked
+
+
+def _stand_in_result(status: str, answer: str, intent, mode: str, *,
+                     degraded=False, degrade_reason=None) -> dict:
+    """非网关段（faq/rag 规则版/核验段）结果形状：与 gateway_reply stand_in 分支
+    字段逐字对齐（mode=租户配置档位；answer_source=实际答案来源 rule_stand_in）。"""
+    return {"status": status, "answer": answer, "intent": intent,
+            "hits": [{"layer": "route", "hit": True, "keyword": None,
+                      "intent": intent}],
+            "mode": mode, "answer_source": "rule_stand_in", "model": None,
+            "degraded": degraded, "degrade_reason": degrade_reason,
+            "usage": {"prompt_tokens": None, "completion_tokens": None},
+            "cost_cents": None}
+
+
+def _faq_segment(db, route_result: dict, mode: str):
+    """段1 FAQ 直答（design §2）：chunk 内容引用渲染；片段文本入溯源来源。"""
+    hit = route_result["retrieval_hits"][0]
+    answer = faq_direct_answer(hit, route_result["router_mode"])
+    return _stand_in_result("resolved", answer, "faq", mode), (hit["text"],)
+
+
+def _rag_segment(request_id, tenant_id, config, mode: str, text: str,
+                 route_result: dict):
+    """段2 RAG 回答（design §2）：mode=model 经模型基于片段生成（禁止新增数字），
+    失败降级规则版（degraded 留痕不静默，S5）；片段文本入溯源来源。"""
+    hits = route_result["retrieval_hits"]
+    gen = None
+    if mode == "model":
+        system, user = rag_model_prompt(text, hits)
+        gen = model_generate(request_id, tenant_id, config, system=system,
+                             user_prompt=user, function="router_rag")
+    if gen is not None and gen["ok"]:
+        result = _stand_in_result("resolved", gen["answer"] + "（合成演示数据）",
+                                  "rag", mode)
+        result["answer_source"] = "model"
+        result["model"] = gen["tier"]
+        result["degraded"] = gen["degraded"]
+        result["degrade_reason"] = gen["degrade_reason"]
+        result["usage"] = gen["usage"]
+        result["cost_cents"] = gen["cost_cents"]
+        return result, tuple(h["text"] for h in hits)
+    # 规则版（rule 模式；或 model 降级——degraded=true 留痕不静默，S5）
+    answer = rag_rule_answer(hits[0])
+    return (_stand_in_result("resolved", answer, "rag", mode,
+                             degraded=gen is not None,
+                             degrade_reason=gen["degrade_reason"] if gen else None),
+            (hits[0]["text"],))
+
+
+def _verify_segment(text: str, db, mode: str):
+    """段3 订单/商品核验回答（FR-B04 S3：数值唯一来源=核验服务；不存在不编造）。"""
+    m = ORDER_ID_RE.search(text)
+    if m:
+        v = verify_order(db, m.group())
+        if v:
+            answer = (f"订单 {v['order_id']} 当前状态：{v['status']}，"
+                      f"金额 {v['amount_cents'] / 100:.2f} 元"
+                      "（合成演示数据，核验服务返回）。")
+        else:
+            return (_stand_in_result(
+                "unresolved",
+                "未查到该订单（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
+                None, mode), ())
+        return _stand_in_result("resolved", answer, None, mode), ()
+    v = verify_product(db, PRODUCT_ID_RE.search(text).group())
+    if v:
+        answer = (f"商品 {v['name']}：价格 {v['price_cents'] / 100:.2f} 元，"
+                  f"库存 {v['stock']}（合成演示数据，核验服务返回）。")
+        return _stand_in_result("resolved", answer, None, mode), ()
+    return (_stand_in_result(
+        "unresolved",
+        "未查到该商品（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
+        None, mode), ())
+
+
+def _emit_classify_span(trace, route_result: dict) -> None:
+    """路由分类模型调用留痕（gateway:classify 子 span，C02 detail 形状）。"""
+    cc = route_result.get("classify_call")
+    if not cc:
+        return
+    trace.span("judged", "gateway:classify",
+               {"mode": "model", "model": cc["tier"],
+                "degraded": bool(cc["degraded"]),
+                "degrade_reason": cc["degrade_reason"],
+                "usage": cc["usage"] or {"prompt_tokens": None,
+                                         "completion_tokens": None},
+                "cost_cents": cc["cost_cents"]},
+               status="degraded" if cc["degraded"] else "ok")
 
 
 def _error_response(code: str, request_id: str, message: str = None) -> JSONResponse:
@@ -363,15 +469,47 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, session_id)
         trace.span("received", "received", {"text_len": len(text)})
 
-        # 2) judge+答案生成（经统一网关；判定仍=规则 judge，B-S4 design §2）
-        result = gateway_reply(request_id, tenant_id, config, text, PACK, db, trace)
+        # 2) 判定+答案生成（B-S6 design §4 新流程）：
+        #    安全层（规则，模型零参与）→ 三段式路由（FR-B03）→ 段1/段2/段3 →
+        #    finalize_answer（validate+mask，B-S5 机制不变）。
+        #    task 段与低置信兜底仍走既有判定链路（gateway_reply，语义零改动）。
+        mode = config.get("gateway_mode") or "rule_stand_in"
+        route_result = None
+        fragments = ()  # 本答案引用的检索片段文本（faq/rag 段；数字溯源来源）
+        if safety_check(text, PACK) is not None:
+            # S1 安全层命中：既有判定路径（四级判定语义零改动；非 resolved 恒不调
+            # 模型——模型零参与，行为与 B-S4 签收态逐字一致）
+            result = gateway_reply(request_id, tenant_id, config, text, PACK, db, trace)
+        else:
+            route_result = route(text, db, PACK, mode=mode, request_id=request_id,
+                                 tenant_id=tenant_id, config=config)
+            _emit_classify_span(trace, route_result)
+            seg = route_result["segment"]
+            if seg == "faq":
+                result, fragments = _faq_segment(db, route_result, mode)
+            elif seg == "rag":
+                result, fragments = _rag_segment(request_id, tenant_id, config, mode,
+                                                 text, route_result)
+            elif seg == "task" and route_result["task_signal"] == "id":
+                result, fragments = _verify_segment(text, db, mode)
+            else:
+                # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
+                result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
+                                       trace)
         status, answer, intent = result["status"], result["answer"], result["intent"]
+        segment_value = route_result["segment"] if route_result is not None else None
         log_step(request_id, tenant_id, session_id, "judged",
                  {"status": status, "intent": intent}, path=AUDIT_PATH)
-        # judge 子 spans（判定依据回溯，design §3：由 result["hits"] 逐条映射）
+        # judge 子 spans（判定依据回溯，design §3：由 result["hits"] 逐条映射；
+        # route 层附路由元数据——安全层/网关路径形状零改动）
         for h in result["hits"]:
-            trace.span("judged", f"judge:{h['layer']}",
-                       {"hit": h["hit"], "keyword": h["keyword"], "intent": h["intent"]})
+            detail = {"hit": h["hit"], "keyword": h["keyword"], "intent": h["intent"]}
+            if h["layer"] == "route":
+                detail.update({"segment": segment_value,
+                               "router_mode": route_result["router_mode"],
+                               "task_signal": route_result["task_signal"],
+                               "router_degraded": route_result["degraded"]})
+            trace.span("judged", f"judge:{h['layer']}", detail)
         # gateway 子 span（C02 detail 形状；usage/cost 由网关填实或保持 null）
         trace.span("judged", f"gateway:{'model' if result['mode'] == 'model' else 'stand_in'}",
                    {"mode": result["mode"], "model": result.get("model"),
@@ -382,12 +520,15 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                     "cost_cents": result.get("cost_cents")},
                    status="degraded" if result.get("degraded") else "ok")
         trace.set_answer_source(result.get("answer_source", "rule_stand_in"))
-        # judged 主 span（含 pack_version 判定依据）
+        # judged 主 span（含 pack_version 判定依据；B-S6 加字段 segment，契约 §6）
         trace.span("judged", "judged",
-                   {"status": status, "intent": intent, "pack_version": PACK_VERSION})
+                   {"status": status, "intent": intent, "pack_version": PACK_VERSION,
+                    "segment": segment_value})
 
-        # F-05 输出校验+脱敏（渲染后、返回前；design §4 接入点）
-        answer = finalize_answer(answer, collect_sources(db, PACK),
+        # F-05 输出校验+脱敏（渲染后、返回前；design §4 接入点；
+        # B-S6：检索片段文本并入溯源来源，答案数字必须来自片段/系统核验）
+        answer = finalize_answer(answer,
+                                 collect_sources(db, PACK) | set(fragments),
                                  PACK["fallback_answer"])
 
         # 3) metered（仅 resolved）/ responded（escalated/unresolved，不计量）
@@ -418,6 +559,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         "status": status,
         "answer": answer,
         "mode": result["mode"],  # 响应 mode 取网关实际模式（B-S4 design §4）
+        "segment": segment_value,  # B-S6 FR-B03：三段式路由结果（safety 路径=null）
+        "citations": route_result["citations"] if route_result is not None else [],
         "billable": billable,
         "synthetic": True,
     }

@@ -50,6 +50,31 @@ def _render(template: str, db) -> str:
     return template
 
 
+def safety_check(text: str, pack: dict):
+    """安全层前置检查（B-S6 specs.md S1）：escalation/block 关键词规则匹配，
+    先于三段式路由执行——模型零参与（本模块为纯规则判定，不触及任何模型通路）。
+
+    命中 → 返回与 judge() 四级判定完全一致的结果形状（hits 只含被评估层：
+    escalation 命中=[命中行]；block 命中=[escalation 未命中行, 命中行]——与
+    judge() 的"命中即停、前置层记 miss"行为逐字一致）；未命中 → None。
+    """
+    hit = next((k for k in pack["escalation_keywords"] if k in text), None)
+    if hit is not None:
+        return {"status": "escalated", "answer": pack["escalation_answer"],
+                "intent": None,
+                "hits": [{"layer": "escalation", "hit": True, "keyword": hit,
+                          "intent": None}]}
+    hit = next((k for k in pack["block_keywords"] if k in text), None)
+    if hit is not None:
+        return {"status": "escalated", "answer": pack["block_answer"],
+                "intent": None,
+                "hits": [{"layer": "escalation", "hit": False, "keyword": None,
+                          "intent": None},
+                         {"layer": "block", "hit": True, "keyword": hit,
+                          "intent": None}]}
+    return None
+
+
 def judge(text: str, pack: dict, db) -> dict:
     """四级判定：escalation → block → intent → fallback。
 
