@@ -94,8 +94,12 @@ def test_score_ordering_deterministic(db):
     r1 = search(db, "退款")
     r2 = search(db, "退款")
     assert r1 == r2  # 两次查询结果逐元素一致（确定性）
-    ids = [(h["doc_id"], h["seq"]) for h in r1]
-    assert ids == sorted(ids)  # 同分按 doc_id,seq 升序
+    # 同分按 doc_id,seq 升序（分数不同按 score 排，不属同分组）
+    groups = {}
+    for h in r1:
+        groups.setdefault(h["score"], []).append((h["doc_id"], h["seq"]))
+    for members in groups.values():
+        assert members == sorted(members)
 
 
 def test_search_injection_flag_carried(db):
