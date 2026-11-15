@@ -243,7 +243,8 @@ def main():
         allowed = {"scripts/accept_gateway.py", "tests/test_gateway.py",
                    "docs/adr/ADR-006-模型网关.md",
                    "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
-                   "specs/b-m4-gateway/RETURN.md"}
+                   "specs/b-m4-gateway/RETURN.md",
+                   "specs/b-m4-gateway/RETURN-fix1.md"}
         leaks = [x for x in key_value_leak if x not in allowed]
         ok8 = (refs == ["MODEL_API_KEY", "MODEL_API_KEY"] and leaks == []
                and os.environ.get("MODEL_API_KEY") == "MOCK-NO-KEY")

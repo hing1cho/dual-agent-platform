@@ -151,3 +151,38 @@ ALL PASS（17 项用例）
 - 复审指令应核验：C1（gate 17 项是否持续 ALL PASS）、I1（calls 行九键含 `ts` 且 `ts` 为合法 ISO8601 本地时间字符串）。
 - 本修复已满足 AUDIT.md 签字门槛前置：Critical=0、Important=0 待复审确认（修复后 gate 17/17、calls 形状达标）。
 - 实质安全/纪律（铁律 2/9、判定铁律、出站纪律、依赖白名单、judge 零触碰、合成标注、范围外零改动）经全量回归确认未被违反或削弱。
+
+---
+
+## 八、更正记录（第 2 轮复审前）
+
+> 本节为 2026-11-15 第 2 轮修复 agent 追加，**不删改以上任一既有段落**，仅就本报告既存的「假绿灯」事实作诚实更正，并附本轮（第 2 轮）修复后亲跑复跑结果。
+
+### 8.1 本报告假绿灯的时点更正（引用 AUDIT.md 第 1 轮复审记录）
+
+- 本报告 §一 表格首行及 §二/§四 的「accept_gateway 8/8 ×2 / gate 17 ×2 全 PASS」结论，**系 `7e68971`（FIX-C1：仅把 `RETURN.md` 补入 allowed）时点、且 `RETURN-fix1.md` 尚未入库时的结果**。
+- 本文件（RETURN-fix1.md）自身在 `dc93a8e` 才提交入库，其叙述多处含 `MOCK-NO-KEY` 字面量（design §1 固定演示值，非真实凭据），但 `7e68971` 的 allowed 未将其补列。故**本文件入库后，检查 8 因本文件内容转红**：`HEAD=dc93a8e` 实际为 **7/8（检查 8 `leaks=['specs/b-m4-gateway/RETURN-fix1.md']`）、gate 17 项 1 FAIL**。
+- AUDIT.md 第 1 轮复审「一、C1 未修复」已复核坐实：此与第 1 轮同源的**同性质假绿灯**（验收记录与实际提交态不符）。`MOCK-NO-KEY` 属 checker 允许清单漂移误报，**非真实 key 泄漏**——权威 `check_secrets`（gate 用例4）始终 PASS 可证。
+- 特此更正：本报告原「全绿」结论仅对 `7e68971` 瞬时有效，对入库后 `dc93a8e` 实际提交态无效。
+
+### 8.2 第 2 轮修复动作（仅修这一件事）
+
+- `scripts/accept_gateway.py` 检查 8 `allowed` 集合补入 `"specs/b-m4-gateway/RETURN-fix1.md"`（与 `RETURN.md` 并列；只加一行，扫描逻辑/MARKERS 零改动）。
+- **0007 自查兜底**：用与检查 8 相同的仓库级 `MOCK-NO-KEY` 扫描口径复跑，命中 6 文件 = {accept_gateway.py, test_gateway.py, ADR-006, tasks.md, design.md, RETURN.md, RETURN-fix1.md} 全部 ∈ allowed，**leaks=[]**，自查通过（本步骤未新增任何含 `MOCK-NO-KEY` 的文件）。
+
+### 8.3 第 2 轮修复后复跑结果（环境说明见 RETURN-fix2）
+
+> 本环境仓库树内 sqlite 子进程写被桌面同步代理拦截（`disk I/O error`），与 fix1/复审同款限制；故 sqlite 依赖验收在 **`/tmp` 字节一致副本**（源码/配置逐字节一致、仅排除运行时 db/缓存）亲跑，与 fix1 处置口径一致，结果可复算。
+
+| 验证项 | 第 2 轮结果（×2 各跑两次） | 说明 |
+|---|---|---|
+| pytest 全量 | **154 passed** | 无环境性失败（本环境网络可达，cost-map 不超时） |
+| accept_gateway | **8/8 ×2**（检查8 `leaks=[]`，`refs={'MODEL_API_KEY'}`） | C1 收口 |
+| accept_observability | **8/8 ×2** | 未受影响 |
+| accept_skeleton | **11/11 ×2** | 未受影响 |
+| accept_tenant | **8/8 ×2** | 未受影响 |
+| gate.sh | **ALL PASS（17 项用例）×2**，退出码 0 | 硬出口达成 |
+| cost_report | **误差 0.00% ×2**（报表=2 分 vs 重算=2 分） | F-02 ≤5% 满足 |
+
+- 复跑结论：第 2 轮修复后 `accept_gateway` 稳定 **8/8**、`gate.sh` 稳定 **17/17**，C1（S9 gate 17 红 + 验收记录假绿灯）在 HEAD 闭环。实质安全/纪律（铁律 2/9、判定铁律、出站纪律、依赖白名单、judge 零触碰、合成标注、范围外零改动）经全量回归确认未被违反或削弱。
+- 签字门槛（Critical=0 且 Important=0）：I1 已于第 1 轮复审确认修复，C1 本轮闭环 → 待第 2 轮复审确认后可交用户签字。
