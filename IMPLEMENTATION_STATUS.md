@@ -2,7 +2,7 @@
 
 > 合成演示数据 · 规则替身（非模型判定）· 只计量不收费
 
-> 更新：2026-11-15（切片 4 B-S4）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**不得把「判定为 resolved」读成「退款已执行」。**
+> 更新：2026-11-15（切片 6 B-S6 对话真实化：FR-B03/04 行桩→已实现 Demo 口径）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**不得把「判定为 resolved」读成「退款已执行」。**
 
 ## 共享底座 F-01..F-13
 
@@ -28,8 +28,8 @@
 |---|---|---|---|
 | FR-B01 多渠道接入 | **已实现（Demo 单渠道，widget 鉴权化）** | 原生 JS Web widget（`apps/service/static/widget.html/js`）：登录表单+token 内存保持+全 fetch 带 Bearer+401/403 显示包络 message；**仅单渠道，无公众号/平台 API** | 其余渠道=后续切片 |
 | FR-B02 租户知识接入 | **已实现（Demo 薄层）** | 知识导入/版本链/发布态/检索/CSV 批量导入（B-S5，详见 F-03 行）；知识消费对话回答=B-S6 | 知识端点不写审计常规行（specs 范围注记） |
-| FR-B03 意图路由 | **桩** | 三级关键词路由在场景包内（refund/logistics/product）+ 兜底，非模型 | M3 真实化 |
-| FR-B04 智能客服对话 | **桩（网关通道已通，答案生成经 mock，判定仍规则）** | model 租户 resolved 答案经网关→mock 端点生成（`mode:"model"`、answer 含合成标注）；stand_in 租户与全降级路径仍规则替身（`base/gateway/gateway.py` 委托 `stub.py`）；**无真模型** | 真模型=待 key（B-S6/M0） |
+| FR-B03 意图路由 | **已实现（Demo 口径，B-S6 三段式）** | 三段式路由器 `base/dialogue/router.py`（FAQ 直答/RAG 检索/task+低置信兜底）：安全层（escalation/block，规则，模型零参与）先于路由；task/兜底走既有四级判定链路语义零改动；mode=model 经网关三分类（弱信号才调，强信号规则短路，fast→quality→规则降级留痕）；mode=rule_stand_in 离线规则版（非模型判定，铁律 9）。路由评测 #9 实测 100%（可比 n=52，规则口径，provisional） | 路由阈值 #9 B-S9 黄金集复冻；真模型路由实测待真端点（ADR-006 模型名契约错位，转发器口径另测） |
+| FR-B04 智能客服对话 | **已实现（Demo 口径，B-S6）** | 带依据回答：FAQ chunk 引用渲染+citations（doc_id/version/seq）；RAG model 版=模型基于片段生成（prompt 禁止新增数字）+规则版降级；数字核验 `base/orders/service.py`（verify_order/verify_product 纯函数，核验服务返回 ∪ 检索片段 ∪ 模板常量喂 validate_numbers sources_extra，模型生成数字禁止出现在答案——validate 失败即降级 fallback）；订单不存在=「未查到该订单」不编造。数字一致率 100%（评测集口径，Demo=合成回放替代）。**边界：生产抽检口径（每周抽检 ≥5% 会话数字类全量比对源系统）=设计目标未经验证（PRD-B 验收分级）；多轮上下文/流式未做** | 生产抽检口径待真实运营补验；多轮/流式=后续切片 |
 | FR-B05 工单办结闭环 | **桩** | 仅四级判定（escalation→block→intent→fallback，`apps/service/judge.py`）+ 计数；**无状态机/无 24h 重开回滚** | M3/B-S8 |
 | **自动退款/改单等写操作** | **未做（仅桩话术）** | answer 的"已为您登记退款诉求"是演示话术，**不代表任何动作已发生**；真实执行器（工具白名单/动作权限上限/失败回滚/disputed）见 design §7 | B-S8/M3 |
 | FR-B06 转人工 SLA 与兜底 | **桩** | 命中即 escalated 返回话术；**无排队/无上下文交接/无 SLA 告警** | B M3 |
