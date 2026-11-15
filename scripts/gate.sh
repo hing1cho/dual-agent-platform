@@ -1,7 +1,7 @@
 #!/bin/bash
 # 统一门禁 gate.sh（G1–G3 批次）：逐项打印 PASS/FAIL <用例号> <名称>，结尾汇总；任一 FAIL → exit 1。
 # 用例 1–13 编号唯一来源=docs/process/G1-gate用例清单.md（13 条）；用例 14=eval 回归（T-G2-4）；
-# 用例 15=越权套件（T-G3-4）；用例 16=可观测验收（B-S3 T09，C03 授权）；用例 17=网关验收（B-S4 T12，CHANGE-PLAN-B3B4-ADJ-v1 C03 授权）；用例 18=知识验收（B-S5，C03 授权）；用例 19=场景包验收（B-S7，tasks T07 授权）；用例 20=对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权）。
+# 用例 15=越权套件（T-G3-4）；用例 16=可观测验收（B-S3 T09，C03 授权）；用例 17=网关验收（B-S4 T12，CHANGE-PLAN-B3B4-ADJ-v1 C03 授权）；用例 18=知识验收（B-S5，C03 授权）；用例 19=场景包验收（B-S7，tasks T07 授权）；用例 20=对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权）；用例 21=办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权）。
 # CI 与本地同一脚本（E8）。检查脚本全部只用标准库；本脚本禁改既有检查语义，只增不减（E8 防削弱）。
 set -u
 cd "$(dirname "$0")/.."
@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（20 项用例） ====="
+echo "===== gate.sh 开始（21 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -92,9 +92,12 @@ run 19 "scenepack acceptance" $PY scripts/accept_scenepack.py
 # 用例 20：对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权；FR-B03/04+安全层铁律+路由评测+数字核验）
 run 20 "dialogue acceptance" $PY scripts/accept_dialogue.py
 
+# 用例 21：办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权；状态机穷举/边界回滚/执行器五路/审批分离/交接单/SLA/幂等/时钟注入 grep）
+run 21 "closure acceptance" $PY scripts/accept_closure.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（20 项用例）"
+  echo "ALL PASS（21 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
