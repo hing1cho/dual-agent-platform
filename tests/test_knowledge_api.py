@@ -6,12 +6,14 @@ manage 端点全流程（导入/PUT/publish/deprecate）、检索端点、RBAC 4
 import json
 import os
 import sys
+import urllib.parse
 
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests.helpers import (  # noqa: E402
-    audit_rows, get, jbody, login, post, reset_state, start_server, stop_server,
+    audit_rows, get, http, jbody, login, post, reset_state, start_server,
+    stop_server,
 )
 
 
@@ -59,8 +61,7 @@ def test_publish_then_search_hit(fresh):
     _, body = _create_doc(fresh, t)
     st, raw = post(fresh, f"/api/knowledge/documents/{body['id']}/publish", token=t)
     assert st == 200 and jbody(raw)["status"] == "published"
-    st, raw = get(fresh, "/api/knowledge/search?q=" +
-                  "发货", token=t)
+    st, raw = get(fresh, "/api/knowledge/search?q=" + urllib.parse.quote("发货"), token=t)
     assert st == 200
     results = jbody(raw)["results"]
     assert len(results) >= 1
@@ -73,12 +74,16 @@ def test_new_version_old_content_zero_recall(fresh):
     _, doc = _create_doc(fresh, t, title="退货政策", doc_type="policy",
                          content="第一条 签收后 7 天内可退。")
     post(fresh, f"/api/knowledge/documents/{doc['id']}/publish", token=t)
-    _, v2 = post(fresh, f"/api/knowledge/documents/{doc['id']}", token=t,
-                 body={"content": "第一条 签收后 15 天内可退。", "change_note": "延长"})
-    assert v2["version"] == 2 and v2["status"] == "draft"
+    _, v2raw = http(fresh, f"/api/knowledge/documents/{doc['id']}", token=t,
+                    body={"content": "第一条 签收后 15 天内可退。", "change_note": "延长"},
+                    method="PUT")
+    v2 = jbody(v2raw)
+    assert v2.get("version") == 2 and v2.get("status") == "draft", v2
     post(fresh, f"/api/knowledge/documents/{doc['id']}/publish", token=t)
-    results = jbody(get(fresh, "/api/knowledge/search?q=签收", token=t))["results"]
-    assert results and all(h["version"] == 2 for h in results)
+    st2, raw2 = get(fresh, "/api/knowledge/search?q=" + urllib.parse.quote("签收"), token=t)
+    results = jbody(raw2)["results"]
+    mine = [h for h in results if h["doc_id"] == doc["id"]]
+    assert mine and all(h["version"] == 2 for h in mine)  # 旧版本内容零召回
 
 
 def test_deprecate_zero_recall(fresh):
@@ -88,7 +93,9 @@ def test_deprecate_zero_recall(fresh):
     post(fresh, f"/api/knowledge/documents/{doc['id']}/publish", token=t)
     st, raw = post(fresh, f"/api/knowledge/documents/{doc['id']}/deprecate", token=t)
     assert st == 200 and jbody(raw)["status"] == "deprecated"
-    assert jbody(get(fresh, "/api/knowledge/search?q=包邮", token=t))["results"] == []
+    st2, raw2 = get(fresh, "/api/knowledge/search?q=" + urllib.parse.quote("包邮"), token=t)
+    ids = [h["doc_id"] for h in jbody(raw2)["results"]]
+    assert doc["id"] not in ids  # 废止文档即刻零召回（种子内其他包邮文档不受影响）
 
 
 def test_illegal_transition_422(fresh):
@@ -111,16 +118,16 @@ def test_document_list_admin_only_sees_all_states(fresh):
 def test_rbac_manage_viewer_403_and_denied_audit(fresh):
     t = _tokens(fresh)["viewer"]
     n_before = len([r for r in audit_rows() if r["step"] == "denied"])
-    st, raw = _create_doc(fresh, t)
+    st, body = _create_doc(fresh, t)
     assert st == 403
-    assert jbody(raw)["error"]["code"] == "E_FORBIDDEN"
+    assert body["error"]["code"] == "E_FORBIDDEN"
     n_after = len([r for r in audit_rows() if r["step"] == "denied"])
     assert n_after == n_before + 1  # denied 审计恰 1 行
 
 
 def test_rbac_service_search_403(fresh):
     t = _svc_token(fresh)
-    st, raw = get(fresh, "/api/knowledge/search?q=发货", token=t)
+    st, raw = get(fresh, "/api/knowledge/search?q=" + urllib.parse.quote("发货"), token=t)
     assert st == 403
 
 
@@ -131,7 +138,7 @@ def test_rbac_viewer_search_ok_agent_search_ok(fresh):
     post(base, f"/api/knowledge/documents/{doc['id']}/publish", token=admin)
     for user, pw in (("viewer_1", "Viewer-Demo-2026"), ("agent_1", "Agent-Demo-2026")):
         t = login(base, user, pw)
-        st, raw = get(base, "/api/knowledge/search?q=退货", token=t)
+        st, raw = get(base, "/api/knowledge/search?q=" + urllib.parse.quote("退货"), token=t)
         assert st == 200 and len(jbody(raw)["results"]) >= 1, user
 
 
@@ -152,16 +159,16 @@ def test_search_422_empty_and_overlong(fresh):
     t = _tokens(fresh)["admin"]
     st, raw = get(fresh, "/api/knowledge/search?q=", token=t)
     assert st == 422
-    st, raw = get(fresh, "/api/knowledge/search?q=" + "字" * 201, token=t)
+    st, raw = get(fresh, "/api/knowledge/search?q=" + urllib.parse.quote("字" * 201), token=t)
     assert st == 422
 
 
 def test_csv_import_mixed_rows_partial_success(fresh):
     t = _tokens(fresh)["admin"]
-    csv_text = ("title,type,content\n"
-                "售后 FAQ,faq,Q: 退款多久？\nA: 3 个工作日。\n"
-                "坏行,faq,\n"
-                ",policy,缺标题内容但 content 有的行")
+    csv_text = ('title,type,content\n'
+                '"售后 FAQ","faq","Q: 退款多久？\nA: 3 个工作日。"\n'
+                '坏行,faq,\n'
+                ',policy,缺标题内容但 content 有的行')
     st, raw = post(fresh, "/api/knowledge/import-csv", token=t,
                    body={"doc_type": "faq", "content": csv_text})
     assert st == 200
@@ -190,9 +197,11 @@ def test_cross_tenant_structural_invisible(fresh):
     _, doc2 = _create_doc(base, admin2, title="租户2文档", content="Q: 租户2专属？\nA: 是。")
     post(base, f"/api/knowledge/documents/{doc2['id']}/publish", token=admin2)
     # 租户 1 检索与列表均不可见（per-tenant DB 结构性保证）
-    assert jbody(get(base, "/api/knowledge/search?q=租户2专属", token=admin1))["results"] == []
-    ids = [d["id"] for d in jbody(get(base, "/api/knowledge/documents",
-                                      token=admin1))["documents"]]
+    st2, raw2 = get(base, "/api/knowledge/search?q=" + urllib.parse.quote("租户2专属"), token=admin1)
+    assert all(not h["doc_id"].startswith("KB-2-")
+               for h in jbody(raw2)["results"])  # KB-2 结构性不可见
+    st2, raw2 = get(base, "/api/knowledge/documents", token=admin1)
+    ids = [d["id"] for d in jbody(raw2)["documents"]]
     assert all(not d.startswith("KB-2-") for d in ids)
 
 

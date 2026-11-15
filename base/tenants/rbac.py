@@ -3,12 +3,15 @@
 user→ROLE_MATRIX[role]；service→actions 白名单（service 不进 ROLE_MATRIX，
 白名单从 auth_tokens.actions 读，数据驱动）。未知角色/未知主体类型/None
 一律 False（fail closed）。矩阵为本切片口径（Demo 薄层，specs.md S3）。
+B-S5（CHANGE-PLAN-B5-ADJ-v1 C02 授权加行）：knowledge:manage（admin only）/
+knowledge:search（admin/agent/viewer；service 白名单不含=svc ✗）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
-    "admin": {"chat:send", "dashboard:view", "admin:users"},
-    "agent": {"chat:send", "dashboard:view"},
-    "viewer": {"dashboard:view"},
+    "admin": {"chat:send", "dashboard:view", "admin:users",
+              "knowledge:manage", "knowledge:search"},
+    "agent": {"chat:send", "dashboard:view", "knowledge:search"},
+    "viewer": {"dashboard:view", "knowledge:search"},
 }
 
 
