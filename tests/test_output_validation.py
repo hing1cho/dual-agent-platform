@@ -108,3 +108,37 @@ def test_finalize_answer_masks_pii():
     sources = {"请拨 13912345678 联系（合成演示）。"}
     out = main_mod.finalize_answer("请拨 13912345678 联系（合成演示）。", sources, PACK["fallback_answer"])
     assert "13912345678" not in out and "***" in out
+
+
+# ============ B-S6 扩展：sources_extra=核验服务返回值集合（design §3） ============
+
+def test_sources_extra_extends_traceable_set():
+    """签名加可选参数 sources_extra：核验服务返回值并入溯源判定（既有调用零改动）。"""
+    # 核验服务返回值集合自身可作为唯一来源（空 sources + extra；
+    # 元素形状=collect_verification_sources 的产出：字段值串+元值串）
+    extra = {"24.00", "SO-1-001", "已发货"}
+    check = validate_numbers("订单 SO-1-001 已退款 24.00 元。", set(),
+                             sources_extra=extra)
+    assert check["ok"] is True and check["offender"] is None
+
+
+def test_sources_extra_does_not_weaken_rejection():
+    """extra 之外的数字仍被拒——扩展不弱化校验（E8）。"""
+    check = validate_numbers("赔付 888 元。", set(), sources_extra={"24.00"})
+    assert check["ok"] is False and check["offender"] == "888"
+
+
+def test_sources_extra_default_none_backward_compatible(db):
+    """不传 sources_extra=既有行为逐字节一致（B-S5 用例零回归）。"""
+    sources = collect_sources(db, PACK)
+    assert validate_numbers("价格 999.99 元。", sources)["ok"] is False
+    assert validate_numbers("商品 不锈钢螺栓 M8：价格 12.00 元，库存 500。",
+                            sources)["ok"] is True
+
+
+def test_main_passes_verification_sources_extra_lint():
+    """main.py chat 出口接入核验服务来源集合（design §3：核验服务返回 ∪ 模板常量）。"""
+    import apps.service.main as main_mod
+    src = open(main_mod.__file__, encoding="utf-8").read()
+    assert "collect_verification_sources(db)" in src
+    assert "sources_extra=" in src
