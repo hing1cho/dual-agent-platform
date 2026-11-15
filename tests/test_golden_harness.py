@@ -106,7 +106,7 @@ def test_tri_state_compare_includes_ci_small_n_note():
 
 def test_tri_state_compare_n30_no_note():
     """n=30（边界）→ 无 n 小注记；CI 数值手算核验
-    （po=0.8、pe=0.36 → CI=（0.463849, 0.911351））。"""
+    （po=0.8、pe=0.36 → SE=0.4/(0.64·√30)=0.1141089，CI=（0.463847, 0.911153））。"""
     pat_a = ["已解决", "已解决", "未解决", "未判定", "已解决"]
     pat_b = ["已解决", "已解决", "未解决", "未判定", "未解决"]
     annotations = {f"GB100-{i:03d}": pat_a[i % 5] for i in range(30)}
@@ -114,7 +114,7 @@ def test_tri_state_compare_n30_no_note():
     rep = tri_state_compare(annotations, predictions)
     assert rep["n"] == 30
     assert rep["ci_note"] is None
-    assert rep["ci95"] == (0.463849, 0.911351)
+    assert rep["ci95"] == (0.463847, 0.911153)
 
 
 def test_golden_report_suspended_ci_none(tmp_path):

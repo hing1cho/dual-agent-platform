@@ -6,6 +6,9 @@ specs/m3-batch-bs8s9 specs.md S6 / design §5：
 - 标注列空 → kappa 挂起（"待标注"，不填估计值——不造假）；全标注 → 三态比对
   （n/一致率/kappa/分歧 case 清单，失败定位 case_id）；
 - kappa：手写 Cohen's kappa（sklearn 不引入，design §5），纯函数 ~20 行；
+- kappa 95% CI（specs/m3-supplement T3，FR-B07"带 n 与 CI"）：正态近似
+  kappa±1.96·SE（SE=sqrt(po(1-po))/((1-pe)·sqrt(n))，po/pe 与 kappa 同源单一
+  实现 _po_pe）；n<30 输出"CI 仅供参考（n 小）"注记；空标注=全挂起（ci95=None）；
 - 三态映射：resolved→已解决 / unresolved→未解决 / escalated→未判定；
 - 判定口径：judge 一致率报告接同一机制（ predictions 缺席如实报
   missing_predictions，不编造）。
@@ -55,15 +58,36 @@ def map_status_to_tri_state(status: str) -> str:
     return STATUS_MAP[status]
 
 
-def cohens_kappa(a: list, b: list) -> float:
-    """Cohen's kappa（手写公式）：κ=(po-pe)/(1-pe)；长度不一致 ValueError。"""
-    if len(a) != len(b) or not a:
-        raise ValueError("kappa 两序列长度必须一致且非空")
+def _po_pe(a: list, b: list) -> tuple:
+    """一致率 po 与期望一致率 pe（kappa 与 CI 同源单一实现）。"""
     n = len(a)
     po = sum(1 for x, y in zip(a, b) if x == y) / n
     labels = set(a) | set(b)
     pe = sum((sum(1 for x in a if x == l) / n) * (sum(1 for y in b if y == l) / n)
              for l in labels)
+    return po, pe
+
+
+def kappa_ci(kappa: float, po: float, pe: float, n: int) -> tuple:
+    """kappa 95% CI（正态近似，specs/m3-supplement design §3）：kappa ± 1.96·SE，
+    SE = sqrt(po·(1-po)) / ((1-pe)·sqrt(n))——手写纯函数，n/po/pe 与报告同源。
+    pe=1（退化）→ 点区间（与 cohens_kappa 的 pe=1 特例同语义）；n<=0 ValueError。
+    不做 [-1,1] 截断（忠实正态近似；小 n 畸形由 ci_note 提示，不静默修正）。
+    """
+    if n <= 0:
+        raise ValueError("CI 计算 n 必须为正")
+    if (1 - pe) <= 0:
+        return (round(kappa, 6), round(kappa, 6))
+    se = (po * (1 - po)) ** 0.5 / ((1 - pe) * n ** 0.5)
+    half = 1.96 * se
+    return (round(kappa - half, 6), round(kappa + half, 6))
+
+
+def cohens_kappa(a: list, b: list) -> float:
+    """Cohen's kappa（手写公式）：κ=(po-pe)/(1-pe)；长度不一致 ValueError。"""
+    if len(a) != len(b) or not a:
+        raise ValueError("kappa 两序列长度必须一致且非空")
+    po, pe = _po_pe(a, b)
     if pe == 1.0:
         return 1.0 if po == 1.0 else 0.0
     return round((po - pe) / (1 - pe), 6)
@@ -72,17 +96,23 @@ def cohens_kappa(a: list, b: list) -> float:
 def tri_state_compare(annotations: dict, predictions: dict) -> dict:
     """三态比对：annotations/predictions 均为 {case_id: 三态}。
 
-    返回 {n, agreement, kappa, mismatches:[{case_id, expected, predicted}]}
-    （失败定位=case_id，F-04 口径）。 kappa 基于标注 vs 预测两序列。
+    返回 {n, agreement, kappa, ci95, ci_note, mismatches:[{case_id, expected,
+    predicted}]}（失败定位=case_id，F-04 口径）。 kappa 基于标注 vs 预测两序列；
+    ci95=kappa 95% CI（正态近似，FR-B07"带 n 与 CI"）；n<30 → ci_note 注记
+    "CI 仅供参考（n 小）"，否则 None。
     """
     case_ids = sorted(annotations)
     a = [annotations[c] for c in case_ids]
     b = [predictions[c] for c in case_ids]
     n = len(case_ids)
     agreement = sum(1 for x, y in zip(a, b) if x == y) / n
+    po, pe = _po_pe(a, b)
+    kappa = cohens_kappa(a, b)
     mismatches = [{"case_id": c, "expected": x, "predicted": y}
                   for c, x, y in zip(case_ids, a, b) if x != y]
-    return {"n": n, "agreement": agreement, "kappa": cohens_kappa(a, b),
+    return {"n": n, "agreement": agreement, "kappa": kappa,
+            "ci95": kappa_ci(kappa, po, pe, n),
+            "ci_note": "CI 仅供参考（n 小）" if n < 30 else None,
             "mismatches": mismatches}
 
 
@@ -101,6 +131,7 @@ def golden_report(path: str = None, predictions: dict = None) -> dict:
     prog = annot_progress(rows)
     if prog["annotated"] == 0:
         return {"status": "suspended", "n": prog["total"], "kappa": None,
+                "ci95": None,
                 "message": (f"kappa 挂起：标注列空（{prog['annotated']}/"
                             f"{prog['total']} 已标注），待标注，不填估计值")}
     annotations = {r["id"]: r["tri_state"].strip() for r in rows
@@ -125,9 +156,12 @@ def print_report(rep: dict) -> None:
         print(f"黄金集评测：n={rep['n']}，已标注={rep['annotated']}｜"
               f"{rep['message']}")
     else:
+        lo, hi = rep["ci95"]
+        note = f"（{rep['ci_note']}）" if rep.get("ci_note") else ""
         print(f"黄金集评测：n={rep['n']}（标注 {rep['annotated']}/{rep['total']}）"
               f"｜三态一致率={rep['agreement']:.2%}｜Cohen's kappa="
-              f"{rep['kappa']:.4f}（标注方式=同人隔时重标口径随黄金集版本登记）")
+              f"{rep['kappa']:.4f}｜95% CI=[{lo:.4f}, {hi:.4f}]{note}"
+              f"（标注方式=同人隔时重标口径随黄金集版本登记）")
         for m in rep["mismatches"]:
             print(f"  分歧 case_id={m['case_id']} 期望={m['expected']} "
                   f"预测={m['predicted']}")
