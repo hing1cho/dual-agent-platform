@@ -1,0 +1,29 @@
+{
+  "note": "合成演示数据清单：仅 schema/数量/种子/状态计数，不含内容答案",
+  "schema": {
+    "faq": "doc_type=faq,title,content,category,status",
+    "orders": "id,product_id,status,amount_cents,created_at,synthetic",
+    "policy": "doc_type=policy,title,content,status",
+    "products": "id,name,price_cents,stock,synthetic"
+  },
+  "seed": 20261114,
+  "synthetic": true,
+  "tenants": {
+    "retail_demo_1": {
+      "faq_draft": 1,
+      "faq_published": 30,
+      "orders": 50,
+      "policy_deprecated": 1,
+      "policy_published": 5,
+      "products": 20
+    },
+    "retail_demo_2": {
+      "faq_draft": 1,
+      "faq_published": 30,
+      "orders": 50,
+      "policy_deprecated": 1,
+      "policy_published": 5,
+      "products": 20
+    }
+  }
+}

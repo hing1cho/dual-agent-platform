@@ -23,7 +23,7 @@ def tenants_dir(tmp_path, monkeypatch):
 
 def test_open_registered_tenant_returns_correct_db(tenants_dir):
     conn = open_tenant_db("retail_demo_1", base_dir=str(tenants_dir))
-    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 3
+    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 50  # B-S5 T01 授权迁移：3→50
     name = conn.execute("SELECT name FROM products WHERE id='P-1-001'").fetchone()[0]
     assert name == "不锈钢螺栓 M8"  # 租户 1 的数据
     assert conn.execute("SELECT COUNT(*) FROM products WHERE id='P-2-001'").fetchone()[0] == 0
@@ -32,7 +32,7 @@ def test_open_registered_tenant_returns_correct_db(tenants_dir):
 
 def test_open_tenant_db_readonly_blocks_write(tenants_dir):
     conn = open_tenant_db("retail_demo_1", base_dir=str(tenants_dir), readonly=True)
-    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 3
+    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 50  # B-S5 T01 授权迁移：3→50
     with pytest.raises(sqlite3.OperationalError):
         conn.execute("INSERT INTO products(id, name, price_cents, stock)"
                      " VALUES('X-1','x',1,1)")

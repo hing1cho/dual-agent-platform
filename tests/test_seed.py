@@ -1,4 +1,4 @@
-"""T01 种子数据测试：幂等、synthetic 全 1、2 租户×3×3、租户 2 数据差异化。
+"""T01 种子数据测试：幂等、synthetic 全 1、2 租户×20/50（B-S5 T01 授权迁移）、租户 2 数据差异化。
 
 切片 2 扩展：身份库 platform.db（2 租户/6 用户/2 服务账号、pbkdf2 可复核、
 svc actions 白名单字面量、幂等重跑计数不变）。
@@ -30,7 +30,7 @@ def test_seed_builds_two_tenants_with_expected_rows(tmp_path, monkeypatch):
         conn = _db(name) if tmp_path is None else sqlite3.connect(os.path.join(tmp_path, f"{name}.db"))
         n_products = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
         n_orders = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-        assert (n_products, n_orders) == (3, 3), name
+        assert (n_products, n_orders) == (20, 50), name  # B-S5 T01 授权迁移：3×3→20/50
         assert conn.execute("SELECT COUNT(*) FROM products WHERE synthetic!=1").fetchone()[0] == 0
         assert conn.execute("SELECT COUNT(*) FROM orders WHERE synthetic!=1").fetchone()[0] == 0
         conn.close()
@@ -41,8 +41,8 @@ def test_seed_idempotent_same_row_counts(tmp_path, monkeypatch):
     seed_main()
     seed_main()  # 重跑幂等：先删旧库重建，行数不变
     conn = sqlite3.connect(os.path.join(tmp_path, "retail_demo_1.db"))
-    assert conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 3
-    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 3
+    assert conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 20
+    assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 50
     conn.close()
 
 

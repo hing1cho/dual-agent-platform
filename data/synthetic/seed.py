@@ -27,32 +27,9 @@ BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TENANT_DIR = os.path.join(BASE, "data", "tenants")
 FIXED_TS = "2026-11-14T00:00:00"
 
-TENANTS = {
-    "retail_demo_1": {
-        "products": [
-            ("P-1-001", "不锈钢螺栓 M8", 1200, 500),
-            ("P-1-002", "铝合金型材 6061", 8500, 120),
-            ("P-1-003", "深沟球轴承 6204", 3500, 0),
-        ],
-        "orders": [
-            ("SO-1-001", "P-1-001", "已发货", 2400),
-            ("SO-1-002", "P-1-002", "已签收", 8500),
-            ("SO-1-003", "P-1-003", "待发货", 7000),
-        ],
-    },
-    "retail_demo_2": {
-        "products": [
-            ("P-2-001", "碳钢螺栓 M10", 1500, 300),
-            ("P-2-002", "不锈钢型材 304", 9900, 80),
-            ("P-2-003", "圆锥滚子轴承 30204", 4200, 0),
-        ],
-        "orders": [
-            ("SO-2-001", "P-2-001", "待发货", 3000),
-            ("SO-2-002", "P-2-002", "已签收", 9900),
-            ("SO-2-003", "P-2-003", "已发货", 8400),
-        ],
-    },
-}
+# 数据生成单一来源=scripts/gen_data.py（B-S5 T01：替换切片 1 内联种子逻辑；
+# 前 3 商品/订单冻结表随 gen_data 迁移，由 test_gen_data 逐字断言守护）
+from scripts.gen_data import build_tenant_data  # noqa: E402
 
 SCHEMA = """
 CREATE TABLE products(
@@ -81,13 +58,16 @@ def seed_tenant(tenant_id: str, data: dict) -> str:
     try:
         conn.executescript(SCHEMA)
         conn.executemany(
-            "INSERT INTO products(id, name, price_cents, stock, synthetic) VALUES(?,?,?,?,1)",
-            data["products"],
+            "INSERT INTO products(id, name, price_cents, stock, synthetic)"
+            " VALUES(?,?,?,?,?)",
+            [(p["id"], p["name"], p["price_cents"], p["stock"], p["synthetic"])
+             for p in data["products"]],
         )
         conn.executemany(
             "INSERT INTO orders(id, product_id, status, amount_cents, created_at, synthetic)"
-            " VALUES(?,?,?,?,?,1)",
-            [(oid, pid, st, amt, FIXED_TS) for oid, pid, st, amt in data["orders"]],
+            " VALUES(?,?,?,?,?,?)",
+            [(o["id"], o["product_id"], o["status"], o["amount_cents"],
+              o["created_at"], o["synthetic"]) for o in data["orders"]],
         )
         conn.commit()
     finally:
@@ -197,10 +177,12 @@ def seed_platform() -> str:
 
 def main() -> None:
     os.makedirs(TENANT_DIR, exist_ok=True)
-    for tenant_id, data in TENANTS.items():
-        seed_tenant(tenant_id, data)
+    from scripts.gen_data import write_manifest
+    write_manifest()
+    for tenant_id in ("retail_demo_1", "retail_demo_2"):
+        seed_tenant(tenant_id, build_tenant_data(tenant_id))
     seed_platform()
-    print("合成演示数据已生成：2 租户 × 3 商品 × 3 订单")
+    print("合成演示数据已生成：2 租户 × 20 商品 × 50 订单（合成演示数据）")
     print("合成演示账号已生成：6 用户 + 2 服务账号（凭据为合成演示值，生产禁用）")
 
 
