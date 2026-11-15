@@ -91,23 +91,23 @@ def _append_call_log(row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_id: str):
+def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_id: str,
+                api_key: str):
     """经 LiteLLM 调用租户配置端点；返回 (answer, usage, model_name)。
 
     失败抛异常（由降级链捕获留痕）。model 名=openai/<tier>（OpenAI 兼容端点）。
     cost_cents 按本仓单价表计算（mock_model_server.PRICE_TABLE，合成演示值），
     不用 litellm 模型价格表（真端点单价属 B-S6/待 key 范围）。
     """
+    for k, v in _LITELLM_ENV.items():  # 先设 env 再 import（cost map 走本地备份，断网可用）
+        os.environ.setdefault(k, v)
     import litellm  # 懒加载（design §2）
     from scripts.mock_model_server import cost_cents
-
-    for k, v in _LITELLM_ENV.items():
-        os.environ.setdefault(k, v)
     resp = litellm.completion(
         model=f"openai/{tier}",
         messages=[{"role": "user", "content": prompt}],
         api_base=base_url,
-        api_key=os.environ.get("MODEL_API_KEY", "MOCK-NO-KEY") or "MOCK-NO-KEY",
+        api_key=api_key,  # 值来自 api_key_ref 环境变量（调用方已判可用；不落任何文件）
         timeout=MODEL_TIMEOUT_SECONDS,
         metadata={"tenant_id": tenant_id, "function": "chat", "request_id": request_id},
     )
@@ -178,7 +178,7 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
         base_url = config.get(f"{tier}_base_url") or MOCK_URL
         try:
             answer, usage, cost = _model_call(tier, base_url, prompt,
-                                              tenant_id, request_id)
+                                              tenant_id, request_id, api_key=key)
             model_name = tier
             break
         except Exception:
