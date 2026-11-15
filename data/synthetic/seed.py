@@ -57,6 +57,8 @@ def seed_tenant(tenant_id: str, data: dict) -> str:
     conn = sqlite3.connect(db_path)
     try:
         conn.executescript(SCHEMA)
+        from base.knowledge.store import ensure_schema
+        ensure_schema(conn)
         conn.executemany(
             "INSERT INTO products(id, name, price_cents, stock, synthetic)"
             " VALUES(?,?,?,?,?)",
@@ -70,9 +72,35 @@ def seed_tenant(tenant_id: str, data: dict) -> str:
               o["created_at"], o["synthetic"]) for o in data["orders"]],
         )
         conn.commit()
+        _seed_knowledge(conn, tenant_id, data)
+        conn.commit()
     finally:
         conn.close()
     return db_path
+
+
+def _seed_knowledge(conn, tenant_id: str, data: dict) -> None:
+    """知识种子（design §2）：30 FAQ+5 政策 published、额外 1 FAQ=draft、1 政策=deprecated。
+
+    入库即分块打标（base/knowledge/chunk.py）；FTS 仅含当前 published 版本（store 挂点）。
+    """
+    from base.knowledge.chunk import chunk_content
+    from base.knowledge.store import create_document, deprecate, publish
+
+    for faq in data["faqs"]:
+        doc = create_document(conn, tenant_id, "faq", faq["title"], faq["content"],
+                              chunk_content("faq", faq["title"], faq["content"]))
+        if faq["status"] == "published":
+            publish(conn, doc["id"])
+        # draft 保持 draft
+    for policy in data["policies"]:
+        doc = create_document(conn, tenant_id, "policy", policy["title"],
+                              policy["content"],
+                              chunk_content("policy", policy["title"], policy["content"]))
+        if policy["status"] in ("published", "deprecated"):
+            publish(conn, doc["id"])
+        if policy["status"] == "deprecated":
+            deprecate(conn, doc["id"])
 
 
 # ============ 切片 2：身份库 platform.db（design §1 DDL 逐字 / §2 种子逐字） ============
