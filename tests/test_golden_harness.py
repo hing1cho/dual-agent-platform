@@ -23,6 +23,7 @@ from base.eval.golden import (  # noqa: E402
     cohens_kappa,
     default_golden_path,
     golden_report,
+    kappa_ci,
     load_golden,
     map_status_to_tri_state,
     tri_state_compare,
@@ -65,6 +66,64 @@ def test_kappa_length_mismatch_raises():
     import pytest
     with pytest.raises(ValueError):
         cohens_kappa(["a"], ["a", "b"])
+
+
+# ---------- kappa 95% CI（T3，specs/m3-supplement S3：FR-B07"带 n 与 CI"） ----------
+
+def test_kappa_ci_known_example():
+    """已知算例（正态近似 SE=sqrt(po(1-po))/((1-pe)·sqrt(n))，手算核验）：
+    kappa=0.7、po=0.85、pe=0.5、n=100 → SE=0.0714143，CI=0.7±1.96·SE
+    =（0.560028, 0.839972）。"""
+    lo, hi = kappa_ci(0.7, 0.85, 0.5, 100)
+    assert (lo, hi) == (0.560028, 0.839972)
+
+
+def test_kappa_ci_degenerate_pe_one_point_interval():
+    """pe=1（退化）→ 点区间（与 cohens_kappa 的 pe=1 特例同语义）。"""
+    assert kappa_ci(1.0, 1.0, 1.0, 50) == (1.0, 1.0)
+
+
+def test_kappa_ci_invalid_n_raises():
+    import pytest
+    with pytest.raises(ValueError):
+        kappa_ci(0.5, 0.8, 0.3, 0)
+
+
+def test_tri_state_compare_includes_ci_small_n_note():
+    """比对输出带 ci95 与 n 小注记（n<30）：5 例算例手算
+    po=0.8、pe=0.36、kappa=0.6875、CI=（0.139663, 1.235337）。"""
+    annotations = {"GB100-000": "已解决", "GB100-001": "已解决",
+                   "GB100-002": "未解决", "GB100-003": "未判定",
+                   "GB100-004": "已解决"}
+    predictions = {"GB100-000": "已解决", "GB100-001": "已解决",
+                   "GB100-002": "未解决", "GB100-003": "未判定",
+                   "GB100-004": "未解决"}
+    rep = tri_state_compare(annotations, predictions)
+    assert rep["n"] == 5 and rep["kappa"] == 0.6875
+    assert rep["ci95"] == (0.139663, 1.235337)
+    assert rep["ci_note"] == "CI 仅供参考（n 小）"
+
+
+def test_tri_state_compare_n30_no_note():
+    """n=30（边界）→ 无 n 小注记；CI 数值手算核验
+    （po=0.8、pe=0.36 → CI=（0.463849, 0.911351））。"""
+    pat_a = ["已解决", "已解决", "未解决", "未判定", "已解决"]
+    pat_b = ["已解决", "已解决", "未解决", "未判定", "未解决"]
+    annotations = {f"GB100-{i:03d}": pat_a[i % 5] for i in range(30)}
+    predictions = {f"GB100-{i:03d}": pat_b[i % 5] for i in range(30)}
+    rep = tri_state_compare(annotations, predictions)
+    assert rep["n"] == 30
+    assert rep["ci_note"] is None
+    assert rep["ci95"] == (0.463849, 0.911351)
+
+
+def test_golden_report_suspended_ci_none(tmp_path):
+    """空标注=全挂起：kappa=None 且 ci95=None（不填估计值，同 #8 挂起语义）。"""
+    p = str(tmp_path / "g.csv")
+    _write_csv(p, [["GB100-001", "我要退款", "", "", "", "", "", ""]])
+    rep = golden_report(path=p)
+    assert rep["status"] == "suspended"
+    assert rep["kappa"] is None and rep["ci95"] is None
 
 
 # ---------- 加载与挂起 ----------
