@@ -1,6 +1,6 @@
 {
   "synthetic_notice": "合成演示数据 · 规则替身（非模型判定）· 只计量不收费",
-  "note": "期望快照：按 data/synthetic/seed.py 种子库 + retail_aftersales.json 逐字推演（T-G2-2）；比对口径见 scripts/run_eval.py。2026-11-15 M3 补充任务包 D1=A（用户拍板）：9 条退款用例（c-ref-001~006/c-edg-004/c-sam-001/002）期望由桩话术改为执行结果话术、审计步序=4 行 refund 路径（授权链=CHANGE-PLAN-M3-ADJ-v1 C04 + proposal D1；c-edg-004 为授权文本计数遗漏，同性质变更一并批准申报）",
+  "note": "期望快照：按 data/synthetic/seed.py 种子库 + retail_aftersales.json 逐字推演（T-G2-2）；比对口径见 scripts/run_eval.py。2026-11-15 M3 补充任务包 D1=A（用户拍板）：9 条退款用例（c-ref-001~006/c-edg-004/c-sam-001/002）期望由桩话术改为执行结果话术、审计步序=4 行 refund 路径。第 9 条（c-edg-004）超出派发文本\"8 条\"计数边界，经审计 C1 定性后由用户 2026-11-16 书面批准补正（记录=论证目录 specs/m3-supplement/AUDIT.md §13；授权链=CHANGE-PLAN-M3-ADJ-v1 C04 + proposal D1 + C1 处置记录）。9 条期望值内容零改动于本次修复",
   "total": 60,
   "cases": {
     "c-ref-001": {
