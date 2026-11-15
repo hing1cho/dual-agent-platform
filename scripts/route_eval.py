@@ -37,9 +37,7 @@ PACK_PATH = os.path.join(REPO_ROOT, "apps", "service", "packs",
                          "retail_aftersales.json")
 TENANT_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_1.db")
 ACCURACY_FLOOR = 0.90  # 阈值 #9（provisional，FR-B03 验收口径）
-MODEL_CONFIG = {"gateway_mode": "model", "fast_base_url": MOCK_URL,
-                "quality_base_url": MOCK_URL, "api_key_ref": "MODEL_API_KEY",
-                "rate_limit_rps": 5}
+EXPERIMENT_TENANT = "retail_demo_2"  # 实验租户（key 轨 T08 同款纪律）
 
 
 def expected_segment(expected: dict):
@@ -68,14 +66,38 @@ def pipeline_decision(text: str, db, pack, mode: str, config=None, stats=None):
     return r["segment"]
 
 
-def run_routing_eval(mode: str = "rule_stand_in"):
+def load_experiment_config():
+    """实验租户 tenant_config → 路由 model 模式配置（key 轨 T08 同款）。
+
+    派发参数补充（用户 2026-11-15）：真端点评测按 key 轨既验证方式执行——实验租户
+    两档 base_url 经本地转发器（m0-lab/endpoint_adapter.py，重写 fast/quality→
+    真实模型名）转发 https://api.deepseek.com；demo 网关模型名契约零改动
+    （ADR-006 直连 400 取证）。key 只经 api_key_ref 环境变量（铁律 2）。
+    """
+    import sqlite3
+    conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", "platform.db"))
+    try:
+        row = conn.execute(
+            "SELECT gateway_mode, fast_base_url, quality_base_url, api_key_ref,"
+            " rate_limit_rps FROM tenant_config WHERE tenant_id=?",
+            (EXPERIMENT_TENANT,)).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        return None
+    return {"gateway_mode": row[0], "fast_base_url": row[1],
+            "quality_base_url": row[2], "api_key_ref": row[3],
+            "rate_limit_rps": row[4]}
+
+
+def run_routing_eval(mode: str = "rule_stand_in", config=None):
     """跑一遍路由评测；返回统计 dict（含逐条偏差，可定位到 case_id）。"""
     cases = json.load(open(SESSIONS_PATH, encoding="utf-8"))["cases"]
     expected = json.load(open(EXPECTED_PATH, encoding="utf-8"))["cases"]
     pack = load_pack(PACK_PATH)
     import sqlite3
     db = sqlite3.connect(TENANT_DB)
-    config = MODEL_CONFIG if mode == "model" else None
+    config = config if mode == "model" else None
     key_set = bool(os.environ.get("MODEL_API_KEY"))
     correct = comparable = raw = 0
     misses = []
@@ -151,7 +173,8 @@ def main() -> int:
     results = []
     try:
         for mode in ("rule_stand_in", "model"):
-            results.append(run_routing_eval(mode))
+            cfg = load_experiment_config() if mode == "model" else None
+            results.append(run_routing_eval(mode, config=cfg))
     finally:
         _restore_calls(snapshot)
     ok = True
