@@ -1,12 +1,18 @@
-"""F-13 场景包加载器（B-S7 specs.md S2 / design §2）。
+"""F-13 场景包加载器（B-S7 specs.md S2/S3 / design §2/§3）。
 
 load_pack(path, expect_platform="service")：schema 校验 → platform 校验（E6 错装拒载）
 → 返回 pack dict；违规抛 LoadError（不降级不跳过）。
 apps 层取包一律经本加载器（judge.load_pack 迁移为薄委托，签名不变）。
+resolve_pack_path(pack_id)：按 registry.json（id→路径注册表）解析，未注册即拒。
 """
 import json
+import os
 
 from base.packs.schema import validate_pack
+
+# pack 注册表（design §3）：id→相对仓库根的 pack 文件路径；可提交、可随新包登记
+REGISTRY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "registry.json")
 
 
 class LoadError(ValueError):
@@ -20,6 +26,16 @@ class LoadError(ValueError):
         super().__init__(f"{load_path}: {field_path}")
         self.load_path = load_path
         self.field_path = field_path
+
+
+def resolve_pack_path(pack_id: str, registry_path: str = None) -> str:
+    """按注册表把 pack_id 解析为 pack 文件路径（相对仓库根）；未注册 → LoadError。"""
+    rp = registry_path or REGISTRY_PATH
+    with open(rp, encoding="utf-8") as f:
+        registry = json.load(f)
+    if pack_id not in registry:
+        raise LoadError(rp, f"pack_id: 未注册 {pack_id!r}")
+    return registry[pack_id]
 
 
 def load_pack(path: str, expect_platform: str = "service") -> dict:

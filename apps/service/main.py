@@ -23,8 +23,8 @@ import io as _io
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
-from apps.service.judge import load_pack
 from base.audit.log import log_step
+from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.audit.trace import Trace
 from base.billing.meter import record_event
 from base.gateway.gateway import RateLimitError, check_rate_limit, load_tenant_config, reply as gateway_reply
@@ -55,11 +55,10 @@ from base.tenants.rbac import authorize
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
-PACK_PATH = os.path.join("apps", "service", "packs", "retail_aftersales.json")
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
 TRACE_PATH = os.path.join("logs", "trace.jsonl")
 PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
-PACK = load_pack(PACK_PATH)
+DEFAULT_PACK_ID = "retail_aftersales"  # 无 tenant_config 行/空值时的代码默认（契约 §5 最低层）
 
 
 def _now_ts() -> str:
@@ -67,14 +66,25 @@ def _now_ts() -> str:
     return datetime.datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
-def _pack_version() -> str:
-    """场景包版本（design §2）：scenario@pack 文件 hash 前 8 位。"""
-    with open(PACK_PATH, "rb") as f:
+def _tenant_pack(tenant_id: str):
+    """按租户 pack_id 加载场景包（B-S7 specs.md S3，design §3）。
+
+    pack_id 来源：platform.db tenant_config（演示口径=直改库切换）；无行/空值=代码默认。
+    加载经 base.packs.loader（schema v1 + E6）；pack_version 公式不变：
+    scenario@pack 文件 hash 前 8 位。判定逻辑零改动——本函数只决定"用哪个包"。
+    """
+    conn = _platform_conn()
+    try:
+        row = conn.execute(
+            "SELECT pack_id FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
+    finally:
+        conn.close()
+    pack_id = row[0] if row and row[0] else DEFAULT_PACK_ID
+    pack_path = resolve_pack_path(pack_id)
+    pack = load_pack(pack_path, expect_platform="service")
+    with open(pack_path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()[:8]
-    return f"{PACK['scenario']}@{digest}"
-
-
-PACK_VERSION = _pack_version()
+    return pack, f"{pack['scenario']}@{digest}"
 
 # 统一错误包络（契约 §2，本切片全端点生效）：code → HTTP
 HTTP_STATUS = {
@@ -339,6 +349,13 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                 _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
                             "cross_tenant_session")
                 return _error_response("E_CROSS_TENANT", request_id)
+
+        # 0.5) 租户场景包（B-S7 S3：按 principal 租户 pack_id 加载；判定逻辑零改动）
+        try:
+            PACK, PACK_VERSION = _tenant_pack(tenant_id)
+        except LoadError:
+            # pack_id 配置错误=服务端配置问题（非客户端输入）；带 request_id 可回溯
+            return _error_response("E_INTERNAL", request_id, "场景包加载失败")
 
         # 1) received（审计与 trace 并列埋点；trace 形状=契约 §6 C02）
         log_step(request_id, tenant_id, session_id, "received", {"text_len": len(text)},

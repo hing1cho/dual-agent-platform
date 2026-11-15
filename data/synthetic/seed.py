@@ -122,16 +122,18 @@ CREATE TABLE tenant_config(
   tenant_id TEXT PRIMARY KEY, gateway_mode TEXT,
   fast_base_url TEXT, quality_base_url TEXT,
   api_key_ref TEXT,
-  rate_limit_rps INTEGER, updated_at TEXT);
+  rate_limit_rps INTEGER,
+  pack_id TEXT,  -- B-S7 S3：租户场景包选择（默认 retail_aftersales）
+  updated_at TEXT);
 """
 
 # B-S4 网关租户配置默认（specs/b-m4-gateway design §1 种子默认逐字）：
 # 两租户均 rule_stand_in / fast=quality=mock 端点 / MODEL_API_KEY（环境变量名引用，非值）/ rps=5
 TENANT_CONFIG_DEFAULTS = [
     ("retail_demo_1", "rule_stand_in", "http://127.0.0.1:8001/v1",
-     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, FIXED_TS),
+     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "retail_aftersales", FIXED_TS),
     ("retail_demo_2", "rule_stand_in", "http://127.0.0.1:8001/v1",
-     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, FIXED_TS),
+     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "retail_aftersales", FIXED_TS),
 ]
 
 PLATFORM_TENANTS = [
@@ -193,8 +195,8 @@ def seed_platform() -> str:
         )
         conn.executemany(
             "INSERT INTO tenant_config(tenant_id, gateway_mode, fast_base_url,"
-            " quality_base_url, api_key_ref, rate_limit_rps, updated_at)"
-            " VALUES(?,?,?,?,?,?,?)",
+            " quality_base_url, api_key_ref, rate_limit_rps, pack_id, updated_at)"
+            " VALUES(?,?,?,?,?,?,?,?)",
             TENANT_CONFIG_DEFAULTS,
         )
         conn.commit()
