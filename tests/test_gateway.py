@@ -372,7 +372,8 @@ def test_degrade_all_down_falls_back_to_stand_in(monkeypatch):
         # 计量语义不受降级影响（S5：degraded 不影响 billable）
         assert body["billable"] is True
         rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]
-        assert [r["step"] for r in rows] == ["received", "judged", "metered"]
+        # D9 接线（契约 §6 例外一）：退款降级路径仍走执行器→4 行
+        assert [r["step"] for r in rows] == ["received", "judged", "refund", "metered"]
     finally:
         stop_server(main)
 
@@ -460,7 +461,8 @@ def test_rate_limit_429_and_tenant_independence(monkeypatch):
         st2, raw2 = post(BASE, "/api/chat", token=t2,
                          body={"session_id": None, "text": "我要退款"})
         assert st2 == 200 and json.loads(raw2.decode())["status"] == "resolved"
-        assert len(audit_rows()) == audit_before + 6 + 3  # tenant1 2 成功×3 行 + tenant2 3 行（429 无行）
+        # D9 接线（契约 §6 例外一，CHANGE-PLAN-M3-ADJ-v1 C03 登记）：退款成功路径 4 行
+        assert len(audit_rows()) == audit_before + 8 + 4  # tenant1 2 成功×4 行 + tenant2 4 行（429 无行）
     finally:
         stop_server(main)
         stop_mock_server(mock)

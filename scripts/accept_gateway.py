@@ -134,13 +134,14 @@ def main():
         tr = trace_row(rid1)
         d = gateway_span(tr)
         ok1 = (st == 200 and b["mode"] == "rule_stand_in" and b["status"] == "resolved"
-               and audit_steps(rid1) == ["received", "judged", "metered"]
+               and audit_steps(rid1) == ["received", "judged", "refund", "metered"]
                and tr["answer_source"] == "rule_stand_in"
                and d["mode"] == "rule_stand_in" and d["model"] is None
                and d["degraded"] is False and d["degrade_reason"] is None
                and d["usage"] == {"prompt_tokens": None, "completion_tokens": None}
                and d["cost_cents"] is None and calls_rows() == [])
-        check(1, "默认 stand_in 回归：mode=rule_stand_in+审计3行+trace 骨架 null+calls 0 行",
+        check(1, "默认 stand_in 回归：mode=rule_stand_in+退款审计4行（D9 接线，契约 §6 "
+                 "例外一）+trace 骨架 null+calls 0 行",
               ok1, f"request_id={rid1}")
 
         # ---------- 检查 2：tenant_config 改 model（直改库）→ mock 生成（S3/S4） ----------

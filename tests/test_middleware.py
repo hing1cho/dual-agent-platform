@@ -98,14 +98,32 @@ def test_cross_tenant_session_404_identity_non_leak(fresh):
 
 
 def test_success_path_audit_exactly_3_lines(fresh):
+    """非 refund resolved 路径主不变式（契约 §6）：恰 3 行（login 不写审计）。"""
+    token = login(fresh, "agent_1", "Agent-Demo-2026")
+    st, raw = post(fresh, "/api/chat", token=token,
+                   body={"session_id": None, "text": "物流到哪了"})
+    body = jbody(raw)
+    assert st == 200 and body["status"] == "resolved" and body["billable"] is True
+    rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]
+    assert [r["step"] for r in rows] == ["received", "judged", "metered"]
+    assert len(audit_rows()) == 3  # 全文件恰 3 行（login 不写审计）
+
+
+def test_refund_success_audit_4_lines_with_refund_step(fresh):
+    """契约 §6 例外一（C03 登记，D9 接线落地）：退款成功路径恰 4 行
+    received→judged→refund→metered，refund detail 形状 {"order_id","amount_cents",
+    "status"}（M3 批次 design §2 逐字）。"""
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st, raw = post(fresh, "/api/chat", token=token,
                    body={"session_id": None, "text": "我要退款"})
     body = jbody(raw)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
     rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]
-    assert [r["step"] for r in rows] == ["received", "judged", "metered"]
-    assert len(audit_rows()) == 3  # 全文件恰 3 行（login 不写审计）
+    assert [r["step"] for r in rows] == ["received", "judged", "refund", "metered"]
+    assert len(audit_rows()) == 4  # 全文件恰 4 行（login 不写审计）
+    refund_row = [r for r in rows if r["step"] == "refund"][0]
+    assert refund_row["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,
+                                    "status": "executed"}
 
 
 def test_empty_text_422_validation_no_audit(fresh):

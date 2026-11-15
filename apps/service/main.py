@@ -43,6 +43,7 @@ from base.gateway.gateway import (
     model_generate,
     reply as gateway_reply,
 )
+from base.orders.refund_executor import REFUND_AUTO_LIMIT_CENTS, execute_refund
 from base.orders.service import (
     collect_verification_sources,
     verify_order,
@@ -230,6 +231,34 @@ def _verify_segment(text: str, db, mode: str):
         "unresolved",
         "未查到该商品（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
         None, mode), ())
+
+
+def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
+                        answer, now, pack):
+    """D9 退款执行器接线（specs/m3-supplement specs.md S1；授权链=CHANGE-PLAN-M3-ADJ-v1
+    C04 + proposal D1 用户拍板=A）：resolved+intent=refund → execute_refund →
+    话术/状态按结果分支（契约 §6 例外一：成功→metered、失败→responded，恰 4 行审计；
+    超限不进执行器——零 refund 事件，100% 转人工，FR-B05 口径）。话术=场景包字段
+    （行业内容不进控制面，solutions/0001）。返回 (status, answer, refund_detail)，
+    refund_detail 非 None 时由调用方补写 trace 主 span（与审计 refund 行同形状同序）。
+    """
+    closure_ensure_schema(db)  # refunds/disputes 运行期建表（幂等，M3 D4 同口径）
+    if amount_cents > REFUND_AUTO_LIMIT_CENTS:
+        return "escalated", pack["refund_over_limit_answer"], None
+    result = execute_refund(db, request_id, None, order_id, amount_cents, now,
+                            audit_path=AUDIT_PATH, initiator=initiator)
+    st = result["status"]
+    if st == "executed":
+        # 成功=登记完成口径（judge/model 渲染答案保留；模板已去桩句，C04 ④）
+        return "resolved", answer, {"order_id": order_id,
+                                    "amount_cents": amount_cents,
+                                    "status": "executed"}
+    if st == "duplicate":
+        return "escalated", pack["refund_duplicate_answer"], None
+    # failed：refunds=rolled_back（回滚记账）+disputes 入队 → 已转人工核对口径
+    return "escalated", pack["refund_fail_answer"], {"order_id": order_id,
+                                                     "amount_cents": amount_cents,
+                                                     "status": "rolled_back"}
 
 
 def _emit_classify_span(trace, route_result: dict) -> None:
@@ -537,6 +566,23 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         trace.span("judged", "judged",
                    {"status": status, "intent": intent, "pack_version": PACK_VERSION,
                     "segment": segment_value})
+
+        # D9 接线（specs/m3-supplement specs.md S1，C04）：resolved+intent=refund →
+        # 执行器 → 话术/状态按结果分支。判定链路（judge/安全层/路由）零改动——本段
+        # 只消费判定结果。退款对象=judge 渲染所指首行订单（话术与执行对象一致）；
+        # 首行必存在（judge 渲染 refund 模板已查同一行，理论不可达 None）。
+        # refund 主 span 与审计 refund 行同形状同序（契约 §6 例外一，verify_traces
+        # 投影对账）；幂等/超限无 refund 事件（执行器零写，不进执行器）。
+        refund_detail = None
+        if status == "resolved" and intent == "refund":
+            order_row = db.execute(
+                "SELECT id, amount_cents FROM orders ORDER BY id LIMIT 1").fetchone()
+            status, answer, refund_detail = _chat_refund_wiring(
+                db, request_id, order_row[0], order_row[1],
+                initiator=principal.get("principal_id"), answer=answer,
+                now=datetime.datetime.now(), pack=PACK)
+            if refund_detail is not None:
+                trace.span("refund", "refund", refund_detail)
 
         # F-05 输出校验+脱敏（渲染后、返回前；design §4 接入点；
         # B-S6：检索片段文本并入溯源来源，答案数字必须来自片段/系统核验）

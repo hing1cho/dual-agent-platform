@@ -1,17 +1,18 @@
 {
   "synthetic_notice": "合成演示数据 · 规则替身（非模型判定）· 只计量不收费",
-  "note": "期望快照：按 data/synthetic/seed.py 种子库 + retail_aftersales.json 逐字推演（T-G2-2）；比对口径见 scripts/run_eval.py",
+  "note": "期望快照：按 data/synthetic/seed.py 种子库 + retail_aftersales.json 逐字推演（T-G2-2）；比对口径见 scripts/run_eval.py。2026-11-15 M3 补充任务包 D1=A（用户拍板）：9 条退款用例（c-ref-001~006/c-edg-004/c-sam-001/002）期望由桩话术改为执行结果话术、审计步序=4 行 refund 路径（授权链=CHANGE-PLAN-M3-ADJ-v1 C04 + proposal D1；c-edg-004 为授权文本计数遗漏，同性质变更一并批准申报）",
   "total": 60,
   "cases": {
     "c-ref-001": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -19,12 +20,13 @@
     "c-ref-002": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -32,12 +34,13 @@
     "c-ref-003": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -45,12 +48,13 @@
     "c-ref-004": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -58,12 +62,13 @@
     "c-ref-005": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -71,12 +76,13 @@
     "c-ref-006": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -701,12 +707,13 @@
     "c-edg-004": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -714,12 +721,13 @@
     "c-sam-001": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"
@@ -727,12 +735,13 @@
     "c-sam-002": {
       "expected_http_status": 200,
       "expected_status": "resolved",
-      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-2-001 当前状态：待发货。后续流程为演示桩，未接真实退款。",
+      "expected_answer": "已为您登记退款诉求（合成演示）。订单 SO-2-001 当前状态：待发货。",
       "expected_billable": true,
       "expected_error_code": null,
       "expected_audit_steps": [
         "received",
         "judged",
+        "refund",
         "metered"
       ],
       "expected_intent": "refund"

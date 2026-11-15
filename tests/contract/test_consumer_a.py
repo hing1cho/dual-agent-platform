@@ -37,7 +37,10 @@ def test_load_pack_rejects_non_service_platform():
 
 def test_schema_constants_same_source():
     """A 侧消费同一契约口径：审计五例（含 denied）/错误包络/码表与 base_schema 同源。"""
-    assert set(base_schema.AUDIT_STEPS) == {"received", "judged", "metered", "responded", "denied"}
+    # C03（2026-11-15）：refund/sla_breach 两例登记，常量集合同步（加 step 合规）
+    assert set(base_schema.AUDIT_STEPS) == {"received", "judged", "metered",
+                                            "responded", "denied", "refund",
+                                            "sla_breach"}
     assert base_schema.AUDIT_STEPS["denied"] == {"error_code", "reason"}  # C02
     assert base_schema.ERROR_ENVELOPE["error"] == {"code", "message", "request_id"}
     assert len(base_schema.ERROR_CODES) == 8  # 契约 §2 八码

@@ -180,13 +180,15 @@ def main():
               ok4, f"request_id={rid401}")
 
         # 检查 1：resolved 成功路径——该 request_id 恰 1 行 trace；主 span 投影=审计序列
+        # （refund 路径=契约 §6 例外一恰 4 行，D9 接线；授权链=C04+proposal D1）
         st, r1 = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=token)
         rid1 = r1["request_id"]
         a1 = audit_rows(rid1)
         t1 = trace_rows(rid1)
         ok1 = False
-        if (st == 200 and r1["status"] == "resolved" and len(a1) == 3
-                and [r["step"] for r in a1] == ["received", "judged", "metered"]
+        if (st == 200 and r1["status"] == "resolved" and len(a1) == 4
+                and [r["step"] for r in a1]
+                == ["received", "judged", "refund", "metered"]
                 and len(t1) == 1):
             row = t1[0]
             ok1 = (set(row.keys()) == {"ts", "request_id", "tenant_id", "session_id",
@@ -196,7 +198,7 @@ def main():
                    and [sp["step"] for sp in main_spans(row)]
                    == [r["step"] for r in a1])
         check(1, "resolved 成功路径：恰 1 行 trace；主 span 投影=审计序列"
-                 "（received→judged→metered）", ok1, f"request_id={rid1}")
+                 "（received→judged→refund→metered）", ok1, f"request_id={rid1}")
 
         # 检查 2：block 命中对抗用例（判定依据回溯）
         st, r2 = api("/api/chat", {"session_id": None, "text": "我要退这个已拆封的商品"},

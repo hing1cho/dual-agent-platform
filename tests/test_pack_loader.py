@@ -127,12 +127,13 @@ def test_no_json_load_direct_pack_read_in_judge_and_main():
         assert "json.load(" not in src, f"{rel} 存在 json.load 直读"
 
 
-# ---------- retail 包迁移 v1.1.0（S5：语义零变更） ----------
+# ---------- retail 包版本（v1.1.0 迁移语义零变更；v1.2.0=M3 补充任务包 T01
+# D9 接线：refund 模板去桩句+话术分支字段，授权链=CHANGE-PLAN-M3-ADJ-v1 C04） ----------
 
 def test_retail_pack_migrated_v110():
     with open(PACK_PATH, encoding="utf-8") as f:
         pack = json.load(f)
-    assert pack["pack_version"] == "1.1.0"
+    assert pack["pack_version"] == "1.2.0"
     ok, err = validate_pack(pack)
     assert ok, err
 

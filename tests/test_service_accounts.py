@@ -65,7 +65,8 @@ def test_svc_chat_send_allowed_same_audit_chain(fresh):
     body = jbody(raw2)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
     rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]
-    assert [r["step"] for r in rows] == ["received", "judged", "metered"]  # 与人类同链路
+    # 与人类同链路（D9 接线后=同走执行器；契约 §6 例外一恰 4 行）
+    assert [r["step"] for r in rows] == ["received", "judged", "refund", "metered"]
 
 
 def test_svc_admin_users_forbidden(fresh):

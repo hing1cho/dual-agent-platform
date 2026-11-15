@@ -80,7 +80,7 @@ def test_refund_success_runtime(fresh):
     assert len(rows) == 1
     assert rows[0][0] == rid and rows[0][1] is None
     assert rows[0][2] == 2400 and rows[0][3] == "executed"
-    assert rows[0][4] == "agent_1"
+    assert rows[0][4] == "U-1-002"  # initiator=principal_id（审批分离绑定校验主体口径）
 
     # 审计恰 4 行（契约 §6 例外一）：received→judged→refund→metered
     arows = [r for r in audit_rows() if r["request_id"] == rid]

@@ -250,14 +250,15 @@ def main():
                and denied_delta(d0) == 1)
         check(7, "席位 2/2 满后第 3 登录 403 seat_limit_exceeded/登出释放后可登录", ok7)
 
-        # ---------- 检查 8：成功路径审计 3 行不变式 ----------
+        # ---------- 检查 8：成功路径审计步序（refund=契约 §6 例外一 4 行，D9 接线） ----------
         d0 = denied_count()
         st, body = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=agent1)
         rows = [r for r in audit_rows() if r["request_id"] == body.get("request_id")]
         ok8 = (st == 200 and body["status"] == "resolved" and body["billable"] is True
-               and [r["step"] for r in rows] == ["received", "judged", "metered"]
+               and [r["step"] for r in rows]
+               == ["received", "judged", "refund", "metered"]
                and denied_delta(d0) == 0)
-        check(8, "成功路径该请求恰 3 行审计 received→judged→metered", ok8)
+        check(8, "成功路径审计 received→judged→refund→metered（恰 4 行）", ok8)
 
     finally:
         proc.terminate()

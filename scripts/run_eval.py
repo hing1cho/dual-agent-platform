@@ -88,11 +88,16 @@ def main():
         print_report(golden_report())
         sys.exit(0)
 
-    # 步骤 0：重建种子 + 清空审计 + 预建越权固定会话
+    # 步骤 0：重建种子 + 清空审计/trace + 预建越权固定会话
+    # （trace 清空=M3 补充任务包 T01：verify_traces 对账以本 runner 日志为自洽集合，
+    # 与既有清空 audit 同一意图；否则 pytest 期孤儿 trace 行致对账假红）
     subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
                    cwd=REPO_ROOT, check=True)
     if os.path.exists(AUDIT_PATH):
         os.remove(AUDIT_PATH)
+    trace_path = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
+    if os.path.exists(trace_path):
+        os.remove(trace_path)
     for sess_id, tenant in FIXED_SESSIONS:
         db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", f"{tenant}.db"))
         try:

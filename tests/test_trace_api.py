@@ -79,9 +79,9 @@ def test_resolved_trace_one_row_projection_equal_audit(fresh):
     rid = body["request_id"]
     assert body["status"] == "resolved" and body["mode"] == "rule_stand_in"
 
-    # 审计不变式零改动：恰 3 行
+    # 审计不变式（契约 §6 例外一，D9 接线）：退款路径恰 4 行
     arows = [r for r in audit_rows() if r["request_id"] == rid]
-    assert [r["step"] for r in arows] == ["received", "judged", "metered"]
+    assert [r["step"] for r in arows] == ["received", "judged", "refund", "metered"]
 
     # trace 恰 1 行（全局只有本请求）
     trows = trace_rows()
@@ -94,10 +94,12 @@ def test_resolved_trace_one_row_projection_equal_audit(fresh):
     assert row["session_id"] == body["session_id"]
     assert row["answer_source"] == "rule_stand_in"
 
-    # 主 span 投影 == 审计 step 序列（逐元素相等）
-    assert [sp["step"] for sp in main_spans(row)] == ["received", "judged", "metered"]
+    # 主 span 投影 == 审计 step 序列（逐元素相等；refund 主 span 插 judged 后）
+    assert [sp["step"] for sp in main_spans(row)] == \
+        ["received", "judged", "refund", "metered"]
     # 主 span name 与 step 同名；末端 metered
-    assert [sp["name"] for sp in main_spans(row)] == ["received", "judged", "metered"]
+    assert [sp["name"] for sp in main_spans(row)] == \
+        ["received", "judged", "refund", "metered"]
 
     # judge 子 spans（四级评估顺序，hits 映射）+ gateway 子 span + judged 主 span
     child_names = [sp["name"] for sp in row["spans"] if ":" in sp["name"]]
@@ -127,8 +129,12 @@ def test_resolved_trace_one_row_projection_equal_audit(fresh):
 
     # received 主 span detail 同审计（text_len）
     assert main_spans(row)[0]["detail"] == {"text_len": len("我要退款")}
+    # refund 主 span detail 同审计 refund 行（D9 接线，契约 §6 例外一）
+    refund_span = [sp for sp in main_spans(row) if sp["step"] == "refund"][0]
+    assert refund_span["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,
+                                     "status": "executed"}
     # metered 主 span detail 同审计
-    assert main_spans(row)[2]["detail"] == {"event_type": "resolution"}
+    assert main_spans(row)[3]["detail"] == {"event_type": "resolution"}
 
 
 def test_escalated_responded_projection(fresh):

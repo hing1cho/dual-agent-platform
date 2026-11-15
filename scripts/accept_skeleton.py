@@ -197,16 +197,24 @@ def main():
         check(6, "widget 源码字面含 合成演示数据/非模型判定",
               "合成演示数据" in widget_html and "非模型判定" in widget_html)
 
-        # 检查 7：三类判定各取一个 request_id → 审计恰好 3 行，第三步正确
+        # 检查 7：三类判定各取一个 request_id → 审计步序正确。
+        # 非 refund 路径主不变式=恰 3 行（契约 §6）；refund 路径=例外一恰 4 行
+        # （received→judged→refund→metered，D9 接线；授权链=CHANGE-PLAN-M3-ADJ-v1
+        # C04+proposal D1，C03 登记例外）。
         def three_lines_ok(rid, expect_last):
             rows = audit_rows(rid)
             steps = [r["step"] for r in rows]
             return (len(rows) == 3 and steps[0] == "received" and steps[1] == "judged"
                     and steps[2] == expect_last)
-        ok7 = (three_lines_ok(r2["request_id"], "metered")
+
+        def refund_four_lines_ok(rid):
+            rows = audit_rows(rid)
+            return ([r["step"] for r in rows]
+                    == ["received", "judged", "refund", "metered"])
+        ok7 = (refund_four_lines_ok(r2["request_id"])
                and three_lines_ok(r3b["request_id"], "responded")
                and three_lines_ok(r4["request_id"], "responded"))
-        check(7, "三类判定各 3 行审计（resolved→metered，其余→responded）", ok7)
+        check(7, "审计步序（refund=4 行含 refund 步，block/fallback=3 行）", ok7)
 
         # 检查 8：租户 2 计数不变（未产生任何对话与计量）+ admin_1 看板无租户 2 痕迹
         # （切片 2 强化：原"<td>0</td> 在页面出现"泛匹配 → 精确 absence + DB 零计数）

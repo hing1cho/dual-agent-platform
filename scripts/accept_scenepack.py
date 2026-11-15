@@ -11,7 +11,7 @@
 3. 验收题核心：复制新包+数据文件入库 → 控制面哈希不变（check_control_plane PASS）；
 4. 租户 2 切包后判定语义切换（保修/拦截/升级三层）+ 租户 1 不受影响 + 实验后复原；
 5. 反向：控制面任一文件变更 → manifest 校验红；
-6. retail 迁移 v1.1.0 后判定逐字回归（四级顺序+话术逐字）；
+6. retail 判定回归（四级顺序+话术；包版本 1.2.0=D9 接线，C04 授权）；
 7. 扩展点占位透传（loader 透传不执行）；
 8. pack_version 进 trace（judged 主 span detail.pack_version）。
 """
@@ -281,7 +281,9 @@ def main():
         r_log = judge("物流到哪了", retail, mdb)
         r_fb = judge("今天天气如何", retail, mdb)
         regression_ok = (
-            retail["pack_version"] == "1.1.0"
+            # pack_version 1.2.0=M3 补充任务包 T01 D9 接线（模板去桩句+话术分支字段；
+            # 授权链=CHANGE-PLAN-M3-ADJ-v1 C04+proposal D1）
+            retail["pack_version"] == "1.2.0"
             and r_esc["status"] == "escalated" and r_esc["answer"] == retail["escalation_answer"]
             and r_blk["status"] == "escalated" and r_blk["answer"] == retail["block_answer"]
             and r_blk["intent"] is None  # block 不渲染意图模板（detail.intent=null 语义）
@@ -290,7 +292,7 @@ def main():
             and r_log["status"] == "resolved" and r_log["intent"] == "logistics"
             and "SO-T-001" in r_log["answer"] and "已签收" in r_log["answer"]
             and r_fb["status"] == "unresolved" and r_fb["answer"] == retail["fallback_answer"])
-        check(6, "retail 迁移 v1.1.0 判定逐字回归（四级顺序+话术+block intent=null）",
+        check(6, "retail 判定回归（四级顺序+话术+block intent=null；包版本 1.2.0=D9 接线）",
               regression_ok)
 
         # ---- 检查 7：扩展点占位透传（loader 透传不执行） ----
