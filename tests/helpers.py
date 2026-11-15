@@ -64,7 +64,7 @@ def reset_state():
         os.remove(audit)
 
 
-def http(base, path, token=None, body=None, method=None):
+def http(base, path, token=None, body=None, method=None, timeout=5):
     """返回 (status, raw_bytes)；原始字节供逐字节比较（存在性不泄漏取证）。"""
     data = json.dumps(body).encode() if body is not None else None
     headers = {}
@@ -74,16 +74,18 @@ def http(base, path, token=None, body=None, method=None):
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
 
 
 def post(base, path, token=None, body=None):
+    # D5（CHANGE-PLAN-M2-B6-ADJ-v1 C4 授权）：post 客户端超时 5s→12s——网关双档
+    # 降级链最坏 10s > 旧客户端 5s，负载下偶发假红；断言内容零改动。
     if path.endswith("/api/chat"):  # 限流节奏（用户批准 2026-11-15：断言零改动）
         time.sleep(0.3)
-    return http(base, path, token=token, body=body, method="POST")
+    return http(base, path, token=token, body=body, method="POST", timeout=12)
 
 
 def get(base, path, token=None):
