@@ -52,11 +52,13 @@ def test_add_badcase_four_attributions_accepted(tmp_path):
 
 
 def test_add_badcase_invalid_attribution_rejected(tmp_path):
-    """归因越界（不在四类）→ ValueError（不落库）。"""
+    """归因越界（不在四类）→ ValueError（不落库，表都不建）。"""
     db = _db(tmp_path)
     with pytest.raises(ValueError):
         add_badcase(db, "c-t07-x", "模型笨", "证据", now=T0)
-    assert db.execute("SELECT COUNT(*) FROM badcases").fetchone()[0] == 0
+    tables = {r[0] for r in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    assert "badcases" not in tables  # 越界路径零副作用
     db.close()
 
 
