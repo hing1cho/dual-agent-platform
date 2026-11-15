@@ -13,7 +13,9 @@ import sys
 SCAN_GLOB = ["apps/**/*.py", "base/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
 ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/accept_tenant.py",
                    "scripts/run_eval.py", "tests/helpers.py",
-                   "scripts/accept_observability.py"}
+                   "scripts/accept_observability.py",
+                   "base/gateway/gateway.py",  # B-S4 T12 授权（design §8）：经 LiteLLM 出站至租户配置 127.0.0.1 mock 端点
+                   "scripts/mock_model_server.py"}  # B-S4 T12 授权（design §8）：本机 127.0.0.1 监听
 # 本脚本自身含 MARKERS 字面量（自指），非真实调用点，显式排除
 SELF = os.path.normpath("scripts/check_network.py")
 MARKERS = ["requests.", "httpx.", "socket.", "urllib.request", "http.client"]

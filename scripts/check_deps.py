@@ -3,7 +3,7 @@
 
 1. `.venv/bin/pip freeze` 与 requirements.lock.txt diff≠0 → FAIL（列出差异）；
 2. AST 扫描 apps/ base/ tests/ scripts/ 全部 .py 的顶层 import，
-   白名单=标准库 + fastapi + uvicorn + pytest（design §10：零新增第三方依赖），
+   白名单=标准库 + fastapi + uvicorn + pytest + litellm（B-S4 T12 授权新增，specs/b-m4-gateway design.md 依赖白名单），
    白名单外 → FAIL（列出 文件:行）。本仓库相对导入（apps/base/data 顶层包）不判白名单。
 """
 import ast
@@ -13,7 +13,7 @@ import sys
 
 SCAN_DIRS = ["apps", "base", "tests", "scripts"]
 LOCK_FILE = "requirements.lock.txt"
-ALLOWED_THIRD_PARTY = {"fastapi", "uvicorn", "pytest"}
+ALLOWED_THIRD_PARTY = {"fastapi", "uvicorn", "pytest", "litellm"}  # B-S4 T12 授权：litellm（design.md 依赖白名单唯一新增；只增不减）
 LOCAL_TOP = {"apps", "base", "tests", "scripts", "data"}
 
 # 1. pip freeze vs lock

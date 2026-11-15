@@ -195,9 +195,6 @@ def test_mock_endpoint_openai_shape():
 
 import json  # noqa: E402
 import sqlite3  # noqa: E402
-import urllib.error  # noqa: E402
-import urllib.request  # noqa: E402
-
 from tests.helpers import (  # noqa: E402
     BASE,
     audit_rows,
