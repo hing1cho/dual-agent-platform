@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**当前切片：B M2 切片 5 知识管道（specs/b-m5-knowledge/），前置（B-S4+M0 ADR-004）已满足。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。**
+**已开工（2026-11-14）。🎉 B M1 出口达成（2026-11-15）：切片 1、切片 2（F-01）、门禁批次 G1–G3（gate.sh 现 17 项）、切片 3（F-06 薄层 trace）、切片 4（F-02 网关 Demo mock 口径）全部签收（B-S4 经 C1 三次复发，用户授权定向收口根治）。🎉 M0 实验批次已签收（2026-11-15，specs/m0-experiments/SIGNOFF.md）：ADR-003 影像 OCR 不达标→人工补录链路裁决、ADR-004 检索栈=FTS5+jieba、注入拦截 100%（阈值 #2/#10/#11 已按 C04 登记；#6 路由与 judge 仍 ⏸ 待 key 轨重派）。产品仓库=demo/。当前：**B-S5 知识管道已签收（2026-11-15，specs/b-m5-knowledge/SIGNOFF.md，一次过审 Critical=0/Important=0；F-03/F-05 最小集真实化，gate 18 项）——M2 进行中（1/3）**；key 轨补派已签收（SIGNOFF-keytrack.md，微型审计 Critical=0/Important=0；阈值 #6/#14 生效）——**M0 完全闭环**。当前：**B-S7 场景包机制执行中（specs/b-m7-scenepack/，F-13 真实化）——M2 进行中（2/3）**；B-S6（对话真实化）spec 已起草待派（前置=B-S7 签收）。会话纪律：**同一时刻单会话触碰 demo 仓库（PLAYBOOK §9 排他规则）**。**
 
 ## 铁律（零例外，违反即停）
 
@@ -74,6 +74,10 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | specs/b-m5-knowledge/ | 切片 5 spec 包（F-03 知识管道 + F-05 最小集；**M0 签收后才可派发**——检索槽位按 ADR-004 填入） | 执行/审计切片 5 前 |
 | handoffs/交接指令-b-m5-knowledge.md | 切片 5 粘贴式交接指令 + 用户操作清单（前置=B-S4+M0） | 派发切片 5 时 |
 | handoffs/审计指令-b-m5-knowledge.md | 切片 5 审计/复审指令唯一来源 | 切片 5 执行完成后派审计时 |
+| specs/b-m7-scenepack/ | 切片 7 spec 包（F-13 场景包机制；**前置=B-S5 签收 ✓，建议先于 B-S6 派发**） | 执行/审计切片 7 前 |
+| handoffs/交接指令-b-m7-scenepack.md / 审计指令-b-m7-scenepack.md | 切片 7 交接/审计指令 | 派发/审计切片 7 时 |
+| specs/b-m6-dialogue/ | 切片 6 spec 包（FR-B03/04 对话真实化；**前置=B-S7 签收**——三段式段2 消费知识层） | 执行/审计切片 6 前 |
+| handoffs/交接指令-b-m6-dialogue.md / 审计指令-b-m6-dialogue.md | 切片 6 交接/审计指令 | 派发/审计切片 6 时 |
 | specs/m0-experiments/ | M0 实验批次 spec 包（OCR 轨+key 轨，非切片；实验代码在 m0-lab/ 不进 demo 仓库）；**B-S4 签收后才可派发** | 派发/审计 M0 实验前 |
 | handoffs/交接指令-m0-experiments.md | M0 批次粘贴式交接指令（含模型档位占位符，派发前先填）+ key 使用纪律 | 派发 M0 实验时 |
 | handoffs/审计指令-m0-experiments.md | M0 批次审计/复审指令唯一来源（重心=证据真实性与裁决规则命中） | M0 实验完成后派审计时 |

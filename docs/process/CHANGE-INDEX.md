@@ -13,3 +13,4 @@
 | CHANGE-PLAN-B4-THRESHOLD-v1 | 2026-11-15 | approved | B-S4 实测值登记（C04 路径）：阈值表 #12 成本归因误差 provisional（0.00%，Demo mock 口径，真端点待 key） | `docs/process/CHANGE-PLAN-B4-THRESHOLD-v1.md` |
 | CHANGE-PLAN-B5-ADJ-v1 | 2026-11-15 | approved | B-S5 规划前裁决：复用清单 F-05 改判（自研薄层中文模式表，Presidio/LLM Guard 留生产参考）+ RBAC 加行授权（knowledge:manage/search）+ gate 用例 18 + allowlist 单源化落点 + 契约 §1 KB-ID 登记 + ADR-004 槽位声明 | `docs/process/CHANGE-PLAN-B5-ADJ-v1.md` |
 | CHANGE-PLAN-M0-THRESHOLD-v1 | 2026-11-15 | approved | M0 实测值登记（C04 路径）：#2 影像 OCR 不达标→人工补录裁决 / #10 引用正确率 jieba 100% / #11 注入拦截 100% 红线；#6/judge 仍待 key | `docs/process/CHANGE-PLAN-M0-THRESHOLD-v1.md` |
+| CHANGE-PLAN-M0-KEYTRACK-v1 | 2026-11-15 | approved | key 轨实测登记 + judge 口径裁定（可比 n=52，8 条 null 期望不计分母）：#6 快档优先路由建议（双档质量 9/9，成本 57–62%）+ 新增 #14 judge 一致率 94.23%/98.08% provisional；真端点三场景入 ADR-006（097c3cc） | `docs/process/CHANGE-PLAN-M0-KEYTRACK-v1.md` |
