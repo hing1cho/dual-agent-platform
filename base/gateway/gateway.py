@@ -93,25 +93,34 @@ def _append_call_log(row: dict) -> None:
 
 
 def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_id: str,
-                api_key: str):
+                api_key: str, system: str = None, temperature: float = None,
+                function: str = "chat"):
     """经 LiteLLM 调用租户配置端点；返回 (answer, usage, model_name)。
 
     失败抛异常（由降级链捕获留痕）。model 名=openai/<tier>（OpenAI 兼容端点）。
     cost_cents 按本仓单价表计算（mock_model_server.PRICE_TABLE，合成演示值），
     不用 litellm 模型价格表（真端点单价属 B-S6/待 key 范围）。
+    B-S6 加参数（只增不减）：system/temperature=0（#14 C1 judge 口径，路由分类用）、
+    function（成本归因功能维度：chat | router_classify | router_rag）。
     """
     for k, v in _LITELLM_ENV.items():  # 先设 env 再 import（cost map 走本地备份，断网可用）
         os.environ.setdefault(k, v)
     import litellm  # 懒加载（design §2）
     from scripts.mock_model_server import cost_cents
-    resp = litellm.completion(
+    messages = [{"role": "user", "content": prompt}]
+    if system:
+        messages = [{"role": "system", "content": system}] + messages
+    kwargs = dict(
         model=f"openai/{tier}",
-        messages=[{"role": "user", "content": prompt}],
+        messages=messages,
         api_base=base_url,
         api_key=api_key,  # 值来自 api_key_ref 环境变量（调用方已判可用；不落任何文件）
         timeout=MODEL_TIMEOUT_SECONDS,
-        metadata={"tenant_id": tenant_id, "function": "chat", "request_id": request_id},
+        metadata={"tenant_id": tenant_id, "function": function, "request_id": request_id},
     )
+    if temperature is not None:
+        kwargs["temperature"] = temperature
+    resp = litellm.completion(**kwargs)
     answer = resp["choices"][0]["message"]["content"]
     usage = resp.get("usage") or {}
     prompt_tokens = usage.get("prompt_tokens") or 0
@@ -119,12 +128,49 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
     cost = cost_cents(tier, prompt_tokens, completion_tokens)
     _append_call_log({
         "ts": datetime.datetime.now().astimezone().isoformat(timespec="milliseconds"),
-        "request_id": request_id, "tenant_id": tenant_id, "function": "chat",
+        "request_id": request_id, "tenant_id": tenant_id, "function": function,
         "tier": tier, "model": f"openai/{tier}",
         "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
         "cost_cents": cost,
     })
     return answer, {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens}, cost
+
+
+def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
+                   user_prompt: str, function: str = "chat", validator=None) -> dict:
+    """模型生成统一入口（B-S6 design §1：路由分类与 RAG 回答共用；fast→quality 链）。
+
+    validator：可选 (answer)->parsed 回调；抛异常=该档输出不可用 → 视同调用失败
+    走下一档（mock 回复非 JSON 的分类场景）。返回：
+    {ok, answer, parsed, tier, model, degraded, degrade_reason, usage, cost_cents}。
+    ok=False：key_ref_unset（零调用）或 E_UPSTREAM_MODEL（两档全败/全不可解析）。
+    成功调用逐行落 calls.jsonl（function 归因，F-02）；失败调用不落（不计量）。
+    """
+    fail = {"ok": False, "answer": None, "parsed": None, "tier": None, "model": None,
+            "degraded": True, "degrade_reason": None,
+            "usage": {"prompt_tokens": None, "completion_tokens": None},
+            "cost_cents": None}
+    key = _key_value(config.get("api_key_ref"))
+    if key is None:
+        fail["degrade_reason"] = "key_ref_unset"
+        return fail
+    degraded = False
+    for tier in ("fast", "quality"):
+        base_url = config.get(f"{tier}_base_url") or MOCK_URL
+        try:
+            answer, usage, cost = _model_call(
+                tier, base_url, user_prompt, tenant_id, request_id, api_key=key,
+                system=system, temperature=0.0, function=function)
+            parsed = validator(answer) if validator is not None else None
+        except Exception:
+            degraded = True
+            continue
+        return {"ok": True, "answer": answer, "parsed": parsed, "tier": tier,
+                "model": tier, "degraded": degraded,
+                "degrade_reason": "E_UPSTREAM_MODEL" if degraded else None,
+                "usage": usage, "cost_cents": cost}
+    fail["degrade_reason"] = "E_UPSTREAM_MODEL"
+    return fail
 
 
 def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, db,

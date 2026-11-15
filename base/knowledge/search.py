@@ -33,11 +33,13 @@ def build_search_sql() -> str:
     return _SEARCH_SQL
 
 
-def search(db, query: str, k: int = DEFAULT_K) -> list:
+def search(db, query: str, k: int = DEFAULT_K, allow_or_fallback: bool = True) -> list:
     """检索：返回 top-k 引用（spec S3 七键 + design pii_flag）。
 
     查询词项先按 AND 匹配（精确优先）；AND 零命中回退 OR（召回兜底）。
     两次查询路径均为同一 SQL 结构，确定性排序不变。
+    B-S6 加参数（只增不减）：allow_or_fallback=False 时禁用 OR 兜底
+    （路由器 strict-AND 强信号判定用；默认 True=既有行为逐字节不变）。
     """
     if not isinstance(query, str) or not query.strip():
         raise ValueError("查询不能为空")
@@ -47,7 +49,7 @@ def search(db, query: str, k: int = DEFAULT_K) -> list:
     if not tokens:
         return []
     rows = db.execute(_SEARCH_SQL, (" ".join(tokens), k)).fetchall()
-    if not rows and len(tokens) > 1:
+    if not rows and allow_or_fallback and len(tokens) > 1:
         rows = db.execute(_SEARCH_SQL, (" OR ".join(tokens), k)).fetchall()
     return [
         {"doc_id": r[0], "doc_title": r[1], "version": r[2], "seq": r[3],
