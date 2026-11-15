@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from base.eval.golden import (  # noqa: E402
     GOLDEN_FILENAME,
     annot_progress,
+    citation_compare,
     cohens_kappa,
     default_golden_path,
     golden_report,
@@ -124,6 +125,97 @@ def test_golden_report_suspended_ci_none(tmp_path):
     rep = golden_report(path=p)
     assert rep["status"] == "suspended"
     assert rep["kappa"] is None and rep["ci95"] is None
+
+
+# ---------- 引用判定三态（T4，specs/m3-supplement S4：#10/#15 复冻依赖机制） ----------
+
+def test_citation_compare_three_states():
+    """三态构造小样本：correct（集合相等）/extra（多引用）/missing（缺引用，
+    缺失优先于多余——引用不全=最严重态，detail 双列表如实并列）。"""
+    truth = {"A": ["KB-1", "KB-2"], "B": ["KB-3"], "C": ["KB-4"]}
+    predicted = {"A": ["KB-2", "KB-1"], "B": ["KB-3", "KB-9"], "C": ["KB-8"]}
+    rep = citation_compare(truth, predicted)
+    assert rep["n"] == 3
+    assert rep["summary"] == {"correct": 1, "missing": 1, "extra": 1}
+    by_id = {c["case_id"]: c for c in rep["cases"]}
+    assert by_id["A"]["state"] == "correct"
+    assert by_id["A"]["missing"] == [] and by_id["A"]["extra"] == []
+    assert by_id["B"]["state"] == "extra" and by_id["B"]["extra"] == ["KB-9"]
+    assert by_id["C"]["state"] == "missing"
+    assert by_id["C"]["missing"] == ["KB-4"] and by_id["C"]["extra"] == ["KB-8"]
+
+
+def test_citation_compare_unpredicted_case_counts_missing():
+    """无预测输入的已标注 case → 视为引用全缺（missing），不静默跳过分母。"""
+    rep = citation_compare({"A": ["KB-1"]}, {})
+    assert rep["summary"] == {"correct": 0, "missing": 1, "extra": 0}
+    assert rep["cases"][0]["missing"] == ["KB-1"]
+
+
+def test_golden_report_citations_column_absent_suspended(tmp_path):
+    """CSV 无 citations_truth 列（G-B100 v0.1 原表头）→ 引用判定挂起不判。"""
+    p = str(tmp_path / "g.csv")
+    _write_csv(p, [["GB100-001", "文本", "已解决", "", "", "", "", ""]])
+    rep = golden_report(path=p, predictions={"GB100-001": "已解决"})
+    assert rep["status"] == "ok"  # 三态比对不受影响
+    assert rep["citations"]["status"] == "suspended"
+    assert "citations_truth" in rep["citations"]["message"]
+
+
+def test_golden_report_citations_ok_with_predictions(tmp_path):
+    """真值列非空+引用预测 → 三态比对输出逐条+汇总。"""
+    p = str(tmp_path / "g.csv")
+    header = ["id", "session_text", "tri_state", "level_hit", "intent_truth",
+              "billable", "adversarial_type", "note", "citations_truth"]
+    rows = [
+        ["GB100-001", "问题一", "已解决", "", "", "", "", "", "KB-1;KB-2"],
+        ["GB100-002", "问题二", "已解决", "", "", "", "", "", "KB-3"],
+    ]
+    with open(p, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+    rep = golden_report(
+        path=p,
+        predictions={"GB100-001": "已解决", "GB100-002": "已解决"},
+        citation_predictions={"GB100-001": ["KB-1", "KB-2"],
+                              "GB100-002": ["KB-3", "KB-9"]})
+    assert rep["status"] == "ok"
+    assert rep["citations"]["status"] == "ok"
+    assert rep["citations"]["summary"] == {"correct": 1, "missing": 0, "extra": 1}
+    assert rep["citations"]["annotated"] == 2
+
+
+def test_golden_report_citations_missing_predictions(tmp_path):
+    """真值列非空但无引用预测输入 → 如实报 missing_predictions（不编造）。"""
+    p = str(tmp_path / "g.csv")
+    header = ["id", "session_text", "tri_state", "level_hit", "intent_truth",
+              "billable", "adversarial_type", "note", "citations_truth"]
+    with open(p, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerow(["GB100-001", "问题一", "已解决", "", "", "", "", "", "KB-1"])
+    rep = golden_report(path=p, predictions={"GB100-001": "已解决"})
+    assert rep["status"] == "ok"
+    assert rep["citations"]["status"] == "missing_predictions"
+
+
+def test_golden_report_citations_partial_annotation_completes(tmp_path):
+    """真值列部分标注 → 已标注子集比对（分母=已标注数，同 kappa 口径）。"""
+    p = str(tmp_path / "g.csv")
+    header = ["id", "session_text", "tri_state", "level_hit", "intent_truth",
+              "billable", "adversarial_type", "note", "citations_truth"]
+    with open(p, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerow(["GB100-001", "问题一", "已解决", "", "", "", "", "", "KB-1"])
+        w.writerow(["GB100-002", "问题二", "已解决", "", "", "", "", "", ""])
+    rep = golden_report(
+        path=p,
+        predictions={"GB100-001": "已解决", "GB100-002": "已解决"},
+        citation_predictions={"GB100-001": ["KB-1"]})
+    assert rep["citations"]["status"] == "ok"
+    assert rep["citations"]["annotated"] == 1 and rep["citations"]["n"] == 1
 
 
 # ---------- 加载与挂起 ----------
