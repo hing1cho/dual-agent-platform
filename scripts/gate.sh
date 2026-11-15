@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（17 项用例） ====="
+echo "===== gate.sh 开始（18 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -83,9 +83,12 @@ run 16 "observability acceptance" $PY scripts/accept_observability.py
 # 用例 17：网关验收（B-S4，C03 授权；两模式回归+降级留痕+限流+成本归因）
 run 17 "gateway acceptance" $PY scripts/accept_gateway.py
 
+# 用例 18：知识验收（B-S5，C03 授权；F-03 管道+F-05 最小集+RBAC 加行+CSV）
+run 18 "knowledge acceptance" $PY scripts/accept_knowledge.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（17 项用例）"
+  echo "ALL PASS（18 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
