@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**已开工（2026-11-14）。切片 1、切片 2（租户隔离）、门禁批次 G1–G3（gate.sh 15 项→B-S3 起 16 项）、切片 3（可观测，F-06 薄层自研 trace）均已签收（各 specs/*/SIGNOFF*.md；审计各轮 Critical=0/Important=0）——强制层 E1–E8 已机器执行，CONSTRAINTS §1"待落地"状态自此解除。产品仓库=demo/（已建仓）。当前批次（2026-11-15 计划会话排定，用户拍板）：**切片 4 B-S4 模型网关真实化（specs/b-m4-gateway/，F-02 Demo mock 口径，真模型待 key）已放行、待派发**；签收后 M1 出口达成 → 登记 F-02 成本归因实测值（C04）→ 下一关键路径切片=B-S5 知识管道（spec 待产出）。**
+**当前切片：B M2 切片 5 知识管道（specs/b-m5-knowledge/），前置（B-S4+M0 ADR-004）已满足。执行=独立 agent，审计=新上下文，merge 与验收签字=用户。**
 
 ## 铁律（零例外，违反即停）
 
@@ -71,7 +71,15 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | specs/b-m4-gateway/ | 切片 4 spec 包（F-02 模型网关 Demo mock 口径）；**B-S3 签收后才可派发执行** | 执行/审计切片 4 前 |
 | handoffs/交接指令-b-m4-gateway.md | 切片 4 粘贴式交接指令 + 用户操作清单（前置=B-S3 签收） | 派发切片 4 时 |
 | handoffs/审计指令-b-m4-gateway.md | 切片 4 审计/复审指令唯一来源 | 切片 4 执行完成后派审计时 |
-| docs/plan/验收剧本-v0.1.md | 演示顺序 + JD 能力映射（口径只引用不定义） | 排演示/总装时 |
+| specs/b-m5-knowledge/ | 切片 5 spec 包（F-03 知识管道 + F-05 最小集；**M0 签收后才可派发**——检索槽位按 ADR-004 填入） | 执行/审计切片 5 前 |
+| handoffs/交接指令-b-m5-knowledge.md | 切片 5 粘贴式交接指令 + 用户操作清单（前置=B-S4+M0） | 派发切片 5 时 |
+| handoffs/审计指令-b-m5-knowledge.md | 切片 5 审计/复审指令唯一来源 | 切片 5 执行完成后派审计时 |
+| specs/m0-experiments/ | M0 实验批次 spec 包（OCR 轨+key 轨，非切片；实验代码在 m0-lab/ 不进 demo 仓库）；**B-S4 签收后才可派发** | 派发/审计 M0 实验前 |
+| handoffs/交接指令-m0-experiments.md | M0 批次粘贴式交接指令（含模型档位占位符，派发前先填）+ key 使用纪律 | 派发 M0 实验时 |
+| handoffs/审计指令-m0-experiments.md | M0 批次审计/复审指令唯一来源（重心=证据真实性与裁决规则命中） | M0 实验完成后派审计时 |
+| docs/plan/验收剧本-v0.2.md | 演示顺序 + JD 能力映射（口径只引用不定义；v0.2 影子模式高潮/数据飞轮/TCO，2026-11-15）；v0.1 为历史件 | 排演示/总装时 |
+| docs/retention-policy.md | 审计与导出包留存策略（G3 交付物；demo/docs/retention-policy.md 为其镜像，B-S3 增补 trace 条目） | 查留存口径时 |
+| handoffs/README.md | handoffs/ 17 个派发件的索引（待用/流转中/历史件三区） | 找派发指令时（优先于翻目录） |
 | docs/process/文档审计-2026-11-14.md | 全量一致性审计记录 + 未定项归属表 | 查"某项定了没/谁负责定"时 |
 | docs/process/变更单模板.md | 口径/检查变更的流程载体（CHANGE-xx 格式与 stop_conditions） | 发起/执行任何口径变更前 |
 | docs/process/CHANGE-INDEX.md | 变更单登记簿（ID/状态/摘要） | 发起/查找变更单时 |
