@@ -31,9 +31,9 @@ def _svc(pid="SA-X", actions=("chat:send",)):
             "actions": list(actions)}
 
 
-def _db(tmp_path, initiator):
-    """临时租户库：一张已执行退款行（initiator=发起主体）。"""
-    db = sqlite3.connect(str(tmp_path / "t.db"))
+def _db(initiator):
+    """内存库：一张已执行退款行（initiator=发起主体）。"""
+    db = sqlite3.connect(":memory:")
     from base.workflow.closure import ensure_schema
     ensure_schema(db)
     db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
@@ -44,20 +44,13 @@ def _db(tmp_path, initiator):
     return db
 
 
-def _approve(tmp_path, initiator, approver):
-    db = _db(tmp_path, initiator)
-    try:
-        return approve_refund(db, "req-ap-0001", approver, T0), db
-    finally:
-        db.close()
-
-
 # ---------- RBAC 矩阵：admin:approve 仅 admin 用户；service 白名单不含 ----------
 
 def test_admin_approve_admin_only():
     assert authorize(_user("U-admin", "admin"), "admin:approve") is True
     assert authorize(_user("U-agent", "agent"), "admin:approve") is False
     assert authorize(_user("U-viewer", "viewer"), "admin:approve") is False
+    # 机制级硬拒：service 白名单即使误配 admin:approve 也拒绝（铁律 7 零例外）
     assert authorize(_svc(actions=["admin:approve"]), "admin:approve") is False
 
 
@@ -65,39 +58,65 @@ def test_admin_approve_admin_only():
 
 def test_self_approval_denied(tmp_path):
     """同一主体发起并审批 → ApprovalError，状态不被修改。"""
-    _, db = _approve(tmp_path, "U-admin-1", _user("U-admin-1"))
-    status = db.execute("SELECT status FROM refunds").fetchone()[0]
-    assert status == "executed"  # 拒绝路径零状态变更
+    db = _db("U-admin-1")
+    try:
+        with pytest.raises(ApprovalError):
+            approve_refund(db, "req-ap-0001", _user("U-admin-1"), T0)
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+    finally:
+        db.close()
 
 
 def test_cross_principal_approval_allowed(tmp_path):
     """发起=admin_1、审批=admin_2 → 放行，状态置 approved。"""
-    result, db = _approve(tmp_path, "U-admin-1", _user("U-admin-2"))
-    assert result["status"] == "approved"
-    assert db.execute("SELECT status FROM refunds WHERE request_id='req-ap-0001'"
-                      ).fetchone()[0] == "approved"
+    db = _db("U-admin-1")
+    try:
+        result = approve_refund(db, "req-ap-0001", _user("U-admin-2"), T0)
+        assert result["status"] == "approved"
+        assert db.execute("SELECT status FROM refunds WHERE request_id="
+                          "'req-ap-0001'").fetchone()[0] == "approved"
+    finally:
+        db.close()
 
 
 def test_non_admin_approver_denied(tmp_path):
     """agent/viewer 审批 → 无 admin:approve，拒绝（权限层，先于绑定校验）。"""
-    with pytest.raises(ApprovalError):
-        _approve(tmp_path, "U-admin-1", _user("U-agent-1", "agent"))
-    with pytest.raises(ApprovalError):
-        _approve(tmp_path, "U-admin-1", _user("U-viewer-1", "viewer"))
+    db = _db("U-admin-1")
+    try:
+        with pytest.raises(ApprovalError):
+            approve_refund(db, "req-ap-0001", _user("U-agent-1", "agent"), T0)
+        with pytest.raises(ApprovalError):
+            approve_refund(db, "req-ap-0001", _user("U-viewer-1", "viewer"), T0)
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+    finally:
+        db.close()
 
 
 def test_service_principal_approval_denied(tmp_path):
     """svc 审批 → service 白名单不含 admin:approve，一律拒绝（svc 发起同理）。"""
-    with pytest.raises(ApprovalError):
-        _approve(tmp_path, "SA-X", _svc("SA-X"))  # svc 发起 + svc 审批
-    with pytest.raises(ApprovalError):
-        _approve(tmp_path, "U-admin-1", _svc("SA-X"))  # 用户发起 + svc 审批
+    db = _db("SA-X")
+    try:
+        with pytest.raises(ApprovalError):  # svc 发起 + svc 审批
+            approve_refund(db, "req-ap-0001", _svc("SA-X"), T0)
+        db.execute("UPDATE refunds SET initiator='U-admin-1' WHERE request_id="
+                   "'req-ap-0001'")
+        db.commit()
+        with pytest.raises(ApprovalError):  # 用户发起 + svc 审批（白名单误配也拒）
+            approve_refund(db, "req-ap-0001", _svc("SA-X", actions=["admin:approve"]),
+                           T0)
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+    finally:
+        db.close()
 
 
 def test_missing_initiator_fail_closed(tmp_path):
     """发起主体不可证（initiator 缺失）→ fail closed 拒绝。"""
-    with pytest.raises(ApprovalError):
-        _approve(tmp_path, None, _user("U-admin-2"))
+    db = _db(None)
+    try:
+        with pytest.raises(ApprovalError):
+            approve_refund(db, "req-ap-0001", _user("U-admin-2"), T0)
+    finally:
+        db.close()
 
 
 def test_unknown_refund_rejected(tmp_path):

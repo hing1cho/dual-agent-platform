@@ -5,24 +5,32 @@ user→ROLE_MATRIX[role]；service→actions 白名单（service 不进 ROLE_MAT
 一律 False（fail closed）。矩阵为本切片口径（Demo 薄层，specs.md S3）。
 B-S5（CHANGE-PLAN-B5-ADJ-v1 C02 授权加行）：knowledge:manage（admin only）/
 knowledge:search（admin/agent/viewer；service 白名单不含=svc ✗）。
+B-S8（specs/m3-batch-bs8s9 design §6 授权加行，T04）：admin:approve（admin only；
+service 白名单不含=svc 审批一律拒绝——审批分离 F-07/E7）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
     "admin": {"chat:send", "dashboard:view", "admin:users",
-              "knowledge:manage", "knowledge:search"},
+              "knowledge:manage", "knowledge:search", "admin:approve"},
     "agent": {"chat:send", "dashboard:view", "knowledge:search"},
     "viewer": {"dashboard:view", "knowledge:search"},
 }
 
 
 def authorize(principal, action: str) -> bool:
-    """纯函数：principal（auth 核心返回形状）× action → 是否放行。"""
+    """纯函数：principal（auth 核心返回形状）× action → 是否放行。
+
+    例外（B-S8 T04，铁律 7 零例外）：admin:approve 为机制级 admin-only——
+    service 主体即使白名单误配也一律拒绝（审批分离结构性保证，防自批自签）。
+    """
     if not isinstance(principal, dict):
         return False
     ptype = principal.get("principal_type")
     if ptype == "user":
         return action in ROLE_MATRIX.get(principal.get("role"), set())
     if ptype == "service":
+        if action == "admin:approve":
+            return False  # 审批动作仅 admin 用户（铁律 7，机制级 fail closed）
         actions = principal.get("actions") or []
         return action in actions
     return False

@@ -28,28 +28,32 @@ EXPECTED = {
     ("admin", "admin:users"): True,
     ("admin", "knowledge:manage"): True,
     ("admin", "knowledge:search"): True,
+    ("admin", "admin:approve"): True,  # B-S8 T04 RBAC 加行（design §6 授权）
     ("agent", "chat:send"): True,
     ("agent", "dashboard:view"): True,
     ("agent", "admin:users"): False,
     ("agent", "knowledge:manage"): False,
     ("agent", "knowledge:search"): True,
+    ("agent", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
     ("viewer", "chat:send"): False,
     ("viewer", "dashboard:view"): True,
     ("viewer", "admin:users"): False,
     ("viewer", "knowledge:manage"): False,
     ("viewer", "knowledge:search"): True,
+    ("viewer", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
     ("service", "chat:send"): True,
     ("service", "dashboard:view"): False,
     ("service", "admin:users"): False,
     ("service", "knowledge:manage"): False,
     ("service", "knowledge:search"): False,
+    ("service", "admin:approve"): False,  # B-S8 T04：svc 白名单不含审批动作
 }
 
 
 @pytest.mark.parametrize(
     "role,action,expected", [(role, action, expected) for (role, action), expected in EXPECTED.items()]
 )
-def test_matrix_exhaustive_4_principals_x_5_actions(role, action, expected):
+def test_matrix_exhaustive_4_principals_x_6_actions(role, action, expected):
     assert authorize(_principal(role), action) is expected
 
 
@@ -81,7 +85,7 @@ def test_fail_closed_unknown_role_type_or_none():
 def test_role_matrix_literal_matches_design_section3():
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
-                  "knowledge:manage", "knowledge:search"},
+                  "knowledge:manage", "knowledge:search", "admin:approve"},
         "agent": {"chat:send", "dashboard:view", "knowledge:search"},
         "viewer": {"dashboard:view", "knowledge:search"},
     }

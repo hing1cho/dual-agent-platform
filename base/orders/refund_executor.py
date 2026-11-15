@@ -37,10 +37,14 @@ def _audit(request_id, order_id, amount_cents, status, now,
 
 def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
                    amount_cents: int, now: datetime.datetime,
-                   audit_path: str = DEFAULT_AUDIT_PATH) -> dict:
+                   audit_path: str = DEFAULT_AUDIT_PATH,
+                   initiator: str = None) -> dict:
     """执行自动退款：返回 {"status": executed|failed|duplicate|over_limit, ...}。
 
     幂等检查先于金额检查（同 request 重复请求无论金额一律拒绝）；超限零写。
+    initiator（可选，T04）：发起主体 principal_id，落 refunds.initiator 供审批
+    分离绑定校验（发起主体≠审批主体）；demo 直调缺省 None=发起不可证（审批层
+    fail closed 拒绝）。
     """
     # ④ 幂等拒绝（防刷）：同 request 已入 refunds 表 → 拒绝，零新写
     if db.execute("SELECT 1 FROM refunds WHERE request_id=?",
@@ -57,8 +61,9 @@ def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
         # disputes 表入队供人工核对（话术口径=已转人工核对，不由本模块渲染）
         dispute_id = f"DSP-{uuid.uuid4().hex[:12]}"
         db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
-                   " status, initiator, created_at) VALUES(?,?,?,?,NULL,?)",
-                   (request_id, after_sales_id, amount_cents, "rolled_back", ts))
+                   " status, initiator, created_at) VALUES(?,?,?,?,?,?)",
+                   (request_id, after_sales_id, amount_cents, "rolled_back",
+                    initiator, ts))
         db.execute("INSERT INTO disputes(id, request_id, reason, created_at)"
                    " VALUES(?,?,?,?)",
                    (dispute_id, request_id, REASON_ORDER_MISSING, ts))
@@ -67,8 +72,9 @@ def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
         return {"status": "failed", "dispute_id": dispute_id}
     # ①成功：refunds 行记账 executed（demo 口径=表记账即真实扣减语义）
     db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
-               " status, initiator, created_at) VALUES(?,?,?,?,NULL,?)",
-               (request_id, after_sales_id, amount_cents, "executed", ts))
+               " status, initiator, created_at) VALUES(?,?,?,?,?,?)",
+               (request_id, after_sales_id, amount_cents, "executed",
+                initiator, ts))
     db.commit()
     _audit(request_id, order_id, amount_cents, "executed", now, audit_path)
     return {"status": "executed"}

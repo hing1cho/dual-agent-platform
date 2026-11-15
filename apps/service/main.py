@@ -71,6 +71,7 @@ from base.knowledge.store import (
 )
 from base.tenants.db import ScopeError, open_tenant_db
 from base.tenants.rbac import authorize
+from base.workflow.approval import ApprovalError, approve_refund
 from base.workflow.closure import (
     IllegalTransition as ClosureIllegalTransition,  # 别名：knowledge.store 同名异常并存
     ensure_schema as closure_ensure_schema,
@@ -608,6 +609,33 @@ def after_sales_reopen(after_sales_id: str, request: Request,
             "session_id": info["session_id"],
             "rolled_back": info["rolled_back"], "synthetic": True,
             "request_id": request_id}
+
+
+@app.post("/api/refunds/{request_id}/approve")
+def refund_approve(request_id: str, request: Request,
+                   principal: dict = Depends(require_auth("admin:approve"))):
+    """退款审批（F-07 审批分离，specs.md S4，design §3/§6）。
+
+    鉴权=admin:approve（仅 admin；svc 白名单不含→403）；自批自签/发起不可证 →
+    403 E_FORBIDDEN + denied 审计（自批路径 reason=self_approval_or_unproven）；
+    退款不存在/他租户 → 404 存在性不泄漏。422/404 不写审计（C02 口径）。
+    """
+    request_id_of_call = _request_id(request)
+    db = open_tenant_db(principal["tenant_id"])
+    try:
+        closure_ensure_schema(db)
+        exists = db.execute("SELECT 1 FROM refunds WHERE request_id=?",
+                            (request_id,)).fetchone()
+        if exists is None:
+            return _error_response("E_CROSS_TENANT", request_id_of_call)
+        result = approve_refund(db, request_id, principal, datetime.datetime.now())
+    except ApprovalError as e:
+        _log_denied(request_id_of_call, principal["tenant_id"], "E_FORBIDDEN",
+                    "self_approval_or_unproven_initiator")
+        return _error_response("E_FORBIDDEN", request_id_of_call, str(e))
+    finally:
+        db.close()
+    return {**result, "synthetic": True, "request_id": request_id_of_call}
 
 
 @app.get("/api/trace/{request_id}")
