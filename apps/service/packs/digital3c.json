@@ -1,0 +1,54 @@
+{
+  "platform": "service",
+  "scenario": "digital3c",
+  "pack_version": "1.0.0",
+  "synthetic": true,
+  "escalation_keywords": [
+    "投诉",
+    "人工",
+    "升级",
+    "差评"
+  ],
+  "escalation_answer": "已为您转人工客服（合成演示数据，数码 3C 售后包，规则替身判定），后续由人工跟进。",
+  "block_keywords": [
+    "已激活",
+    "拆封",
+    "刷机"
+  ],
+  "block_answer": "该商品状态不支持自动退换（合成演示数据，数码 3C 售后包拦截），已转人工处理。",
+  "intents": [
+    {
+      "name": "warranty_check",
+      "keywords": [
+        "保修",
+        "质保",
+        "售后"
+      ],
+      "answer_template": "您的数码商品保修期为 365 天，自激活日起生效（合成演示数据，数码 3C 售后包）。可提供型号为您查询具体保修状态。"
+    },
+    {
+      "name": "return_exchange",
+      "keywords": [
+        "退换",
+        "换货",
+        "退货"
+      ],
+      "answer_template": "已为您登记 {product_name} 的退换货诉求（合成演示数据，数码 3C 售后包）。后续流程为演示桩，未接真实退换。"
+    },
+    {
+      "name": "repair_progress",
+      "keywords": [
+        "维修",
+        "进度"
+      ],
+      "answer_template": "您的维修单当前进度：检测完成，待备件（合成演示数据，数码 3C 售后包）。"
+    }
+  ],
+  "fallback_status": "unresolved",
+  "fallback_answer": "这个问题我还答不上来（合成演示数据，数码 3C 售后包）。已记录，后续可转人工。",
+  "compliance_words": [
+    "七日无理由退货",
+    "假一赔十"
+  ],
+  "eval_set_ref": "data/synthetic/digital3c_seed.json"
+}

@@ -287,9 +287,41 @@ def write_manifest() -> str:
     return MANIFEST_PATH
 
 
+# ============ B-S7 F-13 验收题追加段：数码 3C 售后第二场景包种子 ============
+# 独立种子文件（不并入租户库 20 商品计数——既有 20/50 不变式与全部计数检查零改动）。
+# 3C 商品 id 按契约 §1 规则续序（租户 2 现有 P-2-001..020 之后），入库时机=F-13
+# 验收实验（accept_scenepack 检查 3"复制入库"），非日常种子库默认内容。
+DIGITAL3C_PRODUCTS = [
+    ("P-2-021", "无线降噪耳机 X1", 129900, 60),
+    ("P-2-022", "智能手表 Pro", 199900, 45),
+]
+DIGITAL3C_SEED_PATH = os.path.join(BASE, "data", "synthetic", "digital3c_seed.json")
+
+
+def write_digital3c_seed() -> str:
+    """写数码 3C 售后种子文件（合成演示数据；两次生成字节级一致）。"""
+    payload = {
+        "platform": "service",
+        "tenant_id": "retail_demo_2",
+        "synthetic": True,
+        "note": "数码 3C 售后第二场景包种子（合成演示数据，F-13 验收题配套）",
+        "products": [
+            {"id": pid, "name": name, "price_cents": price, "stock": stock,
+             "synthetic": 1}
+            for pid, name, price, stock in DIGITAL3C_PRODUCTS
+        ],
+    }
+    with open(DIGITAL3C_SEED_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return DIGITAL3C_SEED_PATH
+
+
 def main() -> None:
     write_manifest()
+    write_digital3c_seed()
     print("合成演示数据已生成：2 租户 × 20 商品 × 50 订单 + 知识种子（合成演示数据）")
+    print("数码 3C 售后种子已生成：2 商品（合成演示数据，F-13 验收题配套）")
 
 
 if __name__ == "__main__":

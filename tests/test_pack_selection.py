@@ -96,3 +96,159 @@ def test_chat_default_pack_via_tenant_pack_id(fresh):
     assert body["status"] == "resolved"
     # logistics 模板话术 + 字段查库（design §5），非硬编码
     assert "状态为" in body["answer"] and "SO-2-001" in body["answer"]
+
+
+# ============ T04：F-13 验收题（specs.md S4，核心判据） ============
+
+FIXTURES = os.path.join(REPO_ROOT, "specs", "b-m7-scenepack", "fixtures")
+FIXTURE_PACK = os.path.join(FIXTURES, "pack-service-digital3c.json")
+FIXTURE_SEED = os.path.join(FIXTURES, "digital3c_seed.json")
+LIVE_PACK = os.path.join(REPO_ROOT, "apps", "service", "packs", "digital3c.json")
+LIVE_SEED = os.path.join(REPO_ROOT, "data", "synthetic", "digital3c_seed.json")
+TENANT2_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_2.db")
+
+
+def _control_plane_ok() -> bool:
+    """控制面哈希校验（与 gate 用例 10 同口径：跑 check_control_plane.py 取退出码）。"""
+    r = subprocess.run([sys.executable, os.path.join("scripts", "check_control_plane.py")],
+                       cwd=REPO_ROOT, capture_output=True)
+    return r.returncode == 0
+
+
+def _insert_seed_products():
+    """种子数据入库（验收题"复制入库"的数据侧）：3C 商品进租户 2 库。"""
+    with open(LIVE_SEED, encoding="utf-8") as f:
+        seed = json.load(f)
+    db = sqlite3.connect(TENANT2_DB)
+    try:
+        for p in seed["products"]:
+            db.execute(
+                "INSERT OR REPLACE INTO products(id, name, price_cents, stock, synthetic)"
+                " VALUES(?,?,?,?,?)",
+                (p["id"], p["name"], p["price_cents"], p["stock"], p["synthetic"]))
+        db.commit()
+        n = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    finally:
+        db.close()
+    return n
+
+
+def _remove_seed_products():
+    """实验复原：移除实验期入库的 3C 商品。"""
+    db = sqlite3.connect(TENANT2_DB)
+    try:
+        db.execute("DELETE FROM products WHERE id IN ('P-2-021','P-2-022')")
+        db.commit()
+    finally:
+        db.close()
+
+
+def _set_tenant_pack(tenant_id, pack_id):
+    """演示口径：直改库切换租户包（specs.md S3）。"""
+    conn = sqlite3.connect(PLATFORM_DB)
+    try:
+        conn.execute("UPDATE tenant_config SET pack_id=? WHERE tenant_id=?",
+                     (pack_id, tenant_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_digital3c_pack_registered_and_valid():
+    with open(REGISTRY_PATH, encoding="utf-8") as f:
+        registry = json.load(f)
+    assert registry["digital3c"] == \
+        os.path.join("apps", "service", "packs", "digital3c.json")
+    pack = load_pack(LIVE_PACK, expect_platform="service")
+    assert pack["scenario"] == "digital3c" and pack["pack_version"] == "1.0.0"
+
+
+def test_gen_data_writes_digital3c_seed():
+    r = subprocess.run([sys.executable, os.path.join("scripts", "gen_data.py")],
+                       cwd=REPO_ROOT, capture_output=True, check=True)
+    assert os.path.exists(LIVE_SEED)
+    with open(LIVE_SEED, encoding="utf-8") as f:
+        seed = json.load(f)
+    assert seed["platform"] == "service" and seed["synthetic"] is True
+    assert [p["id"] for p in seed["products"]] == ["P-2-021", "P-2-022"]
+    # 既有租户库计数不变式不破（前 3 项冻结表/20 商品不触碰）
+    from scripts.gen_data import build_tenant_data
+    assert len(build_tenant_data("retail_demo_2")["products"]) == 20
+
+
+def test_fixtures_match_canonical_files():
+    """fixtures 与活路径字节一致（防双源漂移，solutions/0008 同款自查）。"""
+    with open(FIXTURE_PACK, "rb") as a, open(LIVE_PACK, "rb") as b:
+        assert a.read() == b.read()
+    with open(FIXTURE_SEED, "rb") as a, open(LIVE_SEED, "rb") as b:
+        assert a.read() == b.read()
+
+
+def test_f13_acceptance_add_pack_and_data_control_plane_unchanged(fresh):
+    """F-13 验收题核心：新增未预置场景=只复制包与数据文件入库，
+    控制面 manifest 哈希不变 + loader 可加载 + 切包后功能可跑 + 租户隔离 + 实验后复原。
+    """
+    from tests.helpers import jbody, login, post
+    # 0) 基线：控制面哈希 PASS
+    assert _control_plane_ok()
+    # 1) 复制新包+数据文件入库（从 fixtures 复制到活路径——真实复制动作）
+    with open(FIXTURE_PACK, "rb") as a, open(LIVE_PACK, "wb") as b:
+        b.write(a.read())
+    with open(FIXTURE_SEED, "rb") as a, open(LIVE_SEED, "wb") as b:
+        b.write(a.read())
+    # 2) 控制面哈希不变（manifest 不含 pack/数据文件）
+    assert _control_plane_ok()
+    # 3) loader 可加载 + 数据入库 + 租户 2 切包（直改库，演示口径）
+    pack = load_pack(LIVE_PACK, expect_platform="service")
+    assert pack["scenario"] == "digital3c"
+    n = _insert_seed_products()
+    assert n == 22  # 20 既有 + 2 条 3C 商品（P-2-021/P-2-022）
+    _set_tenant_pack("retail_demo_2", "digital3c")
+    try:
+        # 4) 功能可跑：新包语义逐字（保修意图/拦截/升级三层）
+        token2 = login(fresh, "agent_2", "Agent-Demo-2026")
+        st, raw = post(fresh, "/api/chat", token=token2,
+                       body={"session_id": None, "text": "耳机保修怎么查"})
+        assert st == 200
+        body = jbody(raw)
+        assert body["status"] == "resolved"
+        assert "保修期为 365 天" in body["answer"] and "数码 3C 售后包" in body["answer"]
+        st, raw = post(fresh, "/api/chat", token=token2,
+                       body={"session_id": None, "text": "耳机已激活了能退吗"})
+        body = jbody(raw)
+        assert body["status"] == "escalated"
+        assert "不支持自动退换" in body["answer"]  # block_answer 来自新包
+        st, raw = post(fresh, "/api/chat", token=token2,
+                       body={"session_id": None, "text": "我要投诉"})
+        body = jbody(raw)
+        assert body["status"] == "escalated"
+        assert "转人工客服" in body["answer"]  # escalation_answer 来自新包
+        # 5) 租户隔离：租户 1 不受影响，仍按 retail 包语义判定
+        token1 = login(fresh, "agent_1", "Agent-Demo-2026")
+        st, raw = post(fresh, "/api/chat", token=token1,
+                       body={"session_id": None, "text": "我要退款"})
+        body = jbody(raw)
+        assert body["status"] == "resolved"
+        assert "已为您登记退款诉求" in body["answer"]  # retail refund 模板
+        assert "数码 3C 售后包" not in body["answer"]
+    finally:
+        # 6) 实验后复原：包切回默认 + 实验数据移除 + 控制面仍 PASS
+        _set_tenant_pack("retail_demo_2", "retail_aftersales")
+        _remove_seed_products()
+    assert _control_plane_ok()
+
+
+def test_reverse_control_plane_change_turns_red(fresh):
+    """S4 反向：控制面任一文件变更 → manifest 校验红（用例 10 语义反向取证）。"""
+    target = os.path.join(REPO_ROOT, "base", "packs", "schema.py")
+    with open(target, "rb") as f:
+        original = f.read()
+    assert _control_plane_ok()
+    try:
+        with open(target, "ab") as f:
+            f.write(b"\n# acceptance-reverse-probe\n")
+        assert not _control_plane_ok()
+    finally:
+        with open(target, "wb") as f:
+            f.write(original)
+    assert _control_plane_ok()

@@ -1,0 +1,22 @@
+{
+  "platform": "service",
+  "tenant_id": "retail_demo_2",
+  "synthetic": true,
+  "note": "数码 3C 售后第二场景包种子（合成演示数据，F-13 验收题配套）",
+  "products": [
+    {
+      "id": "P-2-021",
+      "name": "无线降噪耳机 X1",
+      "price_cents": 129900,
+      "stock": 60,
+      "synthetic": 1
+    },
+    {
+      "id": "P-2-022",
+      "name": "智能手表 Pro",
+      "price_cents": 199900,
+      "stock": 45,
+      "synthetic": 1
+    }
+  ]
+}
