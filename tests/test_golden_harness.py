@@ -138,7 +138,7 @@ def test_annot_progress_counts():
 
 def test_run_eval_golden_flag_suspended_output(tmp_path):
     """--golden 模式：空标注 → 打印挂起口径、exit 0；无参调用口径零改动。"""
-    p = str(tmp_path / "g.csv")
+    p = str(tmp_path / "GB100_v0.1.csv")
     _write_csv(p, [["GB100-001", "我要退款", "", "", "", "", "", ""]])
     env = dict(os.environ, GOLDEN_PATH=str(tmp_path))
     r = subprocess.run([sys.executable, os.path.join("scripts", "run_eval.py"),

@@ -28,6 +28,8 @@ import time
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)  # 脚本方式直跑自举（--golden 需 import base.eval.golden）
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 SESSIONS_PATH = os.path.join(REPO_ROOT, "data", "eval", "sessions.json")
 EXPECTED_PATH = os.path.join(REPO_ROOT, "data", "eval", "expected.json")
@@ -71,6 +73,21 @@ def audit_rows(rid):
 
 
 def main():
+    # B-S9 T06（design §5）：--golden=黄金集评测模式——只跑 F-04 黄金集消费机制
+    # （base/eval/golden.py 单一出口），不跑 60 条重放；无参调用口径零改动
+    # （gate 用例 14 不变）。标注列空=kappa 挂起（待标注，不填估计值）。
+    import argparse
+
+    from base.eval.golden import golden_report, print_report
+
+    parser = argparse.ArgumentParser(description="G2 仿真回归重放 / 黄金集评测")
+    parser.add_argument("--golden", action="store_true",
+                        help="黄金集评测模式（GOLDEN_PATH 指向私藏目录，标注列空=挂起）")
+    args = parser.parse_args()
+    if args.golden:
+        print_report(golden_report())
+        sys.exit(0)
+
     # 步骤 0：重建种子 + 清空审计 + 预建越权固定会话
     subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
                    cwd=REPO_ROOT, check=True)
