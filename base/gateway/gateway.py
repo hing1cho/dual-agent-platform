@@ -9,6 +9,7 @@
 - LiteLLM 懒加载（函数体内 import；stand_in 模式零加载，对齐 stub.py 先例）。
 - 限流：每租户滑动窗口内存计数，计数在判定之前；触发即抛 RateLimitError。
 """
+import datetime
 import os
 import time
 from collections import deque
@@ -117,6 +118,7 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
     completion_tokens = usage.get("completion_tokens") or 0
     cost = cost_cents(tier, prompt_tokens, completion_tokens)
     _append_call_log({
+        "ts": datetime.datetime.now().astimezone().isoformat(timespec="milliseconds"),
         "request_id": request_id, "tenant_id": tenant_id, "function": "chat",
         "tier": tier, "model": f"openai/{tier}",
         "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,

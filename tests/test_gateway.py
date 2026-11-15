@@ -5,6 +5,7 @@ T02 部分：mock 端点纯函数（回复模板/确定性 usage/单价表 cost_
 mock 端点子进程：127.0.0.1:8001 自起自停，try/finally 必杀，端口占用报错不换端口
 （同 tests/helpers 规则，solutions/0005：探针 SO_REUSEADDR）。
 """
+import datetime
 import math
 import os
 import sqlite3
@@ -266,12 +267,17 @@ def test_model_mode_resolved_via_mock(monkeypatch):
         assert body["mode"] == "model"
         assert "合成演示数据" in body["answer"]
         assert body["status"] == "resolved"
-        # calls.jsonl 恰 1 行（S7 形状）
+        # calls.jsonl 恰 1 行（S7 形状，specs.md S7 verbatim：九键含 ts）
         rows = _calls_rows()
         assert len(rows) == 1
         r = rows[0]
-        assert set(r) >= {"request_id", "tenant_id", "function", "tier",
-                          "model", "prompt_tokens", "completion_tokens", "cost_cents"}
+        EXPECTED_CALL_KEYS = {"ts", "request_id", "tenant_id", "function", "tier",
+                              "model", "prompt_tokens", "completion_tokens", "cost_cents"}
+        assert set(r) == EXPECTED_CALL_KEYS, f"calls 行键集合应为九键 S7 形状，实际={set(r)}"
+        # ts 为 ISO8601 本地时间字符串（契约 §3 口径；与审计/trace 同口径：astimezone+milliseconds）
+        _ts = r["ts"]
+        assert isinstance(_ts, str), "ts 必须为字符串"
+        datetime.datetime.fromisoformat(_ts)  # 非法 ISO8601 会抛 ValueError
         assert r["tenant_id"] == "retail_demo_1" and r["function"] == "chat"
         assert isinstance(r["cost_cents"], int)
         # trace 行：answer_source=model、gateway 子 span usage/cost 填实（C02）
