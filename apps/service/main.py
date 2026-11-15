@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 import uuid
 
 import csv as _csv
@@ -31,6 +32,7 @@ from apps.service.judge import safety_check
 from base.dialogue.router import (
     ORDER_ID_RE,
     PRODUCT_ID_RE,
+    escalation_reason,
     faq_direct_answer,
     rag_model_prompt,
     rag_rule_answer,
@@ -231,6 +233,25 @@ def _verify_segment(text: str, db, mode: str):
         "unresolved",
         "未查到该商品（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
         None, mode), ())
+
+
+def _judged_audit_detail(status, intent, result, forced_reason=None):
+    """judged 审计行/主 span detail 组装（specs/m3-supplement design §2，T2）：
+    status=escalated 时增 escalation_reason（判定链既有信号映射，见
+    base.dialogue.router.escalation_reason；无法归类=「客户主动」缺省+warn 日志，
+    不许空值；D9 超限预判以 forced_reason="超权限" 注入——权限上限信号不走 hits）。
+    resolved/unresolved 不携带该字段（契约 §6 加字段=judged 条件字段，加字段合规）。
+    """
+    detail = {"status": status, "intent": intent}
+    if status != "escalated":
+        return detail
+    reason = forced_reason or escalation_reason(result)
+    if reason is None:
+        reason = "客户主动"
+        print("warn: escalation_reason 无法归类（escalated 判定无可映射信号），"
+              "按口径缺省=客户主动", file=sys.stderr)
+    detail["escalation_reason"] = reason
+    return detail
 
 
 def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
@@ -540,8 +561,29 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                                        trace)
         status, answer, intent = result["status"], result["answer"], result["intent"]
         segment_value = route_result["segment"] if route_result is not None else None
-        log_step(request_id, tenant_id, session_id, "judged",
-                 {"status": status, "intent": intent}, path=AUDIT_PATH)
+
+        # D9 退款超限预判（judged 落盘前；specs/m3-supplement design §2"权限上限→
+        # 超权限"）：金额>自动上限=权限上限转人工，judged 行即如实记 escalated+
+        # escalation_reason=超权限；超限不进执行器（契约 §6：零 refund 事件）。
+        # 退款对象=judge 渲染所指首行订单（话术与执行对象一致；首行必存在——judge
+        # 渲染 refund 模板已查同一行，理论不可达 None）。
+        refund_order = None
+        forced_reason = None
+        if status == "resolved" and intent == "refund":
+            refund_order = db.execute(
+                "SELECT id, amount_cents FROM orders ORDER BY id LIMIT 1").fetchone()
+            if refund_order[1] > REFUND_AUTO_LIMIT_CENTS:
+                status = "escalated"
+                forced_reason = "超权限"
+                answer = PACK["refund_over_limit_answer"]
+                refund_order = None  # 不进执行器（零 refund 事件）
+
+        # judged 审计行（specs/m3-supplement design §2：escalated 增 escalation_reason，
+        # 组装点唯一；resolved/unresolved 形状零改动）
+        judged_detail = _judged_audit_detail(status, intent, result,
+                                             forced_reason=forced_reason)
+        log_step(request_id, tenant_id, session_id, "judged", judged_detail,
+                 path=AUDIT_PATH)
         # judge 子 spans（判定依据回溯，design §3：由 result["hits"] 逐条映射；
         # route 层附路由元数据——安全层/网关路径形状零改动）
         for h in result["hits"]:
@@ -562,23 +604,20 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                     "cost_cents": result.get("cost_cents")},
                    status="degraded" if result.get("degraded") else "ok")
         trace.set_answer_source(result.get("answer_source", "rule_stand_in"))
-        # judged 主 span（含 pack_version 判定依据；B-S6 加字段 segment，契约 §6）
+        # judged 主 span（detail 镜像审计 judged 行；含 pack_version/segment 判定依据）
         trace.span("judged", "judged",
-                   {"status": status, "intent": intent, "pack_version": PACK_VERSION,
+                   {**judged_detail, "pack_version": PACK_VERSION,
                     "segment": segment_value})
 
-        # D9 接线（specs/m3-supplement specs.md S1，C04）：resolved+intent=refund →
-        # 执行器 → 话术/状态按结果分支。判定链路（judge/安全层/路由）零改动——本段
-        # 只消费判定结果。退款对象=judge 渲染所指首行订单（话术与执行对象一致）；
-        # 首行必存在（judge 渲染 refund 模板已查同一行，理论不可达 None）。
-        # refund 主 span 与审计 refund 行同形状同序（契约 §6 例外一，verify_traces
-        # 投影对账）；幂等/超限无 refund 事件（执行器零写，不进执行器）。
+        # D9 执行（judged 落盘后——契约 §6 judged→refund 顺序）：resolved+intent=
+        # refund → 执行器 → 话术/状态按结果分支。判定链路（judge/安全层/路由）零
+        # 改动——本段只消费判定结果。refund 主 span 与审计 refund 行同形状同序
+        # （契约 §6 例外一，verify_traces 投影对账）；幂等无 refund 事件（执行器
+        # 零写）；超限已在上方预判拦截，不会进本段。
         refund_detail = None
-        if status == "resolved" and intent == "refund":
-            order_row = db.execute(
-                "SELECT id, amount_cents FROM orders ORDER BY id LIMIT 1").fetchone()
+        if refund_order is not None:
             status, answer, refund_detail = _chat_refund_wiring(
-                db, request_id, order_row[0], order_row[1],
+                db, request_id, refund_order[0], refund_order[1],
                 initiator=principal.get("principal_id"), answer=answer,
                 now=datetime.datetime.now(), pack=PACK)
             if refund_detail is not None:

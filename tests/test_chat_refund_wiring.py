@@ -122,10 +122,15 @@ def test_refund_over_limit_runtime(fresh):
     assert "转人工" in body["answer"] and "合成演示数据" in body["answer"]
 
     # 零退款写入 + 零 refund 事件：审计恰 3 行 received→judged→responded
+    # （超限不进执行器：refunds/disputes 表可不存在——零写入意图不变式）
     db = sqlite3.connect(TENANT1_DB)
     try:
-        assert db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0] == 0
-        assert db.execute("SELECT COUNT(*) FROM disputes").fetchone()[0] == 0
+        tables = {r[0] for r in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        assert "refunds" not in tables or \
+            db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0] == 0
+        assert "disputes" not in tables or \
+            db.execute("SELECT COUNT(*) FROM disputes").fetchone()[0] == 0
     finally:
         db.close()
     arows = [r for r in audit_rows() if r["request_id"] == rid]

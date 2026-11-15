@@ -20,6 +20,11 @@ AUDIT_STEPS = {
 }                                            # reason 不含堆栈/密钥；404(E_TENANT_UNKNOWN)/422(E_VALIDATION) 不写审计
 DENIED_ERROR_CODES = {"E_AUTH", "E_FORBIDDEN", "E_CROSS_TENANT"}
 
+# judged 行条件字段（specs/m3-supplement design §2，T2：status=escalated 时 detail
+# 增 escalation_reason ∈ {拦截词, 超权限, 低置信, 客户主动}；无法归类=客户主动缺省+warn；
+# resolved/unresolved 不携带——契约 §6 加字段=条件字段，schema 演进合规）
+JUDGED_CONDITIONAL_FIELDS = {"escalation_reason"}
+
 # 统一错误包络：{"error": {code, message, request_id}}；message 不含堆栈/SQL/密钥
 ERROR_ENVELOPE = {
     "top": {"error"},

@@ -37,6 +37,34 @@ RETRIEVAL_CONF_WEIGHT = 0.2
 ORDER_ID_RE = re.compile(r"SO-\d+-\d+")
 PRODUCT_ID_RE = re.compile(r"P-\d+-\d+")
 
+# 转人工原因枚举（specs/m3-supplement design §2；消费方=B-S11 看板"转人工原因分布"）
+ESCALATION_REASONS = ("拦截词", "超权限", "低置信", "客户主动")
+
+
+def escalation_reason(result: dict):
+    """escalated 判定的转人工原因映射（只增函数，不碰既有判定逻辑）。
+
+    从判定链既有信号（result.hits 命中层）映射：
+    escalation 命中→客户主动（用户显式要求转人工/投诉升级）；block 命中→拦截词；
+    fallback 命中→低置信（低置信兜底终态——pack fallback_status=escalated 时为
+    escalated 判定；当前两个场景包 fallback_status 均为 unresolved，runtime 不触发，
+    机制就绪）。无法归类（intent 命中/空 hits 等）→ None：由组装层（main.py
+    judged detail 组装点）按口径缺省「客户主动」并写 warn 日志，不许空值。
+    超权限信号（退款金额>自动上限=权限上限）不走 hits——由 D9 接线预判在 judged
+    落盘前以 forced_reason 注入（specs/m3-supplement design §2"权限上限→超权限"）。
+    """
+    for h in result.get("hits") or []:
+        if not h.get("hit"):
+            continue
+        if h.get("layer") == "escalation":
+            return "客户主动"
+        if h.get("layer") == "block":
+            return "拦截词"
+        if h.get("layer") == "fallback":
+            return "低置信"
+        break  # 首个命中层即停（判定链"命中即停"语义同源）
+    return None
+
 MODEL_LABEL = "非模型判定"  # 铁律 9：规则定段标注
 
 # 分类 prompt（judge 口径 #14 C1：system prompt + temperature=0，gateway 落实）
