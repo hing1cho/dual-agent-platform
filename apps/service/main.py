@@ -25,6 +25,8 @@ from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
 from base.gateway.gateway import RateLimitError, check_rate_limit, load_tenant_config, reply as gateway_reply
+from base.security.mask import mask_pii
+from base.security.validate import collect_sources, validate_numbers
 from base.tenants.auth import (
     AuthError,
     SeatError,
@@ -85,6 +87,21 @@ MESSAGES = {
 
 def _request_id(request: Request) -> str:
     return request.state.request_id  # 中间件入口生成（成功与拒绝路径共用）
+
+
+def finalize_answer(answer: str, sources: set, fallback_answer: str) -> str:
+    """chat 答案统一出口（F-05，B-S5 design §4）：渲染后、返回前调用。
+
+    1) 数值溯源校验：任一数值 token 不可溯源 → 整条答案降级为 pack fallback
+       （校验不可旁路，不静默放行；判定/计量/审计语义不变——被替换答案仍按
+       原判定计量，诚实矩阵标注"校验失败=答案降级"）。
+    2) PII 脱敏：中文模式表薄层（S7），命中片段替换 ***。
+    """
+    check = validate_numbers(answer, sources)
+    if not check["ok"]:
+        answer = fallback_answer
+    masked, _ = mask_pii(answer)
+    return masked
 
 
 def _error_response(code: str, request_id: str, message: str = None) -> JSONResponse:
@@ -337,6 +354,10 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # judged 主 span（含 pack_version 判定依据）
         trace.span("judged", "judged",
                    {"status": status, "intent": intent, "pack_version": PACK_VERSION})
+
+        # F-05 输出校验+脱敏（渲染后、返回前；design §4 接入点）
+        answer = finalize_answer(answer, collect_sources(db, PACK),
+                                 PACK["fallback_answer"])
 
         # 3) metered（仅 resolved）/ responded（escalated/unresolved，不计量）
         if status == "resolved":

@@ -7,6 +7,8 @@ import os
 import sqlite3
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from base.security.validate import NUM_TOKEN_RE, collect_sources, validate_numbers  # noqa: E402
 
@@ -94,14 +96,15 @@ def test_finalize_answer_downgrades_tamper_not_silent(db, monkeypatch):
     import apps.service.main as main_mod
     sources = collect_sources(db, PACK)
     tampered = "订单 SO-1-001 已退款 88888 元（合成演示）。"
-    out = main_mod.finalize_answer(tampered, sources)
+    out = main_mod.finalize_answer(tampered, sources, PACK["fallback_answer"])
     assert out == PACK["fallback_answer"]  # 降级、不静默
     normal = "您的订单 SO-1-001 状态为 已发货。"
-    assert main_mod.finalize_answer(normal, sources) == normal  # 零误伤
+    assert main_mod.finalize_answer(normal, sources, PACK["fallback_answer"]) == normal  # 零误伤
 
 
 def test_finalize_answer_masks_pii():
     import apps.service.main as main_mod
-    sources = {"占位", "无数字"}
-    out = main_mod.finalize_answer("请拨 13912345678 联系（合成演示）。", sources)
+    # 电话串作为合法来源（B-S6 起知识 chunk 内容入答案；S7：出口经 mask）
+    sources = {"请拨 13912345678 联系（合成演示）。"}
+    out = main_mod.finalize_answer("请拨 13912345678 联系（合成演示）。", sources, PACK["fallback_answer"])
     assert "13912345678" not in out and "***" in out
