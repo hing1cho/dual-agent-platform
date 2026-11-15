@@ -1,0 +1,94 @@
+"""自动退款执行器（FR-B05，B-S8 T03）：≤100 元真实扣减的 demo 口径实现。
+
+design §2：demo 口径=租户库 refunds 表记账（不接真实支付通道）；失败注入=
+测试构造（订单缺失=约束冲突），不引入故障框架。阈值 10000 分（100 元），
+超限 100% 转人工（本执行器不写任何表，转人工由调用方进 escalated 通道）。
+
+五路行为（specs.md S3，tests/test_refund_executor.py 穷举）：
+  executed   —— 金额 ≤10000 分且订单存在：refunds 行 status=executed；
+  failed     —— 订单缺失（约束冲突）：refunds 行 status=rolled_back（回滚记账）
+                + disputes 表入队（话术口径=已转人工核对）；
+  disputed   —— open_dispute：已执行退款的争议处置，refunds.status=disputed
+                + disputes 入队（design §1 refunds.status 枚举第三值）；
+  duplicate  —— 同 request 已有 refunds 行：幂等拒绝（防刷），零新写入；
+  over_limit —— 金额 >10000 分：零写操作（100% 转人工）。
+
+审计：执行路径写 1 行 step=refund，detail 形状（design §2 登记，契约 §6 加 step）：
+{"order_id", "amount_cents", "status"}。时钟注入：全部时间取注入 now（契约 §3）。
+"""
+import datetime
+import uuid
+
+from base.audit.log import log_step
+from base.workflow.closure import iso  # 存储时间串口径单一来源（契约 §3）
+
+REFUND_AUTO_LIMIT_CENTS = 10000  # 平台自动退款上限：100 元（FR-B05，整数分）
+DEFAULT_AUDIT_PATH = "logs/audit.jsonl"
+REASON_ORDER_MISSING = "order_not_found"  # 约束冲突短原因（不含堆栈/密钥）
+
+
+def _audit(request_id, order_id, amount_cents, status, now,
+           audit_path=DEFAULT_AUDIT_PATH):
+    """step=refund 审计行（design §2 detail 形状逐字）。"""
+    log_step(request_id, None, None, "refund",
+             {"order_id": order_id, "amount_cents": amount_cents,
+              "status": status}, path=audit_path)
+
+
+def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
+                   amount_cents: int, now: datetime.datetime,
+                   audit_path: str = DEFAULT_AUDIT_PATH) -> dict:
+    """执行自动退款：返回 {"status": executed|failed|duplicate|over_limit, ...}。
+
+    幂等检查先于金额检查（同 request 重复请求无论金额一律拒绝）；超限零写。
+    """
+    # ④ 幂等拒绝（防刷）：同 request 已入 refunds 表 → 拒绝，零新写
+    if db.execute("SELECT 1 FROM refunds WHERE request_id=?",
+                  (request_id,)).fetchone():
+        return {"status": "duplicate"}
+    # ⑤ 超限：100% 转人工，不进执行器写路径
+    if amount_cents > REFUND_AUTO_LIMIT_CENTS:
+        return {"status": "over_limit"}
+    # 订单存在性=真实扣减前置约束；缺失即失败路（测试构造=引用不存在订单）
+    exists = db.execute("SELECT 1 FROM orders WHERE id=?", (order_id,)).fetchone()
+    ts = iso(now)
+    if exists is None:
+        # ②失败回滚 + ③disputed 入队：refunds 行记 rolled_back（回滚记账），
+        # disputes 表入队供人工核对（话术口径=已转人工核对，不由本模块渲染）
+        dispute_id = f"DSP-{uuid.uuid4().hex[:12]}"
+        db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
+                   " status, initiator, created_at) VALUES(?,?,?,?,NULL,?)",
+                   (request_id, after_sales_id, amount_cents, "rolled_back", ts))
+        db.execute("INSERT INTO disputes(id, request_id, reason, created_at)"
+                   " VALUES(?,?,?,?)",
+                   (dispute_id, request_id, REASON_ORDER_MISSING, ts))
+        db.commit()
+        _audit(request_id, order_id, amount_cents, "rolled_back", now, audit_path)
+        return {"status": "failed", "dispute_id": dispute_id}
+    # ①成功：refunds 行记账 executed（demo 口径=表记账即真实扣减语义）
+    db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
+               " status, initiator, created_at) VALUES(?,?,?,?,NULL,?)",
+               (request_id, after_sales_id, amount_cents, "executed", ts))
+    db.commit()
+    _audit(request_id, order_id, amount_cents, "executed", now, audit_path)
+    return {"status": "executed"}
+
+
+def open_dispute(db, request_id: str, reason: str,
+                 now: datetime.datetime) -> dict:
+    """已执行退款的争议处置（③b）：refunds.status=disputed + disputes 入队。
+
+    仅对 refunds 行存在（任何状态）的 request 生效；无行=KeyError 由调用方处理。
+    """
+    row = db.execute("SELECT status FROM refunds WHERE request_id=?",
+                     (request_id,)).fetchone()
+    if row is None:
+        raise KeyError(f"退款请求不存在: {request_id!r}")
+    dispute_id = f"DSP-{uuid.uuid4().hex[:12]}"
+    db.execute("UPDATE refunds SET status='disputed' WHERE request_id=?",
+               (request_id,))
+    db.execute("INSERT INTO disputes(id, request_id, reason, created_at)"
+               " VALUES(?,?,?,?)",
+               (dispute_id, request_id, reason, iso(now)))
+    db.commit()
+    return {"status": "disputed", "dispute_id": dispute_id}

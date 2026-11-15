@@ -32,8 +32,8 @@ def _db(tmp_path):
                " status TEXT, amount_cents INTEGER, created_at TEXT,"
                " synthetic INTEGER DEFAULT 1)")
     db.execute("INSERT INTO orders(id, product_id, status, amount_cents,"
-               " created_at, synthetic) VALUES(?, 'P-1-001', '已发货', 8990,"
-               " '2026-11-14T00:00:00', 1)")
+               " created_at, synthetic) VALUES('SO-1-001', 'P-1-001', '已发货',"
+               " 8990, '2026-11-14T00:00:00', 1)")
     ensure_schema(db)
     return db
 
