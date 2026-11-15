@@ -71,6 +71,12 @@ from base.knowledge.store import (
 )
 from base.tenants.db import ScopeError, open_tenant_db
 from base.tenants.rbac import authorize
+from base.workflow.closure import (
+    IllegalTransition as ClosureIllegalTransition,  # 别名：knowledge.store 同名异常并存
+    ensure_schema as closure_ensure_schema,
+    get_after_sales as closure_get_after_sales,
+    reopen_after_sales as closure_reopen_after_sales,
+)
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
@@ -571,6 +577,37 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         "billable": billable,
         "synthetic": True,
     }
+
+
+# ============ 售后工单端点（B-S8 design §6；chat 判定路径零改动） ============
+
+
+@app.post("/api/after_sales/{after_sales_id}/reopen")
+def after_sales_reopen(after_sales_id: str, request: Request,
+                       principal: dict = Depends(require_auth("chat:send"))):
+    """办结后 24h 内重开（FR-B05，specs.md S2，design §6）。
+
+    now 由装配层注入（契约 §3 时钟注入：reducer 纯函数，本端点=注入边界）；
+    窗内 → 200 迁移结果+回滚 request 列表（供 recompute 排除对账，误差 0）；
+    超窗/非法迁移 → 422（重开超窗走人工通道）；工单不存在/他租户 → 404
+    存在性不泄漏（与知识端点同口径）。422/404 不写审计（C02 口径）。
+    """
+    request_id = _request_id(request)
+    db = open_tenant_db(principal["tenant_id"])
+    try:
+        closure_ensure_schema(db)
+        if closure_get_after_sales(db, after_sales_id) is None:
+            return _error_response("E_CROSS_TENANT", request_id)  # 存在性不泄漏
+        info = closure_reopen_after_sales(db, after_sales_id, datetime.datetime.now())
+    except ClosureIllegalTransition:
+        return _error_response("E_VALIDATION", request_id,
+                               "非法状态迁移（重开超窗走人工通道）")
+    finally:
+        db.close()
+    return {"after_sales_id": info["after_sales_id"], "state": info["state"],
+            "session_id": info["session_id"],
+            "rolled_back": info["rolled_back"], "synthetic": True,
+            "request_id": request_id}
 
 
 @app.get("/api/trace/{request_id}")

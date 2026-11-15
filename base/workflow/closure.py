@@ -19,6 +19,8 @@ refunds.initiator 列：design §1 DDL 未含，为 T04 审批分离绑定校验
 """
 import datetime
 
+from base.billing.meter import BILLABLE_EVENT_TYPE  # 计费事件类型单一来源（F-08）
+
 REOPEN_WINDOW = datetime.timedelta(hours=24)
 
 STATES = ("accepted", "verifying", "processing", "closed", "reopened")
@@ -80,6 +82,16 @@ def ensure_schema(db) -> None:
     db.executescript(SCHEMA)
 
 
+def create_after_sales(db, after_sales_id: str, session_id: str, order_id: str,
+                       opened_at: str, synthetic: int = 1) -> None:
+    """建单（未受理初始态=state NULL，与 reducer 初始键 None 对齐）。"""
+    db.execute(
+        "INSERT INTO after_sales(id, session_id, order_id, state, opened_at,"
+        " closed_at, refund_cents, synthetic) VALUES(?,?,?,NULL,?,NULL,NULL,?)",
+        (after_sales_id, session_id, order_id, opened_at, synthetic))
+    db.commit()
+
+
 def get_after_sales(db, after_sales_id: str):
     """取工单行；不存在返回 None（存在性判定由调用方负责）。"""
     return db.execute(
@@ -111,3 +123,28 @@ def apply_event(db, after_sales_id: str, event: str,
                    (new_state, after_sales_id))
     db.commit()
     return new_state
+
+
+def reopen_after_sales(db, after_sales_id: str, now: datetime.datetime) -> dict:
+    """办结后 24h 内重开（T02，specs.md S2）：状态回滚（reopened）+ 办结计数回滚。
+
+    - reducer 迁移非法（超窗/非 closed/未知工单）→ 原样抛 IllegalTransition，
+      零写操作（先迁移后回滚：迁移成功才动 billable_events）；
+    - 计费回滚=删除该会话 resolution 计费事件（demo 口径=行删除，事件 ID 留于
+      返回值供重算排除）；排除粒度=request_id——同会话重放后的新办结仍计入；
+    - 返回 {after_sales_id, state, session_id, rolled_back:[request_id]}；
+      调用方以 recompute(audit, tenant, exclude_requests=rolled_back) 对账（误差 0）。
+    """
+    row = get_after_sales(db, after_sales_id)
+    if row is None:
+        raise IllegalTransition(f"工单不存在: {after_sales_id!r}")
+    session_id = row[1]
+    new_state = apply_event(db, after_sales_id, "reopen", now)
+    rolled = [r[0] for r in db.execute(
+        "SELECT request_id FROM billable_events WHERE session_id=? AND event_type=?",
+        (session_id, BILLABLE_EVENT_TYPE)).fetchall()]
+    db.executemany("DELETE FROM billable_events WHERE request_id=?",
+                   [(r,) for r in rolled])
+    db.commit()
+    return {"after_sales_id": after_sales_id, "state": new_state,
+            "session_id": session_id, "rolled_back": rolled}

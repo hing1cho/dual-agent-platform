@@ -30,12 +30,18 @@ from base.workflow.closure import (  # noqa: E402
 T0 = datetime.datetime(2026, 11, 14, 12, 0, 0)  # 固定注入时钟（契约 §3）
 TENANT = "retail_demo_1"
 SESSION = "sess-rb-01"
+TENANT_DB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "data", "tenants", "retail_demo_1.db")
 
 
 def _tmp_db(tmp_path):
     db = sqlite3.connect(str(tmp_path / "t.db"))
     from base.workflow.closure import ensure_schema
     ensure_schema(db)
+    # 计费表（切片 1 种子 schema 的 billable_events 形状；回滚目标表）
+    db.execute("CREATE TABLE billable_events("
+               " id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT,"
+               " session_id TEXT, event_type TEXT, created_at TEXT)")
     return db
 
 
@@ -143,3 +149,52 @@ def test_reopen_unknown_ticket_rejected(tmp_path):
     with pytest.raises(IllegalTransition):
         reopen_after_sales(db, "AS-NOT-EXIST", T0)
     db.close()
+
+
+# ============ API 级验证（胶水层随实现提交：PLAYBOOK §6 胶水不强制 TDD） ============
+
+def test_reopen_endpoint_window_overwindow_and_unknown():
+    """POST /api/after_sales/{id}/reopen：窗内 200+回滚列表；超窗 422；不存在 404。"""
+    from tests.helpers import (BASE, jbody, login, post, reset_state, start_server,
+                               stop_server)
+    reset_state()
+    now = datetime.datetime.now()
+    db = sqlite3.connect(TENANT_DB)
+    try:
+        from base.workflow.closure import ensure_schema as _ensure
+        _ensure(db)
+        db.execute("CREATE TABLE IF NOT EXISTS billable_events("
+                   " id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT,"
+                   " session_id TEXT, event_type TEXT, created_at TEXT)")
+        for as_id, hours_ago, req in (("AS-RB-API-001", 1, "req-rb-api-0001"),
+                                      ("AS-RB-API-002", 25, "req-rb-api-0002")):
+            closed_at = now - datetime.timedelta(hours=hours_ago)
+            create_after_sales(db, as_id, f"sess-{as_id.lower()}", "SO-1-001",
+                               opened_at=(closed_at - datetime.timedelta(hours=1))
+                               .isoformat(timespec="seconds"))
+            for ev, ts in (("accept", closed_at - datetime.timedelta(hours=1)),
+                           ("verify", closed_at - datetime.timedelta(minutes=50)),
+                           ("process", closed_at - datetime.timedelta(minutes=40)),
+                           ("close", closed_at)):
+                apply_event(db, as_id, ev, ts)
+            db.execute("INSERT INTO billable_events(request_id, session_id,"
+                       " event_type, created_at) VALUES(?, ?, 'resolution', ?)",
+                       (req, f"sess-{as_id.lower()}",
+                        closed_at.isoformat(timespec="seconds")))
+        db.commit()
+    finally:
+        db.close()
+    proc = start_server()
+    try:
+        token = login(BASE, "admin_1", "Admin-Demo-2026")
+        st, raw = post(BASE, "/api/after_sales/AS-RB-API-001/reopen", token=token)
+        body = jbody(raw)
+        assert st == 200, f"窗内重开应 200: {st} {raw[:200]!r}"
+        assert body["state"] == "reopened"
+        assert body["rolled_back"] == ["req-rb-api-0001"]
+        st2, raw2 = post(BASE, "/api/after_sales/AS-RB-API-002/reopen", token=token)
+        assert st2 == 422, f"超窗重开应 422: {st2} {raw2[:200]!r}"
+        st3, raw3 = post(BASE, "/api/after_sales/AS-NOT-EXIST/reopen", token=token)
+        assert st3 == 404 and jbody(raw3)["error"]["code"] == "E_CROSS_TENANT"
+    finally:
+        stop_server(proc)
