@@ -27,6 +27,7 @@ hyperframe==6.1.0
 idna==3.20
 importlib_metadata==8.9.0
 iniconfig==2.3.1
+jieba==0.42.1
 Jinja2==3.1.6
 jiter==0.19.0
 jmespath==1.1.0
