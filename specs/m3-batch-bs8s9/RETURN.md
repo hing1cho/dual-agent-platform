@@ -2,7 +2,7 @@
 
 > ⚠️ 合成演示数据 —— 本文档属 Demo 交付物，全部数据为合成演示口径，不声称生产效果。判定链路为规则替身（非模型判定）；#8 kappa 挂起（标注列空，不填估计值）。
 
-> 状态：执行中（本文档随任务推进逐段更新，T12 定稿）。会话=M3 执行会话（单会话排他生效）。
+> 状态：**执行完毕（T00–T12 全部落地，本文档为定稿，交审计）**。会话=M3 执行会话（单会话排他生效）。
 
 ## 逐任务记录
 
@@ -59,20 +59,46 @@
 - run_eval ×2：60/60 全部 PASS ×2（无参调用口径零改动）。
 - c-blk-005 正式入库：data/badcases.db（gitignored）行数=1，case_id=c-blk-005，attribution=判定错，evidence=#14 报告链接，synthetic=1，复核 SELECT 命中。
 
-### T10 诚实矩阵
+### T10 诚实矩阵（commit ac1ad4d）
 
-（待执行）
+- IMPLEMENTATION_STATUS.md 六处据实更新：F-04 行升级（黄金集消费机制+kappa 挂起边界）/F-07 行"未做"→已实现 Demo 薄层（含"chat 判定路径未接线执行器"边界）/FR-B05、FR-B06 桩→已实现 Demo 口径（含生产抽检口径=设计目标未经验证边界）/FR-B07 机制层/kappa 挂起/F-01 边界句（审批分离已落地）；#8 kappa 挂起如实；阈值表 #8 行原文即 ⏸ 待标注（零改动），#14 依据列 c-blk-005 "候选"→"已登记 badcase 库"（事实更新）。
 
-### T11 门禁基线
+### T11 门禁基线（授权任务，commit cc7509d）
 
-（待执行）
+- gate.sh 用例 21=closure acceptance（specs/m3-batch-bs8s9 tasks T11 授权；注释登记授权链）。
+- check_network 白名单登记 accept_closure.py——0007 判定式自查：同类先例（B-S3/B-S5/B-S6/B-S7 四例）∧只增不减（白名单 +1）∧可一行回滚∧RETURN 申报（本段）；命中原因=端口探针 socket. 字面量。
+- protected_baseline 重算：gate.sh/check_network.py/control_plane_manifest.txt/tests/test_rbac.py 授权改动 + 7 个新测试文件登记（56 文件哈希一致）；control_plane_manifest 补 base/eval/{golden,badcase}.py（41 文件）。
+- **gate 21 项 ALL PASS ×2**（rc=0 ×2，/tmp/t11_gateA.log、t11_gateB.log）。
 
-### T12 收尾
+### T12 收尾（本次 commit）
 
-（待执行）
+- 终态回归（净态启动、跑后端口净态）：
+  - gate.sh **21 项 ALL PASS ×2**（/tmp/t12_gate1.log、t12_gate2.log）；
+  - pytest 全量 **380 passed ×2**（gate1 内含 1 轮 + 独立 1 轮）；
+  - accept_closure **8/8 ×2**（gate 内 ×2 + 独立 1 轮，三次全 PASS）；
+  - run_eval **60/60 ×2**（gate ×2 + 独立 1 轮，三次全 PASS）；
+  - 七验收（skeleton/tenant/observability/gateway/knowledge/scenepack/dialogue）经 gate 内两轮全绿，零回归。
+- **#8 kappa 挂起声明（如实）**：G-B100 黄金集标注列全空（用户标注 12–20h 属 B M3 人力），base/eval/golden.py 输出 status=suspended、"待标注"、kappa=None——机制就绪≠标注就绪，未填任何估计值；judge 一致率三方对齐报告接同一机制，标注完成后自动出数。运行证据：`GOLDEN_PATH=<私藏目录> run_eval.py --golden` → "kappa 挂起：标注列空（0/100 已标注）"。
+- 工作区交付树终态：git status 干净（本 commit 后）、端口净态、gate/pytest/accept/run_eval 全绿。
 
 ## 偏差清单
 
 - D1（T00，流程）：论证目录权威源 AGENTS.md 当前阶段段未反映 M2 出口/M3 派发（0006 再现），按 0011 规则执行侧只改 demo 副本并申报，不改权威源。
 - D2（T00，授权内）：protected_baseline 对 tests/helpers.py 的重算提前至 T00（而非 T11）——否则 gate 用例 12 自 T00 起即红，与 T00 出口"gate 20 项基线 PASS"矛盾；授权依据=CHANGE-PLAN-M2-B6-ADJ-v1 C4，commit 信息含变更单号。
-- 其余任务无偏差（尚未执行）。
+- D3（T02/T04/T05/T11，授权内）：control_plane_manifest/protected_baseline 重算随任务增量提交（每 commit 含任务号），T11 汇总核验（56+41 文件）——否则全量回归自 T02 起持续红（F-13 验收测试），与 0005"红转绿后全量回归再 commit"矛盾；T11"manifest/protected 重算"为批次级授权。
+- D4（T04，design 细化）：refunds 表加 initiator 列（design §1 DDL 未含）+ refunds.status 第四值 'approved'（design §1 注释枚举 executed|rolled_back|disputed 之外）——审批绑定校验（发起主体≠审批主体）与审批放行记录所必需，均只增不减；refunds 建表在 closure.ensure_schema（种子脚本零改动，运行期建表）。
+- D5-执行（T04，授权内）：base/tenants/rbac.py admin:approve 加行 + tests/test_rbac.py 矩阵更新（4 主体×6 动作）——授权=specs/m3-batch-bs8s9 design §6"RBAC 加 admin:approve 行（授权=本 spec）"。附加强化（非授权面扩张）：authorize 对 service 主体机制级硬拒 admin:approve（铁律 7 零例外，svc 白名单误配也拒）——比"白名单不含"更强，非削弱。
+- D6（T02/T04，spec 细化申报）：recompute 加 exclude_requests 可选参数、execute_refund 加 initiator 可选参数——均缺省零改动、加参不破坏既有调用。
+- D7（T08，脚本自检）：accept_closure.py 首跑检查 6/7 假红（pytest "-k" 表达式误并入路径参数 → no tests ran），修正为多参数传递后 8/8 ×2——属执行 bug 修实现，检查语义零改动。
+- D8（T06，设计口径申报）：run_eval --golden 定义为"黄金集评测模式=只跑机制不跑 60 条重放"（design §5 仅写"--golden 参数"未定语义）；无参调用口径零改动（gate 用例 14 不变）。三态映射（resolved→已解决/unresolved→未解决/escalated→未判定）为机制缺省口径，标注完成后如有出入走变更单。
+- D9（T03，design §2 联动点申报）：design §2"main.py resolved+intent=refund → 执行器"联动点本批次未接线进 chat 判定路径——依据：①范围边界"判定四级铁律/安全层零触碰（B-S6 交付）"；②接线将改变审计"恰好 3 行"不变式与 run_eval 8 条 refund 用例期望答案（期望值变更=停止条件③需用户批准）；③tasks.md T03/T04 任务序列未含 chat 接线任务。执行器五路/端点/审计 step=refund 形状均已落地并验收（检查 3/4/7）；接线建议交计划会话裁决（M4 按需）。
+- D10（T00，环境伪影记录，非偏差）：全量回归 run B/B2/B3 三轮大规模失败（端口占用级联+热 journal readonly），根因=孤儿 uvicorn 进程+kill -9 遗留（solutions/0009/0010 已记录形态）；净态确认后单轮稳定全绿（A/B4），沉淀"每轮回归前 lsof 端口净态确认"纪律，未改任何检查/断言/期望。
+
+## 铁律自查
+
+- 合成标注：新增 .md 交付物（本 RETURN）首部标注行 ✓；check_labels 全 PASS ✓。
+- key 只走环境变量：本批次零新增 key 相关代码；check_secrets 全 PASS ✓。
+- 黄金集不入库：测试夹具 CSV 为临时构造于 .pytest_tmp，仓库 0 命中（check_golden_deny 273 tracked 文件）✓。
+- 检查不削弱：全部基线更新均有任务号/变更单号授权（D2/D3）；断言内容零改动（D5 修 helpers 超时属 C4 授权的假红根治）✓。
+- 审批不可绕过：双防线（端点 require_auth + 模块 authorize/绑定）+svc 机制级硬拒+E7 全组合拦截测试 ✓。
+- 时钟注入：业务代码（base/workflow|orders|eval）零 datetime.now（grep 断言+验收检查 8）✓。
