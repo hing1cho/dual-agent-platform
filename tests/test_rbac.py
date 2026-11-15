@@ -20,27 +20,36 @@ def _principal(role):
     return _svc(["chat:send"]) if role == "service" else _user(role)
 
 
-# 逐字对齐 specs.md S3 表：service 行=按白名单（种子白名单 ["chat:send"]）
+# 逐字对齐 specs.md S3 表（B-S5 C02 加行：knowledge:manage/search，授权迁移）：
+# service 行=按白名单（种子白名单 ["chat:send"]）
 EXPECTED = {
     ("admin", "chat:send"): True,
     ("admin", "dashboard:view"): True,
     ("admin", "admin:users"): True,
+    ("admin", "knowledge:manage"): True,
+    ("admin", "knowledge:search"): True,
     ("agent", "chat:send"): True,
     ("agent", "dashboard:view"): True,
     ("agent", "admin:users"): False,
+    ("agent", "knowledge:manage"): False,
+    ("agent", "knowledge:search"): True,
     ("viewer", "chat:send"): False,
     ("viewer", "dashboard:view"): True,
     ("viewer", "admin:users"): False,
+    ("viewer", "knowledge:manage"): False,
+    ("viewer", "knowledge:search"): True,
     ("service", "chat:send"): True,
     ("service", "dashboard:view"): False,
     ("service", "admin:users"): False,
+    ("service", "knowledge:manage"): False,
+    ("service", "knowledge:search"): False,
 }
 
 
 @pytest.mark.parametrize(
     "role,action,expected", [(role, action, expected) for (role, action), expected in EXPECTED.items()]
 )
-def test_matrix_exhaustive_4_principals_x_3_actions(role, action, expected):
+def test_matrix_exhaustive_4_principals_x_5_actions(role, action, expected):
     assert authorize(_principal(role), action) is expected
 
 
@@ -71,7 +80,8 @@ def test_fail_closed_unknown_role_type_or_none():
 
 def test_role_matrix_literal_matches_design_section3():
     assert ROLE_MATRIX == {
-        "admin": {"chat:send", "dashboard:view", "admin:users"},
-        "agent": {"chat:send", "dashboard:view"},
-        "viewer": {"dashboard:view"},
+        "admin": {"chat:send", "dashboard:view", "admin:users",
+                  "knowledge:manage", "knowledge:search"},
+        "agent": {"chat:send", "dashboard:view", "knowledge:search"},
+        "viewer": {"dashboard:view", "knowledge:search"},
     }
