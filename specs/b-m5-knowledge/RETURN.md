@@ -86,3 +86,9 @@ $ .venv/bin/python scripts/accept_knowledge.py   # 第 2 次（连跑一致）
 9. **知识种子数量口径**：design §2"30 FAQ+5 政策 published；额外 1 条 FAQ=draft、1 条政策=deprecated"实现为每租户 31 FAQ+6 政策（published 30/5 + 状态种子各 1），manifest 双记（faq_published=30/faq_draft=1 等），accept 检查 1 断言 37 docs。若计划会话读法为"总数 30/5 内含状态种子"需改口径（影响 gen_data 与 3 处断言）。
 10. **T10 留档方式**：T10 无代码改动（回归确认任务），按"每任务一 commit"用 `--allow-empty` 留档（`3a5561a`）。
 11. **当场自查纠偏（0009 教训自证）**：T11 起草 allowlist 节注释时写入了「固定演示占位串」字面量，被检查 8 扫中（`leaks=[secrets_scan_allowlist.txt]`）；随即按 C2 规则脱敏为指代词并复扫 `leaks=[]`。事故未出 T11 任务窗口、未产生任何带字面量的已提交版本。
+
+## 七、终态取证状态补记（2026-11-15，T14 提交后）
+
+- T13 后、RETURN.md 落盘前：`gate.sh` 18 项 ALL PASS ×2、`accept_knowledge` 8/8 ×2、pytest 250 passed —— 此为真实绿（§二/§三 所引即该组证据）。
+- RETURN.md 落盘后的"交付树终态复扫"与净态复跑：检测到**并发会话碰撞**——另一会话正在跑 m0-lab key 轨实验（`m0-lab/endpoint_adapter.py` 监听 8000、`true_endpoint_eval.py`、`mock_model_server.py`），与 gate/pytest 抢占端口 8000/8001，终态复扫多次红全部为端口碰撞伪影（证据：`/tmp/gate_final3~5.log` 中 `端口 8000 被占用` / ConnectionRefused，且失败项每轮不同、无稳定缺陷特征）。
+- 处置：按 PLAYBOOK §9/复利笔记 0009"发现非本会话进程→停，问用户，不排障"；用户裁决**暂缓**，key 轨实验让出端口后补做终态复扫（gate ×2 + accept_knowledge ×2 + pytest 全量）。**本切片代码交付据此视为完成，"终态绿"声明待补验后由用户/审计确认**（0008 规则：三者缺一绿不可声称——本条即为如实挂账）。
