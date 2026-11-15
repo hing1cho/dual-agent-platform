@@ -1,0 +1,159 @@
+"""B-S9 T06 黄金集消费机制测试（F-04，specs.md S6 / design §5）。
+
+- Cohen's kappa 手写公式（sklearn 不引入，design §5）：完全一致=1.0、已知算例
+  =0.4、全分歧 ≤0；
+- 黄金集消费：GOLDEN_PATH（env 或仓库外默认路径）加载；缺文件=机制挂起输出
+  （missing）；标注列空=kappa 挂起（待标注，不填估计值——不造假）；全标注=
+  三态比对输出（n/一致率/kappa/分歧 case 清单，失败定位 case_id）；
+- 三态映射：resolved→已解决 / unresolved→未解决 / escalated→未判定；
+- run_eval --golden：黄金集评测模式（只跑机制不跑 60 条重放；gate 用例 14
+  无参调用零改动）——空标注输出挂起、exit 0（机制就绪≠标注就绪）。
+测试夹具 CSV 为临时构造（真实黄金集 G-B100 在仓库外私藏目录，铁律 3/E4）。
+"""
+import csv
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from base.eval.golden import (  # noqa: E402
+    GOLDEN_FILENAME,
+    annot_progress,
+    cohens_kappa,
+    default_golden_path,
+    golden_report,
+    load_golden,
+    map_status_to_tri_state,
+    tri_state_compare,
+)
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _write_csv(path, rows):
+    """写黄金集形状 CSV（表头与 G-B100 v0.1 一致；标注列可空）。"""
+    header = ["id", "session_text", "tri_state", "level_hit", "intent_truth",
+              "billable", "adversarial_type", "note"]
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+# ---------- kappa 公式 ----------
+
+def test_kappa_perfect_agreement_is_one():
+    assert cohens_kappa(["已解决"] * 10, ["已解决"] * 10) == 1.0
+
+
+def test_kappa_known_example_is_point_four():
+    """教科书算例：n=50、po=0.7、pe=0.5 → kappa=0.4。"""
+    # A: 25 yes / 25 no；B: 30 yes / 20 no；交集：both yes=20，both no=15
+    a = ["yes"] * 20 + ["yes"] * 5 + ["no"] * 10 + ["no"] * 15
+    b = ["yes"] * 20 + ["no"] * 5 + ["yes"] * 10 + ["no"] * 15
+    assert cohens_kappa(a, b) == 0.4
+
+
+def test_kappa_total_disagreement_not_positive():
+    a = ["x", "y", "x", "y"]
+    b = ["y", "x", "y", "x"]
+    assert cohens_kappa(a, b) <= 0
+
+
+def test_kappa_length_mismatch_raises():
+    import pytest
+    with pytest.raises(ValueError):
+        cohens_kappa(["a"], ["a", "b"])
+
+
+# ---------- 加载与挂起 ----------
+
+def test_default_golden_path_is_outside_repo():
+    """默认路径指向仓库外私藏目录（E4：不进 demo 树）。"""
+    p = default_golden_path()
+    assert GOLDEN_FILENAME in p
+    assert not os.path.normpath(p).startswith(os.path.normpath(REPO_ROOT))
+
+
+def test_load_golden_missing_file(tmp_path):
+    rep = golden_report(path=str(tmp_path / "none.csv"))
+    assert rep["status"] == "missing"
+
+
+def test_empty_annotation_suspended(tmp_path):
+    """标注列空 → 挂起：无 kappa 数值、message=待标注（不造假）。"""
+    p = str(tmp_path / "g.csv")
+    _write_csv(p, [["GB100-001", "我要退款", "", "", "", "", "", ""],
+                   ["GB100-002", "查询订单", "", "", "", "", "", ""]])
+    rep = golden_report(path=p)
+    assert rep["status"] == "suspended"
+    assert rep["n"] == 2
+    assert rep["kappa"] is None and "待标注" in rep["message"]
+
+
+def test_full_annotation_comparison(tmp_path):
+    """全标注 → 三态比对：n/一致率/kappa/分歧清单（带 case_id 定位）。"""
+    p = str(tmp_path / "g.csv")
+    rows = [["GB100-%03d" % i, "文本 %d" % i, t, "", "", "", "", ""]
+            for i, t in enumerate(["已解决", "已解决", "未解决", "未判定", "已解决"])]
+    _write_csv(p, rows)
+    predictions = {"GB100-000": "已解决", "GB100-001": "已解决",
+                   "GB100-002": "未解决", "GB100-003": "未判定",
+                   "GB100-004": "未解决"}  # 末条分歧
+    rep = golden_report(path=p, predictions=predictions)
+    assert rep["status"] == "ok"
+    assert rep["n"] == 5
+    assert rep["agreement"] == 0.8
+    assert rep["kappa"] is not None
+    assert rep["mismatches"] == [{"case_id": "GB100-004", "expected": "已解决",
+                                  "predicted": "未解决"}]
+
+
+def test_tri_state_compare_requires_predictions_when_annotated(tmp_path):
+    """有标注但缺预测 → 比对不可进行，如实报 missing_predictions（不编造）。"""
+    p = str(tmp_path / "g.csv")
+    _write_csv(p, [["GB100-001", "x", "已解决", "", "", "", "", ""]])
+    rep = golden_report(path=p)
+    assert rep["status"] == "missing_predictions"
+
+
+# ---------- 三态映射 ----------
+
+def test_map_status_to_tri_state():
+    assert map_status_to_tri_state("resolved") == "已解决"
+    assert map_status_to_tri_state("unresolved") == "未解决"
+    assert map_status_to_tri_state("escalated") == "未判定"
+
+
+# ---------- 标注进度 ----------
+
+def test_annot_progress_counts():
+    rows = [{"id": "a", "tri_state": "已解决"}, {"id": "b", "tri_state": ""},
+            {"id": "c", "tri_state": None}]
+    assert annot_progress(rows) == {"total": 3, "annotated": 1}
+
+
+# ---------- run_eval --golden 接线 ----------
+
+def test_run_eval_golden_flag_suspended_output(tmp_path):
+    """--golden 模式：空标注 → 打印挂起口径、exit 0；无参调用口径零改动。"""
+    p = str(tmp_path / "g.csv")
+    _write_csv(p, [["GB100-001", "我要退款", "", "", "", "", "", ""]])
+    env = dict(os.environ, GOLDEN_PATH=str(tmp_path))
+    r = subprocess.run([sys.executable, os.path.join("scripts", "run_eval.py"),
+                        "--golden"], cwd=REPO_ROOT, capture_output=True, text=True,
+                       env=env, timeout=120)
+    assert r.returncode == 0, r.stdout[-500:] + r.stderr[-500:]
+    assert "待标注" in r.stdout
+    assert "挂起" in r.stdout
+
+
+def test_run_eval_golden_missing_path_reports_suspended(tmp_path):
+    """GOLDEN_PATH 缺文件 → 机制挂起输出（不崩、不假绿也不假红）。"""
+    env = dict(os.environ, GOLDEN_PATH=str(tmp_path))
+    r = subprocess.run([sys.executable, os.path.join("scripts", "run_eval.py"),
+                        "--golden"], cwd=REPO_ROOT, capture_output=True, text=True,
+                       env=env, timeout=120)
+    assert r.returncode == 0
+    assert "机制挂起" in r.stdout
