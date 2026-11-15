@@ -1,6 +1,6 @@
 """输出校验——数值溯源（F-05，B-S5 design §4）。
 
-validate_numbers(answer, sources)：答案中每个数值 token（r'\\d+(?:\\.\d+)?'）
+validate_numbers(answer, sources)：答案中每个数值 token（NUM_TOKEN_RE，整数/小数）
 必须存在于本次渲染的来源集合（DB 字段值 + 场景包模板常量）；失败=该答案
 被拒绝渲染（由 main.py finalize_answer 替换为 pack fallback——校验不可旁路，
 不静默放行；判定/计量/审计语义不变）。

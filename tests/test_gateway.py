@@ -480,3 +480,17 @@ def test_cost_report_total_matches_calls_log():
     out = subprocess.run([sys.executable, os.path.join("scripts", "cost_report.py")],
                          cwd=REPO_ROOT, capture_output=True, text=True).stdout
     assert "合成演示数据" in out
+
+
+# ============ B-S5 T11：allowlist 单源化等价断言（CHANGE-PLAN-B5-ADJ-v1 C03） ============
+
+def test_gateway_check8_allowlist_single_source_equivalence():
+    """单源读取集合 == 冻结 7 项字面集（行为等价；节缺失→None 由检查 8 显式 FAIL）。"""
+    from scripts.accept_gateway import load_gateway_check8_allowlist
+    frozen = {"scripts/accept_gateway.py", "tests/test_gateway.py",
+              "docs/adr/ADR-006-模型网关.md",
+              "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
+              "specs/b-m4-gateway/RETURN.md", "specs/b-m4-gateway/RETURN-fix1.md"}
+    loaded = load_gateway_check8_allowlist()
+    assert loaded == frozen
+    assert len(frozen) == 7

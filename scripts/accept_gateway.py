@@ -47,6 +47,24 @@ def check(no, desc, ok, extra=""):
     return ok
 
 
+def load_gateway_check8_allowlist():
+    """从 secrets_scan_allowlist.txt [gateway-check8] 节单源读取允许文件集合。
+
+    节缺失 → None（调用方检查 8 显式 FAIL，不静默放行）。
+    """
+    path = os.path.join(REPO_ROOT, "scripts", "secrets_scan_allowlist.txt")
+    entries, in_section = None, False
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("[") and line.endswith("]"):
+                in_section = line == "[gateway-check8]"
+                continue
+            if in_section and line and not line.startswith("#"):
+                entries = (entries or set()) | {line}
+    return entries
+
+
 def set_config(tenant_id, mode, fast=MOCK_URL, quality=MOCK_URL, rps=5):
     conn = sqlite3.connect(PLATFORM_DB)
     try:
@@ -238,18 +256,17 @@ def main():
                 if b"MOCK-NO-KEY" in blob:
                     key_value_leak.append(os.path.relpath(path, REPO_ROOT))
         # MOCK-NO-KEY 只允许出现在本脚本与测试/ADR 文档的演示值说明中（非真实凭据）
-        # MOCK-NO-KEY=design §1 固定演示值（非真实凭据）：允许出现在本脚本/测试/
-        # spec 文档字面量（tasks/design 引用该演示值）与 ADR 说明中
-        allowed = {"scripts/accept_gateway.py", "tests/test_gateway.py",
-                   "docs/adr/ADR-006-模型网关.md",
-                   "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
-                   "specs/b-m4-gateway/RETURN.md",
-                   "specs/b-m4-gateway/RETURN-fix1.md"}
-        leaks = [x for x in key_value_leak if x not in allowed]
-        ok8 = (refs == ["MODEL_API_KEY", "MODEL_API_KEY"] and leaks == []
+        # MOCK-NO-KEY=design §1 固定演示值（非真实凭据）：允许文件单源读取
+        # [gateway-check8] 节（CHANGE-PLAN-B5-ADJ-v1 C03 单源化；
+        # CHANGE-FIX-C1-CLOSE-v1 C2 落点）；节缺失 → 检查 8 显式 FAIL（解析容错）。
+        allowed = load_gateway_check8_allowlist()
+        allowlist_ok = allowed is not None
+        leaks = [x for x in key_value_leak if x not in (allowed or set())]
+        ok8 = (allowlist_ok
+               and refs == ["MODEL_API_KEY", "MODEL_API_KEY"] and leaks == []
                and os.environ.get("MODEL_API_KEY") == "MOCK-NO-KEY")
         check(8, "key 纪律：api_key_ref 存环境变量名；全库/全日志无 key 值",
-              ok8, f"refs={set(refs)} leaks={leaks}")
+              ok8, f"refs={set(refs)} leaks={leaks} 单源节={'缺失' if not allowlist_ok else '7 项'}")
 
         set_config("retail_demo_1", "rule_stand_in")  # 复原种子配置
     finally:
