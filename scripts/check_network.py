@@ -16,6 +16,7 @@ ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/accept_tenant.py",
                    "scripts/accept_observability.py",
                    "scripts/accept_knowledge.py",  # B-S5 T13 授权登记（CHANGE-PLAN-B5-ADJ-v1 C03：用例 18=accept_knowledge；沿用切片 2 T13/B-S3 模式，登记≠豁免语义变更）
                    "scripts/accept_scenepack.py",  # B-S7 tasks T07 授权登记（用例 19=accept_scenepack；0007 判定式，登记≠豁免语义变更）
+                   "scripts/accept_dialogue.py",  # B-S6 tasks T08 授权登记（用例 20=accept_dialogue；0007 判定式：同类先例∧只增不减∧可一行回滚∧RETURN 申报，登记≠豁免语义变更）
                    "base/gateway/gateway.py",  # B-S4 T12 授权（design §8）：经 LiteLLM 出站至租户配置 127.0.0.1 mock 端点
                    "scripts/mock_model_server.py"}  # B-S4 T12 授权（design §8）：本机 127.0.0.1 监听
 # 本脚本自身含 MARKERS 字面量（自指），非真实调用点，显式排除
