@@ -20,7 +20,7 @@
 | F-10 模板市场 | 未做 | `base/packs/__init__.py` 占位 | P1 |
 | F-11 培训包生成 | 未做 | 未开工 | P1 |
 | F-12 私有化打包 | 未做 | `base/deploy/__init__.py` 占位；无 Docker Compose | A M5 |
-| F-13 场景包与扩展点 | **桩** | 单一场景包 JSON `apps/service/packs/retail_aftersales.json` + `load_pack` platform 校验（E6 预演）；**无通用加载器/无 F-13 验收题** | B-S7/M2 |
+| F-13 场景包与扩展点 | **已实现（Demo 薄层）** | pack schema v1 校验器 `base/packs/schema.py`（标准槽位+可选合规词表/评测集指针/扩展点占位，违规报首个违例字段拒载）、加载器 `base/packs/loader.py`（schema→platform 校验 E6 错装拒载→返回 pack；judge.load_pack 薄委托签名不变，apps 层取包一律经 loader）、多包注册与租户选择（`base/packs/registry.json` id→路径登记 + tenant_config.pack_id 列，chat 端点按 principal 租户 pack_id 加载，演示口径=直改库切换）、retail 包迁移 v1.1.0（判定逐字零回归）、**F-13 验收题（B 侧单考机器判据）**：新增 digital3c 包（`apps/service/packs/digital3c.json`@1.0.0，config-only）+ 种子数据文件 → 只加包与数据，控制面 manifest 哈希不变，loader 可载、切包后功能可跑（正向+反向）——`scripts/accept_scenepack.py`（gate.sh 用例 19）。**边界：扩展点三槽位（documents_adapter/cost_model/approval_chain）仅占位透传无实现；单产品单考（B 侧），异构补验（跨境/导购包）=B M5 前置检查项；无热更新/无管理 UI/无模板市场**；A 侧包=A-S2/M4，A M0 config-only 薄场景正式化未做（登记未定项） | 扩展点实现：文档适配器=A-S2、成本模型=A-S4、审批链=B-S8；模板市场=F-10（P1） |
 
 ## 平台 B：FR-B01..B17
 
