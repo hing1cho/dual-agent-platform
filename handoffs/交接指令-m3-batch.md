@@ -14,7 +14,7 @@
 4. 论证目录/docs/process/CHANGE-PLAN-M2-B6-ADJ-v1.md（C4：本批次 T00 执行 helpers.post 超时 5s→12s，已授权）
 5. 论证目录/docs/product/共享底座规格-v0.2.md 的 F-04/F-07 行 + PRD-B FR-B05/06/07 行（唯一来源）
 6. 论证目录/docs/plan/合成数据与评测规划-v0.1.md（§3 边界样本/§5 标注协议/§7 badcase）
-7. 论证目录/docs/solutions/ 全部 10 篇
+7. 论证目录/docs/solutions/ 全部 **11** 篇（2026-11-15 勘误 CHANGE-PLAN-M3-ADJ-v1 C03；原写 10 篇漏 0011 口径裁定通道）
 8. 论证目录/specs/m3-batch-bs8s9/ 四件：proposal → specs → design → tasks
 
 【任务】
