@@ -213,3 +213,39 @@ def test_judged_span_segment_field_evolution():
         assert set(detail) == {"status", "intent", "pack_version", "segment"}  # 只加 segment
     finally:
         stop_server(main)
+
+
+# ============ B-S6 T04：RAG 数字核验（FR-B04/S3） ============
+
+def test_rag_answer_numbers_trace_to_fragments():
+    """S3 全溯源：RAG 回答的数字来自检索片段（政策条款"99 元"）→ 校验通过可交付。"""
+    reset_state()
+    _clear_logs()
+    main = start_server()
+    try:
+        token = login(BASE, "agent_1", "Agent-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "七天无理由"})
+        body = jbody(raw)
+        assert st == 200 and body["status"] == "resolved" and body["segment"] == "rag"
+        assert "99" in body["answer"] and "KB-1-035" in body["answer"]
+        assert "合成演示数据" in body["answer"] and "非模型判定" in body["answer"]
+        assert body["billable"] is True
+        assert body["citations"][0]["doc_type"] == "policy"
+    finally:
+        stop_server(main)
+
+
+def test_rag_tampered_number_downgrades_not_silent(db):
+    """S3 篡改降级：模型/检索外数字→finalize 降级 fallback（校验不可旁路）。
+
+    E2E 篡改路径说明：mock 端点回复=片段前缀回显，数字天然可溯源，无法构造
+    篡改注入；故按 design §3 在进程内以 finalize_answer（chat 出口同函数）取证。
+    """
+    import apps.service.main as main_mod
+    fragment = "第一条 满 99 元包邮。"  # 检索片段（合法来源）
+    tampered = f"根据知识库：{fragment}超时赔付 888 元（合成演示数据）。"
+    out = main_mod.finalize_answer(tampered, {fragment}, FALLBACK_ANSWER)
+    assert out == FALLBACK_ANSWER  # 降级、不静默
+    ok = f"根据知识库：{fragment}（引用 KB-1-035 v1#001，合成演示数据）。"
+    assert main_mod.finalize_answer(ok, {fragment}, FALLBACK_ANSWER) == ok  # 零误伤
