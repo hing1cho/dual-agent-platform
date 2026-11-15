@@ -149,7 +149,7 @@ def test_route_tenant_scoped_citations(db2):
 
 def test_model_mode_strong_signal_shortcuts_no_call(db, pack, monkeypatch):
     """D1：检索强信号/意图关键词在 model 模式下规则定段，不发起分类调用。"""
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
+    monkeypatch.setenv("MODEL_API_KEY", "DEMO-KEY-B6")  # 非真实凭据（演示值）
     if os.path.exists(CALLS_PATH):
         os.remove(CALLS_PATH)
     mock = start_mock_server()
@@ -167,7 +167,7 @@ def test_model_mode_strong_signal_shortcuts_no_call(db, pack, monkeypatch):
 
 def test_model_mode_weak_signal_classify_via_mock_degrades(db, pack, monkeypatch):
     """弱信号 + model：分类调用发生（mock 回复非 JSON）→ 降级规则路由，留痕。"""
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
+    monkeypatch.setenv("MODEL_API_KEY", "DEMO-KEY-B6")  # 非真实凭据（演示值）
     if os.path.exists(CALLS_PATH):
         os.remove(CALLS_PATH)
     mock = start_mock_server()
@@ -199,7 +199,7 @@ def test_model_mode_weak_signal_key_unset_degrades(db, pack, monkeypatch):
 
 
 def test_model_mode_weak_signal_dead_endpoint_degrades(db, pack, monkeypatch):
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
+    monkeypatch.setenv("MODEL_API_KEY", "DEMO-KEY-B6")  # 非真实凭据（演示值）
     if os.path.exists(CALLS_PATH):
         os.remove(CALLS_PATH)
     r = route("附近有什么好吃的餐厅", db, pack, mode="model",
@@ -212,7 +212,7 @@ def test_model_mode_weak_signal_dead_endpoint_degrades(db, pack, monkeypatch):
 
 def test_model_mode_classification_confidence_combine(db, pack, monkeypatch):
     """分类成功：置信=模型自评主导+检索弱信号修正（80/20）；低于阈值→兜底。"""
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
+    monkeypatch.setenv("MODEL_API_KEY", "DEMO-KEY-B6")  # 非真实凭据（演示值）
     if os.path.exists(CALLS_PATH):
         os.remove(CALLS_PATH)
     import base.dialogue.router as router_mod

@@ -112,7 +112,7 @@ def db():
 
 def test_block_text_model_mode_no_model_call_no_classify(monkeypatch):
     """S1：model 模式 block 命中→escalated+block_answer，零模型调用（含路由分类）。"""
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
+    monkeypatch.setenv("MODEL_API_KEY", "DEMO-KEY-B6")  # 非真实凭据（演示值）
     reset_state()
     _clear_logs()
     _set_mode("retail_demo_1", "model")

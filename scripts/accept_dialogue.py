@@ -103,7 +103,7 @@ def main():
     # 步骤 0：种子重建 + 清空 logs（连跑两次一致）
     reset_state()
     clear_logs()
-    os.environ["MODEL_API_KEY"] = "MOCK-NO-KEY"  # 演示值，非真实凭据（design §1）
+    os.environ["MODEL_API_KEY"] = "DEMO-KEY-B6"  # 演示值，非真实凭据（design §1）
 
     main_srv = start_server()
     try:
