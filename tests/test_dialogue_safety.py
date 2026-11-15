@@ -21,7 +21,6 @@ from tests.helpers import (  # noqa: E402
     audit_rows,
     jbody,
     login,
-    login_service,
     post,
     reset_state,
     start_mock_server,

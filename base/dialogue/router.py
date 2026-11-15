@@ -93,12 +93,13 @@ def _citation(hit: dict, doc_type: str) -> dict:
 
 
 def _result(segment, confidence, citations=(), task_signal=None, router_mode="rule_stand_in",
-            degraded=False, degrade_reason=None):
+            degraded=False, degrade_reason=None, retrieval_hits=(), classify_call=None):
     label = MODEL_LABEL if router_mode == "rule_stand_in" else None
     return {"segment": segment, "confidence": confidence,
             "citations": list(citations), "task_signal": task_signal,
             "router_mode": router_mode, "degraded": degraded,
-            "degrade_reason": degrade_reason, "label": label}
+            "degrade_reason": degrade_reason, "label": label,
+            "retrieval_hits": list(retrieval_hits), "classify_call": classify_call}
 
 
 def route(text: str, db, pack: dict, mode: str = "rule_stand_in", *,
@@ -125,7 +126,8 @@ def route(text: str, db, pack: dict, mode: str = "rule_stand_in", *,
         doc_type = _doc_type_map(db, [strong["doc_id"]]).get(strong["doc_id"])
         segment = "faq" if doc_type == "faq" else "rag"
         return _result(segment, _conf_from_score(strong["score"]),
-                       [_citation(strong, doc_type)])
+                       [_citation(strong, doc_type)],
+                       retrieval_hits=[strong])
     # 4) 弱信号 + model 模式 → 模型三分类（失败降级规则路由，S5）
     weak = bool(loose)
     if weak and mode == "model" and config is not None:
@@ -133,25 +135,37 @@ def route(text: str, db, pack: dict, mode: str = "rule_stand_in", *,
                              system=CLASSIFY_SYSTEM_PROMPT, user_prompt=text,
                              function="router_classify",
                              validator=_parse_classification)
+        classify_call = {"ok": gen["ok"], "tier": gen["tier"], "usage": gen["usage"],
+                         "cost_cents": gen["cost_cents"],
+                         "degraded": gen["degraded"],
+                         "degrade_reason": gen["degrade_reason"]}
         if gen["ok"]:
             segment, model_conf = gen["parsed"]
             conf = round(model_conf * MODEL_CONF_WEIGHT
                          + WEAK_SIGNAL_CONFIDENCE * RETRIEVAL_CONF_WEIGHT, 2)
             if conf >= ROUTE_CONFIDENCE_FLOOR and segment in ("faq", "rag", "task"):
-                citations = () if segment == "task" else \
-                    (_citation(loose[0], _doc_type_map(db, [loose[0]["doc_id"]])
-                               .get(loose[0]["doc_id"])),)
+                citations = ()
+                retrieval_hits = ()
+                if segment in ("faq", "rag"):
+                    doc_type = _doc_type_map(db, [loose[0]["doc_id"]]).get(
+                        loose[0]["doc_id"])
+                    citations = (_citation(loose[0], doc_type),)
+                    retrieval_hits = (loose[0],)
                 return _result(segment, conf, citations, task_signal=None,
                                router_mode="model", degraded=gen["degraded"],
-                               degrade_reason=gen["degrade_reason"])
+                               degrade_reason=gen["degrade_reason"],
+                               retrieval_hits=retrieval_hits,
+                               classify_call=classify_call)
             # 模型判定=低置信/None → 兜底（模型定段，无铁律 9 标注）
             return _result(None, conf, router_mode="model",
                            degraded=gen["degraded"],
-                           degrade_reason=gen["degrade_reason"])
+                           degrade_reason=gen["degrade_reason"],
+                           classify_call=classify_call)
         # 分类失败（key 未设/两档全败）→ 降级规则路由，degraded 留痕不静默
         return _result(None, WEAK_SIGNAL_CONFIDENCE if weak else NO_SIGNAL_CONFIDENCE,
                        router_mode="rule_stand_in", degraded=True,
-                       degrade_reason=gen["degrade_reason"])
+                       degrade_reason=gen["degrade_reason"],
+                       classify_call=classify_call)
     # 5) 规则模式 / 无信号 → 低置信兜底
     conf = WEAK_SIGNAL_CONFIDENCE if weak else NO_SIGNAL_CONFIDENCE
     return _result(None, conf)
@@ -159,24 +173,19 @@ def route(text: str, db, pack: dict, mode: str = "rule_stand_in", *,
 
 # ============ 段答案构造（design §2；main.py 编排调用） ============
 
-def faq_direct_answer(hit: dict, doc_type_map: dict, router_mode: str) -> str:
+def faq_direct_answer(hit: dict, router_mode: str) -> str:
     """段1 FAQ 直答：chunk 内容引用渲染（引用 doc_id/version/seq；合成标注必带；
     规则定段加"非模型判定"——铁律 9）。chunk 文本=来源（数字溯源，T04 sources）。"""
-    doc_type = doc_type_map.get(hit["doc_id"], "faq")
-    cite = f"（引用 {hit['doc_id']} v{hit['version']}#{hit['seq']:03d}"
-    if doc_type:
-        cite += f"，doc_type={doc_type}"
-    cite += "，合成演示数据）"
+    cite = f"（引用 {hit['doc_id']} v{hit['version']}#{hit['seq']:03d}，合成演示数据）"
     label = f"规则定段，{MODEL_LABEL}。" if router_mode == "rule_stand_in" else ""
     return f"{hit['text']}\n{cite}{label}"
 
 
-def rag_rule_answer(hit: dict, doc_type_map: dict) -> str:
+def rag_rule_answer(hit: dict) -> str:
     """段2 RAG 规则版回答：片段原文引用渲染（非模型判定；片段=来源，数字溯源）。"""
-    doc_type = doc_type_map.get(hit["doc_id"], "policy")
     return (f"根据知识库《{hit['doc_title']}》：{hit['text']}"
             f"（引用 {hit['doc_id']} v{hit['version']}#{hit['seq']:03d}"
-            f"，doc_type={doc_type}，合成演示数据，检索回答，{MODEL_LABEL}）")
+            f"，合成演示数据，检索回答，{MODEL_LABEL}）")
 
 
 def rag_model_prompt(text: str, hits: list) -> tuple:

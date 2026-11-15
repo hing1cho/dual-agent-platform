@@ -24,7 +24,14 @@ from base.dialogue.router import (  # noqa: E402
     route,
 )
 from base.packs.loader import load_pack  # noqa: E402
-from tests.helpers import MOCK_URL, reset_state, start_mock_server, stop_mock_server  # noqa: E402
+from tests.helpers import (  # noqa: E402
+    MOCK_BASE,
+    reset_state,
+    start_mock_server,
+    stop_mock_server,
+)
+
+MOCK_URL = f"{MOCK_BASE}/v1"
 
 TENANT_DB = os.path.join("data", "tenants", "retail_demo_1.db")
 TENANT_DB_2 = os.path.join("data", "tenants", "retail_demo_2.db")
@@ -86,7 +93,7 @@ def test_route_task_by_order_id_pattern(db, pack):
 
 
 def test_route_task_by_product_id_pattern(db, pack):
-    r = route("商品 P-1-001 多少钱", db, pack)
+    r = route("查一下 P-1-001 的详情", db, pack)
     assert r["segment"] == "task" and r["task_signal"] == "id"
 
 
@@ -132,10 +139,10 @@ def test_route_or_policy_below_threshold_is_none(db, pack):
 
 
 def test_route_tenant_scoped_citations(db2):
-    """路由检索按租户库：租户 2 同问题引用其自有文档（KB-2-xxx）。"""
+    """路由检索按租户库：租户 2 同类问题引用其自有文档（KB-2-xxx）。"""
     pack2 = load_pack(PACK_PATH)
-    r = route("能发顺丰吗", db2, pack2)
-    assert r["segment"] == "faq" and r["citations"][0]["doc_id"].startswith("KB-2-")
+    r = route("能货到付款吗", db2, pack2)
+    assert r["segment"] == "faq" and r["citations"][0]["doc_id"] == "KB-2-004"
 
 
 # ============ model 模式（经网关 mock；降级链复用） ============
@@ -209,13 +216,16 @@ def test_model_mode_classification_confidence_combine(db, pack, monkeypatch):
     if os.path.exists(CALLS_PATH):
         os.remove(CALLS_PATH)
     import base.dialogue.router as router_mod
-    from base.gateway.gateway import RateLimitError  # noqa: F401  (导入路径守护)
 
-    fake = {"ok": True, "answer": '{"segment": "rag", "confidence": 0.9}',
-            "tier": "fast", "model": "fast", "degraded": False,
-            "degrade_reason": None,
-            "usage": {"prompt_tokens": 10, "completion_tokens": 5}, "cost_cents": 1}
-    monkeypatch.setattr(router_mod, "model_generate", lambda *a, **k: dict(fake))
+    def fake_gen(segment, conf):
+        return {"ok": True, "answer": json.dumps({"segment": segment, "confidence": conf}),
+                "parsed": (segment, conf), "tier": "fast", "model": "fast",
+                "degraded": False, "degrade_reason": None,
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                "cost_cents": 1}
+
+    monkeypatch.setattr(router_mod, "model_generate",
+                        lambda *a, **k: fake_gen("rag", 0.9))
     r = route("附近有什么好吃的餐厅", db, pack, mode="model",
               request_id="req-test000005", tenant_id="retail_demo_1",
               config=MODEL_CONFIG)
@@ -223,8 +233,8 @@ def test_model_mode_classification_confidence_combine(db, pack, monkeypatch):
     assert r["label"] is None  # 模型判定，无"非模型判定"标注
     assert r["confidence"] == pytest.approx(round(0.9 * 0.8 + 0.3 * 0.2, 2))
 
-    fake_low = dict(fake, answer='{"segment": "faq", "confidence": 0.4}')
-    monkeypatch.setattr(router_mod, "model_generate", lambda *a, **k: dict(fake_low))
+    monkeypatch.setattr(router_mod, "model_generate",
+                        lambda *a, **k: fake_gen("faq", 0.4))
     r2 = route("附近有什么好吃的餐厅", db, pack, mode="model",
                request_id="req-test000006", tenant_id="retail_demo_1",
                config=MODEL_CONFIG)
@@ -232,18 +242,16 @@ def test_model_mode_classification_confidence_combine(db, pack, monkeypatch):
     assert r2["confidence"] < ROUTE_CONFIDENCE_FLOOR
 
 
-def test_model_mode_unparseable_segment_degrades(db, pack, monkeypatch):
-    """模型输出非法 segment → 视为分类失败 → 降级规则路由。"""
-    monkeypatch.setenv("MODEL_API_KEY", "MOCK-NO-KEY")  # 非真实凭据（演示值）
-    import base.dialogue.router as router_mod
-    fake = {"ok": True, "answer": '{"segment": "chitchat", "confidence": 0.99}',
-            "tier": "fast", "model": "fast", "degraded": False,
-            "degrade_reason": None, "usage": None, "cost_cents": None}
-    monkeypatch.setattr(router_mod, "model_generate", lambda *a, **k: dict(fake))
-    r = route("附近有什么好吃的餐厅", db, pack, mode="model",
-              request_id="req-test000007", tenant_id="retail_demo_1",
-              config=MODEL_CONFIG)
-    assert r["segment"] is None and r["degraded"] is True
+def test_parse_classification_rejects_invalid():
+    """模型分类输出解析守护：非法 segment/无 JSON/置信越界一律 ValueError。"""
+    from base.dialogue.router import _parse_classification
+    with pytest.raises(ValueError):
+        _parse_classification('{"segment": "chitchat", "confidence": 0.99}')
+    with pytest.raises(ValueError):
+        _parse_classification("MOCK-REPLY 不是 JSON")
+    with pytest.raises(ValueError):
+        _parse_classification('{"segment": "faq", "confidence": 1.5}')
+    assert _parse_classification('{"segment": null, "confidence": 0.9}') == (None, 0.9)
 
 
 # ============ 常量冻结（design §1） ============
