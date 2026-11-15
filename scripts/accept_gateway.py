@@ -242,7 +242,8 @@ def main():
         # spec 文档字面量（tasks/design 引用该演示值）与 ADR 说明中
         allowed = {"scripts/accept_gateway.py", "tests/test_gateway.py",
                    "docs/adr/ADR-006-模型网关.md",
-                   "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md"}
+                   "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
+                   "specs/b-m4-gateway/RETURN.md"}
         leaks = [x for x in key_value_leak if x not in allowed]
         ok8 = (refs == ["MODEL_API_KEY", "MODEL_API_KEY"] and leaks == []
                and os.environ.get("MODEL_API_KEY") == "MOCK-NO-KEY")

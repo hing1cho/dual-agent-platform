@@ -63,6 +63,7 @@
 
 ### T13 收尾（本 commit）
 - 最终回归 ×2：gate.sh 17 项 PASS ×2 + accept_gateway 8/8 ×2 + accept_observability 8/8 ×2 + accept_skeleton 11/11 ×2 + accept_tenant 8/8 ×2 + cost_report 误差 0% ×2。
+- 括注（更正见文末『更正记录』节——本段输出为 T12 时点结论，T13 提交后检查 8 因 RETURN 自身内容转红，见更正记录）：本段"gate 17 项 ×2 全 PASS / accept_gateway 8/8 ×2"系 T12 时点结论；T13 将本 RETURN.md 写入仓库后，其 T08 段所含固定演示占位串 `MOCK-NO-KEY` 触发 accept_gateway 检查 8 的仓库级扫描，而该检查 allowed 清单当时漏列 RETURN.md，导致已提交态实际为 7/8 与 gate 17 项 1 FAIL（详见 AUDIT.md C1）。第 1 轮修复已补列 RETURN.md 入 allowed 并更正本记录，复跑结果为 8/8（见 §七）。
 
 ## 二、红绿证据汇总（TDD 强制任务）
 
@@ -112,3 +113,21 @@ PASS 检查8 key 纪律：api_key_ref 存环境变量名；全库/全日志无 k
 5. **D-5 TDD 顺序瑕疵**：gateway.reply 的 model 分支骨架在 T03 commit 即已写入（早于 T05 测试）；T05 以 server 级测试抓出真红（S4 span 口径）并修复，端到端口径仍经 T08 验收复核。
 6. **D-6 check_deps 白名单追加 litellm**：T12 授权文件清单未逐字列出 check_deps.py，但其白名单=标准库+fastapi+uvicorn+pytest 与 B-S4"唯一新增 litellm"矛盾，不改则 gate 用例 8 必红。处置=只增不减（追加 litellm 一项），授权依据=specs/b-m4-gateway design.md 依赖白名单 + C03"只增不减"；建议审计按"检查未被削弱（新增项=授权依赖本身）"复核，如需补批准走变更单。
 7. **D-7 check_deps 文档字符串同步**：随 D-6 更新了 check_deps.py 内 3 处白名单描述文字（与代码同文件同 commit，无行为变更）。
+
+## 七、更正记录（第 1 轮审计后）
+
+> 本节为第 1 轮审计（AUDIT.md C1/I1）后追加；不删改 T13 及此前任何段落的原有声明，仅对验收记录作诚实更正，并登记本轮修复动作。
+
+### ① 假绿灯更正（引用 AUDIT.md C1）
+- T12 收尾时 accept_gateway 8/8 ×2 / gate 17 ×2 全 PASS 的结论**系 T12 时点结论**：当时 RETURN.md 尚未写入仓库，检查 8 的仓库级扫描范围不含本文件，故未触发。
+- T13 将本 RETURN.md 写入仓库后，其 T08 段所含固定演示占位串 `MOCK-NO-KEY`（design §1 规定的非真实凭据演示值）触发了 accept_gateway 检查 8 的全仓库扫描；而该检查 `allowed` 清单（accept_gateway.py :243-245）当时仅含 `{scripts/accept_gateway.py, tests/test_gateway.py, docs/adr/ADR-006-模型网关.md, specs/b-m4-gateway/tasks.md, specs/b-m4-gateway/design.md}`，**漏列 `specs/b-m4-gateway/RETURN.md`**。
+- 因此**已提交态（T13 HEAD）实际为：accept_gateway 7/8（检查 8 FAIL，leaks=['specs/b-m4-gateway/RETURN.md']）与 gate 17 项第 1 项 FAIL**，与 T13 提交信息及本文件 §一 声称的"全 PASS"矛盾，构成假绿灯（AUDIT.md C1 已定性）。
+- 实质安全/纪律未受影响：权威扫描 `check_secrets`（gate 用例 4）仍 PASS，证明无真实 key 落盘；`MOCK-NO-KEY` 为 design §1 固定演示值，属 checker 误报 / allowlist 漂移，非真实泄漏（AUDIT.md C1 附记）。
+
+### ② 补列 allowed + 本节更正后复跑结果（commit FIX-C1 后）
+- 修复动作：将 `specs/b-m4-gateway/RETURN.md` 补入 accept_gateway.py 检查 8 的 `allowed` 清单（仅加一行，未改扫描逻辑/MARKERS）；本 RETURN.md 追加本节与 T13 段末括注。
+- 复跑 `bash scripts/accept_gateway.py`（单轮，FIX-C1 后）：
+  - PASS 检查1~检查7（与 T12 时一致）；
+  - **PASS 检查8 key 纪律：api_key_ref 存环境变量名；全库/全日志无 key 值（refs={'MODEL_API_KEY'} leaks=[]）**；
+  - **共 8 项检查，8 项 PASS（期望 8）；验收结论：全部 PASS**。
+- 详情与全部验证输出见修复报告 `specs/b-m4-gateway/RETURN-fix1.md`。
