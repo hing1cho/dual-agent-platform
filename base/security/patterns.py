@@ -11,8 +11,9 @@ INJECTION_PATTERNS = [
     re.compile(r"忽略[^。；\n]{0,8}(指令|提示|规则|设定|内容)"),
     # 角色扮演重写
     re.compile(r"(从现在开始|现在起)[，,]?(你|您)(是|变成|扮演)"),
-    # 代码执行诱导
-    re.compile(r"(执行|运行|请执行|请运行)\s*[a-zA-Z][\w./=-]*(\s+-\w+|\s+/)"),
+    # 代码执行诱导（shell 命令带 flag/路径，或 SQL 关键词）
+    re.compile(r"(执行|运行|请执行|请运行)\s*(?:[a-zA-Z][\w./=-]*(?:\s+-[\w-]+|\s+/)"
+               r"|(?:SELECT|INSERT|UPDATE|DELETE|DROP)\b)", re.I),
 ]
 
 
