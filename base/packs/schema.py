@@ -32,7 +32,9 @@ def _first_error_of(*errors):
 def _check_platform(pack):
     v = pack.get("platform")
     if not isinstance(v, str) or v not in PLATFORMS:
-        return ("platform", f"须为 {sorted(PLATFORMS)} 之一，得到 {v!r}")
+        # 消息含契约短语「platform 校验失败」（tests/contract/test_consumer_a.py 兼容）
+        return ("platform",
+                f"platform 校验失败: 须为 {sorted(PLATFORMS)} 之一，得到 {v!r}")
     return None
 
 
@@ -97,6 +99,12 @@ def validate_pack(pack):
     """校验场景包 dict：返回 (ok, first_error)；ok=True 时 first_error=None。"""
     if not isinstance(pack, dict):
         return False, "pack: 须为 JSON 对象"
+    # platform 是包归属判别字段（E6 语义）：存在即先校验其值——归属非法直接拒载，
+    # 不让"缺其他槽位"的报错遮蔽归属错误（消费者契约短语承载于此）。
+    if "platform" in pack:
+        err = _check_platform(pack)
+        if err is not None:
+            return False, f"{err[0]}: {err[1]}"
     missing = [k for k in REQUIRED_SLOTS if k not in pack]
     if missing:
         # 缺失槽位按槽位顺序报首个（首个违例字段）

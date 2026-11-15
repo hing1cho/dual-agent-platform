@@ -9,8 +9,12 @@ import json
 from base.packs.schema import validate_pack
 
 
-class LoadError(Exception):
-    """场景包违规拒载：load_path=文件路径；field_path=首个违例字段路径或原因。"""
+class LoadError(ValueError):
+    """场景包违规拒载：load_path=文件路径；field_path=首个违例字段路径或原因。
+
+    继承 ValueError：保持既有消费者契约（tests/contract/test_consumer_a.py）对
+    load_pack 拒载异常类型与「platform 校验失败」消息短语的兼容（E6 机制不变）。
+    """
 
     def __init__(self, load_path: str, field_path: str):
         super().__init__(f"{load_path}: {field_path}")
@@ -33,6 +37,6 @@ def load_pack(path: str, expect_platform: str = "service") -> dict:
     if pack["platform"] != expect_platform:
         raise LoadError(
             path,
-            f"platform: 错装拒载（E6）——包 platform={pack['platform']!r}，"
+            f"platform 校验失败: 错装拒载（E6）——包 platform={pack['platform']!r}，"
             f"加载路径要求 {expect_platform!r}")
     return pack
