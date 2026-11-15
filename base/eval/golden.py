@@ -15,6 +15,8 @@ specs/m3-batch-bs8s9 specs.md S6 / design §5：
 
 黄金集文件形状（G-B100 v0.1 表头，UTF-8 BOM 容错）：
 id,session_text,tri_state,level_hit,intent_truth,billable,adversarial_type,note
+可选第 9 列 citations_truth（specs/m3-supplement T4：分号分隔 doc_id 列表；
+列缺省/全空=引用判定挂起不判，同 #8 挂起语义）。
 标注列=tri_state（三态），空=未标注。
 """
 import csv
@@ -93,6 +95,42 @@ def cohens_kappa(a: list, b: list) -> float:
     return round((po - pe) / (1 - pe), 6)
 
 
+def citation_compare(truth: dict, predicted: dict) -> dict:
+    """引用判定三态比对（specs/m3-supplement S4；#10/#15 复冻依赖机制）。
+
+    truth/predicted 均为 {case_id: [doc_id, ...]}（引用真值=黄金集 citations_truth
+    列，分号分隔；predicted=答案 citations 的 doc_id 集合）。逐 case 集合差：
+    correct=集合相等；extra=仅多余（答案引用了真值外文档）；missing=有缺失
+    （缺失优先于多余——引用不全=最严重态；missing/extra 双列表如实并列，不合并）。
+    无预测输入的已标注 case 视为引用全缺（missing，不静默跳过分母）。
+    返回 {n, summary:{correct,missing,extra}, cases:[{case_id,state,missing,extra}]}。
+    """
+    case_ids = sorted(truth)
+    summary = {"correct": 0, "missing": 0, "extra": 0}
+    cases = []
+    for cid in case_ids:
+        t = set(truth[cid])
+        p = set(predicted.get(cid) or [])
+        missing = sorted(t - p)
+        extra = sorted(p - t)
+        state = "correct" if not missing and not extra else \
+            ("missing" if missing else "extra")
+        summary[state] += 1
+        cases.append({"case_id": cid, "state": state,
+                      "missing": missing, "extra": extra})
+    return {"n": len(case_ids), "summary": summary, "cases": cases}
+
+
+def _citations_truth_from_rows(rows: list) -> dict:
+    """citations_truth 列 → {id: [doc_id,...]}（分号分隔；空=未标注不计入）。"""
+    truth = {}
+    for r in rows:
+        raw = (r.get("citations_truth") or "").strip()
+        if raw:
+            truth[r["id"]] = [d.strip() for d in raw.split(";") if d.strip()]
+    return truth
+
+
 def tri_state_compare(annotations: dict, predictions: dict) -> dict:
     """三态比对：annotations/predictions 均为 {case_id: 三态}。
 
@@ -116,12 +154,15 @@ def tri_state_compare(annotations: dict, predictions: dict) -> dict:
             "mismatches": mismatches}
 
 
-def golden_report(path: str = None, predictions: dict = None) -> dict:
+def golden_report(path: str = None, predictions: dict = None,
+                  citation_predictions: dict = None) -> dict:
     """黄金集机制报告（单一出口，run_eval --golden 与 judge 报告同源调用）。
 
     status ∈ missing（文件缺）/ suspended（标注列空，kappa 挂起）/
     missing_predictions（有标注缺预测）/ ok（比对输出）。挂起路径不填任何
-    估计值（不造假）。
+    估计值（不造假）。rep["citations"]=引用判定子报告（specs/m3-supplement S4）：
+    citations_truth 列全空/缺列 → suspended（同 #8 挂起语义）；有真值缺
+    citation_predictions → missing_predictions；否则 ok（citation_compare 三态）。
     """
     p = path or default_golden_path()
     if not os.path.exists(p):
@@ -129,20 +170,34 @@ def golden_report(path: str = None, predictions: dict = None) -> dict:
                 "message": "黄金集机制挂起：GOLDEN_PATH 指向文件不存在"}
     rows = load_golden(p)
     prog = annot_progress(rows)
+    # 引用判定子报告（独立挂起语义，不影响 kappa 主报告状态）
+    cit_truth = _citations_truth_from_rows(rows)
+    if not cit_truth:
+        citations = {"status": "suspended", "annotated": 0, "total": len(rows),
+                     "message": (f"引用判定挂起：citations_truth 列空"
+                                 f"（0/{len(rows)} 已标注），待标注，不判")}
+    elif not citation_predictions:
+        citations = {"status": "missing_predictions", "annotated": len(cit_truth),
+                     "total": len(rows),
+                     "message": "存在引用真值但无引用预测输入，比对不可进行（如实挂起）"}
+    else:
+        citations = citation_compare(cit_truth, citation_predictions)
+        citations.update({"status": "ok", "annotated": len(cit_truth),
+                          "total": len(rows)})
     if prog["annotated"] == 0:
         return {"status": "suspended", "n": prog["total"], "kappa": None,
-                "ci95": None,
+                "ci95": None, "citations": citations,
                 "message": (f"kappa 挂起：标注列空（{prog['annotated']}/"
                             f"{prog['total']} 已标注），待标注，不填估计值")}
     annotations = {r["id"]: r["tri_state"].strip() for r in rows
                    if (r.get("tri_state") or "").strip()}
     if not predictions:
         return {"status": "missing_predictions", "n": prog["total"],
-                "annotated": prog["annotated"],
+                "annotated": prog["annotated"], "citations": citations,
                 "message": "存在标注但无判定预测输入，比对不可进行（如实挂起）"}
     rep = tri_state_compare(annotations, predictions)
     rep.update({"status": "ok", "total": prog["total"],
-                "annotated": prog["annotated"]})
+                "annotated": prog["annotated"], "citations": citations})
     return rep
 
 
@@ -150,7 +205,23 @@ def print_report(rep: dict) -> None:
     """机制报告打印（run_eval --golden 输出口径，含 n 与分母定义）。"""
     if rep["status"] == "missing":
         print(f"黄金集评测：机制挂起——{rep['message']}（{rep.get('path')}）")
-    elif rep["status"] == "suspended":
+        return
+    cit = rep.get("citations")
+    if cit is not None:
+        if cit["status"] == "suspended":
+            print(f"引用判定：挂起——{cit['message']}")
+        elif cit["status"] == "missing_predictions":
+            print(f"引用判定：n={cit['annotated']}（已标注引用真值）｜{cit['message']}")
+        else:
+            s = cit["summary"]
+            print(f"引用判定：n={cit['n']}（已标注 {cit['annotated']}/"
+                  f"{cit['total']}）｜correct={s['correct']} missing={s['missing']}"
+                  f" extra={s['extra']}")
+            for c in cit["cases"]:
+                if c["state"] != "correct":
+                    print(f"  引用分歧 case_id={c['case_id']} state={c['state']}"
+                          f" 缺失={c['missing']} 多余={c['extra']}")
+    if rep["status"] == "suspended":
         print(f"黄金集评测：n={rep['n']}（G-B100 全量）｜{rep['message']}")
     elif rep["status"] == "missing_predictions":
         print(f"黄金集评测：n={rep['n']}，已标注={rep['annotated']}｜"
