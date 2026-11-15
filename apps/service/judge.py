@@ -17,16 +17,14 @@ B-S3（design §2）：返回值新增 hits 字段（判定依据暴露，只加
 被评估未命中 hit=false，命中即停、后续层不产生记录；fallback 是终态层，
 走到即 hit=true。四级顺序、答案渲染、status/intent 语义逐字保持。
 """
-import json
+from base.packs.loader import load_pack as _loader_load_pack
 
 
 def load_pack(path: str) -> dict:
-    """加载场景包并校验 platform（E6 预演：包不跨产品混装）。"""
-    with open(path, encoding="utf-8") as f:
-        pack = json.load(f)
-    if pack.get("platform") != "service":
-        raise ValueError(f"场景包 platform 校验失败: {pack.get('platform')!r} != 'service'")
-    return pack
+    """B-S7 specs.md S2：薄委托（签名不变）——schema v1 校验 + E6 platform
+    校验下沉 base/packs/loader.py，本模块只保留判定逻辑（四级顺序铁律零改动）。
+    """
+    return _loader_load_pack(path, expect_platform="service")
 
 
 def _first_order(db):
