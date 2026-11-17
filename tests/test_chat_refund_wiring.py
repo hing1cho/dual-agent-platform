@@ -8,6 +8,7 @@ responded）/失败回滚+幂等拒绝——chat 路径订单恒存在（judge �
 失败/幂等经接线函数直调构造（注入点=入参，与执行器测试"引用不存在订单"同源；不引入
 故障框架）。授权链：CHANGE-PLAN-M3-ADJ-v1 C04 + proposal D1（用户拍板=A）。
 """
+import datetime
 import json
 import os
 import sqlite3
@@ -152,7 +153,7 @@ def test_refund_failure_disputed_direct_wiring(fresh):
         db.commit()
     finally:
         db.close()
-    now = main_mod.datetime.datetime(2026, 11, 15, 12, 0, 0)
+    now = datetime.datetime(2026, 11, 15, 12, 0, 0)
     pack = main_mod._tenant_pack("retail_demo_1")[0]
     status, answer, detail = main_mod._chat_refund_wiring(
         sqlite3.connect(TENANT1_DB), "req-wiringfail001", "SO-1-999", 2400,
@@ -180,7 +181,7 @@ def test_refund_duplicate_direct_wiring(fresh):
     """幂等路：同 request 重复 → 拒绝+话术明示已登记过+零新写入（契约 §6：无
     refund 事件——执行器幂等分支零写）。"""
     reset_state()
-    now = main_mod.datetime.datetime(2026, 11, 15, 12, 0, 0)
+    now = datetime.datetime(2026, 11, 15, 12, 0, 0)
     pack = main_mod._tenant_pack("retail_demo_1")[0]
     db = sqlite3.connect(TENANT1_DB)
     try:
