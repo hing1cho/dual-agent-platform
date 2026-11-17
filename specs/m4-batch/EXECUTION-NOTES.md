@@ -24,3 +24,5 @@
 - **T04**（完成，commit 374a302 红 / 本次绿）：红=6 测；绿=dashboard_metrics+METRICS_DOC+端点+模板+ADR-007 记录（薄层延续命中预设规则）+检查 5 严格化（13 列）+检查 8 扩展（对账单跨租户）。**断言影响面执行中发现 1 处（0013 课二）**：pen_test_tenant 同族精确行断言（grep 全仓确认为唯一漏网）→同步严格化 6→13 列+protected 重算。全量 433 passed。下一步=T05 影子开关。
 
 - **T05**（完成，commit 5694817 红 / 本次绿）：红=3 failed（+1 回归守护默认绿）；绿=shadow.py 迁移+chat 链四接入点（配置读取/零计量/前缀/执行器跳过/响应键）。**断言影响面执行中发现 2 类（S8 授权）**：①审计 grep 口径含 base/billing→record_event 改注入 now（required，fail closed），调用点 main.py+test_meter+test_billing 全量注入固定钟；②docstring 字面量 datetime.now 两次自查清理（shadow.py/meter.py）。全量 437 passed+run_eval 60/60。下一步=T06 仿真库。
+
+- **T06**（完成，commit 07045d6 红 / 本次绿）：台账 total=108（g2 60+ai_edge 48）≥50；规则兜底 6 变换×8 源用例全过自校验（0 弃）；真模型路径机制就绪未跑（key 未注入，S4 兜底如实登记）。任务内：测试改 helpers.http（免扩 check_network 白名单）。全量 442 passed+run_eval 60/60。**待用户动作**：key 注入后可重跑 gen_ai_edge_cases.py 补 D1=A 真模型留痕（机制就绪）。下一步=T07 变更触发。

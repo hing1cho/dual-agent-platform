@@ -196,6 +196,15 @@ def main():
         if passed != EXPECTED_CASES:
             print("FAIL 存在未通过用例")
             sys.exit(1)
+        # 变更触发台账快照（specs/m4-batch specs.md S4/design §4，tasks T07 授权）：
+        # 全量回归成功→写四类哈希快照，供 check_change_trigger 发布闸比对；
+        # 写失败不改变本 runner 结论（台账属留痕，闸判定在 gate 独立用例）
+        try:
+            from scripts.check_change_trigger import write_snapshot
+            write_snapshot(result="PASS", cases=EXPECTED_CASES)
+            print("变更触发台账快照已更新（data/eval/.last_regression_state.json）")
+        except Exception as e:  # noqa: BLE001 —— 台账留痕失败不吞回归结论
+            print(f"warn: 台账快照写入失败（不影响回归结论）: {e}")
         print("eval 回归结论：全部 PASS")
         sys.exit(0)
     finally:
