@@ -26,3 +26,5 @@
 - **T05**（完成，commit 5694817 红 / 本次绿）：红=3 failed（+1 回归守护默认绿）；绿=shadow.py 迁移+chat 链四接入点（配置读取/零计量/前缀/执行器跳过/响应键）。**断言影响面执行中发现 2 类（S8 授权）**：①审计 grep 口径含 base/billing→record_event 改注入 now（required，fail closed），调用点 main.py+test_meter+test_billing 全量注入固定钟；②docstring 字面量 datetime.now 两次自查清理（shadow.py/meter.py）。全量 437 passed+run_eval 60/60。下一步=T06 仿真库。
 
 - **T06**（完成，commit 07045d6 红 / 本次绿）：台账 total=108（g2 60+ai_edge 48）≥50；规则兜底 6 变换×8 源用例全过自校验（0 弃）；真模型路径机制就绪未跑（key 未注入，S4 兜底如实登记）。任务内：测试改 helpers.http（免扩 check_network 白名单）。全量 442 passed+run_eval 60/60。**待用户动作**：key 注入后可重跑 gen_ai_edge_cases.py 补 D1=A 真模型留痕（机制就绪）。下一步=T07 变更触发。
+
+- **T07**（完成，commit d09825a 红 / 本次绿）：四类哈希+发布闸 evaluate（缺快照 fail closed/差异类别输出）+run_eval 成功写快照；FAIL→回归→PASS 循环亲测（无快照 rc=1→60/60→rc=0）。全量 448 passed。下一步=T08 周报。

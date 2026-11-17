@@ -53,7 +53,8 @@ ROWS = [
 def test_week_label_and_window_iso():
     """ISO 周命名与窗口：2026-11-18 → 2026-W47；窗口=周一 00:00 起 7 天。"""
     from scripts.export_weekly_report import week_label, week_window
-    assert week_label(NOW) == NOW.isocalendar().strftime("%G-W%V")
+    cal = NOW.isocalendar()
+    assert week_label(NOW) == f"{cal[0]}-W{cal[1]:02d}"
     start, end = week_window(NOW)
     assert start.weekday() == 0 and start <= NOW < end
     assert (end - start).days == 7
@@ -62,7 +63,7 @@ def test_week_label_and_window_iso():
 def test_build_report_counts_gaps_and_annotation():
     """聚合：四类计数含零类如实/本周新增=窗口过滤/知识缺口清单=case_id+evidence/
     合成标注首行。"""
-    from scripts.export_weekly_report import build_report
+    from scripts.export_weekly_report import build_report, week_label
     text = build_report(ROWS, NOW)
     first = text.splitlines()[0]
     assert "合成演示数据" in first, "合成标注必须首行"
@@ -88,7 +89,8 @@ def test_cli_end_to_end_deterministic_filename(tmp_path):
          "--now", NOW.isoformat(timespec="seconds")],
         capture_output=True, text=True, cwd=REPO)
     assert r1.returncode == 0, f"CLI 失败: {r1.stderr[-400:]}"
-    label = NOW.isocalendar().strftime("%G-W%V")
+    cal = NOW.isocalendar()
+    label = f"{cal[0]}-W{cal[1]:02d}"
     path = os.path.join(out_dir, f"weekly_report_{label}.md")
     assert os.path.exists(path), f"周报文件缺失: {path}"
     content1 = open(path, encoding="utf-8").read()
