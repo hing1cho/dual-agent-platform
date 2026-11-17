@@ -1,4 +1,7 @@
-"""T03 RBAC 纯函数测试：矩阵逐字对齐 specs.md S3 + 4 主体角色×3 动作全组合穷举。"""
+"""T03 RBAC 纯函数测试：矩阵逐字对齐 specs.md S3 + 4 主体角色×动作全组合穷举。
+
+M4 T09 扩展第 7 动作 shadow:promote（specs/m4-batch specs.md S3 授权：切正式
+仅 admin，svc 机制级硬拒=admin:approve 同款先例）。"""
 import os
 import sys
 
@@ -29,31 +32,35 @@ EXPECTED = {
     ("admin", "knowledge:manage"): True,
     ("admin", "knowledge:search"): True,
     ("admin", "admin:approve"): True,  # B-S8 T04 RBAC 加行（design §6 授权）
+    ("admin", "shadow:promote"): True,  # M4 T09 RBAC 加行（specs/m4-batch specs.md S3 授权：切正式仅 admin）
     ("agent", "chat:send"): True,
     ("agent", "dashboard:view"): True,
     ("agent", "admin:users"): False,
     ("agent", "knowledge:manage"): False,
     ("agent", "knowledge:search"): True,
     ("agent", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
+    ("agent", "shadow:promote"): False,  # M4 T09：切正式仅 admin
     ("viewer", "chat:send"): False,
     ("viewer", "dashboard:view"): True,
     ("viewer", "admin:users"): False,
     ("viewer", "knowledge:manage"): False,
     ("viewer", "knowledge:search"): True,
     ("viewer", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
+    ("viewer", "shadow:promote"): False,  # M4 T09：切正式仅 admin
     ("service", "chat:send"): True,
     ("service", "dashboard:view"): False,
     ("service", "admin:users"): False,
     ("service", "knowledge:manage"): False,
     ("service", "knowledge:search"): False,
     ("service", "admin:approve"): False,  # B-S8 T04：svc 白名单不含审批动作
+    ("service", "shadow:promote"): False,  # M4 T09：svc 机制级硬拒（白名单误配也拒绝，admin:approve 同款）
 }
 
 
 @pytest.mark.parametrize(
     "role,action,expected", [(role, action, expected) for (role, action), expected in EXPECTED.items()]
 )
-def test_matrix_exhaustive_4_principals_x_6_actions(role, action, expected):
+def test_matrix_exhaustive_4_principals_x_7_actions(role, action, expected):
     assert authorize(_principal(role), action) is expected
 
 
