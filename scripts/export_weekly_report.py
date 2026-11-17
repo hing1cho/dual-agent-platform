@@ -22,6 +22,7 @@ if REPO_ROOT not in sys.path:
 
 DEFAULT_DB = os.path.join(REPO_ROOT, "data", "badcases.db")
 DEFAULT_OUT_DIR = os.path.join(REPO_ROOT, "exports")
+DEFAULT_CURVE = os.path.join(REPO_ROOT, "reports", "learning_curve.md")
 ATTRIBUTIONS = ("知识缺口", "路由错", "判定错", "权限错")
 TITLE = "badcase→知识缺口周报"
 ANNOTATION = "合成演示数据 · 规则替身（非模型判定）· 只计量不收费"
@@ -56,7 +57,8 @@ def _load_rows(db_path: str):
             for r in rows]
 
 
-def build_report(rows, now: datetime.datetime) -> str:
+def build_report(rows, now: datetime.datetime,
+                 curve_path: str = DEFAULT_CURVE) -> str:
     """周报文本（聚合口径见文件头；纯函数，now 注入）。"""
     label = week_label(now)
     start, end = week_window(now)
@@ -104,7 +106,20 @@ def build_report(rows, now: datetime.datetime) -> str:
         lines += ["", "（知识缺口清单供场景包/知识库补词输入——回归绿后转黄金集候选）"]
     else:
         lines.append("-（本周知识缺口清单为空）")
+    lines += ["", "## 学习曲线（消费 reports/learning_curve.md，M4F1 T03 只增节）",
+              ""]
+    lines += curve_section(curve_path)
     return "\n".join(lines) + "\n"
+
+
+def curve_section(curve_path):
+    """学习曲线消费节（S-3/幕 9.6；只增不改既有检查；缺文件=如实标注挂起）。"""
+    if os.path.exists(curve_path):
+        body = open(curve_path, encoding="utf-8").read().rstrip()
+        return [body, "", "（曲线口径与分母冻结条款见上文件头；"
+                         "CURVE_VERSION 变更走变更单——AUD-15）"]
+    return ["-（learning_curve.md 尚未生成——先跑 scripts/learning_curve.py；"
+            "本节如实标注，不编造曲线）"]
 
 
 def main() -> int:
@@ -113,11 +128,13 @@ def main() -> int:
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR)
     parser.add_argument("--now", default=None,
                         help="注入 ISO 时刻（缺省=当前时刻；评测传固定钟可复现）")
+    parser.add_argument("--curve", default=DEFAULT_CURVE,
+                        help="学习曲线 md 路径（消费节；M4F1 T03 只增）")
     args = parser.parse_args()
     now = (datetime.datetime.fromisoformat(args.now) if args.now
            else datetime.datetime.now())
     rows = _load_rows(args.db)
-    text = build_report(rows, now)
+    text = build_report(rows, now, curve_path=args.curve)
     os.makedirs(args.out_dir, exist_ok=True)
     path = os.path.join(args.out_dir, f"weekly_report_{week_label(now)}.md")
     with open(path, "w", encoding="utf-8") as f:

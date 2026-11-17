@@ -1,0 +1,25 @@
+# 学习曲线（6 周）｜合成演示数据 · 离线 judge 统计产物（非行为重放）· 每点带 n 与口径版本
+
+- 生成时刻：2026-11-18T09:00:00（注入钟，契约 §3）
+- 口径版本：CURVE_VERSION=curve-v1（变更走变更单）
+- 参数：seed=20261118 修复注入=第 4 周（词表变更，badcase fixed 事件 fixture）
+- 分母冻结条款（AUD-15）：分母=当周会话数（n），三列各带 n，口径版本=CURVE_VERSION，口径变更走变更单
+- 成本口径：合成价目当量 1 分/次（mock_model_server.PRICE_TABLE fast 档×合成 token 当量，非真账单）
+
+| 周 | 自动办结率 | 引用正确率 | 每单成本（分） | n | 修复标注 |
+|---|---|---|---|---|---|
+| W1 | 44.3% | 77.0% | 2.26 | 61 | — |
+| W2 | 51.0% | 80.4% | 1.96 | 51 | — |
+| W3 | 50.0% | 81.2% | 2.0 | 64 | — |
+| W4 | 37.1% | 85.5% | 2.7 | 62 | 修复事件：词表变更（+1 词） |
+| W5 | 43.6% | 87.2% | 2.29 | 78 | — |
+| W6 | 42.9% | 83.7% | 2.33 | 49 | — |
+
+## 逐周原始值（每点 {value, n, curve_version}）
+
+- W1：resolve_rate=44.3%（resolved 27/n=61），citation_rate=77.0%（cited 47/n=61），cost_per_order_cents=2.26（n=61），curve_version=curve-v1
+- W2：resolve_rate=51.0%（resolved 26/n=51），citation_rate=80.4%（cited 41/n=51），cost_per_order_cents=1.96（n=51），curve_version=curve-v1
+- W3：resolve_rate=50.0%（resolved 32/n=64），citation_rate=81.2%（cited 52/n=64），cost_per_order_cents=2.0（n=64），curve_version=curve-v1
+- W4：resolve_rate=37.1%（resolved 23/n=62），citation_rate=85.5%（cited 53/n=62），cost_per_order_cents=2.7（n=62），curve_version=curve-v1，修复事件
+- W5：resolve_rate=43.6%（resolved 34/n=78），citation_rate=87.2%（cited 68/n=78），cost_per_order_cents=2.29（n=78），curve_version=curve-v1
+- W6：resolve_rate=42.9%（resolved 21/n=49），citation_rate=83.7%（cited 41/n=49），cost_per_order_cents=2.33（n=49），curve_version=curve-v1

@@ -70,7 +70,7 @@ def test_six_week_points_with_n_and_version():
 
 def test_fix_injection_changes_metrics_as_is():
     """注入词表变更（--fix-week 4）：≥1 周指标可复现地变化；变好变坏都如实渲染。"""
-    run_curve()
+    run_curve("--fix-week", "0")  # 基线：无注入
     base = json.load(open(os.path.join(OUT_DIR, "learning_curve.json"),
                           encoding="utf-8"))
     r = run_curve("--fix-week", "4")
