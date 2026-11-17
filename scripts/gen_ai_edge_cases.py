@@ -114,57 +114,129 @@ def _rule_edge_cases(sources):
 
 
 def _model_edge_cases(sources):
-    """D1=A 真模型路径（MODEL_API_KEY 在位时）：经网关双档生成+逐条自校验。"""
-    from base.gateway.gateway import load_tenant_config, model_generate
+    """D1=A 真模型路径（M4F1 T01，specs S1）：DeepSeek 双档逐档逐源生成+逐条自校验。
+
+    双档=fast/quality 各自独立调用（_model_call 直呼，gateway 路由链零触碰——
+    与 model_generate 的 fast→quality 降级链不同，本路径两档候选都要，一档失败
+    如实留痕不冒充）；temperature=0；MODEL_SYSTEM 三态口径内嵌。逐条规则 judge
+    自校验：判定≠模型 claimed 期望即弃并留痕（dropped_in_self_check）。
+    key 缺失=fail closed（specs S1 明文停止条件，不静默兜底——0013 课一）。
+    """
+    from base.gateway.gateway import (_key_value, _model_call, load_tenant_config,
+                                      MOCK_URL)
     conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
                                         "platform.db"))
     try:
         config = load_tenant_config(conn, "retail_demo_1")
     finally:
         conn.close()
-    user = json.dumps([{"source": s["case_id"], "text": s["text"],
-                        "expected_status": s["expected_status"]}
-                       for s in sources], ensure_ascii=False)
-    gen = model_generate("req-simlib-gen", "retail_demo_1", config,
-                         system=MODEL_SYSTEM, user_prompt=user,
-                         function="simlib_gen")
-    if not gen.get("ok"):
-        raise SystemExit("真模型生成失败（E_UPSTREAM_MODEL/key 缺失），"
-                         "请核对 MODEL_API_KEY 与端点；或清除该变量走规则兜底")
-    items = json.loads(gen["answer"])
-    out, dropped = [], []
-    for it in items:
-        status = _judge_status(it["text"])
-        if status != it.get("expected_status"):
-            dropped.append({"source": it.get("source"), "text": it["text"][:40],
-                            "claimed": it.get("expected_status"), "judged": status})
-            continue
-        out.append({"case_id": f"c-ai-{len(out) + 1:03d}",
-                    "text": it["text"],
-                    "expected_status": it["expected_status"],
-                    "rationale": f"真模型改写自 {it.get('source')}（deepseek 双档，"
-                                 f"temperature=0，档位={gen['tier']}）+自校验复跑一致",
-                    "source_case_id": it.get("source"),
-                    "synthetic": 1})
-    return out, dropped, gen["tier"]
+    key = _key_value(config.get("api_key_ref"))
+    if not key:
+        raise SystemExit("FAIL key 缺失（api_key_ref 未设或环境变量空）——"
+                         "specs S1 停止条件：fail closed 交计划会话，不静默兜底"
+                         "（0013 课一：兜底不得淹没已拍板的 D1=A）")
+    tiers_used, out, dropped = [], [], []
+    seen_texts = set()
+    for tier in ("fast", "quality"):
+        base_url = config.get(f"{tier}_base_url") or MOCK_URL
+        tier_ok = 0
+        for s in sources:
+            user = json.dumps({"source": s["case_id"], "text": s["text"],
+                               "expected_status": s["expected_status"]},
+                              ensure_ascii=False)
+            request_id = f"req-simlib-gen-{tier}-{s['case_id']}"
+            try:
+                answer, usage, _cost = _model_call(
+                    tier, base_url, user, "retail_demo_1", request_id,
+                    api_key=key, system=MODEL_SYSTEM, temperature=0.0,
+                    function="simlib_gen")
+            except Exception as e:  # 该档该源失败如实弃（限流/超时/端点错）
+                dropped.append({"source": s["case_id"], "tier": tier,
+                                "stage": "model_call", "reason": str(e)[:120]})
+                continue
+            try:
+                payload = answer.strip()
+                if payload.startswith("```"):
+                    payload = payload.strip("`")
+                    payload = payload[payload.find("{"):payload.rfind("}") + 1]
+                it = json.loads(payload)
+                text = str(it["text"]).strip()
+                claimed = str(it.get("expected_status"))
+            except Exception as e:
+                dropped.append({"source": s["case_id"], "tier": tier,
+                                "stage": "parse", "reason": str(e)[:120],
+                                "answer_head": str(answer)[:60]})
+                continue
+            status = _judge_status(text)
+            if status != claimed or claimed not in (
+                    "resolved", "escalated", "unresolved"):
+                dropped.append({"source": it.get("source", s["case_id"]),
+                                "tier": tier, "stage": "self_check",
+                                "claimed": claimed, "judged": status,
+                                "text": text[:40]})
+                continue
+            if text in seen_texts:
+                dropped.append({"source": s["case_id"], "tier": tier,
+                                "stage": "dedupe", "text": text[:40]})
+                continue
+            seen_texts.add(text)
+            out.append({"case_id": f"c-ai-{len(out) + 1:03d}",
+                        "text": text,
+                        "expected_status": claimed,
+                        "rationale": f"真模型改写自 {it.get('source', s['case_id'])}"
+                                     f"（deepseek 双档 tier={tier}，"
+                                     "temperature=0）+规则 judge 自校验复跑一致",
+                        "source_case_id": it.get("source", s["case_id"]),
+                        "synthetic": 1,
+                        "tier": tier,
+                        "model": f"openai/{tier}",
+                        "usage": {"prompt_tokens": usage.get("prompt_tokens"),
+                                  "completion_tokens": usage.get("completion_tokens"),
+                                  "note": "usage=【厂商自报】口径（DeepSeek 缓存"
+                                          "字段 prompt_cache_hit/miss_tokens 未透传）"}})
+            tier_ok += 1
+        tiers_used.append({"tier": tier, "generated": tier_ok,
+                           "base_url_note": "本地转发器" if "127.0.0.1" in base_url
+                           else "直连"})
+    return out, dropped, tiers_used
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="AI 边缘场景生成器（auto/model/rules）")
+    parser.add_argument("--source", choices=("auto", "model", "rules"),
+                        default="auto",
+                        help="model=强制真模型（无 key=fail closed）；"
+                             "rules=强制规则模板；auto=有 key 走模型（M4F1 T01 前默认）")
+    args = parser.parse_args()
     sources = _load_sources()
     has_key = bool(os.environ.get("MODEL_API_KEY"))
-    if has_key:
+    if args.source == "model" or (args.source == "auto" and has_key):
         cases, dropped, meta = _model_edge_cases(sources)
-        generator = "deepseek_dual_tier_model"
-        gen_note = f"真模型路径（D1=A，档位={meta}），自校验逐条复跑一致"
+        generator = f"model_generated_{datetime.date.today().isoformat()}"
+        gen_note = ("真模型路径（D1=A 兑现，M4F1 T01）：DeepSeek 双档逐源生成"
+                    "（fast/quality 各自独立调用，temperature=0），逐条规则 judge "
+                    "自校验复跑一致；转发器先例=ADR-006（127.0.0.1:8002 重写 "
+                    "fast/quality→真实档位名，key 只经内存转发）")
     else:
         cases, dropped, meta = _rule_edge_cases(sources)
         generator = "rule_template_fallback_no_key"
-        gen_note = ("无 key 兜底（specs.md S4 明文）：MODEL_API_KEY 环境未注入"
-                    "（执行会话 launchctl+shell 实测），按规则模板生成（确定性可复现）；"
-                    "真模型路径机制就绪（本脚本 key 注入后重跑即 D1=A 留痕）")
+        gen_note = ("规则模板路径（确定性可复现）：--source rules 或 auto 且 "
+                    "MODEL_API_KEY 未注入；真模型路径就绪（--source model 重跑）")
     if len(cases) < 10:
         raise SystemExit(f"自校验后仅剩 {len(cases)} 条（<10），生成失败："
                          f"dropped={dropped}")
+    # 旧集留 raw 留痕（specs S1：替换前旧规则集存 data/eval/raw/）
+    if os.path.exists(AI_EDGE_PATH):
+        old = json.load(open(AI_EDGE_PATH, encoding="utf-8"))
+        if str(old.get("generator", "")).startswith("rule_template"):
+            raw_dir = os.path.join(REPO_ROOT, "data", "eval", "raw")
+            os.makedirs(raw_dir, exist_ok=True)
+            raw_path = os.path.join(raw_dir,
+                                    "ai_edge_cases_rule_template_raw.json")
+            if not os.path.exists(raw_path):
+                import shutil
+                shutil.copyfile(AI_EDGE_PATH, raw_path)
     g2_total = len(json.load(open(SESSIONS_PATH, encoding="utf-8"))["cases"])
     with open(AI_EDGE_PATH, "w", encoding="utf-8") as f:
         json.dump({"synthetic_notice": SYNTHETIC_NOTICE, "generator": generator,
@@ -180,6 +252,9 @@ def main():
         "note": gen_note,
         "dropped_in_self_check": dropped,
         "transform_count": meta if isinstance(meta, int) else None,
+        "tiers_used": None if isinstance(meta, int) else meta,
+        "usage_note": "usage 字段=【厂商自报】口径（供应商 usage 含缓存命中字段，"
+                      "经 LiteLLM 汇总透传 prompt/completion 两项）",
     }
     with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)

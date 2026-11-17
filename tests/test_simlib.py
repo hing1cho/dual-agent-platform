@@ -28,9 +28,21 @@ SESSIONS = os.path.join(REPO, "data", "eval", "sessions.json")
 THREE_STATE = {"resolved", "escalated", "unresolved"}
 
 
+def _committed_generator():
+    """已提交边缘库的 generator（缺文件=None）；M4F1 T01 口径：model 前缀=真模型集。"""
+    if not os.path.exists(AI_EDGE):
+        return None
+    return str(json.load(open(AI_EDGE, encoding="utf-8")).get("generator", ""))
+
+
 @pytest.fixture(scope="module", autouse=True)
 def _generated():
-    """模块级前置：生成器先跑一次（产物可复现，两次一致性另有专项测试）。"""
+    """模块级前置：规则集才重跑生成器（可复现专项测试消费）；
+    model_generated_* 已提交集不重跑（M4F1 T01：真模型集为一次性生成产物，
+    重跑=覆盖留痕且不保证逐字节一致——0013 课三"产物即证据"）。"""
+    if _committed_generator() is not None \
+            and not _committed_generator().startswith("rule_template"):
+        return
     r = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
                                                       "gen_ai_edge_cases.py")],
                        cwd=REPO, capture_output=True, text=True)
@@ -48,13 +60,21 @@ def test_simlib_manifest_exists_and_counts():
     assert m["total"] == m["sources"]["g2"] + m["sources"]["ai_edge"]
     assert m.get("generator"), "generator 留痕缺失（真模型/规则兜底须载明）"
     assert m.get("generated_at"), "generated_at 留痕缺失"
+    if str(m.get("generator", "")).startswith("model_generated_"):
+        # M4F1 T01 严格化（specs S1：generator=model_generated_<date> 前缀时，
+        # 双档留痕+usage【厂商自报】标注必须齐备；规则集不适用、不放宽）
+        assert m.get("tiers_used"), "真模型集缺 tiers_used 双档留痕"
+        assert "【厂商自报】" in (m.get("usage_note") or ""), \
+            "usage_note 缺【厂商自报】标注"
 
 
 def test_ai_edge_cases_file_shape():
     """AI 边缘库：≥10 条、id 唯一 c-ai- 前缀、expected_status 三态、synthetic=1、
     rationale 非空（逐条留痕）。"""
     assert os.path.exists(AI_EDGE), "ai_edge_cases.json 缺失"
-    cases = json.load(open(AI_EDGE, encoding="utf-8"))["cases"]
+    data = json.load(open(AI_EDGE, encoding="utf-8"))
+    cases = data["cases"]
+    model_set = str(data.get("generator", "")).startswith("model_generated_")
     assert len(cases) >= 10
     ids = [c["case_id"] for c in cases]
     assert len(set(ids)) == len(ids) and all(i.startswith("c-ai-") for i in ids)
@@ -64,6 +84,16 @@ def test_ai_edge_cases_file_shape():
         assert isinstance(c["text"], str) and c["text"].strip()
         assert isinstance(c["rationale"], str) and c["rationale"].strip()
         assert c.get("source_case_id"), "源用例留痕缺失"
+        if model_set:
+            # M4F1 T01 严格化（specs S1：逐条 model/tier/usage 留痕）
+            assert c.get("tier") in ("fast", "quality"), "逐条 tier 留痕缺失"
+            assert c.get("model"), "逐条 model 留痕缺失"
+            u = c.get("usage") or {}
+            assert u.get("prompt_tokens") is not None \
+                and u.get("completion_tokens") is not None, \
+                "逐条 usage 留痕缺失"
+            assert "【厂商自报】" in (u.get("note") or ""), \
+                "usage note 缺【厂商自报】标注"
 
 
 def test_ai_edge_self_check_judgeable():
@@ -100,7 +130,18 @@ def test_sessions_and_expected_untouched():
 
 
 def test_generator_deterministic_rule_path():
-    """规则路径可复现：连续两次生成产物逐字节一致（D1=B/无 key 兜底）。"""
+    """规则路径可复现：连续两次生成产物逐字节一致（D1=B/无 key 兜底）。
+
+    M4F1 T01 口径：已提交集为 model_generated_* 时不重跑（fixture 同口径，
+    真模型集为一次性生成产物）——改为断言 model 集的 manifest 双档留痕一致性；
+    两种模式都不 skip（A-2②：空跑/跳过即 FAIL）。"""
+    gen = _committed_generator()
+    if gen is not None and gen.startswith("model_generated_"):
+        m = json.load(open(SIMLIB, encoding="utf-8"))
+        assert [t["tier"] for t in m.get("tiers_used") or []] == \
+            ["fast", "quality"], "真模型集 manifest 双档留痕缺失"
+        assert str(m.get("generator", "")).startswith("model_generated_")
+        return
     snap1 = open(AI_EDGE, "rb").read()
     r2 = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
                                                       "gen_ai_edge_cases.py")],
