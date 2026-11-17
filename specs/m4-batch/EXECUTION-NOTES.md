@@ -1,0 +1,16 @@
+# EXECUTION-NOTES — M4 合并批次执行交接笔记（边执行边维护）
+
+> ⚠️ 合成演示数据 —— 本笔记属 Demo 交付物工作记录，全部数据为合成演示口径。
+
+> 用途：长批次上下文压缩后凭本笔记续作（派发指令纪律）。格式：每任务一行——任务号 / 红绿证据 / 偏差 / 下一步。
+
+## 环境（T00 确认）
+
+- 排他会话：全程单会话触碰 demo（PLAYBOOK §9）；每轮 pytest/gate 前 lsof 8000/8001/8002 净态确认。
+- demo HEAD 起点=8730360（tag m3-supplement-signoff 在位 ✓）；ADR-005 已冻结（specs/adr05-lab/SIGNOFF.md ✓）。
+- **MODEL_API_KEY 环境实测未注入**（launchctl getenv + shell env 均 NOT SET，2026-11-17 T00 时点）——派发指令称"已注入"与实测不符。处置=T06 双路径脚本（真模型路径机制就绪；缺 key 按 specs.md S4 明文兜底"无 key=规则兜底如实登记"执行并登记偏差，不编造 AI 生成留痕）。T06 执行时再查一次 key。
+- D1–D4 拍板值核对：全 A（proposal 决策点表逐字留痕）✓ → 停止条件⑥不触发。
+
+## 任务流水
+
+- **T00**（进行中）：权威源→demo 同步 7 文件（0006 单向覆盖：验收剧本/PRD-B/路线图/复用清单/M0实验方案/阈值表/总汇——全部工作区较新，已核 diff 方向）+ spec 四件+handoffs 对入 demo + AGENTS 副本阶段段=M4 执行中（0011 只改副本）+ 前置核验（tag/ADR-005/端口净态/D1–D4）。待办：gate 21 基线绿取证 → commit。
