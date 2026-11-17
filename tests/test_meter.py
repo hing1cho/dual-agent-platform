@@ -3,12 +3,15 @@
 S3：resolved → billable_events +1；escalated/unresolved → +0；
 recompute（stateless reducer 预演）数 = billable_events 行数，不一致要能被发现。
 """
+import datetime
 import json
 import os
 import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+T_FIX = datetime.datetime(2026, 11, 14, 12, 0, 0)  # 固定注入时钟（契约 §3）
 
 
 def mini_db():
@@ -32,7 +35,7 @@ def _judged(rid, tenant, status):
 def test_resolved_increments_once():
     from base.billing.meter import record_event
     db = mini_db()
-    record_event(db, "req-1", "sess-1", "resolution")
+    record_event(db, "req-1", "sess-1", "resolution", now=T_FIX)
     assert db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0] == 1
     # 行形状断言严格化（specs/m4-batch proposal 断言影响面盘点，tasks T01 授权）：
     # 契约 §1 BE- 生效——计量行必须带 billing_id=BE-<uuid 前 12 位>（只增列，
@@ -46,8 +49,8 @@ def test_resolved_increments_once():
 def test_escalated_and_unresolved_do_not_increment():
     from base.billing.meter import record_event
     db = mini_db()
-    record_event(db, "req-1", "sess-1", "escalated")
-    record_event(db, "req-2", "sess-1", "unresolved")
+    record_event(db, "req-1", "sess-1", "escalated", now=T_FIX)
+    record_event(db, "req-2", "sess-1", "unresolved", now=T_FIX)
     assert db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0] == 0
 
 
@@ -59,8 +62,8 @@ def test_recompute_matches_events(tmp_path):
     write_audit(audit, [_judged("r1", "t1", "resolved"),
                         _judged("r2", "t1", "escalated"),
                         _judged("r3", "t1", "resolved")])
-    record_event(db, "r1", "s", "resolution")
-    record_event(db, "r3", "s", "resolution")
+    record_event(db, "r1", "s", "resolution", now=T_FIX)
+    record_event(db, "r3", "s", "resolution", now=T_FIX)
     assert recompute(audit, "t1") == 2
     assert recompute(audit, "t1") == db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
 
@@ -77,7 +80,7 @@ def test_recompute_detects_mismatch_and_filters_tenant(tmp_path):
                          "step": "responded", "detail": {"status": "escalated"}},  # 非 judged 行
                         {"ts": "t", "request_id": "r5", "tenant_id": "t1", "session_id": "s",
                          "step": "received", "detail": {"text_len": 4}}])  # received 不算
-    record_event(db, "r1", "s", "resolution")  # 表里只有 1 行，审计有 2 条 resolved → 可发现差异
+    record_event(db, "r1", "s", "resolution", now=T_FIX)  # 表里只有 1 行，审计有 2 条 resolved → 可发现差异
     assert recompute(audit, "t1") == 2
     assert recompute(audit, "t1") != db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
     assert recompute(audit, "t2") == 1  # 租户过滤生效

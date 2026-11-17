@@ -17,6 +17,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+T_FIX = datetime.datetime(2026, 11, 14, 12, 0, 0)  # 固定注入时钟（契约 §3）
+
 
 def _seed_shape_db():
     """切片 1 种子 schema 的 billable_events 形状（无 billing_id 列——迁移对象）。"""
@@ -35,7 +37,7 @@ def test_record_event_writes_billing_id_be_prefix():
     """record_event 落 billing_id=BE-<12 位>（契约 §1 BE- 生效）。"""
     from base.billing.meter import record_event
     db = _seed_shape_db()
-    record_event(db, "req-be-0001", "sess-be-0001", "resolution")
+    record_event(db, "req-be-0001", "sess-be-0001", "resolution", now=T_FIX)
     row = db.execute("SELECT request_id, session_id, event_type, billing_id "
                      "FROM billable_events").fetchone()
     assert row[:3] == ("req-be-0001", "sess-be-0001", "resolution")
@@ -50,7 +52,7 @@ def test_billing_ids_unique_across_events():
     from base.billing.meter import record_event
     db = _seed_shape_db()
     for i in range(20):
-        record_event(db, f"req-uniq-{i:04d}", "sess-uniq", "resolution")
+        record_event(db, f"req-uniq-{i:04d}", "sess-uniq", "resolution", now=T_FIX)
     ids = [r[0] for r in db.execute(
         "SELECT billing_id FROM billable_events ORDER BY id")]
     assert len(ids) == 20 and len(set(ids)) == 20
@@ -95,9 +97,9 @@ def test_duplicate_request_id_rejected_by_unique_index():
     """防刷：同 request 重复计量违反 UNIQUE 约束（IntegrityError，不静默双记）。"""
     from base.billing.meter import record_event
     db = _seed_shape_db()
-    record_event(db, "req-dup-1", "sess-dup", "resolution")
+    record_event(db, "req-dup-1", "sess-dup", "resolution", now=T_FIX)
     try:
-        record_event(db, "req-dup-1", "sess-dup", "resolution")
+        record_event(db, "req-dup-1", "sess-dup", "resolution", now=T_FIX)
     except sqlite3.IntegrityError:
         pass
     else:
@@ -109,8 +111,8 @@ def test_non_resolution_event_no_row_no_billing_id():
     """非 resolution 事件类型不计量（既有口径回归守护：escalated/unresolved）。"""
     from base.billing.meter import record_event
     db = _seed_shape_db()
-    record_event(db, "req-esc-1", "sess-esc", "escalated")
-    record_event(db, "req-unr-1", "sess-esc", "unresolved")
+    record_event(db, "req-esc-1", "sess-esc", "escalated", now=T_FIX)
+    record_event(db, "req-unr-1", "sess-esc", "unresolved", now=T_FIX)
     assert db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0] == 0
 
 

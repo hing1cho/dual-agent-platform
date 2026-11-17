@@ -87,6 +87,7 @@ from base.workflow.closure import (
     get_after_sales as closure_get_after_sales,
     reopen_after_sales as closure_reopen_after_sales,
 )
+from base.workflow.shadow import SHADOW_ANSWER_PREFIX, shadow_config
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
@@ -494,6 +495,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
     config_conn = _platform_conn()
     try:
         config = load_tenant_config(config_conn, tenant_id)
+        # 影子开关（specs/m4-batch specs.md S3/design §3，T05）：缺省 0=既有行为逐字
+        shadow_on = shadow_config(config_conn, tenant_id)["mode"] == 1
     finally:
         config_conn.close()
 
@@ -621,7 +624,9 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # （契约 §6 例外一，verify_traces 投影对账）；幂等无 refund 事件（执行器
         # 零写）；超限已在上方预判拦截，不会进本段。
         refund_detail = None
-        if refund_order is not None:
+        if refund_order is not None and not shadow_on:
+            # 影子模式跳过执行器（dry-run 只建议不执行=零副作用，specs.md S3
+            # 零对外发送口径；判定超限预判仍执行——judged 行忠实反映判定链）
             status, answer, refund_detail = _chat_refund_wiring(
                 db, request_id, refund_order[0], refund_order[1],
                 initiator=principal.get("principal_id"), answer=answer,
@@ -635,10 +640,17 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                                  collect_sources(db, PACK) | set(fragments),
                                  PACK["fallback_answer"],
                                  sources_extra=collect_verification_sources(db))
+        if shadow_on:
+            # 影子标注（specs.md S3：answer 明示"影子建议（不对外发送）"；前缀无
+            # 数字，validate 在 finalize_answer 内已对原答案执行）
+            answer = SHADOW_ANSWER_PREFIX + answer
 
-        # 3) metered（仅 resolved）/ responded（escalated/unresolved，不计量）
-        if status == "resolved":
-            record_event(db, request_id, session_id, "resolution")
+        # 3) metered（仅 resolved 且非影子）/ responded（escalated/unresolved/影子，
+        # 不计量——影子期免费=零计量，specs.md S3；responded detail={"status":...}
+        # 既有形状零改动，契约 §6 不新增 step）
+        if status == "resolved" and not shadow_on:
+            record_event(db, request_id, session_id, "resolution",
+                         now=datetime.datetime.now())  # 装配层注入（T11 收拢 clock.now）
             log_step(request_id, tenant_id, session_id, "metered",
                      {"event_type": "resolution"}, path=AUDIT_PATH)
             trace.span("metered", "metered", {"event_type": "resolution"})
@@ -658,7 +670,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
     finally:
         db.close()
 
-    return {
+    resp = {
         "request_id": request_id,
         "session_id": session_id,
         "status": status,
@@ -669,6 +681,9 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         "billable": billable,
         "synthetic": True,
     }
+    if shadow_on:
+        resp["shadow"] = True  # 影子标注（缺省 0=响应形状零改动，无此键）
+    return resp
 
 
 # ============ 售后工单端点（B-S8 design §6；chat 判定路径零改动） ============

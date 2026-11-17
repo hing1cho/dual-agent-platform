@@ -44,19 +44,24 @@ def ensure_schema(db) -> None:
     db.commit()
 
 
-def record_event(db, request_id: str, session_id: str, event_type: str) -> None:
+def record_event(db, request_id: str, session_id: str, event_type: str,
+                 now: datetime.datetime) -> None:
     """向 billable_events 表追加一行计量事件；非 resolution 事件类型直接忽略（不计量）。
 
     计量行带 billing_id=BE-<uuid4.hex[:12]>（契约 §1）；request_id UNIQUE 防刷。
+    created_at 由调用方注入 now（契约 §3 时钟注入+specs.md S8：计费模块零系统
+    取时调用，24h 认账窗全部注入 now）——本模块零系统取时（grep 口径零命中）。
     """
     if event_type != BILLABLE_EVENT_TYPE:
         return  # escalated/unresolved 不触发计量（S1）
+    if now is None:
+        raise ValueError("record_event 必须注入 now（契约 §3 时钟注入铁律）")
     ensure_schema(db)  # 幂等迁移（防刷索引+BE- 列就绪）
     db.execute(
         "INSERT INTO billable_events(request_id, session_id, event_type,"
         " created_at, billing_id) VALUES(?,?,?,?,?)",
         (request_id, session_id, event_type,
-         datetime.datetime.now().isoformat(timespec="seconds"),
+         now.isoformat(timespec="seconds"),
          BILLING_ID_PREFIX + uuid.uuid4().hex[:12]),
     )
     db.commit()
