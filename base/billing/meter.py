@@ -13,6 +13,7 @@ Demo 只计量不收费；真实化：办结+24h 重开回滚+防刷+对账（M4
   违反约束失败，不静默双记。
 """
 import datetime
+import json
 import uuid
 
 BILLABLE_EVENT_TYPE = "resolution"
@@ -59,3 +60,50 @@ def record_event(db, request_id: str, session_id: str, event_type: str) -> None:
          BILLING_ID_PREFIX + uuid.uuid4().hex[:12]),
     )
     db.commit()
+
+
+# ============ M4 T03 月度对账单支撑（specs/m4-batch specs.md S1/design §1） ============
+# 授权链=specs/m4-batch tasks T03。阶梯计价（租户级 pricing_tiers JSON，渐进阶梯，
+# 超额档递减；末档 up_to=null=溢出价）；demo 只计价不收费（FR-B09/PRD-B §10）。
+
+DEFAULT_TIERS = [{"up_to": None, "unit_cents": 99}]  # 合成演示默认单价（未配置时）
+
+
+def ensure_pricing_column(conn) -> None:
+    """platform.db tenant_config 只增列 pricing_tiers TEXT（幂等迁移）。"""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(tenant_config)")}
+    if cols and "pricing_tiers" not in cols:
+        conn.execute("ALTER TABLE tenant_config ADD COLUMN pricing_tiers TEXT")
+        conn.commit()
+
+
+def tier_cost_cents(count: int, tiers) -> int:
+    """渐进阶梯计价纯函数：count 条办结按 [{"up_to":N,"unit_cents":X}] 分段计价。
+
+    恰 up_to 全按该档；超出部分进下一档；末档 up_to=null=溢出价；up_to 严格递增。
+    非法形状（空/缺键/非整数分/递减/null 非末档）ValueError（fail closed）。
+    """
+    if isinstance(tiers, str):
+        tiers = json.loads(tiers)
+    if not isinstance(tiers, list) or not tiers:
+        raise ValueError("pricing_tiers 必须为非空数组")
+    prev_cap = 0
+    total = 0
+    for i, t in enumerate(tiers):
+        if not isinstance(t, dict) or "up_to" not in t or "unit_cents" not in t:
+            raise ValueError("pricing_tiers 档位必须含 up_to/unit_cents")
+        unit = t["unit_cents"]
+        if not isinstance(unit, int) or isinstance(unit, bool) or unit < 0:
+            raise ValueError("unit_cents 必须为非负整数分")
+        cap = t["up_to"]
+        if cap is None:
+            if i != len(tiers) - 1:
+                raise ValueError("up_to=null 仅限末档")
+            portion = max(0, count - prev_cap)
+        else:
+            if not isinstance(cap, int) or isinstance(cap, bool) or cap <= prev_cap:
+                raise ValueError("up_to 必须为严格递增的整数")
+            portion = max(0, min(count, cap) - prev_cap)
+            prev_cap = cap
+        total += portion * unit
+    return total

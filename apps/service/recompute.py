@@ -86,3 +86,80 @@ def billable_count(audit_path: str, tenant_id: str, now: datetime.datetime,
         if ts and _parse_local(ts) <= deadline:  # 严格 ≥（+24h00m00s 即认账）
             count += 1
     return count
+
+
+# ============ M4 T03 对账单四态推导（specs/m4-batch specs.md S1/design §1） ============
+# 授权链=specs/m4-batch tasks T03。四态状态机：
+# - billable：计量表行存在 ∧ created_at+24h≤now（严格 ≥，与 billable_count 同口径）；
+# - pending_24h：表行存在 ∧ 未到期；
+# - rolled_back：audit 有 metered 行而计量表行已删（重开回滚=行删除口径）——audit
+#   append-only 保留计量痕迹，BE id 不可复原如实空；
+# - disputed：disputes 表关联（PRD-B §10②：标记 disputed 暂不计入结算）。
+# 月份窗口=计量时点（表 created_at，回滚行=audit metered ts）所在自然月；影子期
+# 零计量会话（judged resolved 无 metered 行）不入单（零计量=免费）。
+
+STATEMENT_STATUSES = ("billable", "pending_24h", "rolled_back", "disputed")
+
+
+def statement_rows(audit_path: str, tenant_id: str, month: str,
+                   now: datetime.datetime, table_rows,
+                   disputed_request_ids=None) -> list:
+    """对账单逐条推导（纯函数）：audit 计量痕迹 × 计量表现存行 × disputes 关联。
+
+    table_rows：计量表现存行 dict 列表（billing_id/request_id/session_id/created_at）。
+    返回按计量时点排序的 dict 列表（billing_id/session_id/request_id/judged_ts/
+    metered_created_at/ack_at/status）。
+    """
+    judged_ts = {}
+    metered_ts = {}
+    with open(audit_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            rid = row.get("request_id")
+            if row.get("tenant_id") != tenant_id or rid is None:
+                continue
+            step = row.get("step")
+            if step == "judged":
+                judged_ts.setdefault(rid, row.get("ts"))
+            elif step == "metered":
+                metered_ts.setdefault(rid, row.get("ts"))
+    table = {r["request_id"]: r for r in table_rows}
+    disputed = set(disputed_request_ids or ())
+    deadline = now - BILLABLE_MATURITY
+    out = []
+    for rid, mts in metered_ts.items():
+        if not mts:
+            continue
+        mdt = _parse_local(mts)
+        if mdt.strftime("%Y-%m") != month:
+            continue  # 月份窗口=计量时点所在自然月
+        jts = judged_ts.get(rid) or mts
+        session_id = None
+        if rid in table:
+            tr = table[rid]
+            created = tr["created_at"]
+            session_id = tr.get("session_id")
+            billing_id = tr.get("billing_id")
+            cdt = _parse_local(created)
+            if rid in disputed:
+                status = "disputed"  # 暂不计入结算（PRD §10②）
+            elif cdt <= deadline:
+                status = "billable"
+            else:
+                status = "pending_24h"
+        else:
+            # 表行已删=重开回滚（audit append-only 留痕）；BE id 不可复原如实空
+            created = mts
+            billing_id = None
+            status = "rolled_back"
+            session_id = None
+        out.append({"billing_id": billing_id, "session_id": session_id,
+                    "request_id": rid, "judged_ts": jts,
+                    "metered_created_at": created,
+                    "ack_at": (mdt + BILLABLE_MATURITY).isoformat(timespec="seconds"),
+                    "status": status})
+    out.sort(key=lambda r: r["metered_created_at"])
+    return out

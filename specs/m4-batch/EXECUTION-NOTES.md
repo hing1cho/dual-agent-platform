@@ -16,3 +16,5 @@
 - **T00**（进行中）：权威源→demo 同步 7 文件（0006 单向覆盖：验收剧本/PRD-B/路线图/复用清单/M0实验方案/阈值表/总汇——全部工作区较新，已核 diff 方向）+ spec 四件+handoffs 对入 demo + AGENTS 副本阶段段=M4 执行中（0011 只改副本）+ 前置核验（tag/ADR-005/端口净态/D1–D4）。待办：gate 21 基线绿取证 → commit。
 
 - **T01**（完成，commit cbf6206 红 / 见 git log 绿）：红=test_billing 6 测+test_meter 严格化（6 failed, 4 passed）；绿=meter.py ensure_schema 幂等迁移+UNIQUE 防刷+BE-<uuid12>；全量 415 passed；manifest meter.py+protected（manifest/test_meter/test_billing 59 行）重算随任务。偏差：无（UNIQUE 索引对既有测试零破坏，逐文件盘点过 test_reopen_rollback/test_meter 插入点）。下一步=T02 重算器。
+
+- **T02**（完成，commit b953280 红 / 本次绿）：红=6 测 ImportError；绿=billable_count 纯函数（matured/边界严格 ≥/影子无 metered 行排除/回滚排除/租户过滤/tz 归一/对账误差 0 四态测试）；全量 421 passed；manifest+protected 重算随任务。**任务切分偏差（登记）**：tasks T02 文字含"chat 链影子拦截"——实做判读=chat 链拦截依赖 shadow_mode 迁移列（T05 范围），T02 只落重算器侧影子排除（无 metered 行不计）；chat 链拦截=T05 红测覆盖（零计量断言）。specs.md S1+S3 由 T02+T05 合并交付完整，无口径收窄。

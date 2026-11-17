@@ -92,7 +92,7 @@ def test_statement_rows_four_states_month_and_tenant(tmp_path):
     r_shadow = "req-st-shadow"  # 影子：judged resolved 无 metered 行
     other_t = "req-st-other"   # 他租户
     rows = (_pair(r_matured, "2026-11-10T08:00:00")
-            + _pair(r_pending, "2026-11-15T10:00:00")
+            + _pair(r_pending, "2026-11-15T13:00:00")
             + _pair(r_prev, "2026-10-20T09:00:00")
             + _pair(r_rolled, "2026-11-12T09:00:00")
             + _pair(r_disp, "2026-11-13T09:00:00")
@@ -101,7 +101,7 @@ def test_statement_rows_four_states_month_and_tenant(tmp_path):
                _audit_row(r_shadow, "responded", "2026-11-14T10:00:00")])
     _write_audit(audit, rows)
     table = [_rows("BE-aaa", r_matured, "2026-11-10T08:00:00"),
-             _rows("BE-bbb", r_pending, "2026-11-15T10:00:00"),
+             _rows("BE-bbb", r_pending, "2026-11-15T13:00:00"),
              _rows("BE-ccc", r_prev, "2026-10-20T09:00:00"),
              _rows("BE-eee", r_disp, "2026-11-13T09:00:00")]
     out = statement_rows(audit, TENANT, MONTH, NOW, table,
@@ -235,7 +235,11 @@ def test_statement_endpoint_cross_tenant_404_bytes_and_validation():
         st_a, raw_a = _get_statement(BASE, t1, extra="&tenant_id=retail_demo_2")
         st_b, raw_b = _get_statement(BASE, t2, extra="&tenant_id=retail_demo_3")
         assert st_a == 404 and st_b == 404
-        assert raw_a == raw_b  # 逐字节一致（存在性不泄漏）
+        # 逐字节一致（存在性不泄漏）——归一 request_id 后逐字节，同
+        # test_trace_api._norm 既有口径（每请求 request_id 唯一，非泄漏字段）
+        import re as _re
+        norm = lambda b: _re.sub(rb'"req-[0-9a-f]{12}"', b'"req-XXX"', b)
+        assert norm(raw_a) == norm(raw_b)
         err = json.loads(raw_a)
         assert err["error"]["code"] == "E_CROSS_TENANT"
         st_c, _ = _get_statement(BASE, t1, extra="&tenant_id=retail_demo_1")
