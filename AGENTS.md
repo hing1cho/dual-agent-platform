@@ -9,7 +9,11 @@
 
 ## 当前阶段
 
-**已开工（2026-11-14）。🎉 B M1 出口达成（2026-11-15）：切片 1、切片 2（F-01）、门禁批次 G1–G3、切片 3（F-06 薄层 trace）、切片 4（F-02 网关 Demo mock 口径）全部签收（B-S4 经 C1 三次复发，用户授权定向收口根治）。🎉 M0 完全闭环（2026-11-15，主批次+key 轨双签收）：ADR-003 影像 OCR 不达标→人工补录裁决、ADR-004 检索栈=FTS5+jieba、注入拦截 100%、路由曲线快档优先建议、judge 一致率 94.23%/98.08%（阈值 #2/#6/#10/#11/#12/#14 已按 C04 登记；余 #8 kappa=B M3 标注、#13 计费误差=B-S10）。🎉 B-S5 知识管道已签收（一次过审；F-03/F-05 最小集真实化）。🎉 B-S7 场景包已签收（2026-11-15，specs/b-m7-scenepack/SIGNOFF.md，三项全零一次过审；F-13 验收题机器判据落地；净态 gate 19/19 由计划会话补证）。🎉 B-S6 对话真实化已签收——**M2 出口达成（2026-11-15，specs/b-m6-dialogue/SIGNOFF.md）**。🎉 **M3 批次出口达成（2026-11-15 深夜签收，tag `m3-exit`）：B-S8 办结状态机+B-S9 评测 harness（审计 Critical=0/Important=0/Minor=1 已文本同步），SIGNOFF=specs/m3-batch-bs8s9/SIGNOFF.md**。产品仓库=demo/。当前：**🎉 M3 补充任务包签收（2026-11-16，tag `m3-supplement-signoff`）：D9 退款接线进 chat+escalation_reason（契约 §6 加字段）+kappa 95% CI（FR-B07 闭合）+引用判定三态；审计两轮——首轮 Critical=1（C1 授权计数越权）经用户书面批准补正（AUDIT §13），复审 Critical=0/Important=0 可签字；SIGNOFF=论证目录 specs/m3-supplement/SIGNOFF.md，本仓库副本含 RETURN/AUDIT 对应件；建议区 A1–A6 归置 M4**。当前：**M4 合并批次执行中（2026-11-17，B-S10 计费+B-S11 看板+B-S12 影子+底座 v1.0 冻结；D1–D4 用户拍板全 A=specs/m4-batch/proposal.md 决策点表；执行交接=demo/specs/m4-batch/EXECUTION-NOTES.md，任务清单=specs/m4-batch/tasks.md T00–T15）**。会话纪律：**同一时刻单会话触碰 demo 仓库（PLAYBOOK §9 排他规则）**。版本锁（2026-11-15）：论证目录自身为 git 仓库（demo/spike-m0/m0-lab 排除），口径文件改动有 diff/回滚；demo 打里程碑 tag（m1-exit/m0-exit/b-s5-signoff/b-s7-signoff/m2-exit/m3-exit，随签收递增）。**
+**在办**：无（M4 出口达成，等平台 A M1 立项或用户指令）。
+
+**下一步**：M4 签收后首批（外部审计 D1/D6/D7：对账用例 gate 24→25+学习曲线+影子双源+代理指标，CHANGE-PLAN-REVIEW-2026-11-18-v1）→冻结后一次重构批次（labels+badcase 靶子+main.py 拆分+消环+accept_lib）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
+
+**会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
 ## 铁律（零例外，违反即停）
 
