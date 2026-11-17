@@ -10,14 +10,23 @@
     th, td { border: 1px solid #ddd; padding: 8px 16px; font-size: 14px; text-align: center; }
     th { background: #f0f0f0; }
     h2 { text-align: center; }
+    .metrics-note { text-align: center; color: #555; font-size: 13px; margin: 8px auto 24px; }
+    table.doc { font-size: 12px; text-align: left; }
+    table.doc td { text-align: left; }
   </style>
 </head>
 <body>
   <div class="banner">合成演示数据 · 规则替身（非模型判定）· 只计量不收费 · 已登录：$logged_in</div>
   <h2>租户看板（合成演示数据 · 仅显示登录租户）</h2>
   <table>
-    <tr><th>租户</th><th>sessions</th><th>messages</th><th>resolved</th><th>escalated</th><th>unresolved</th><th>billable_events</th></tr>
+    <tr><th>租户</th><th>sessions</th><th>messages</th><th>resolved</th><th>escalated</th><th>unresolved</th><th>billable_events</th><th>自动办结率</th><th>转人工率</th><th>拦截词</th><th>超权限</th><th>低置信</th><th>客户主动</th></tr>
     $table_rows
+  </table>
+  <p class="metrics-note">$first_response_line · CSAT：demo 无采集机制（口径标注，D4=A）</p>
+  <h2>指标口径（合成演示数据 · 与 /api/dashboard/metrics 同源）</h2>
+  <table class="doc">
+    <tr><th>指标</th><th>定义</th><th>分母</th><th>窗口</th><th>来源</th></tr>
+    $metrics_doc_rows
   </table>
 </body>
 </html>

@@ -5,6 +5,7 @@ stateless reducer 预演（PLAYBOOK §6）：只依赖 audit.jsonl 的 judged �
 """
 import datetime
 import json
+import os
 
 
 def recompute(audit_path: str, tenant_id: str, exclude_requests=None) -> int:
@@ -163,3 +164,108 @@ def statement_rows(audit_path: str, tenant_id: str, month: str,
                     "status": status})
     out.sort(key=lambda r: r["metered_created_at"])
     return out
+
+
+# ============ M4 T04 看板指标重算（specs/m4-batch specs.md S2/design §2） ============
+# 授权链=specs/m4-batch tasks T04。四指标+原因分布全部由审计重算推导（看板数=
+# 重算数）；比率带分母 n（契约 §4：1 位小数百分比）；首响中位=统计量纯计算
+# （design：注入 now 不需要——取审计 ts 差值）；CSAT=口径标注（D4=A）。
+
+ESCALATION_REASON_CLASSES = ("拦截词", "超权限", "低置信", "客户主动")
+
+# 指标口径文档（FR-B08 验收=口径文档化带分母；/api/dashboard/metrics 与看板页
+# 同源渲染——单一来源防两套口径）
+METRICS_DOC = [
+    {"key": "resolution_rate", "name": "自动办结率",
+     "definition": "judged resolved 数 ÷ judged 判定总数",
+     "denominator": "judged 判定总数（审计 judged 行全量）",
+     "window": "当前审计日志全量（demo 口径，无时间窗裁剪；生产=T+1 窗）",
+     "source": "logs/audit.jsonl judged 行重算"},
+    {"key": "escalation_rate", "name": "转人工率",
+     "definition": "judged escalated 数 ÷ judged 判定总数",
+     "denominator": "judged 判定总数（与自动办结率同分母）",
+     "window": "当前审计日志全量（demo 口径）",
+     "source": "logs/audit.jsonl judged 行重算"},
+    {"key": "session_volume", "name": "会话量",
+     "definition": "sessions 表会话总数（计数指标，无分母）",
+     "denominator": "——（计数指标）",
+     "window": "业务库全量（demo 口径）",
+     "source": "租户库 sessions 表 COUNT(*)"},
+    {"key": "first_response_median", "name": "首响时长中位",
+     "definition": "received→judged 审计 ts 差（秒）的中位数",
+     "denominator": "同时具有 received 与 judged 审计行的请求数 n",
+     "window": "当前审计日志全量（demo 口径）",
+     "source": "logs/audit.jsonl received/judged 行 ts 差重算（统计量纯计算）"},
+    {"key": "escalation_reasons", "name": "转人工原因分布",
+     "definition": "judged escalated 行 detail.escalation_reason 四类分组计数"
+                   "（拦截词/超权限/低置信/客户主动；写侧缺省=客户主动）",
+     "denominator": "judged escalated 总数（四类计数之和）",
+     "window": "当前审计日志全量（demo 口径）",
+     "source": "logs/audit.jsonl judged escalated 行 detail 重算"},
+    {"key": "csat", "name": "CSAT 满意度",
+     "definition": "demo 无采集机制（D4=A 口径标注；FR-B08 验收=口径文档化，"
+                   "采集机制不做）",
+     "denominator": "——（demo 无采集）",
+     "window": "——",
+     "source": "无（诚实矩阵标注）"},
+]
+
+
+def metrics_document() -> dict:
+    """口径文档（同源单一出口）：synthetic_notice + metrics 定义数组。"""
+    return {"synthetic_notice": "合成演示数据 · 规则替身（非模型判定）· "
+                                "只计量不收费 · 指标全部由审计/业务库重算推导",
+            "metrics": METRICS_DOC}
+
+
+def dashboard_metrics(audit_path: str, tenant_id: str, n_sessions: int) -> dict:
+    """看板指标重算（纯函数，只依赖 audit.jsonl + 注入的会话量）。
+
+    返回：judged_total/resolution_rate{num,den,value}/escalation_rate/
+    session_volume/first_response_median{median_s,n}/reasons{四类}。
+    原因缺省=客户主动（与写侧组装层口径一致——无法归类缺省，契约 §6 条件字段）。
+    """
+    import statistics
+    judged_total = 0
+    resolved = 0
+    escalated = 0
+    reasons = {k: 0 for k in ESCALATION_REASON_CLASSES}
+    received_ts = {}
+    deltas = []
+    if os.path.exists(audit_path):  # 缺文件=零计数（与 render_dashboard 同口径）
+        with open(audit_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                if row.get("tenant_id") != tenant_id:
+                    continue
+                rid = row.get("request_id")
+                step = row.get("step")
+                if step == "received":
+                    received_ts.setdefault(rid, row.get("ts"))
+                elif step == "judged":
+                    judged_total += 1
+                    detail = row.get("detail", {})
+                    status = detail.get("status")
+                    if status == "resolved":
+                        resolved += 1
+                    elif status == "escalated":
+                        escalated += 1
+                        reasons[detail.get("escalation_reason") or "客户主动"] += 1
+                    if rid in received_ts and received_ts[rid]:
+                        deltas.append((_parse_local(row["ts"])
+                                       - _parse_local(received_ts[rid])).total_seconds())
+    rate = (lambda num: {"num": num, "den": judged_total,
+                         "value": round(num / judged_total * 100, 1)
+                         if judged_total else None})
+    median = None
+    if deltas:
+        median = {"median_s": float(statistics.median(deltas)), "n": len(deltas)}
+    return {"judged_total": judged_total,
+            "resolution_rate": rate(resolved),
+            "escalation_rate": rate(escalated),
+            "session_volume": n_sessions,
+            "first_response_median": median,
+            "reasons": reasons}

@@ -100,11 +100,16 @@ def test_dashboard_no_cross_tenant_leak(fresh):
     assert st == 200
     assert "retail_demo_1" in html and "retail_demo_2" not in html
     assert "已登录：admin_1" in html
-    # 单行 6 计数逐项=租户 1 值（sessions/messages/resolved/escalated/unresolved/events）
+    # 单行 13 列逐项=租户 1 值（sessions/messages/resolved/escalated/unresolved/events
+    # +自动办结率/转人工率带分母+原因分布四类——M4 T04 看板扩展严格化同步，
+    # 授权链=specs/m4-batch proposal 断言影响面盘点（看板行扩展）+tasks T04；
+    # 0013 课二执行中发现的同族断言，严格化无放宽）
     rows = re.findall(r"<tr><td>retail_demo_1</td>.*?</tr>", html)
     assert len(rows) == 1
     assert rows[0] == ("<tr><td>retail_demo_1</td><td>1</td><td>1</td>"
-                       "<td>1</td><td>0</td><td>0</td><td>1</td></tr>")
+                       "<td>1</td><td>0</td><td>0</td><td>1</td>"
+                       "<td>100.0%（1/1）</td><td>0.0%（0/1）</td>"
+                       "<td>0</td><td>0</td><td>0</td><td>0</td></tr>")
     assert _denied_count() == 0  # admin_1 全程合法
 
 

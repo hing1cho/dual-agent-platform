@@ -1090,13 +1090,17 @@ def dashboard(principal: dict = Depends(require_auth("dashboard:view"))):
 
 
 def render_dashboard(tenant_id: str, username: str) -> str:
-    """服务端渲染看板（string.Template，不引模板引擎）——单租户单行（T08）。
+    """服务端渲染看板（string.Template，不引模板引擎——ADR-007 薄层延续）。
 
     计数来源：sessions/messages/billable_events 查业务库；三态计数查审计日志
-    judged 行（与重算同源，保证"看板数=日志重算数"，specs.md S8/检查 5）。
+    judged 行；M4 T04 新增块（四指标+原因分布+口径文档）全部由审计重算推导
+    （apps.service.recompute.dashboard_metrics，看板数=重算数，specs/m4-batch
+    specs.md S2/检查 5 严格化）；口径文档与 /api/dashboard/metrics 同源渲染。
     """
     import json
     from string import Template
+
+    from apps.service.recompute import METRICS_DOC, dashboard_metrics
 
     status_counts = {"resolved": 0, "escalated": 0, "unresolved": 0}
     if os.path.exists(AUDIT_PATH):
@@ -1119,12 +1123,63 @@ def render_dashboard(tenant_id: str, username: str) -> str:
     finally:
         db.close()
     sc = status_counts
+    m = dashboard_metrics(AUDIT_PATH, tenant_id, n_sessions=n_sessions)
+    rate = m["resolution_rate"]
+    rate_s = ("n/a（0/0）" if rate["value"] is None
+              else f"{rate['value']:.1f}%（{rate['num']}/{rate['den']}）")
+    erate = m["escalation_rate"]
+    erate_s = ("n/a（0/0）" if erate["value"] is None
+               else f"{erate['value']:.1f}%（{erate['num']}/{erate['den']}）")
+    rsn = m["reasons"]
     table_rows = (
         f"<tr><td>{tenant_id}</td><td>{n_sessions}</td><td>{n_messages}</td>"
         f"<td>{sc['resolved']}</td><td>{sc['escalated']}</td><td>{sc['unresolved']}</td>"
-        f"<td>{n_events}</td></tr>")
+        f"<td>{n_events}</td>"
+        f"<td>{rate_s}</td><td>{erate_s}</td>"
+        f"<td>{rsn['拦截词']}</td><td>{rsn['超权限']}</td>"
+        f"<td>{rsn['低置信']}</td><td>{rsn['客户主动']}</td></tr>")
+    med = m["first_response_median"]
+    med_s = "n/a" if med is None else f"{med['median_s']:.1f}s"
+    first_response_line = (f"首响时长中位={med_s}（n={med['n'] if med else 0}）"
+                           " · 会话量见 sessions 列")
+    doc_rows = "".join(
+        f"<tr><td>{d['name']}</td><td>{d['definition']}</td>"
+        f"<td>{d['denominator']}</td><td>{d['window']}</td>"
+        f"<td>{d['source']}</td></tr>" for d in METRICS_DOC)
 
     tpl_path = os.path.join("apps", "service", "templates", "dashboard.html")
     with open(tpl_path, encoding="utf-8") as f:
-        return Template(f.read()).safe_substitute(table_rows=table_rows,
-                                                  logged_in=username)
+        return Template(f.read()).safe_substitute(
+            table_rows=table_rows, logged_in=username,
+            first_response_line=first_response_line, metrics_doc_rows=doc_rows)
+
+
+@app.get("/api/dashboard/metrics")
+def dashboard_metrics_endpoint(
+        principal: dict = Depends(require_auth("dashboard:view"))):
+    """指标口径文档端点（FR-B08 验收=口径文档化带分母；specs/m4-batch specs.md S2）。
+
+    与看板页同源（apps.service.recompute.metrics_document 单一出口）；本租户
+    指标现值附于 each metric 的 current 字段（跨租户数据零出现——仅本租户重算）。
+    """
+    from apps.service.recompute import dashboard_metrics, metrics_document
+    tenant_id = principal["tenant_id"]
+    db = open_tenant_db(tenant_id, readonly=True)
+    try:
+        n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+    finally:
+        db.close()
+    m = dashboard_metrics(AUDIT_PATH, tenant_id, n_sessions=n_sessions)
+    doc = metrics_document()
+    current = {
+        "resolution_rate": m["resolution_rate"],
+        "escalation_rate": m["escalation_rate"],
+        "session_volume": m["session_volume"],
+        "first_response_median": m["first_response_median"],
+        "escalation_reasons": m["reasons"],
+        "csat": None,  # demo 无采集机制（D4=A 口径标注）
+    }
+    metrics = [{**d, "current": current.get(d["key"])} for d in doc["metrics"]]
+    return {"tenant_id": tenant_id,
+            "synthetic_notice": doc["synthetic_notice"],
+            "metrics": metrics}

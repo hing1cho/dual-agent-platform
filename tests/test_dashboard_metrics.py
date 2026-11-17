@@ -39,7 +39,7 @@ def _row(rid, step, ts, status=None, reason=None, tenant=TENANT):
 
 def _audit_five(tmp_path):
     """5 判定：2 resolved / 2 escalated（客户主动+拦截词）/ 1 unresolved。"""
-    audit = str(tmp_path / "audit.jsonl")
+    audit = os.path.join(tmp_path, "audit.jsonl")
     rows = [
         _row("r1", "received", "2026-11-16T12:00:00"),
         _row("r1", "judged", "2026-11-16T12:00:01", status="resolved"),
@@ -79,7 +79,7 @@ def test_first_response_median_pure_stat():
     import tempfile
     from apps.service.recompute import dashboard_metrics
     with tempfile.TemporaryDirectory() as d:
-        audit = str(d / "audit.jsonl")
+        audit = os.path.join(d, "audit.jsonl")
         rows = []
         for rid, (r_ts, j_ts) in {
             "a": ("2026-11-16T12:00:00", "2026-11-16T12:00:01"),   # 1s

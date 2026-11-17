@@ -175,21 +175,31 @@ def main():
               st == 200 and r4["status"] == "unresolved" and r4["answer"] == fallback_answer)
 
         # 检查 5：看板标注 + 租户 1 计数（A-2①：结构化逐项断言，废除 ">1</td>" 泛匹配；
-        # 切片 2 起看板仅渲染登录租户单行，计数由前序检查确定性推出）
+        # 切片 2 起看板仅渲染登录租户单行，计数由前序检查确定性推出。
+        # M4 T04 严格化（授权=specs/m4-batch proposal 盘点清单+tasks T04）：行断言扩为
+        # 13 列——新增自动办结率/转人工率（带分母，1 位小数）+原因分布四类，全部值=
+        # 审计重算推导（dashboard_metrics），仍逐字节精确；首响中位=非确定统计量，
+        # 在指标块由 accept_dashboard 独立对账（design §2），不入精确行）。
         req = urllib.request.Request("http://127.0.0.1:8000/dashboard",
                                      headers={"Authorization": f"Bearer {TOKEN}"})
         with urllib.request.urlopen(req, timeout=5) as r:
             dash = r.read().decode()
         # 前序检查在租户 1 的确定性累计：检查2 新会话 resolved、检查2b 同会话 resolved、
         # 检查3 新会话 escalated、检查3b 新会话 escalated(block)、检查4 新会话 unresolved
-        # → sessions=4, messages=5, resolved=2, escalated=2, unresolved=1, events=2
+        # → sessions=4, messages=5, resolved=2, escalated=2, unresolved=1, events=2；
+        # judged 总数=5 → 自动办结率=40.0%（2/5）、转人工率=40.0%（2/5）；
+        # 原因分布：检查3=客户主动 1、检查3b block=拦截词 1、其余 0
         expected_t1_row = ("<tr><td>retail_demo_1</td><td>4</td><td>5</td>"
-                           "<td>2</td><td>2</td><td>1</td><td>2</td></tr>")
+                           "<td>2</td><td>2</td><td>1</td><td>2</td>"
+                           "<td>40.0%（2/5）</td><td>40.0%（2/5）</td>"
+                           "<td>1</td><td>0</td><td>0</td><td>1</td></tr>")
         t1_rows = [ln for ln in dash.split("\n") if "<tr><td>retail_demo_1</td>" in ln]
         ok5 = ("合成演示数据" in dash and "非模型判定" in dash and "只计量不收费" in dash
                and "已登录：admin_1" in dash
-               and len(t1_rows) == 1 and t1_rows[0].strip() == expected_t1_row)
-        check(5, "看板标注齐全 + 租户 1 行六计数结构化逐项=预期值", ok5)
+               and len(t1_rows) == 1 and t1_rows[0].strip() == expected_t1_row
+               and "首响时长中位=" in dash and "demo 无采集机制" in dash)
+        check(5, "看板标注齐全 + 租户 1 行 13 列严格化（计数+比率带分母+原因分布）="
+                 "审计重算推导 + 指标块/CSAT 口径标注", ok5)
 
         # 检查 6：widget HTML 源码字面含两标注
         with urllib.request.urlopen("http://127.0.0.1:8000/widget", timeout=5) as r:
@@ -217,7 +227,9 @@ def main():
         check(7, "审计步序（refund=4 行含 refund 步，block/fallback=3 行）", ok7)
 
         # 检查 8：租户 2 计数不变（未产生任何对话与计量）+ admin_1 看板无租户 2 痕迹
-        # （切片 2 强化：原"<td>0</td> 在页面出现"泛匹配 → 精确 absence + DB 零计数）
+        # （切片 2 强化：原"<td>0</td> 在页面出现"泛匹配 → 精确 absence + DB 零计数；
+        # M4 T04 扩展（授权=specs/m4-batch proposal 盘点清单）：对账单端点他租户 404
+        # 存在性不泄漏 + 对账单 CSV 零他租户字符串）
         db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", f"{TENANT2}.db"))
         t2 = (db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0],
               db.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
@@ -225,8 +237,32 @@ def main():
         db.close()
         t2_absent = ("retail_demo_2" not in dash and "碳钢螺栓" not in dash
                      and "SO-2-" not in dash)
-        check(8, "租户 2 零对话零计量（跨租户不泄漏）",
-              t2 == (0, 0, 0) and t2_absent)
+        import re as _re
+
+        def _norm_req(b: bytes) -> bytes:
+            return _re.sub(rb'"req-[0-9a-f]{12}"', b'"req-XXX"', b)
+        def _raw_get(path, tok):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:8000{path}",
+                headers={"Authorization": f"Bearer {tok}"})
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    return r.status, r.read()
+            except urllib.error.HTTPError as e:
+                return e.code, e.read()
+        st_x, raw_x = _raw_get(
+            f"/api/billing/statement?month=2026-11&tenant_id={TENANT2}", TOKEN)
+        st_y, raw_y = _raw_get(
+            "/api/billing/statement?month=2026-11&tenant_id=no_such_t", TOKEN)
+        cross_404 = (st_x == 404 and st_y == 404
+                     and _norm_req(raw_x) == _norm_req(raw_y))
+        st_ok, stmt_raw = _raw_get("/api/billing/statement?month=2026-11", TOKEN)
+        stmt = stmt_raw.decode("utf-8") if st_ok == 200 else ""
+        stmt_absent = st_ok == 200 and "retail_demo_2" not in stmt \
+            and "SO-2-" not in stmt
+        check(8, "租户 2 零对话零计量（跨租户不泄漏）+对账单跨租户 404 逐字节一致+"
+                 "对账单零他租户字符串",
+              t2 == (0, 0, 0) and t2_absent and cross_404 and stmt_absent)
 
         # 检查 9：重算一致（审计 resolved 判定数 == billable_events 行数）
         from importlib import util

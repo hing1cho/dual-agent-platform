@@ -18,3 +18,5 @@
 - **T01**（完成，commit cbf6206 红 / 见 git log 绿）：红=test_billing 6 测+test_meter 严格化（6 failed, 4 passed）；绿=meter.py ensure_schema 幂等迁移+UNIQUE 防刷+BE-<uuid12>；全量 415 passed；manifest meter.py+protected（manifest/test_meter/test_billing 59 行）重算随任务。偏差：无（UNIQUE 索引对既有测试零破坏，逐文件盘点过 test_reopen_rollback/test_meter 插入点）。下一步=T02 重算器。
 
 - **T02**（完成，commit b953280 红 / 本次绿）：红=6 测 ImportError；绿=billable_count 纯函数（matured/边界严格 ≥/影子无 metered 行排除/回滚排除/租户过滤/tz 归一/对账误差 0 四态测试）；全量 421 passed；manifest+protected 重算随任务。**任务切分偏差（登记）**：tasks T02 文字含"chat 链影子拦截"——实做判读=chat 链拦截依赖 shadow_mode 迁移列（T05 范围），T02 只落重算器侧影子排除（无 metered 行不计）；chat 链拦截=T05 红测覆盖（零计量断言）。specs.md S1+S3 由 T02+T05 合并交付完整，无口径收窄。
+
+- **T03**（完成，commit 812a21c 红 / 本次绿）：红=6 测 ImportError+端点 404；绿=tier_cost_cents+ensure_pricing_column+statement_rows 四态+端点 CSV（跨租户 404 归一 request_id 逐字节=test_trace_api 既有口径；disputed 暂不计入结算=PRD §10②；rolled_back 行 BE 如实空）。任务内修正 2 处：pending 行时刻笔误（T03a 数据）/404 比较归一（非放宽——既有测试家族同口径）。全量 427 passed；manifest+protected 重算随任务。**设计细化登记**：跨租户 404 语义=端点 query 显式指名他租户（token 身份不可变），提供可测 404 路径，实现 specs『他租户 404 存在性不泄漏』；statement 的 disputed 关联=disputes 表当前状态（不限月），段落只列本月。下一步=T04 看板。
