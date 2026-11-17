@@ -36,3 +36,5 @@
 - **T10**（完成，单 commit）：__version__=1.0.0+守护测试+冻结记录（指针化清单/9 passed 证据/A 侧形态就绪/F-13 单考+补验承诺逐字）+权威源镜像。全量绿随 T15 终态取证。下一步=T11 时钟。
 
 - **T11**（完成，commit f573cdc 红 / 本次绿）：base/clock.py 三形态+main.py 8 调用点收拢；固定钟端到端（reopen 窗/对账窗跨真实日期边界）亲测；real 缺省零回归（run_eval 60/60）。全量 469 passed。下一步=T12 A8。
+
+- **T12**（完成，commit 129e9b2 + 修复收尾）：A8 修复 warnings 4→0（create_after_sales opened_at 预转 ISO 绑定，断言零改动）；**影响面补漏申报**：test_chat_refund_wiring 经 main_mod.datetime 模块属性引用（T11b 移除未用 import 的机械后果）→测试自持 import，独立修复 commit+protected 重算。全量 469 passed 0 warnings（提交树复跑）。教训登记（0013 课二延伸）：装配层收拢类任务的影响面 grep 须含模块属性引用（main_mod.X）。下一步=T13 文本同步。
