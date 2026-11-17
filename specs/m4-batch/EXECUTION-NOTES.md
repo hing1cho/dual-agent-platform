@@ -40,3 +40,7 @@
 - **T12**（完成，commit 129e9b2 + 修复收尾）：A8 修复 warnings 4→0（create_after_sales opened_at 预转 ISO 绑定，断言零改动）；**影响面补漏申报**：test_chat_refund_wiring 经 main_mod.datetime 模块属性引用（T11b 移除未用 import 的机械后果）→测试自持 import，独立修复 commit+protected 重算。全量 469 passed 0 warnings（提交树复跑）。教训登记（0013 课二延伸）：装配层收拢类任务的影响面 grep 须含模块属性引用（main_mod.X）。下一步=T13 文本同步。
 
 - **T13**（完成，单 commit）：A3/A4/剧本幕 9 注记/复用清单 F-04/诚实矩阵大更新（含 CSAT D4=A/低置信 D3=A/时钟源 D2=A 三声明）。下一步=T14 门禁基线。
+
+- **T14**（完成，单 commit）：三验收脚本 9/9+6/6+6/6+gate 24 项 ALL PASS；check_network 白名单+4（0007 判定式）；protected 69 行重算；test_clock urllib→helpers.http。注意=accept_shadow 检查 5 依赖 run_eval 先行（gate 内恒绿；独立跑需先 run_eval——发布闸设计语义本身）。下一步=T15 终态。
+
+- **T15**（完成，本 commit）：终态取证=pytest 469 passed 0 warnings（独立）+十验收全绿（closure 8/8+billing 9/9+dashboard 6/6+shadow 6/6+六既有 gate 内 ×2）+gate 24 项 ALL PASS ×2（/tmp/m4_t15_gate1.log、gate2.log）+run_eval 60/60 ×3（gate×2+独立）+verify_traces OK（171/58/58）+grep 0 命中+端口净态+git 干净。RETURN.md 定稿交审计。批次执行完毕，停止。

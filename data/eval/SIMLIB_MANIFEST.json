@@ -7,7 +7,7 @@
     "ai_edge": 48
   },
   "generator": "rule_template_fallback_no_key",
-  "generated_at": "2026-11-18T01:07:25",
+  "generated_at": "2026-11-18T01:23:05",
   "note": "无 key 兜底（specs.md S4 明文）：MODEL_API_KEY 环境未注入（执行会话 launchctl+shell 实测），按规则模板生成（确定性可复现）；真模型路径机制就绪（本脚本 key 注入后重跑即 D1=A 留痕）",
   "dropped_in_self_check": [],
   "transform_count": 48
