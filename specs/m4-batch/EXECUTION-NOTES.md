@@ -30,3 +30,5 @@
 - **T07**（完成，commit d09825a 红 / 本次绿）：四类哈希+发布闸 evaluate（缺快照 fail closed/差异类别输出）+run_eval 成功写快照；FAIL→回归→PASS 循环亲测（无快照 rc=1→60/60→rc=0）。全量 448 passed。下一步=T08 周报。
 
 - **T08**（完成，commit 3cfbb5d 红 / 本次绿）：周报导出（四类计数/本周窗口/知识缺口清单/合成标注首行/ISO 周命名/--now 注入可复现/缺库 fail closed）+exports/weekly_report_2026-W47.md 真实产物（n=1 c-blk-005）。全量绿见后续 T15 终态。下一步=T09 影子报告+切正式（契约 §6 加 step）。
+
+- **T09**（完成，commit 0d65587 红 / 本次绿）：影子报告端到端回放成立（108 库/106 判定/100 可比/45.3% 自动解决率/1.0% 误判=路由段与 judge 级差异的真实反事实发现/hold 如实）+切正式端点（RBAC 第 7 动作+机制级硬拒+旁路审计第 8 例 request_id=None=sla_breach 先例）+契约 §6 八例（权威源+demo 同文）。**影响面执行中发现**：test_rbac 字面矩阵第三处同步；recommend 浮点边界 1e-9 补偿。全量 461 passed+run_eval 60/60。下一步=T10 底座冻结。
