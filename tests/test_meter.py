@@ -34,8 +34,13 @@ def test_resolved_increments_once():
     db = mini_db()
     record_event(db, "req-1", "sess-1", "resolution")
     assert db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0] == 1
-    row = db.execute("SELECT request_id, session_id, event_type FROM billable_events").fetchone()
-    assert row == ("req-1", "sess-1", "resolution")
+    # 行形状断言严格化（specs/m4-batch proposal 断言影响面盘点，tasks T01 授权）：
+    # 契约 §1 BE- 生效——计量行必须带 billing_id=BE-<uuid 前 12 位>（只增列，
+    # 自增 PK 保留兼容既有行）；BE- 格式细节断言在 tests/test_billing.py。
+    row = db.execute("SELECT request_id, session_id, event_type, billing_id "
+                     "FROM billable_events").fetchone()
+    assert row[:3] == ("req-1", "sess-1", "resolution")
+    assert isinstance(row[3], str) and row[3].startswith("BE-") and len(row[3]) == 15
 
 
 def test_escalated_and_unresolved_do_not_increment():
