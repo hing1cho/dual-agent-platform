@@ -39,6 +39,7 @@ def test_schema_constants_same_source():
     """A 侧消费同一契约口径：审计五例（含 denied）/错误包络/码表与 base_schema 同源。"""
     # C03（2026-11-15）：refund/sla_breach 两例登记，常量集合同步（加 step 合规）
     assert set(base_schema.AUDIT_STEPS) == {"received", "judged", "metered",
+                                            "shadow_promoted",
                                             "responded", "denied", "refund",
                                             "sla_breach"}
     assert base_schema.AUDIT_STEPS["denied"] == {"error_code", "reason"}  # C02

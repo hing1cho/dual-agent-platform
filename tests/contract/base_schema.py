@@ -17,7 +17,11 @@ AUDIT_STEPS = {
     "denied": {"error_code", "reason"},      # C02：error_code ∈ E_AUTH|E_FORBIDDEN|E_CROSS_TENANT；
     "refund": {"order_id", "amount_cents", "status"},      # C03（M3 批次 design §2 逐字）
     "sla_breach": {"session_id", "hours_overdue"},         # C03（M3 批次 design §4 逐字）
-}                                            # reason 不含堆栈/密钥；404(E_TENANT_UNKNOWN)/422(E_VALIDATION) 不写审计
+    "shadow_promoted": {"tenant_id", "threshold", "report"},  # 第 8 例（specs/m4-batch
+    # design §3 逐字，M4 T09；旁路审计事件=切正式管理员确认，同 sla_breach 先例
+    # request_id=None 不计入请求链路、不写 trace）
+}                                            # reason 不含堆栈/密钥；404(E_TENANT_UNKNOWN)/422(E_VALIDATION) 不写审计；
+                                             # shadow_promoted/sla_breach=旁路事件（request_id=None）
 DENIED_ERROR_CODES = {"E_AUTH", "E_FORBIDDEN", "E_CROSS_TENANT"}
 
 # judged 行条件字段（specs/m3-supplement design §2，T2：status=escalated 时 detail

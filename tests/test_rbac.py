@@ -90,9 +90,12 @@ def test_fail_closed_unknown_role_type_or_none():
 
 
 def test_role_matrix_literal_matches_design_section3():
+    # M4 T09：admin 加行 shadow:promote（specs/m4-batch specs.md S3 授权，
+    # 断言影响面执行中发现同族字面矩阵断言同步——0013 课二）
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
-                  "knowledge:manage", "knowledge:search", "admin:approve"},
+                  "knowledge:manage", "knowledge:search", "admin:approve",
+                  "shadow:promote"},
         "agent": {"chat:send", "dashboard:view", "knowledge:search"},
         "viewer": {"dashboard:view", "knowledge:search"},
     }

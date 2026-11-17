@@ -7,11 +7,14 @@ B-S5（CHANGE-PLAN-B5-ADJ-v1 C02 授权加行）：knowledge:manage（admin only
 knowledge:search（admin/agent/viewer；service 白名单不含=svc ✗）。
 B-S8（specs/m3-batch-bs8s9 design §6 授权加行，T04）：admin:approve（admin only；
 service 白名单不含=svc 审批一律拒绝——审批分离 F-07/E7）。
+M4（specs/m4-batch specs.md S3 授权加行，T09）：shadow:promote（切正式仅 admin；
+svc 机制级硬拒=admin:approve 同款）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
     "admin": {"chat:send", "dashboard:view", "admin:users",
-              "knowledge:manage", "knowledge:search", "admin:approve"},
+              "knowledge:manage", "knowledge:search", "admin:approve",
+              "shadow:promote"},  # M4 T09 加行（specs/m4-batch specs.md S3）
     "agent": {"chat:send", "dashboard:view", "knowledge:search"},
     "viewer": {"dashboard:view", "knowledge:search"},
 }
@@ -29,8 +32,9 @@ def authorize(principal, action: str) -> bool:
     if ptype == "user":
         return action in ROLE_MATRIX.get(principal.get("role"), set())
     if ptype == "service":
-        if action == "admin:approve":
-            return False  # 审批动作仅 admin 用户（铁律 7，机制级 fail closed）
+        if action in ("admin:approve", "shadow:promote"):
+            return False  # 审批/切正式动作仅 admin 用户（铁律 7，机制级 fail
+            # closed，svc 白名单误配也拒绝——M4 T09 shadow:promote 同款先例）
         actions = principal.get("actions") or []
         return action in actions
     return False

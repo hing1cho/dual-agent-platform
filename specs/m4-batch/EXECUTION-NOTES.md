@@ -28,3 +28,5 @@
 - **T06**（完成，commit 07045d6 红 / 本次绿）：台账 total=108（g2 60+ai_edge 48）≥50；规则兜底 6 变换×8 源用例全过自校验（0 弃）；真模型路径机制就绪未跑（key 未注入，S4 兜底如实登记）。任务内：测试改 helpers.http（免扩 check_network 白名单）。全量 442 passed+run_eval 60/60。**待用户动作**：key 注入后可重跑 gen_ai_edge_cases.py 补 D1=A 真模型留痕（机制就绪）。下一步=T07 变更触发。
 
 - **T07**（完成，commit d09825a 红 / 本次绿）：四类哈希+发布闸 evaluate（缺快照 fail closed/差异类别输出）+run_eval 成功写快照；FAIL→回归→PASS 循环亲测（无快照 rc=1→60/60→rc=0）。全量 448 passed。下一步=T08 周报。
+
+- **T08**（完成，commit 3cfbb5d 红 / 本次绿）：周报导出（四类计数/本周窗口/知识缺口清单/合成标注首行/ISO 周命名/--now 注入可复现/缺库 fail closed）+exports/weekly_report_2026-W47.md 真实产物（n=1 c-blk-005）。全量绿见后续 T15 终态。下一步=T09 影子报告+切正式（契约 §6 加 step）。

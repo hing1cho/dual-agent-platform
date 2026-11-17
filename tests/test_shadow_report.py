@@ -156,11 +156,11 @@ def test_promote_endpoint_rbac_gate_and_audit():
         admin = login(BASE, "admin_1", "Admin-Demo-2026")
         agent = login(BASE, "agent_1", "Agent-Demo-2026")
         viewer = login(BASE, "viewer_1", "Viewer-Demo-2026")
-        n_denied_before = len([r for r in _audit_rows(None)
-                               if r.get("step") == "denied"])
-        # 非达标报告 → 422（不写审计）
+        # viewer 无该动作（403；viewer 自身 denied 行不入计数基准——先跑掉）
         st, raw = post(BASE, "/api/shadow/promote", token=viewer, body={})
         assert st in (401, 403)  # viewer 无 dashboard 外动作
+        n_denied_before = len([r for r in _audit_rows(None)
+                               if r.get("step") == "denied"])
         st, raw = post(BASE, "/api/shadow/promote", token=agent,
                        body={"report": "shadow_report_unit-test-good.md"})
         assert st == 403 and jbody(raw)["error"]["code"] == "E_FORBIDDEN"
