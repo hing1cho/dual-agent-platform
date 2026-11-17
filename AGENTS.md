@@ -9,9 +9,9 @@
 
 ## 当前阶段
 
-**在办**：无（M4 出口达成，等平台 A M1 立项或用户指令）。
+**在办**：M4F1 批次执行中（specs/m4f1-batch T00–T06：T01 D-env 真模型补跑 D1=A 兑现+T02 文档数字对账 gate 24→25+T03 学习曲线+T04 代理指标+T05 影子燃料刷新；授权链=CHANGE-PLAN-REVIEW-2026-11-18-v1；执行流水=specs/m4f1-batch/EXECUTION-NOTES.md）。
 
-**下一步**：M4 签收后首批（外部审计 D1/D6/D7：对账用例 gate 24→25+学习曲线+影子双源+代理指标，CHANGE-PLAN-REVIEW-2026-11-18-v1）→冻结后一次重构批次（labels+badcase 靶子+main.py 拆分+消环+accept_lib）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
+**下一步**：M4F1 收尾后交审计（用户亲自派发，审计指令-m4f1-batch.md）→冻结后一次重构批次（labels+badcase 靶子+main.py 拆分+消环+accept_lib）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
 
 **会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
