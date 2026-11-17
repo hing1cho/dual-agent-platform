@@ -1,7 +1,7 @@
 #!/bin/bash
 # 统一门禁 gate.sh（G1–G3 批次）：逐项打印 PASS/FAIL <用例号> <名称>，结尾汇总；任一 FAIL → exit 1。
 # 用例 1–13 编号唯一来源=docs/process/G1-gate用例清单.md（13 条）；用例 14=eval 回归（T-G2-4）；
-# 用例 15=越权套件（T-G3-4）；用例 16=可观测验收（B-S3 T09，C03 授权）；用例 17=网关验收（B-S4 T12，CHANGE-PLAN-B3B4-ADJ-v1 C03 授权）；用例 18=知识验收（B-S5，C03 授权）；用例 19=场景包验收（B-S7，tasks T07 授权）；用例 20=对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权）；用例 21=办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权）。
+# 用例 15=越权套件（T-G3-4）；用例 16=可观测验收（B-S3 T09，C03 授权）；用例 17=网关验收（B-S4 T12，CHANGE-PLAN-B3B4-ADJ-v1 C03 授权）；用例 18=知识验收（B-S5，C03 授权）；用例 19=场景包验收（B-S7，tasks T07 授权）；用例 20=对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权）；用例 21=办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权）；用例 22/23/24=计费/看板/影子验收（B-S10/11/12，specs/m4-batch tasks T14 授权）；用例 25=文档数字对账（AUD-01/D1，specs/m4f1-batch tasks T02 授权）。
 # CI 与本地同一脚本（E8）。检查脚本全部只用标准库；本脚本禁改既有检查语义，只增不减（E8 防削弱）。
 set -u
 cd "$(dirname "$0")/.."
@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（24 项用例） ====="
+echo "===== gate.sh 开始（25 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -104,9 +104,12 @@ run 23 "dashboard acceptance" $PY scripts/accept_dashboard.py
 # 用例 24：影子+仿真库+发布闸验收（B-S12，specs/m4-batch tasks T14 授权；台账≥50 亲算/影子报告端到端回放/零计量零外发/发布闸快照比对+反向红）
 run 24 "shadow acceptance" $PY scripts/accept_shadow.py
 
+# 用例 25：文档数字机器对账（AUD-01/D1，specs/m4f1-batch tasks T02 授权；5 真值文件系统推+白名单活文档对账，故意错→FAIL）
+run 25 "doc numbers" $PY scripts/check_doc_numbers.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（24 项用例）"
+  echo "ALL PASS（25 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"

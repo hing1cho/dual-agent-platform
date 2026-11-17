@@ -14,6 +14,7 @@ tasks T02；授权链=CHANGE-PLAN-REVIEW-2026-11-18-v1 D1=A + M4 SIGNOFF D-env �
   真仓库两层）；
 - gate 计数行必须在 ≥1 白名单文档出现（防检查空转）。
 """
+import importlib.util
 import json
 import os
 import subprocess
@@ -22,6 +23,14 @@ import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKER = os.path.join(REPO, "scripts", "check_doc_numbers.py")
+
+
+def _load_checker():
+    """按路径加载 checker 模块（不走 import 语句——check_deps 清单外 import 判定）。"""
+    spec = importlib.util.spec_from_file_location("check_doc_numbers", CHECKER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _run_checker(root):
@@ -59,12 +68,11 @@ def make_tree(gate_total_line: str) -> str:
 
 def test_truths_real_repo_shape():
     """5 真值从文件系统推得且形状正确（真仓库）。"""
-    sys.path.insert(0, CHECKER and os.path.dirname(CHECKER))
-    import check_doc_numbers
-    t = check_doc_numbers.compute_truths(REPO)
+    mod = _load_checker()
+    t = mod.compute_truths(REPO)
     assert set(t) == {"specs_dirs", "changes", "solutions", "test_files",
                       "gate_cases"}
-    assert t["gate_cases"] == check_doc_numbers.gate_cases_from_gate_sh(
+    assert t["gate_cases"] == mod.gate_cases_from_gate_sh(
         os.path.join(REPO, "scripts", "gate.sh"))
     assert t["gate_cases"] >= 25 and t["solutions"] >= 10
     assert t["changes"] >= 10 and t["specs_dirs"] >= 10 and t["test_files"] >= 45
@@ -94,9 +102,9 @@ def test_checker_whitelist_exclusion():
     """白名单外文件（CHANGE-*/solutions）写错计数不触发 FAIL（防误伤历史件）。"""
     root = make_tree("gate.sh 现行 25 项")
     _write(os.path.join(root, "docs", "process", "CHANGE-A-v1.md"),
-           "# a\n变更记录 gate.sh 99 项（历史件，不入白名单）\n")
+           "# a\n变更记录 gate.sh 现行 99 项（历史件，不入白名单）\n")
     _write(os.path.join(root, "docs", "solutions", "0001-x.md"),
-           "# x\ngate.sh 88 项（历史件）\n")
+           "# x\ngate.sh 现行 88 项（历史件）\n")
     r = _run_checker(root)
     assert r.returncode == 0, f"白名单外不得误伤:\n{r.stdout}"
 

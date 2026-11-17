@@ -2,7 +2,7 @@
 
 > 地位：CONSTRAINTS §1「待落地门禁清单」G1 行验收标准"一条命令逐项输出 PASS/FAIL"的**用例展开**。G1 批次执行 agent 按此逐项实现并自验；审计按此逐项取证。
 > 纪律：每个用例必须"故意喂坏样本能红"——只验证 pass 不验证 fail 的门禁不是门禁（E8 反作弊）。
-> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3）。**用例 14/15（G2/G3，specs/gates-g1-g3）与用例 16（B-S3，CHANGE-PLAN-B3B4-ADJ-v1 C03）随后续批次落地增补本清单**（2026-11-15 计划会话补登记，RETURN-b-m3 偏差 D3）。当前总数 16 条。
+> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3）。**用例 14/15（G2/G3，specs/gates-g1-g3）与用例 16（B-S3，CHANGE-PLAN-B3B4-ADJ-v1 C03）随后续批次落地增补本清单**（2026-11-15 计划会话补登记，RETURN-b-m3 偏差 D3）。**⟦计数演进：G1–G3 后 16 条 → 补登 17–21（CHANGE-DOC-AUDIT-2026-11-15-v1 C12）→ M4 批次 22–24（specs/m4-batch tasks T14 授权）→ M4F1 批次 25=文档数字对账（specs/m4f1-batch tasks T02 授权，CHANGE-PLAN-REVIEW-2026-11-18-v1 D1=A）——gate 实况：G1–G3 后 16 项、M3 T11 后 21 项、M4 后 24 项、M4F1 T02 后 25 项；总数由 scripts/check_doc_numbers.py 机器对账（故意写错即 FAIL）⟧**。
 
 ## gate.sh 输出契约
 
@@ -29,12 +29,18 @@
 | 14 | eval 回归（G2，T-G2-4） | `scripts/run_eval.py` 重放 data/eval 60 条全过 | 注入坏期望 → FAIL（NEG-14） |
 | 15 | 越权套件（G3，T-G3-4） | `tests/pen_test_tenant.py` 15 例全绿=越权 100% 拦截 | 任一越权用例改放行 → FAIL（NEG-15） |
 | 16 | observability 验收（B-S3，C03 授权） | `scripts/accept_observability.py` 8/8（含 verify_traces 对账） | 篡改 trace 副本 → 复算红（检查 7） |
+| 17 | 网关验收（B-S4） | `scripts/accept_gateway.py` 8/8 | 注入降级失败/归因偏差 → FAIL |
+| 18 | 知识管道验收（B-S5，gate 18 授权） | `scripts/accept_knowledge.py` 8/8 | 政策越权可见/废止未零召回 → FAIL |
+| 19 | 场景包验收题（B-S7） | 未预置场景只加包+数据跑通，控制面哈希不变 | 哈希漂移/错装混装 → FAIL |
+| 20 | 对话验收（B-S6） | `scripts/accept_dialogue.py` 8/8 | 数字核验/安全层先于路由破坏 → FAIL |
+| 21 | 办结闭环验收（M3，T11 授权） | `scripts/accept_closure.py` 8/8 ×2 一致 | 状态机穷举/回滚/执行器任一路注入 → FAIL |
 | 22 | 计费验收（B-S10，specs/m4-batch tasks T14 授权） | `scripts/accept_billing.py` 9/9（BE- ID/24h 边界注入/对账误差 0/对账单四态+跨租户 404 逐字节/阶梯计价/防刷/影子期免费/时钟 grep 含 billing） | 同族断言注入失败 → exit 1；同 request 双计量 → UNIQUE 拦截红 |
 | 23 | 看板验收（B-S11，specs/m4-batch tasks T14 授权） | `scripts/accept_dashboard.py` 6/6（看板数=重算数 13 列逐项/口径文档带分母+CSAT D4=A/ADR-007 记录命中预设规则/跨租户 absence/首响中位=重算） | 渲染值与重算任一不等 → FAIL |
 | 24 | 影子+仿真库+发布闸验收（B-S12，specs/m4-batch tasks T14 授权） | `scripts/accept_shadow.py` 6/6（台账≥50 亲算/影子报告端到端回放 108/零计量零外发 runtime/发布闸快照比对/篡改副本反向红） | 篡改快照副本 → FAIL 差异类别；台账 <50 → FAIL |
+| 25 | 文档数字机器对账（AUD-01/D1，specs/m4f1-batch tasks T02 授权） | `scripts/check_doc_numbers.py` 全过（5 真值文件系统推 vs 白名单活文档计数行，输出真值清单） | 白名单活文档写错计数 → FAIL（故意错→FAIL/改回→PASS 双向亲测；计数行全缺 → FAIL 防空转） |
 
 ## 完成定义（DoD）
 
-1. 13 项全部 PASS（用例 11 为结构性检查，反向=N/A），且每项的反向验证做过一次并记录输出；
+1. 当批适用条目全部 PASS（用例 11 为结构性检查，反向=N/A），且每项的反向验证做过一次并记录输出（现行总数见头部计数演进注记）；
 2. gate.sh 在 CI 与本地各跑一遍输出一致；
 3. RETURN.md 附逐项输出截图/文本；审计按本清单抽查 ≥5 项（含 3/4/5 三个数据红线项）。
