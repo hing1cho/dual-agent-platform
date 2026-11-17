@@ -97,7 +97,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
-| docs/process/G1-gate用例清单.md | G1 gate.sh 的 13 条验收用例（含反向验证） | 落地门禁批次 G1 前 |
+| docs/process/G1-gate用例清单.md | G1 gate.sh 验收用例清单（现行 25 项，含反向验证；计数由 scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
 | docs/product/方向确认书.md / docs/research/竞品对标-2026-11-14.md | 985 统计证据与对标 | 需要市场论据时 |
 
 ## 会话卫生（摘要）
