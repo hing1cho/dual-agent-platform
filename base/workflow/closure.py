@@ -83,12 +83,20 @@ def ensure_schema(db) -> None:
 
 
 def create_after_sales(db, after_sales_id: str, session_id: str, order_id: str,
-                       opened_at: str, synthetic: int = 1) -> None:
-    """建单（未受理初始态=state NULL，与 reducer 初始键 None 对齐）。"""
+                       opened_at, synthetic: int = 1) -> None:
+    """建单（未受理初始态=state NULL，与 reducer 初始键 None 对齐）。
+
+    opened_at 接受 datetime 或 ISO 字符串；入库前显式预转 ISO 字符串绑定
+    （A8 修复，M3 SIGNOFF 裁定 5：sqlite 默认 datetime adapter 自 Python 3.12
+    起弃用——绑定前预转消 warnings 4→0，调用方与断言零改动，
+    specs/m4-batch tasks T12）。
+    """
+    opened_at_s = (opened_at.isoformat(timespec="seconds")
+                   if isinstance(opened_at, datetime.datetime) else str(opened_at))
     db.execute(
         "INSERT INTO after_sales(id, session_id, order_id, state, opened_at,"
         " closed_at, refund_cents, synthetic) VALUES(?,?,?,NULL,?,NULL,NULL,?)",
-        (after_sales_id, session_id, order_id, opened_at, synthetic))
+        (after_sales_id, session_id, order_id, opened_at_s, synthetic))
     db.commit()
 
 
