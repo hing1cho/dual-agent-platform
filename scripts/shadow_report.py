@@ -154,8 +154,14 @@ def build_report_text(s: dict, tenant: str, threshold: float,
         f"{s.get('ai_edge_n', 0)} 条（generator={s.get('generator', 'unknown')}）",
         "- 人工已办结源：**reserved（接入点预留）**——完整双源依赖 labels 批次"
         "（CHANGE-PLAN-REVIEW-2026-11-18-v1 D5 排期），本报告不含人工源数据",
-        "- 真模型边缘集：D-env 挂起（M4F1 T01 实测 DeepSeek 402 余额不足，"
-        "待 key 恢复后 gen_ai_edge_cases.py --source model 重跑兑现 D1=A）",
+        *(
+            [f"- 真模型边缘集：已兑现（D1=A）——generator={s.get('generator', 'unknown')}，"
+             f"AI 边缘 {s.get('ai_edge_n', 0)} 条逐条 model/tier/usage【厂商自报】留痕"
+             "（旧规则模板集留 raw/）"]
+            if str(s.get('generator', '')).startswith('model_generated')
+            else ["- 真模型边缘集：D-env 挂起（M4F1 T01 实测 DeepSeek 402 余额不足，"
+                  "待 key 恢复后 gen_ai_edge_cases.py --source model 重跑兑现 D1=A）"]
+        ),
         "",
         "## 用例级明细（判定≠期望逐条，误判定位）",
         "",

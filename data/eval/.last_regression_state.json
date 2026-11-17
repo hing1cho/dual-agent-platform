@@ -1,9 +1,9 @@
 {
   "process": "1c7ebf42c52c3056a50b730bc8e2e42dd65f1d43d29c59e23124cc5e524b1db4",
   "knowledge": "c836a89e4cf394e100230e4f5f6309738f081294ca5dfdbdd95f6558738aa589",
-  "thresholds": "e559121c771b08912d00a65203f18f16394d7a1d3d0fa4bfa5485dc53e17a344",
+  "thresholds": "37b0caf852d5a4bf2321223fead10108e7a102602b1e7468c4e43967f8b0c3d8",
   "packs": "0ff48d6caecfcef66065d5735ca183f61fd251dab62b4fc9b24bd204a3965f13",
-  "generated_at": "2026-11-18T06:21:38",
+  "generated_at": "2026-11-18T07:32:24",
   "result": "PASS",
   "cases": 60,
   "note": "变更触发台账快照（run_eval 全量回归成功后写入；合成演示数据）"

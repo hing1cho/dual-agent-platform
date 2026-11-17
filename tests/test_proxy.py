@@ -59,9 +59,23 @@ def test_threshold_table_row_registered():
     """阈值表新增行：满意度代理（重开+二次追问）/启发式/⏸/代理标注/非 CSAT 分立。"""
     text = open(THRESHOLD, encoding="utf-8").read()
     assert "满意度代理（重开+二次追问）" in text
-    row = next(ln for ln in text.splitlines()
+    lines = text.splitlines()
+    row = next(ln for ln in lines
                if "满意度代理（重开+二次追问）" in ln)
     assert row.startswith("| 17 |"), "须新增行（不改既有行）"
+    # Important-2 修复守护：#17/#16 须位于带表头分隔行的主表格块内（不得游离于维护纪律之后）
+    def _in_table_block(lines, idx):
+        i = idx - 1
+        while i >= 0 and lines[i].strip():
+            if lines[i].lstrip().startswith("|--"):
+                return True
+            i -= 1
+        return False
+    idx = lines.index(row)
+    assert _in_table_block(lines, idx), "#17 须在 GFM 表格块内（不得游离于维护纪律之后）"
+    idx16 = next(i for i, ln in enumerate(lines) if ln.startswith("| 16 |"))
+    assert _in_table_block(lines, idx16), "#16 须在 GFM 表格块内"
+    assert text.index("| 16 |") < text.index("## 维护纪律"), "#16/#17 须在维护纪律节之前"
     assert "启发式" in row and "代理" in row
     assert "CSAT" in row and ("不叫" in row or "分立" in row or "非 CSAT" in row)
     assert "⏸" in row or "provisional" in row
