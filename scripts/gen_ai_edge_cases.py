@@ -156,45 +156,70 @@ def _model_edge_cases(sources):
                 continue
             try:
                 payload = answer.strip()
-                if payload.startswith("```"):
-                    payload = payload.strip("`")
-                    payload = payload[payload.find("{"):payload.rfind("}") + 1]
-                it = json.loads(payload)
-                text = str(it["text"]).strip()
-                claimed = str(it.get("expected_status"))
+                if payload.startswith("```"):  # markdown 围栏剥离（```json … ```）
+                    payload = payload.strip("`").strip()
+                    if payload[:4].lower() == "json":
+                        payload = payload[4:].strip()
+                try:
+                    parsed = json.loads(payload)
+                except Exception:
+                    l, r = payload.find("["), payload.rfind("]")
+                    if l == -1 or r == -1:
+                        l, r = payload.find("{"), payload.rfind("}")
+                    parsed = json.loads(payload[l:r + 1])
+                # MODEL_SYSTEM 口径=输出 JSON 数组（每项 source/text/
+                # expected_status/rationale）。真实输出形态适配（T01 补跑
+                # 2026-11-18 偏差 D-T01a：首轮 16/16 调用成功但原解析按单对象
+                # →全数 parse 弃；0010 课一"就绪脚本未空跑真实输出形态"——
+                # 适配为数组逐项解析，自校验/去重/留痕判据零改动不弱化）。
+                items = parsed if isinstance(parsed, list) else [parsed]
             except Exception as e:
                 dropped.append({"source": s["case_id"], "tier": tier,
                                 "stage": "parse", "reason": str(e)[:120],
                                 "answer_head": str(answer)[:60]})
                 continue
-            status = _judge_status(text)
-            if status != claimed or claimed not in (
-                    "resolved", "escalated", "unresolved"):
-                dropped.append({"source": it.get("source", s["case_id"]),
-                                "tier": tier, "stage": "self_check",
-                                "claimed": claimed, "judged": status,
-                                "text": text[:40]})
-                continue
-            if text in seen_texts:
-                dropped.append({"source": s["case_id"], "tier": tier,
-                                "stage": "dedupe", "text": text[:40]})
-                continue
-            seen_texts.add(text)
-            out.append({"case_id": f"c-ai-{len(out) + 1:03d}",
-                        "text": text,
-                        "expected_status": claimed,
-                        "rationale": f"真模型改写自 {it.get('source', s['case_id'])}"
-                                     f"（deepseek 双档 tier={tier}，"
-                                     "temperature=0）+规则 judge 自校验复跑一致",
-                        "source_case_id": it.get("source", s["case_id"]),
-                        "synthetic": 1,
-                        "tier": tier,
-                        "model": f"openai/{tier}",
-                        "usage": {"prompt_tokens": usage.get("prompt_tokens"),
-                                  "completion_tokens": usage.get("completion_tokens"),
-                                  "note": "usage=【厂商自报】口径（DeepSeek 缓存"
-                                          "字段 prompt_cache_hit/miss_tokens 未透传）"}})
-            tier_ok += 1
+            for it in items:
+                try:
+                    text = str(it["text"]).strip()
+                    claimed = str(it.get("expected_status"))
+                except Exception as e:
+                    dropped.append({"source": s["case_id"], "tier": tier,
+                                    "stage": "parse_item",
+                                    "reason": str(e)[:120]})
+                    continue
+                status = _judge_status(text)
+                if status != claimed or claimed not in (
+                        "resolved", "escalated", "unresolved"):
+                    dropped.append({"source": it.get("source", s["case_id"]),
+                                    "tier": tier, "stage": "self_check",
+                                    "claimed": claimed, "judged": status,
+                                    "text": text[:40]})
+                    continue
+                if text in seen_texts:
+                    dropped.append({"source": it.get("source", s["case_id"]),
+                                    "tier": tier,
+                                    "stage": "dedupe", "text": text[:40]})
+                    continue
+                seen_texts.add(text)
+                out.append({"case_id": f"c-ai-{len(out) + 1:03d}",
+                            "text": text,
+                            "expected_status": claimed,
+                            "rationale": f"真模型改写自 "
+                                         f"{it.get('source', s['case_id'])}"
+                                         f"（deepseek 双档 tier={tier}，"
+                                         "temperature=0）+规则 judge 自校验"
+                                         "复跑一致",
+                            "source_case_id": it.get("source", s["case_id"]),
+                            "synthetic": 1,
+                            "tier": tier,
+                            "model": f"openai/{tier}",
+                            "usage": {"prompt_tokens":
+                                      usage.get("prompt_tokens"),
+                                      "completion_tokens":
+                                      usage.get("completion_tokens"),
+                                      "note": "usage=【厂商自报】口径（DeepSeek 缓存"
+                                              "字段 prompt_cache_hit/miss_tokens 未透传）"}})
+                tier_ok += 1
         tiers_used.append({"tier": tier, "generated": tier_ok,
                            "base_url_note": "本地转发器" if "127.0.0.1" in base_url
                            else "直连"})

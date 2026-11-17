@@ -49,3 +49,31 @@
 ## 六、停止，交审计
 
 审计派发=**用户亲自**（审计指令-m4f1-batch.md，主会话不代派——口径已登记）。审计重点建议：①T01 挂起定性复核（402=停止条件① vs 兜底边界）；②check_doc_numbers 白名单/模式误伤面抽查；③accept_shadow EXPECTED_SHADOW 钉值口径；④protected/manifest 重算授权链核对。
+
+## 七、T01 补跑（2026-11-18，D1=A 兑现——M4 SIGNOFF D-env 补跑承诺+CHANGE-PLAN-REVIEW-2026-11-18-v1 D1=A 授权）
+
+> 执行=主会话新派子 agent（单会话排他窗口全程）；key 经 macOS 钥匙串导入环境变量（值未打印/未落盘/未入 git）；余额预检 is_available=true CNY ¥5.69>0 放行（补跑终了 ¥5.59，两轮 32 调用合计消耗约 ¥0.10）。
+
+### 逐任务证据
+
+1. **预检**：`${MODEL_API_KEY:+SET}`=SET（钥匙串）；`GET /user/balance` is_available=true+CNY ¥5.69；端口 8000/8001/8002 lsof 净态。
+2. **真模型生成**：转发器 m4f1-lab/endpoint_adapter.py 起 127.0.0.1:8002（ADR-006 先例，fast→deepseek-chat/quality→deepseek-reasoner，key 只经内存转发）+tenant_config.retail_demo_1 双档 URL 临时改指 8002。**首轮 16/16 调用全数成功（402 已消）但 parse 段全弃 0 条**——根因=MODEL_SYSTEM 口径即"输出 JSON 数组"而脚本原解析按单对象（偏差 D-T01a，见下）；次轮 16 调用（15 成功+1 弃：quality c-blk-006 APITimeoutError 如实留痕）→**78 条达标**（fast 30/quality 48；resolved 46/escalated 22/unresolved 10）+自校验弃 6 留痕于 manifest（self_check 2=claimed escalated 判 resolved/dedupe 3/model_call timeout 1）。逐条规则 judge 自校验（判定==expected_status，不一致即弃并留痕）全量执行。
+3. **库替换**：data/eval/ai_edge_cases.json=generator `model_generated_2026-11-18`+逐条 model/tier/usage 留痕（usage note=【厂商自报】口径）；旧规则集 48 条留 data/eval/raw/ai_edge_cases_rule_template_raw.json（既有）；SIMLIB_MANIFEST total=138（g2=60+ai_edge=78）+tiers_used+dropped_in_self_check=6 重算落盘。tenant_config 逐字段复原一致（8001/8001/MODEL_API_KEY/rule_stand_in）+转发器停+端口净态。
+4. **断言与检查**：test_simlib 5 passed（model 前缀严格化断言全过：双档留痕/逐条 tier+usage/台账对账）；**全量 pytest 487 passed 独立 1 轮**；shadow_report 重跑=自动解决率 50.7%（n=136）误判率 0.0%（n=130）recommendation=hold；accept_shadow 检查 3 钉值随库严格化重算=[138,136,2]/[69,136,50.7]/[0,130,0.0]+**双跑 6/6 rc=0**（/tmp/m4f1_t01_accept1.log、accept2.log）+**反向红亲测**（扰动 50.7→50.8→检查 3 FAIL 输出两值→还原 rc=0，/tmp/m4f1_t01_accept_red.log）；check_doc_numbers PASS（5 真值对账一致）；protected 73 文件哈希一致+control_plane 42 一致（accept_shadow.py/gen_ai_edge_cases.py 不在两清单保护模式内；钉值重算授权=specs S5"数值断言随库严格化重算"明文）。
+5. **集成回归**：gate.sh 25 项 ALL PASS rc=0（/tmp/m4f1_t01_gate.log，内含 run_eval **passed=60/60** 主口径零改动+accept_shadow 检查 3 新钉值对账 PASS）。
+
+### usage 统计（【厂商自报】口径）
+
+- 次轮成功 15 调用（fast 8/quality 7）：prompt=2780/completion=6784 tokens（由逐条 usage 载体重组：同调用多候选携带同值，连续同值分组=15 组恰对 15 成功调用）。
+- 首轮 16 调用（全 parse 弃）tokens 未留台账——run_eval 步骤 0 清场（0013 课三 runner 日志清场职责）先于本补跑汇总执行，取证顺序教训如实登记不补造数字；量级与次轮同阶（同 16 调用形态）。
+- per-case 载体合计 prompt=14726/completion=42102（同调用多条候选重复携带=上界口径，非计费口径）。
+
+### 偏差清单（如实）
+
+- **D-T01a parse 形态适配**：MODEL_SYSTEM 要求模型"输出 JSON 数组"，脚本原解析按单对象（`json.loads`→`it["text"]`）→首轮 16/16 调用成功但全数 parse 弃 0 条。T01 前次挂起时 402 从未走到 parse 段，本缺陷潜伏至今（0010 课一"就绪脚本未空跑真实输出形态"再现）。处置=解析段适配：markdown 围栏剥离+外层 []/{} 兜底提取+数组逐项处理（逐项字段校验 parse_item 弃单留痕），自校验/去重/三态校验/留痕判据零改动不弱化；脚本头注释载明适配记录。
+- **D-T01b 非改写样本保留**：c-ai-001（fast 档）输出与源 c-ref-001 文本完全相同（"改写"未改）——judge 自校验一致（判定 resolved==claimed），按已授权判据（判定一致+去重）如实保留，不新增"非改写剔除"判据（判据扩围未经授权，0013 课一：数量/判据边界扩围须用户亲批）；对账影响=该文本与 G2 库 c-ref-001 重复计数一次（影子 n_total=138 含此重复），后续剔除或改写口径收紧走变更单。
+- **D-T01c usage 台账清场时序**：logs/calls.jsonl 被 gate run_eval 步骤 0 清空（0013 课三规定动作）先于本补跑 ledger 汇总；per-call usage 改由逐条载体重组（15 组恰对 15 调用）+首轮 tokens 如实登记"未留台账"。
+
+### 铁律自查（补跑节）
+
+合成标注全覆盖（manifest/ai_edge synthetic=1+通知行不变）｜key 只走环境变量（值未打印/未落盘；余额接口响应不含 key）｜检查未削弱（钉值=随库重算严格化，反向红亲测；test_simlib 严格化断言零放宽）｜run_eval 主口径 60 条/判定四级/安全层/路由零触碰（gateway 零代码改动，_model_call 既有白名单通路）｜usage=【厂商自报】标注逐条+台账两处｜规则替身标注维持（generator 字段载明真模型路径）。
