@@ -18,6 +18,10 @@ ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/accept_tenant.py",
                    "scripts/accept_scenepack.py",  # B-S7 tasks T07 授权登记（用例 19=accept_scenepack；0007 判定式，登记≠豁免语义变更）
                    "scripts/accept_dialogue.py",  # B-S6 tasks T08 授权登记（用例 20=accept_dialogue；0007 判定式：同类先例∧只增不减∧可一行回滚∧RETURN 申报，登记≠豁免语义变更）
                    "scripts/accept_closure.py",  # B-S8/B-S9 tasks T11 授权登记（用例 21=accept_closure；0007 判定式：同类先例 B-S3/B-S5/B-S6/B-S7∧只增不减∧可一行回滚∧RETURN 申报——端口探针 socket. 字面量命中，登记≠豁免语义变更）
+                   "scripts/accept_billing.py",  # M4 tasks T14 授权登记（用例 22=accept_billing；0007 判定式：同类先例 accept_closure 等 accept 家族∧只增不减∧可一行回滚∧RETURN 申报——端口探针 socket. 命中，登记≠豁免语义变更）
+                   "scripts/accept_dashboard.py",  # M4 tasks T14 授权登记（用例 23=accept_dashboard；0007 判定式同上）
+                   "scripts/accept_shadow.py",  # M4 tasks T14 授权登记（用例 24=accept_shadow；0007 判定式同上）
+                   "scripts/shadow_report.py",  # M4 tasks T09/T14 授权登记（影子报告全库回放 dry-run 自起自停；0007 判定式：同类先例 run_eval/accept_* ∧只增不减∧可一行回滚∧RETURN 申报）
                    "base/gateway/gateway.py",  # B-S4 T12 授权（design §8）：经 LiteLLM 出站至租户配置 127.0.0.1 mock 端点
                    "scripts/mock_model_server.py"}  # B-S4 T12 授权（design §8）：本机 127.0.0.1 监听
 # 本脚本自身含 MARKERS 字面量（自指），非真实调用点，显式排除

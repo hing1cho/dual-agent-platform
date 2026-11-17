@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""一条命令验收（B-S12 影子+仿真库+变更触发，specs/m4-batch specs.md S3/S4 →
+检查 1..6）。EXPECTED_CHECKS=6。
+
+- 检查 1 委托 TDD 测试文件（影子开关/反事实统计/切正式 RBAC/台账形状/发布闸判据）；
+- 检查 2 仿真库台账 runtime 亲算（≥50+sources 对账+逐条 synthetic+expected_status）；
+- 检查 3 影子报告端到端（scripts/shadow_report.py 全库回放 dry-run→报告机器行，
+  幕 9.5 高潮实演）；
+- 检查 4 影子零计量零外发 runtime 复测；
+- 检查 5 发布闸（check_change_trigger 与快照一致=PASS；gate 内 run_eval 用例 14
+  先行必绿→快照恒新——本检查=独立闸语义取证）；
+- 检查 6 发布闸反向红（篡改副本快照→FAIL 输出差异类别，不触真快照）；
+端口净态守护；仅标准库；全过 exit 0。
+"""
+import json
+import os
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_ROOT)
+
+EXPECTED_CHECKS = 6
+RESULTS = []
+AUDIT = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+SIMLIB = os.path.join(REPO_ROOT, "data", "eval", "SIMLIB_MANIFEST.json")
+AI_EDGE = os.path.join(REPO_ROOT, "data", "eval", "ai_edge_cases.json")
+
+
+def check(no, desc, ok, extra=""):
+    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
+    RESULTS.append(ok)
+    return ok
+
+
+def run_pytest(*target):
+    r = subprocess.run([sys.executable, "-m", "pytest", *target, "-q"],
+                       cwd=REPO_ROOT, capture_output=True, text=True, timeout=900)
+    tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    return r.returncode == 0, tail[0]
+
+
+def reset_state():
+    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
+                   cwd=REPO_ROOT, check=True)
+    if os.path.exists(AUDIT):
+        os.remove(AUDIT)
+
+
+def main():
+    for port in (8000, 8001):
+        probe = socket.socket()
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            print(f"FAIL 步骤0 端口 {port} 被占用，请释放后重跑（排他会话纪律）")
+            sys.exit(2)
+        finally:
+            probe.close()
+
+    ok, tail = run_pytest("tests/test_shadow_mode.py", "tests/test_shadow_report.py",
+                          "tests/test_simlib.py", "tests/test_change_trigger.py")
+    check(1, "影子开关/反事实统计/切正式 RBAC/台账形状/发布闸（TDD 判据层）", ok, tail)
+
+    # 检查 2：仿真库台账 runtime 亲算
+    m = json.load(open(SIMLIB, encoding="utf-8"))
+    edges = json.load(open(AI_EDGE, encoding="utf-8"))["cases"]
+    sessions_n = len(json.load(open(os.path.join(REPO_ROOT, "data", "eval",
+                                                 "sessions.json"),
+                                    encoding="utf-8"))["cases"])
+    ok2 = (m["total"] >= 50
+           and m["sources"]["g2"] == sessions_n == 60
+           and m["sources"]["ai_edge"] == len(edges) >= 10
+           and m["total"] == m["sources"]["g2"] + m["sources"]["ai_edge"]
+           and m.get("synthetic") == 1
+           and all(c["synthetic"] == 1 and c["expected_status"] in
+                   ("resolved", "escalated", "unresolved") for c in edges))
+    check(2, "仿真库台账：total≥50 亲算+sources 对账+AI 边缘逐条 synthetic=1+"
+             "expected_status 可比对", ok2,
+          f"total={m['total']}（g2={m['sources']['g2']}+ai={m['sources']['ai_edge']}）")
+
+    # 检查 3：影子报告端到端（全库回放 dry-run）
+    reset_state()
+    r = subprocess.run([sys.executable, os.path.join("scripts", "shadow_report.py")],
+                       cwd=REPO_ROOT, capture_output=True, text=True, timeout=600)
+    import glob as _glob
+    reports = sorted(_glob.glob(os.path.join(REPO_ROOT, "exports",
+                                             "shadow_report_*.md")))
+    report_ok = r.returncode == 0 and reports
+    text = open(reports[-1], encoding="utf-8").read() if reports else ""
+    report_ok = report_ok and (
+        "合成演示数据" in text.splitlines()[0]
+        and "recommendation=" in text
+        and "shadow_threshold=" in text
+        and "n_total=" in text and "n_judged=" in text and "n_compared=" in text
+        and "auto_resolve_rate=" in text and "mismatch_rate=" in text
+        and "对照正式期" in text)
+    check(3, "影子报告端到端：全库回放 dry-run→反事实统计+分母+达标建议机器行"
+             "（幕 9.5 实演）", report_ok,
+          (r.stdout or "").strip().splitlines()[-1] if r.returncode == 0
+          else (r.stderr or "")[-200:])
+
+    # 检查 4：影子零计量零外发 runtime 复测
+    from tests.helpers import (BASE, jbody, login, post, start_server,
+                               stop_server)
+    conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", "platform.db"))
+    try:
+        from base.workflow.shadow import ensure_shadow_columns
+        ensure_shadow_columns(conn)
+        conn.execute("UPDATE tenant_config SET shadow_mode=1 WHERE tenant_id=?",
+                     ("retail_demo_1",))
+        conn.commit()
+    finally:
+        conn.close()
+    proc = start_server()
+    try:
+        token = login(BASE, "admin_1", "Admin-Demo-2026")
+        st, raw = post(BASE, "/api/chat", token=token,
+                       body={"session_id": None, "text": "我要退款"})
+        body = jbody(raw)
+        db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                          "retail_demo_1.db"))
+        try:
+            from base.workflow.closure import ensure_schema as _ens
+            _ens(db)  # 影子路径跳过退款执行器→refunds 表可能未建（幂等补建）
+            n_events = db.execute("SELECT COUNT(*) FROM billable_events"
+                                  ).fetchone()[0]
+            n_refunds = db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0]
+        finally:
+            db.close()
+        check(4, "影子期零计量零副作用：响应 shadow=true+答案前缀+billable=false+"
+                 "表零写入（零外发=demo 无真实外发通道+响应标注）",
+              st == 200 and body.get("shadow") is True
+              and body["billable"] is False
+              and body["answer"].startswith("影子建议（不对外发送，合成演示数据）")
+              and n_events == 0 and n_refunds == 0)
+    finally:
+        stop_server(proc)
+        conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                            "platform.db"))
+        try:
+            conn.execute("UPDATE tenant_config SET shadow_mode=0 WHERE tenant_id=?",
+                         ("retail_demo_1",))
+            conn.commit()
+        finally:
+            conn.close()
+
+    # 检查 5：发布闸（快照一致=PASS；gate 内 run_eval 用例 14 先行写快照）
+    from scripts.check_change_trigger import evaluate
+    ok5, changed, message = evaluate()
+    check(5, "发布闸：四类状态哈希与最近回归快照一致（gate 内 run_eval 先行）",
+          ok5 is True, message or "一致")
+
+    # 检查 6：发布闸反向红（篡改副本快照→FAIL+差异类别；不触真快照）
+    with tempfile.TemporaryDirectory() as d:
+        snap = json.load(open(os.path.join(REPO_ROOT, "data", "eval",
+                                           ".last_regression_state.json"),
+                              encoding="utf-8"))
+        snap["packs"] = "0" * 64
+        bad = os.path.join(d, "bad_snapshot.json")
+        json.dump(snap, open(bad, "w", encoding="utf-8"))
+        ok6, changed6, message6 = evaluate(snapshot_path=bad)
+        check(6, "发布闸反向红：篡改副本→FAIL+差异类别如实（回归红不许发布）",
+              ok6 is False and changed6 == ["packs"] and "须先跑全量回归" in message6,
+              message6)
+
+    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
+    assert len(RESULTS) == EXPECTED_CHECKS, \
+        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
+    if all(RESULTS):
+        print("验收结论：全部 PASS")
+        sys.exit(0)
+    print("验收结论：存在 FAIL")
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

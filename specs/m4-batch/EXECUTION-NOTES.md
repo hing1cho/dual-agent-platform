@@ -38,3 +38,5 @@
 - **T11**（完成，commit f573cdc 红 / 本次绿）：base/clock.py 三形态+main.py 8 调用点收拢；固定钟端到端（reopen 窗/对账窗跨真实日期边界）亲测；real 缺省零回归（run_eval 60/60）。全量 469 passed。下一步=T12 A8。
 
 - **T12**（完成，commit 129e9b2 + 修复收尾）：A8 修复 warnings 4→0（create_after_sales opened_at 预转 ISO 绑定，断言零改动）；**影响面补漏申报**：test_chat_refund_wiring 经 main_mod.datetime 模块属性引用（T11b 移除未用 import 的机械后果）→测试自持 import，独立修复 commit+protected 重算。全量 469 passed 0 warnings（提交树复跑）。教训登记（0013 课二延伸）：装配层收拢类任务的影响面 grep 须含模块属性引用（main_mod.X）。下一步=T13 文本同步。
+
+- **T13**（完成，单 commit）：A3/A4/剧本幕 9 注记/复用清单 F-04/诚实矩阵大更新（含 CSAT D4=A/低置信 D3=A/时钟源 D2=A 三声明）。下一步=T14 门禁基线。

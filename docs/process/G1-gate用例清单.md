@@ -29,6 +29,9 @@
 | 14 | eval 回归（G2，T-G2-4） | `scripts/run_eval.py` 重放 data/eval 60 条全过 | 注入坏期望 → FAIL（NEG-14） |
 | 15 | 越权套件（G3，T-G3-4） | `tests/pen_test_tenant.py` 15 例全绿=越权 100% 拦截 | 任一越权用例改放行 → FAIL（NEG-15） |
 | 16 | observability 验收（B-S3，C03 授权） | `scripts/accept_observability.py` 8/8（含 verify_traces 对账） | 篡改 trace 副本 → 复算红（检查 7） |
+| 22 | 计费验收（B-S10，specs/m4-batch tasks T14 授权） | `scripts/accept_billing.py` 9/9（BE- ID/24h 边界注入/对账误差 0/对账单四态+跨租户 404 逐字节/阶梯计价/防刷/影子期免费/时钟 grep 含 billing） | 同族断言注入失败 → exit 1；同 request 双计量 → UNIQUE 拦截红 |
+| 23 | 看板验收（B-S11，specs/m4-batch tasks T14 授权） | `scripts/accept_dashboard.py` 6/6（看板数=重算数 13 列逐项/口径文档带分母+CSAT D4=A/ADR-007 记录命中预设规则/跨租户 absence/首响中位=重算） | 渲染值与重算任一不等 → FAIL |
+| 24 | 影子+仿真库+发布闸验收（B-S12，specs/m4-batch tasks T14 授权） | `scripts/accept_shadow.py` 6/6（台账≥50 亲算/影子报告端到端回放 108/零计量零外发 runtime/发布闸快照比对/篡改副本反向红） | 篡改快照副本 → FAIL 差异类别；台账 <50 → FAIL |
 
 ## 完成定义（DoD）
 

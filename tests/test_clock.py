@@ -123,12 +123,11 @@ def test_fixed_clock_end_to_end_reopen_and_statement(monkeypatch):
         st2, raw2 = post(BASE, "/api/after_sales/AS-CLK-OUT/reopen", token=token)
         assert st2 == 422  # 超窗（注入钟判定，与真实日期无关）
         # 对账单：24h 认账窗=注入钟判定（2026-11 月度）
-        import urllib.request
-        req = urllib.request.Request(
-            BASE + "/api/billing/statement?month=2026-11",
-            headers={"Authorization": f"Bearer {token}"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            text = r.read().decode()
+        from tests.helpers import http as _http
+        st_s, raw_s = _http(BASE, "/api/billing/statement?month=2026-11",
+                            token=token)
+        assert st_s == 200, f"对账单应 200: {st_s}"
+        text = raw_s.decode()
         assert "req-clk-mat" in text and "billable" in text
         assert "req-clk-pend" in text and "pending_24h" in text
         assert "billable,1" in text and "pending_24h,1" in text

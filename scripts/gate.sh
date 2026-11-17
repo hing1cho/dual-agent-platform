@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（21 项用例） ====="
+echo "===== gate.sh 开始（24 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -95,9 +95,18 @@ run 20 "dialogue acceptance" $PY scripts/accept_dialogue.py
 # 用例 21：办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权；状态机穷举/边界回滚/执行器五路/审批分离/交接单/SLA/幂等/时钟注入 grep）
 run 21 "closure acceptance" $PY scripts/accept_closure.py
 
+# 用例 22：计费验收（B-S10，specs/m4-batch tasks T14 授权；BE- ID/24h 边界/对账误差 0/对账单四态+跨租户 404/阶梯计价/防刷/影子期免费/时钟 grep）
+run 22 "billing acceptance" $PY scripts/accept_billing.py
+
+# 用例 23：看板验收（B-S11，specs/m4-batch tasks T14 授权；四指标+原因分布=重算逐项/口径文档带分母+CSAT/ADR-007 记录/跨租户 absence）
+run 23 "dashboard acceptance" $PY scripts/accept_dashboard.py
+
+# 用例 24：影子+仿真库+发布闸验收（B-S12，specs/m4-batch tasks T14 授权；台账≥50 亲算/影子报告端到端回放/零计量零外发/发布闸快照比对+反向红）
+run 24 "shadow acceptance" $PY scripts/accept_shadow.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（21 项用例）"
+  echo "ALL PASS（24 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
