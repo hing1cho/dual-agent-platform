@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**在办**：M4F1 批次执行中（specs/m4f1-batch T00–T06：T01 D-env 真模型补跑 D1=A 兑现+T02 文档数字对账 gate 24→25+T03 学习曲线+T04 代理指标+T05 影子燃料刷新；授权链=CHANGE-PLAN-REVIEW-2026-11-18-v1；执行流水=specs/m4f1-batch/EXECUTION-NOTES.md）。
+**在办**：M4F1 批次执行完毕待审计（specs/m4f1-batch T00–T06：T02 文档数字对账上线 gate 25+T03 学习曲线 curve-v1+T04 满意度代理行 #17+T05 影子数据源清单/钉值严格化 全部落地；**T01 D-env 真模型补跑挂起**——DeepSeek 402 Insufficient Balance 16/16 调用留痕，机制+--source model 就绪待 key 恢复重跑兑现 D1=A，不静默兜底；执行流水=specs/m4f1-batch/EXECUTION-NOTES.md，RETURN=specs/m4f1-batch/RETURN.md；审计派发=用户亲自，审计指令-m4f1-batch.md）。
 
 **下一步**：M4F1 收尾后交审计（用户亲自派发，审计指令-m4f1-batch.md）→冻结后一次重构批次（labels+badcase 靶子+main.py 拆分+消环+accept_lib）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
 

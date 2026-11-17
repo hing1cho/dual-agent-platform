@@ -7,7 +7,7 @@
     "ai_edge": 48
   },
   "generator": "rule_template_fallback_no_key",
-  "generated_at": "2026-11-18T04:52:02",
+  "generated_at": "2026-11-18T05:37:13",
   "note": "规则模板路径（确定性可复现）：--source rules 或 auto 且 MODEL_API_KEY 未注入；真模型路径就绪（--source model 重跑）",
   "dropped_in_self_check": [],
   "transform_count": 48,
