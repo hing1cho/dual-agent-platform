@@ -98,11 +98,43 @@ def main():
         and "shadow_threshold=" in text
         and "n_total=" in text and "n_judged=" in text and "n_compared=" in text
         and "auto_resolve_rate=" in text and "mismatch_rate=" in text
-        and "对照正式期" in text)
+        and "对照正式期" in text
+        and "数据源清单" in text and "reserved" in text)
+
+    # 检查 3 严格化（M4F1 T05，授权=specs/m4f1-batch tasks T05/specs S5）：
+    # 数值断言=随库重算钉值（库口径：G2 60+AI 边缘 48=108；重算记录=T05 双跑
+    # 一致 45.3%/1.0% hold）。钉值语义=库/判定链路任一变更即红，须走变更单
+    # 重算本常量（不静默放宽——E8）。注意：离线单规则 judge 重算≠回放口径
+    # （chat 三段式知识段 faq/rag 会对部分规则 unresolved 文本产出 resolved，
+    # 差 1 例 c-ai-033——故数值以端到端回放为准，本钉值=T05 实测重算值）。
+    EXPECTED_SHADOW = {
+        "scale": [108.0, 106.0, 2.0],
+        "auto": [48.0, 106.0, 45.3],
+        "mis": [1.0, 100.0, 1.0],
+    }
+    nums = {}
+    import re as _re
+    machine_pats = [
+        (r"n_total=(\d+)（判定产出 n_judged=(\d+)，"
+         r"特例单列 special_cases=(\d+)", "scale"),
+        (r"resolved (\d+)/(\d+)=auto_resolve_rate=([\d.]+)%", "auto"),
+        (r"判定≠期望 (\d+)/(\d+)=mismatch_rate=([\d.]+)%", "mis"),
+    ]
+    for pat, key in machine_pats:
+        hit = _re.search(pat, text)
+        nums[key] = ([float(x) for x in hit.groups()] if hit else None)
+    ok3b = (nums == EXPECTED_SHADOW)
     check(3, "影子报告端到端：全库回放 dry-run→反事实统计+分母+达标建议机器行"
-             "（幕 9.5 实演）", report_ok,
-          (r.stdout or "").strip().splitlines()[-1] if r.returncode == 0
-          else (r.stderr or "")[-200:])
+             "（幕 9.5 实演）+数值断言=随库重算钉值逐值对账"
+             "（n_total/n_judged/special/auto/mismatch，库或链路变更即红，"
+             "M4F1 T05 严格化）+数据源清单节（双源预留如实）",
+          report_ok and ok3b,
+          ((r.stdout or "").strip().splitlines()[-1] if r.returncode == 0
+           else (r.stderr or "")[-200:])
+          + f"｜报告={nums.get('scale')}{nums.get('auto')}{nums.get('mis')}"
+            f" 期望钉值={EXPECTED_SHADOW['scale']}"
+            f"{EXPECTED_SHADOW['auto']}{EXPECTED_SHADOW['mis']}（库/链路变更"
+            "须走变更单重算 EXPECTED_SHADOW）")
 
     # 检查 4：影子零计量零外发 runtime 复测
     from tests.helpers import (BASE, jbody, login, post, start_server,

@@ -81,7 +81,8 @@ def formal_stats(audit_path: str, tenant: str) -> dict:
     return {"resolved": resolved, "judged_total": total}
 
 
-def compute_stats(results, formal: dict, threshold: float) -> dict:
+def compute_stats(results, formal: dict, threshold: float,
+                  source_meta: dict = None) -> dict:
     """反事实统计（纯函数；分母纪律=比率各自带 n，特例单列）。"""
     n_total = len(results)
     judged = [r for r in results if r.get("judged_status") is not None]
@@ -97,13 +98,15 @@ def compute_stats(results, formal: dict, threshold: float) -> dict:
     formal_rate = (round(formal.get("resolved", 0) / f_total * 100, 1)
                    if f_total else None)
     rec = recommend(auto_rate, mismatch_rate, threshold)
-    return {"n_total": n_total, "n_judged": n_judged,
-            "n_compared": n_compared, "resolved_n": resolved_n,
-            "mismatch_n": mismatch_n, "auto_resolve_rate": auto_rate,
-            "mismatch_rate": mismatch_rate,
-            "formal_resolve_rate": formal_rate,
-            "formal_n": f_total, "special_cases": n_total - n_judged,
-            "threshold": threshold, "recommendation": rec}
+    out = {"n_total": n_total, "n_judged": n_judged,
+           "n_compared": n_compared, "resolved_n": resolved_n,
+           "mismatch_n": mismatch_n, "auto_resolve_rate": auto_rate,
+           "mismatch_rate": mismatch_rate,
+           "formal_resolve_rate": formal_rate,
+           "formal_n": f_total, "special_cases": n_total - n_judged,
+           "threshold": threshold, "recommendation": rec}
+    out.update(source_meta or {})
+    return out
 
 
 def recommend(auto_rate, mismatch_rate, threshold: float) -> str:
@@ -144,6 +147,15 @@ def build_report_text(s: dict, tenant: str, threshold: float,
         f"- recommendation={s['recommendation']}",
         f"- {replay_note}",
         "- 零对外发送=demo 无真实外发通道+响应标注（诚实矩阵，FR-B10）",
+        "",
+        "## 数据源清单（M4F1 T05，双源预留如实标注——不冒充完整双源）",
+        "",
+        f"- 仿真库合成（当前唯一数据源）：G2 60 条+AI 边缘 "
+        f"{s.get('ai_edge_n', 0)} 条（generator={s.get('generator', 'unknown')}）",
+        "- 人工已办结源：**reserved（接入点预留）**——完整双源依赖 labels 批次"
+        "（CHANGE-PLAN-REVIEW-2026-11-18-v1 D5 排期），本报告不含人工源数据",
+        "- 真模型边缘集：D-env 挂起（M4F1 T01 实测 DeepSeek 402 余额不足，"
+        "待 key 恢复后 gen_ai_edge_cases.py --source model 重跑兑现 D1=A）",
         "",
         "## 用例级明细（判定≠期望逐条，误判定位）",
         "",
@@ -217,6 +229,16 @@ def replay(tenant: str, threshold: float) -> list:
     return results
 
 
+def source_meta() -> dict:
+    """数据源清单元数据（M4F1 T05 双源预留：当前=仿真库合成，如实标注）。"""
+    meta = {"ai_edge_n": 0, "generator": "unknown"}
+    if os.path.exists(AI_EDGE_PATH):
+        edge = json.load(open(AI_EDGE_PATH, encoding="utf-8"))
+        meta["ai_edge_n"] = len(edge.get("cases") or [])
+        meta["generator"] = str(edge.get("generator") or "unknown")
+    return meta
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="影子模式反事实报告生成器")
     parser.add_argument("--tenant", default="retail_demo_2",
@@ -233,7 +255,7 @@ def main() -> int:
         results = replay(tenant, threshold)
     finally:
         set_shadow_mode(tenant, 0)  # 复原缺省态（回放零计量由影子租户保证）
-    s = compute_stats(results, formal, threshold)
+    s = compute_stats(results, formal, threshold, source_meta())
     mismatches = [r for r in results
                   if r.get("judged_status") is not None
                   and r.get("expected_status") in THREE_STATE
