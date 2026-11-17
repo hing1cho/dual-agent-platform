@@ -9,6 +9,8 @@
 - 防刷=计量表 request_id 唯一（UNIQUE 索引，迁移幂等）：同 request 重复计量违反
   约束必须失败（IntegrityError），不许静默双记。
 """
+import datetime
+import json
 import os
 import sqlite3
 import sys
@@ -120,8 +122,6 @@ def test_non_resolution_event_no_row_no_billing_id():
 # - 注入 now（契约 §3 时钟注入铁律）；纯函数可重放；
 # - 对账口径（#13 收紧/FR-B09）：可计费数（重算）=计量表认账行数（created_at+24h≤now
 #   的剩余行）误差 0。
-
-import datetime
 
 
 def _write_rows(path, rows):
