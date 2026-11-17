@@ -129,19 +129,17 @@ def test_dashboard_page_and_metrics_endpoint():
                            body={"session_id": None, "text": text})
             assert st == 200
         # /api/dashboard/metrics：同源口径文档
-        import urllib.request
-        req = urllib.request.Request(f"{BASE}/api/dashboard/metrics",
-                                     headers={"Authorization": f"Bearer {token}"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            doc = json.loads(r.read().decode())
+        from tests.helpers import http as _http
+        st_doc, raw_doc = _http(BASE, "/api/dashboard/metrics", token=token)
+        assert st_doc == 200
+        doc = json.loads(raw_doc.decode())
         assert "合成演示数据" in doc["synthetic_notice"]
         keys = {m["key"] for m in doc["metrics"]}
         assert "csat" in keys and "escalation_reasons" in keys
         # 看板页：新增列/块渲染，逐项=重算
-        req = urllib.request.Request(f"{BASE}/dashboard",
-                                     headers={"Authorization": f"Bearer {token}"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            dash = r.read().decode()
+        st_dash, raw_dash = _http(BASE, "/dashboard", token=token)
+        assert st_dash == 200
+        dash = raw_dash.decode()
         # 独立重算（读同一 audit 文件）
         from apps.service.recompute import dashboard_metrics
         audit_path = os.path.join(os.path.dirname(os.path.dirname(
@@ -170,23 +168,18 @@ def test_dashboard_page_and_metrics_endpoint():
 
 def test_metrics_endpoint_cross_tenant_absence_and_auth():
     """metrics 端点：admin_2 视角零租户 1 字符串；无 token 401。"""
-    from tests.helpers import BASE, login, reset_state, start_server, stop_server
-    import urllib.request
+    from tests.helpers import BASE, http as _http, login, reset_state, \
+        start_server, stop_server
     reset_state()
     proc = start_server()
     try:
         t2 = login(BASE, "admin_2", "Admin-Demo-2026")
-        req = urllib.request.Request(f"{BASE}/api/dashboard/metrics",
-                                     headers={"Authorization": f"Bearer {t2}"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            body = r.read().decode()
+        st_b, raw_b = _http(BASE, "/api/dashboard/metrics", token=t2)
+        assert st_b == 200
+        body = raw_b.decode()
         assert "retail_demo_1" not in body and "SO-1-" not in body
-        req2 = urllib.request.Request(f"{BASE}/api/dashboard/metrics")
-        try:
-            urllib.request.urlopen(req2, timeout=5)
-            raise AssertionError("无 token 未被拒绝")
-        except urllib.error.HTTPError as e:
-            assert e.code == 401
+        st_no, _raw_no = _http(BASE, "/api/dashboard/metrics")
+        assert st_no == 401
     finally:
         stop_server(proc)
 

@@ -159,6 +159,12 @@ def _get_statement(base, token, month=MONTH, extra=""):
     return http(base, f"/api/billing/statement?month={month}{extra}", token=token)
 
 
+def _raw_get_statement(base, token, month=MONTH, extra=""):
+    """原始字节版（404 逐字节取证）；helpers.http 返回 (status, raw_bytes)。"""
+    from tests.helpers import http
+    return http(base, f"/api/billing/statement?month={month}{extra}", token=token)
+
+
 def test_statement_endpoint_csv_summary_tiers_disputed_shadow_note():
     """200 CSV：合成标注+四态逐条+汇总（阶梯计价）+disputed 关联+影子说明行。"""
     from tests.helpers import (BASE, jbody, login, post, reset_state,
@@ -232,8 +238,8 @@ def test_statement_endpoint_cross_tenant_404_bytes_and_validation():
     try:
         t1 = login(BASE, "admin_1", "Admin-Demo-2026")
         t2 = login(BASE, "admin_2", "Admin-Demo-2026")
-        st_a, raw_a = _get_statement(BASE, t1, extra="&tenant_id=retail_demo_2")
-        st_b, raw_b = _get_statement(BASE, t2, extra="&tenant_id=retail_demo_3")
+        st_a, raw_a = _raw_get_statement(BASE, t1, extra="&tenant_id=retail_demo_2")
+        st_b, raw_b = _raw_get_statement(BASE, t2, extra="&tenant_id=retail_demo_3")
         assert st_a == 404 and st_b == 404
         # 逐字节一致（存在性不泄漏）——归一 request_id 后逐字节，同
         # test_trace_api._norm 既有口径（每请求 request_id 唯一，非泄漏字段）
@@ -248,13 +254,8 @@ def test_statement_endpoint_cross_tenant_404_bytes_and_validation():
         assert st_d == 422 and json.loads(raw_d)["error"]["code"] == "E_VALIDATION"
         st_e, raw_e = _get_statement(BASE, t1, month="not-a-month")
         assert st_e == 422
-        import urllib.request
-        req = urllib.request.Request(
-            f"{BASE}/api/billing/statement?month={MONTH}")
-        try:
-            urllib.request.urlopen(req, timeout=5)
-            raise AssertionError("无 token 未被拒绝")
-        except urllib.error.HTTPError as e:
-            assert e.code == 401
+        from tests.helpers import http as _http
+        st_no, _raw_no = _http(BASE, f"/api/billing/statement?month={MONTH}")
+        assert st_no == 401
     finally:
         stop_server(proc)

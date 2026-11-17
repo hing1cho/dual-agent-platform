@@ -14,7 +14,10 @@ tasks T06；C04 强制消费项=F-04 仿真库 ≥50 条+变更触发前置）�
 import json
 import os
 import sqlite3
+import subprocess
 import sys
+
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -23,6 +26,15 @@ SIMLIB = os.path.join(REPO, "data", "eval", "SIMLIB_MANIFEST.json")
 AI_EDGE = os.path.join(REPO, "data", "eval", "ai_edge_cases.json")
 SESSIONS = os.path.join(REPO, "data", "eval", "sessions.json")
 THREE_STATE = {"resolved", "escalated", "unresolved"}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _generated():
+    """模块级前置：生成器先跑一次（产物可复现，两次一致性另有专项测试）。"""
+    r = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
+                                                      "gen_ai_edge_cases.py")],
+                       cwd=REPO, capture_output=True, text=True)
+    assert r.returncode == 0, f"生成器失败: {r.stderr[-400:]}"
 
 
 def test_simlib_manifest_exists_and_counts():
@@ -89,11 +101,6 @@ def test_sessions_and_expected_untouched():
 
 def test_generator_deterministic_rule_path():
     """规则路径可复现：连续两次生成产物逐字节一致（D1=B/无 key 兜底）。"""
-    import subprocess
-    r1 = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
-                                                      "gen_ai_edge_cases.py")],
-                        cwd=REPO, capture_output=True, text=True)
-    assert r1.returncode == 0, f"生成器首跑失败: {r1.stderr[-400:]}"
     snap1 = open(AI_EDGE, "rb").read()
     r2 = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
                                                       "gen_ai_edge_cases.py")],

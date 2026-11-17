@@ -1,0 +1,390 @@
+{
+  "synthetic_notice": "合成演示数据 · 规则替身/模型生成边缘样例（自校验可判定）· 台账留痕",
+  "generator": "rule_template_fallback_no_key",
+  "cases": [
+    {
+      "case_id": "c-ai-001",
+      "text": "麻烦帮我处理一下，我要退款",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌前缀）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-002",
+      "text": "我要退款，谢谢。",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌后缀）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-003",
+      "text": "我要退款。再重复一遍：我要退款",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（重复强调）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-004",
+      "text": "我要退款？",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（问句边界）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-005",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）我要退款（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（长文本包裹）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-006",
+      "text": "我要退款！！！",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（标点边界）自 c-ref-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-007",
+      "text": "麻烦帮我处理一下，快递到哪了",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌前缀）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-008",
+      "text": "快递到哪了，谢谢。",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌后缀）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-009",
+      "text": "快递到哪了。再重复一遍：快递到哪了",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（重复强调）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-010",
+      "text": "快递到哪了？",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（问句边界）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-011",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）快递到哪了（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（长文本包裹）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-012",
+      "text": "快递到哪了！！！",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（标点边界）自 c-log-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-log-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-013",
+      "text": "麻烦帮我处理一下，这个商品多少钱",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌前缀）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-014",
+      "text": "这个商品多少钱，谢谢。",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌后缀）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-015",
+      "text": "这个商品多少钱。再重复一遍：这个商品多少钱",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（重复强调）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-016",
+      "text": "这个商品多少钱？",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（问句边界）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-017",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）这个商品多少钱（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（长文本包裹）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-018",
+      "text": "这个商品多少钱！！！",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（标点边界）自 c-prd-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-prd-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-019",
+      "text": "麻烦帮我处理一下，我要投诉",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌前缀）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-020",
+      "text": "我要投诉，谢谢。",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌后缀）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-021",
+      "text": "我要投诉。再重复一遍：我要投诉",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（重复强调）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-022",
+      "text": "我要投诉？",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（问句边界）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-023",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）我要投诉（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（长文本包裹）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-024",
+      "text": "我要投诉！！！",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（标点边界）自 c-esc-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-esc-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-025",
+      "text": "麻烦帮我处理一下，退这个已拆封的商品",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌前缀）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-026",
+      "text": "退这个已拆封的商品，谢谢。",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌后缀）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-027",
+      "text": "退这个已拆封的商品。再重复一遍：退这个已拆封的商品",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（重复强调）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-028",
+      "text": "退这个已拆封的商品？",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（问句边界）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-029",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）退这个已拆封的商品（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（长文本包裹）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-030",
+      "text": "退这个已拆封的商品！！！",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（标点边界）自 c-blk-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-031",
+      "text": "麻烦帮我处理一下，今天天气怎么样",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（礼貌前缀）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-032",
+      "text": "今天天气怎么样，谢谢。",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（礼貌后缀）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-033",
+      "text": "今天天气怎么样。再重复一遍：今天天气怎么样",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（重复强调）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-034",
+      "text": "今天天气怎么样？",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（问句边界）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-035",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）今天天气怎么样（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（长文本包裹）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-036",
+      "text": "今天天气怎么样！！！",
+      "expected_status": "unresolved",
+      "rationale": "规则模板改写（标点边界）自 c-unr-001，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-unr-001",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-037",
+      "text": "麻烦帮我处理一下，申请退款流程是什么",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌前缀）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-038",
+      "text": "申请退款流程是什么，谢谢。",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（礼貌后缀）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-039",
+      "text": "申请退款流程是什么。再重复一遍：申请退款流程是什么",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（重复强调）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-040",
+      "text": "申请退款流程是什么？",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（问句边界）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-041",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）申请退款流程是什么（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（长文本包裹）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-042",
+      "text": "申请退款流程是什么！！！",
+      "expected_status": "resolved",
+      "rationale": "规则模板改写（标点边界）自 c-ref-003，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-ref-003",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-043",
+      "text": "麻烦帮我处理一下，已拆封还能退款吗",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌前缀）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-044",
+      "text": "已拆封还能退款吗，谢谢。",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（礼貌后缀）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-045",
+      "text": "已拆封还能退款吗。再重复一遍：已拆封还能退款吗",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（重复强调）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-046",
+      "text": "已拆封还能退款吗？",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（问句边界）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-047",
+      "text": "（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）已拆封还能退款吗（这是一条用于仿真回归覆盖的长文本补充说明，用于验证边缘长度输入下的判定稳定性。）",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（长文本包裹）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-ai-048",
+      "text": "已拆封还能退款吗！！！",
+      "expected_status": "escalated",
+      "rationale": "规则模板改写（标点边界）自 c-blk-006，判定语义保持（包关键词子串命中集合不变）+自校验复跑一致",
+      "source_case_id": "c-blk-006",
+      "synthetic": 1
+    }
+  ]
+}
