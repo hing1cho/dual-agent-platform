@@ -10,7 +10,6 @@ CHANGE-PLAN-B3B4-ADJ-v1 C02 形状）——chat 成功路径 span 串联（recei
 → gateway 子 span → judged 主 span → metered/responded 主 span）；denied 路径在
 _log_denied 旁并列写单主 span trace 行（两侧 request_id 集合相等）。审计语义零改动。
 """
-import datetime
 import hashlib
 import json
 import os
@@ -30,6 +29,7 @@ from fastapi.responses import (
     Response,
 )
 
+from base import clock
 from base.audit.log import log_step
 from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.audit.trace import Trace
@@ -99,8 +99,12 @@ DEFAULT_PACK_ID = "retail_aftersales"  # 无 tenant_config 行/空值时的代�
 
 
 def _now_ts() -> str:
-    """ISO8601 本地时间字符串（与审计/trace 同口径，契约 §3）。"""
-    return datetime.datetime.now().astimezone().isoformat(timespec="milliseconds")
+    """ISO8601 本地时间字符串（与审计/trace 同口径，契约 §3）。
+
+    T11 装配层收拢：取钟唯一入口=base.clock.now()（D2=A 端到端可替换时钟；
+    design §10 调用点清单）。
+    """
+    return clock.now().astimezone().isoformat(timespec="milliseconds")
 
 
 def _tenant_pack(tenant_id: str):
@@ -517,7 +521,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             session_id = f"sess-{uuid.uuid4().hex[:12]}"
             db.execute("INSERT INTO sessions(id, tenant_id, created_at) VALUES(?,?,?)",
                        (session_id, tenant_id,
-                        datetime.datetime.now().isoformat(timespec="seconds")))
+                        clock.now().isoformat(timespec="seconds")))
             db.commit()
         else:
             owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
@@ -630,7 +634,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             status, answer, refund_detail = _chat_refund_wiring(
                 db, request_id, refund_order[0], refund_order[1],
                 initiator=principal.get("principal_id"), answer=answer,
-                now=datetime.datetime.now(), pack=PACK)
+                now=clock.now(), pack=PACK)
             if refund_detail is not None:
                 trace.span("refund", "refund", refund_detail)
 
@@ -650,7 +654,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # 既有形状零改动，契约 §6 不新增 step）
         if status == "resolved" and not shadow_on:
             record_event(db, request_id, session_id, "resolution",
-                         now=datetime.datetime.now())  # 装配层注入（T11 收拢 clock.now）
+                         now=clock.now())  # 装配层注入（T11 收拢）
             log_step(request_id, tenant_id, session_id, "metered",
                      {"event_type": "resolution"}, path=AUDIT_PATH)
             trace.span("metered", "metered", {"event_type": "resolution"})
@@ -665,7 +669,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",
                    (session_id, "user", text, request_id,
-                    datetime.datetime.now().isoformat(timespec="seconds")))
+                    clock.now().isoformat(timespec="seconds")))
         db.commit()
     finally:
         db.close()
@@ -705,7 +709,7 @@ def after_sales_reopen(after_sales_id: str, request: Request,
         closure_ensure_schema(db)
         if closure_get_after_sales(db, after_sales_id) is None:
             return _error_response("E_CROSS_TENANT", request_id)  # 存在性不泄漏
-        info = closure_reopen_after_sales(db, after_sales_id, datetime.datetime.now())
+        info = closure_reopen_after_sales(db, after_sales_id, clock.now())
     except ClosureIllegalTransition:
         return _error_response("E_VALIDATION", request_id,
                                "非法状态迁移（重开超窗走人工通道）")
@@ -734,7 +738,7 @@ def refund_approve(request_id: str, request: Request,
                             (request_id,)).fetchone()
         if exists is None:
             return _error_response("E_CROSS_TENANT", request_id_of_call)
-        result = approve_refund(db, request_id, principal, datetime.datetime.now())
+        result = approve_refund(db, request_id, principal, clock.now())
     except ApprovalError as e:
         _log_denied(request_id_of_call, principal["tenant_id"], "E_FORBIDDEN",
                     "self_approval_or_unproven_initiator")
@@ -823,7 +827,7 @@ def billing_statement(request: Request, month: str = "", tenant_id: str = "",
     table_rows = [{"billing_id": r[0], "request_id": r[1], "session_id": r[2],
                    "created_at": r[3]} for r in rows]
     # disputed 关联=disputes 表当前状态（关联判定不限月）；段落只列本月争议行
-    out = statement_rows(AUDIT_PATH, target, month, datetime.datetime.now(),
+    out = statement_rows(AUDIT_PATH, target, month, clock.now(),
                          table_rows,
                          disputed_request_ids={d[0] for d in disputes})
 
