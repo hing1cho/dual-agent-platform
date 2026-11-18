@@ -30,6 +30,11 @@ from tests.helpers import (  # noqa: E402
     stop_mock_server,
     stop_server,
 )
+from scripts._accept_lib import (  # noqa: E402
+    check,
+    finish,
+    set_expected,
+)
 
 PLATFORM_DB = os.path.join(REPO_ROOT, "data", "tenants", "platform.db")
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
@@ -38,13 +43,7 @@ CALLS_PATH = os.path.join(REPO_ROOT, "logs", "calls.jsonl")
 MOCK_URL = "http://127.0.0.1:8001/v1"
 DEAD_URL = "http://127.0.0.1:9/v1"
 EXPECTED_CHECKS = 8
-RESULTS = []
 
-
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
 
 def load_gateway_check8_allowlist():
@@ -111,6 +110,7 @@ def gateway_span(tr):
 
 
 def main():
+    set_expected(EXPECTED_CHECKS)
     # 步骤 0：种子重建 + 清空 logs（连跑两次一致）
     reset_state()
     for p in (AUDIT_PATH, TRACE_PATH, CALLS_PATH):
@@ -274,12 +274,7 @@ def main():
         stop_server(main)
         stop_mock_server(mock)
 
-    print(f"\n共 {EXPECTED_CHECKS} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    if sum(RESULTS) == EXPECTED_CHECKS and len(RESULTS) == EXPECTED_CHECKS:
-        print("验收结论：全部 PASS")
-        return 0
-    print("验收结论：存在 FAIL")
-    return 1
+    finish()
 
 
 if __name__ == "__main__":

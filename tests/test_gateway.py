@@ -176,15 +176,18 @@ def test_cost_cents_always_integer():
 # ============ B-S5 T11：allowlist 单源化等价断言（CHANGE-PLAN-B5-ADJ-v1 C03） ============
 
 def test_gateway_check8_allowlist_single_source_equivalence():
-    """单源读取集合 == 冻结 7 项字面集（行为等价；节缺失→None 由检查 8 显式 FAIL）。"""
+    """单源读取集合 == 冻结字面集（行为等价；节缺失→None 由检查 8 显式 FAIL）。
+    REF1 T10/T11 等价迁移：test_gateway 纯文件切分派生 test_gateway_model.py
+    （同字面量随代码走）→ 冻结集 7→8 项（specs/refactor1-batch tasks T10/T11 授权）。"""
     from scripts.accept_gateway import load_gateway_check8_allowlist
     frozen = {"scripts/accept_gateway.py", "tests/test_gateway.py",
+              "tests/test_gateway_model.py",
               "docs/adr/ADR-006-模型网关.md",
               "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
               "specs/b-m4-gateway/RETURN.md", "specs/b-m4-gateway/RETURN-fix1.md"}
     loaded = load_gateway_check8_allowlist()
     assert loaded == frozen
-    assert len(frozen) == 7
+    assert len(frozen) == 8
 
 
 # ============ REF1 T04：judge_fn 注入消环（specs/refactor1-batch specs.md S4，tasks T04） ============
