@@ -27,52 +27,34 @@ import urllib.parse
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_ROOT)
+
+from scripts._accept_lib import (  # noqa: E402
+    AUDIT_PATH,
+    clear_logs,
+    denied_count as audit_denied_count,
+    api,
+    check,
+    finish,
+    login,
+    reset_state,
+    set_expected,
+    start_server,
+    stop_server,
+)
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 MANIFEST_PATH = os.path.join(REPO_ROOT, "data", "synthetic", "knowledge_manifest.json")
 TENANT1 = "retail_demo_1"
 BASE = "http://127.0.0.1:8000"
 EXPECTED_CHECKS = 8
-RESULTS = []
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
 
-def api(path, payload=None, method=None, token=None):
-    url = f"{BASE}{path}"
-    data = json.dumps(payload).encode() if payload is not None else None
-    headers = {}
-    if data:
-        headers["Content-Type"] = "application/json"
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return r.status, json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
-
-
-def audit_denied_count():
-    if not os.path.exists(AUDIT_PATH):
-        return 0
-    with open(AUDIT_PATH, encoding="utf-8") as f:
-        return sum(1 for line in f if line.strip() and
-                   json.loads(line).get("step") == "denied")
-
-
-def login(username, password):
-    st, body = api("/api/auth/login", {"username": username, "password": password},
-                   method="POST")
-    assert st == 200 and "token" in body, f"登录失败 {username}: {st}"
-    return body["token"]
 
 
 def main():
+    set_expected(EXPECTED_CHECKS)
     # 步骤 0：gen_data 两次复现（diff=0 取证）→ seed 重建（含知识种子）→ 清空日志
     def manifest_digest():
         with open(MANIFEST_PATH, "rb") as f:
@@ -82,42 +64,10 @@ def main():
     subprocess.run([sys.executable, "scripts/gen_data.py"], cwd=REPO_ROOT, check=True)
     d2 = manifest_digest()
     gen_diff_zero = (d1 == d2)
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    if os.path.exists(AUDIT_PATH):
-        os.remove(AUDIT_PATH)
-    for name in ("audit.jsonl", "trace.jsonl", "calls.jsonl"):
-        p = os.path.join(REPO_ROOT, "logs", name)
-        if os.path.exists(p):
-            os.remove(p)
-
-    probe = socket.socket()
-    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    reset_state()
+    clear_logs()
+    proc = start_server()
     try:
-        probe.bind(("127.0.0.1", 8000))
-    except OSError:
-        print("端口 8000 被占用，请释放后重跑")
-        sys.exit(2)
-    finally:
-        probe.close()
-
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
-         "--host", "127.0.0.1", "--port", "8000"],
-        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        ready = False
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen(f"{BASE}/api/health", timeout=1) as r:
-                    if json.loads(r.read().decode()).get("ok"):
-                        ready = True
-                        break
-            except Exception:
-                time.sleep(0.2)
-        if not ready:
-            print("FAIL 服务 10 秒内未就绪")
-            sys.exit(1)
 
         ADMIN = login("admin_1", "Admin-Demo-2026")
         VIEWER = login("viewer_1", "Viewer-Demo-2026")
@@ -309,14 +259,7 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
 
-    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    assert len(RESULTS) == EXPECTED_CHECKS, \
-        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
-    if all(RESULTS):
-        print("验收结论：全部 PASS")
-        sys.exit(0)
-    print("验收结论：存在 FAIL")
-    sys.exit(1)
+    finish()
 
 
 def login_svc():
