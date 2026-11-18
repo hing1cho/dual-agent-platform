@@ -30,11 +30,23 @@ import urllib.request
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
+from scripts._accept_lib import (  # noqa: E402
+    api,
+    check,
+    clear_logs,
+    finish,
+    login,
+    reset_state,
+    set_expected,
+    start_server,
+    stop_server,
+)
+sys.path.insert(0, REPO_ROOT)
+
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 TRACE_PATH = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
 BASE = "http://127.0.0.1:8000"
 EXPECTED_CHECKS = 8
-RESULTS = []
 
 TENANT1 = "retail_demo_1"
 TENANT2 = "retail_demo_2"
@@ -50,32 +62,7 @@ RETAIL_PACK = os.path.join(REPO_ROOT, "apps", "service", "packs",
                            "retail_aftersales.json")
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
-
-def api(path, payload=None, method=None, token=None):
-    data = json.dumps(payload).encode() if payload is not None else None
-    headers = {}
-    if data:
-        headers["Content-Type"] = "application/json"
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"{BASE}{path}", data=data, method=method,
-                                 headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return r.status, json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
-
-
-def login(username, password):
-    st, body = api("/api/auth/login", {"username": username, "password": password})
-    assert st == 200, f"登录失败 {username}: {st}"
-    return body["token"]
 
 
 def chat(token, text):
@@ -129,44 +116,15 @@ def remove_seed_products():
 
 def main():
     # 步骤 0：重建种子 + 清空 logs（accept_skeleton §9 同源）
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    for name in ("audit.jsonl", "trace.jsonl", "calls.jsonl"):
-        p = os.path.join(REPO_ROOT, "logs", name)
-        if os.path.exists(p):
-            os.remove(p)
+    set_expected(EXPECTED_CHECKS)
+    reset_state()
+    clear_logs()
 
     from base.packs.loader import LoadError, load_pack
     from base.packs.schema import validate_pack
 
-    probe = socket.socket()
-    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    proc = start_server()
     try:
-        probe.bind(("127.0.0.1", 8000))
-    except OSError:
-        print("端口 8000 被占用，请释放后重跑")
-        sys.exit(2)
-    finally:
-        probe.close()
-
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
-         "--host", "127.0.0.1", "--port", "8000"],
-        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        ready = False
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen(f"{BASE}/api/health", timeout=1) as r:
-                    if json.loads(r.read().decode()).get("ok"):
-                        ready = True
-                        break
-            except Exception:
-                time.sleep(0.2)
-        if not ready:
-            print("FAIL 服务 10 秒内未就绪")
-            sys.exit(1)
-
         AGENT1 = login("agent_1", "Agent-Demo-2026")
         AGENT2 = login("agent_2", "Agent-Demo-2026")
 
@@ -329,19 +287,9 @@ def main():
 
         shutil.rmtree(tmpdir, ignore_errors=True)
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        stop_server(proc)
 
-    passed = sum(1 for r in RESULTS if r)
-    print(f"\n共 {len(RESULTS)} 项检查，{passed} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    if len(RESULTS) != EXPECTED_CHECKS or not all(RESULTS):
-        print("验收结论：存在 FAIL")
-        sys.exit(1)
-    print("验收结论：全部 PASS")
-    sys.exit(0)
+    finish()
 
 
 if __name__ == "__main__":
