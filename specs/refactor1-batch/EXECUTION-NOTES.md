@@ -40,3 +40,4 @@
 - T11.6（2026-11-19）：accept_billing 迁移（249→224 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-9 委托断言逐字守恒）。取证：连跑两次 9/9 rc=0（/tmp/ref1_t11_bill1.log、bill2.log）。
 - T11.7（2026-11-19）：accept_dashboard 迁移（135→111 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-6 委托断言逐字守恒）。取证：连跑两次 6/6 rc=0（/tmp/ref1_t11_dash1.log、dash2.log）。
 - T11.8（2026-11-19）：accept_shadow 迁移（216→192 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-6 委托断言逐字守恒）。取证：连跑两次 6/6 rc=0（/tmp/ref1_t11_sh1.log、sh2.log）。
+- T11.9（2026-11-19）：accept_dialogue 迁移（273→271 行）——check/footer→lib（网络/生命周期已有 tests.helpers 承载不动，set_config/chat/clear_logs 等脚本特有保留；footer 变体 return int→finish 等价）。执行记录：set_expected 挂载点初插失败→def main 后直插。检查 1-8 断言逐字守恒（含 finalize_answer chat_mod 引用 T10 已迁）。取证：连跑两次 8/8 rc=0（/tmp/ref1_t11_dlg1.log、dlg2.log）。

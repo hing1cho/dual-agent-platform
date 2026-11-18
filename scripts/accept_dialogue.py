@@ -9,6 +9,8 @@
   回复=片段前缀回显，数字天然可溯源，无法构造 E2E 篡改注入（tests/test_dialogue_
   safety.py 同口径）。
 - 检查 7/8 调 scripts/route_eval.py 同源函数（单一来源，S4/S3 口径）。
+- REF1 T11（specs/refactor1-batch specs.md S5/design §5）：check/footer 迁
+  scripts/_accept_lib.py——检查 1-8 断言文本/集合逐条守恒零改动。
 - 逐项打印 PASS/FAIL；全过 exit 0，任一 FAIL exit 1；连跑两次一致（不比
   request_id/ts）。
 """
@@ -32,6 +34,11 @@ from tests.helpers import (  # noqa: E402
     stop_mock_server,
     stop_server,
 )
+from scripts._accept_lib import (  # noqa: E402
+    check,
+    finish,
+    set_expected,
+)
 from scripts.route_eval import number_consistency, run_routing_eval  # noqa: E402
 
 PLATFORM_DB = os.path.join(REPO_ROOT, "data", "tenants", "platform.db")
@@ -40,15 +47,9 @@ TRACE_PATH = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
 CALLS_PATH = os.path.join(REPO_ROOT, "logs", "calls.jsonl")
 MOCK_URL = "http://127.0.0.1:8001/v1"
 EXPECTED_CHECKS = 8
-RESULTS = []
 
 PACK_FALLBACK = "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。"
 
-
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
 
 def set_config(tenant_id, mode):
@@ -100,6 +101,7 @@ def calls_rows():
 
 
 def main():
+    set_expected(EXPECTED_CHECKS)
     # 步骤 0：种子重建 + 清空 logs（连跑两次一致）
     reset_state()
     clear_logs()
@@ -261,13 +263,9 @@ def main():
     finally:
         stop_server(main_srv)
 
-    print(f"\n共 {EXPECTED_CHECKS} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    if sum(RESULTS) == EXPECTED_CHECKS and len(RESULTS) == EXPECTED_CHECKS:
-        print("验收结论：全部 PASS")
-        return 0
-    print("验收结论：存在 FAIL")
-    return 1
+    finish()
 
 
 if __name__ == "__main__":
     sys.exit(main())
+    set_expected(EXPECTED_CHECKS)
