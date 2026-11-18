@@ -9,9 +9,9 @@
 
 ## 当前阶段
 
-**在办**：REF1 重构批次执行完毕待审计（T00–T12 完成 2026-11-19；T01 labels 回写/T02 重放回写+J1 判据/T03 靶子/T04 消环/T05–T10 main 六步拆分 main.py 66 行+T11 accept_lib 11 脚本/T12 文本同步+体检脚本；执行流水与偏差登记=specs/refactor1-batch/EXECUTION-NOTES.md）。
+**在办**：无（REF1 签收达成，等 B-S14 派发或用户指令）。
 
-**下一步**：T13 终态回归+RETURN 定稿后停止交审计（用户亲自派发，审计指令-refactor1-batch.md）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
+🎉 **REF1 重构批次签收（2026-11-19，tag `ref1-signoff`）**：labels 真值回流（J1 判据 20/20）+badcase 靶子+main.py 六步拆分（1252→66 行/files_over_400=0/环=0）+accept_lib（11/11 断言守恒）；审计 PASS 证据链完整（两条说明=计数笔误/环境假红）；SIGNOFF=specs/refactor1-batch/SIGNOFF.md。**下一步**：派发 **B-S14 L1 多轮切片**（spec 四件+指令对已备，前置=本签收 ✓ 即刻可派；真模型轨验收需 key=钥匙串在位）→v1.1 候选（混合判定弃权/评测统计化/上浮通道实现）+**B-S14 L1 多轮（已立项+**spec 四件+指令对已备 2026-11-19**：CHANGE-PLAN-B14-L1-v1，权威源=作品库记忆策略 ADR ③；派发前置=REF1 签收）**；人力项=G-B100 标注+D10 公开数据集（**选项登记已出**：docs/research/D10公开数据集选项-2026-11-18.md——主选 EDC 淘宝电商客服 CC-BY-NC 非商用可用/备选 JDDC，待用户拍板选型后立适配小批次）。**排期原则（2026-11-18 用户拍板）：演示优先=顺序重排而非范围裁剪——每切片全流程（spec 四件/TDD/审计/签收）不变，不为赶 demo 跳过重构/审计/降范围；A 主体先行、B 扩展与 v1.1 依入场券自然跟进。**里程碑史=docs/plan/MILESTONES.md。
 
 **会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
