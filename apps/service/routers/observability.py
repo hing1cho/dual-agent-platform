@@ -93,6 +93,7 @@ def render_dashboard(tenant_id: str, username: str) -> str:
     （apps.service.recompute.dashboard_metrics，看板数=重算数，specs/m4-batch
     specs.md S2/检查 5 严格化）；口径文档与 /api/dashboard/metrics 同源渲染。
     """
+    import json
     from string import Template
 
     from apps.service.recompute import METRICS_DOC, dashboard_metrics
