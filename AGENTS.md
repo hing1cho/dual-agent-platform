@@ -9,9 +9,9 @@
 
 ## 当前阶段
 
-**在办**：无（M4F1 签收达成，等 REF1 启动或用户指令）。
+**在办**：REF1 重构批次执行中（2026-11-18 派发；specs/refactor1-batch/ 四件+交接指令-refactor1-batch.md 已对入；T00–T13，手术纪律=每步全量 pytest 绿再 commit；执行流水=specs/refactor1-batch/EXECUTION-NOTES.md）。
 
-**下一步**：M4F1 收尾后交审计（用户亲自派发，审计指令-m4f1-batch.md）→冻结后一次重构批次（labels+badcase 靶子+main.py 拆分+消环+accept_lib）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
+**下一步**：REF1 T13 终态回归+RETURN 后停止交审计（用户亲自派发，审计指令-refactor1-batch.md）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
 
 **会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
