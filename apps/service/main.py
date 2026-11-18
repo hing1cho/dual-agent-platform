@@ -34,7 +34,7 @@ from base.audit.log import log_step
 from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.audit.trace import Trace
 from base.billing.meter import record_event
-from apps.service.judge import safety_check
+from apps.service.judge import judge, safety_check  # T04: judge 装配层注入（消 base→apps 环）
 from base.dialogue.router import (
     ORDER_ID_RE,
     PRODUCT_ID_RE,
@@ -560,7 +560,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         if safety_check(text, PACK) is not None:
             # S1 安全层命中：既有判定路径（四级判定语义零改动；非 resolved 恒不调
             # 模型——模型零参与，行为与 B-S4 签收态逐字一致）
-            result = gateway_reply(request_id, tenant_id, config, text, PACK, db, trace)
+            result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
+                                   trace, judge_fn=judge)
         else:
             route_result = route(text, db, PACK, mode=mode, request_id=request_id,
                                  tenant_id=tenant_id, config=config)
@@ -576,7 +577,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             else:
                 # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
                 result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
-                                       trace)
+                                       trace, judge_fn=judge)
         status, answer, intent = result["status"], result["answer"], result["intent"]
         segment_value = route_result["segment"] if route_result is not None else None
 

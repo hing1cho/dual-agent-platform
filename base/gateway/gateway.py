@@ -137,7 +137,8 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
 
 
 def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
-                   user_prompt: str, function: str = "chat", validator=None) -> dict:
+                   user_prompt: str, function: str = "chat", validator=None,
+                   judge_fn=None) -> dict:
     """模型生成统一入口（B-S6 design §1：路由分类与 RAG 回答共用；fast→quality 链）。
 
     validator：可选 (answer)->parsed 回调；抛异常=该档输出不可用 → 视同调用失败
@@ -145,6 +146,9 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
     {ok, answer, parsed, tier, model, degraded, degrade_reason, usage, cost_cents}。
     ok=False：key_ref_unset（零调用）或 E_UPSTREAM_MODEL（两档全败/全不可解析）。
     成功调用逐行落 calls.jsonl（function 归因，F-02）；失败调用不落（不计量）。
+    REF1 T04（specs/refactor1-batch specs.md S4 逐字）：judge_fn 形参统一注入口径
+    ——本链路当前不消费 judge（判定由 reply 层承担，行为零改动），形参保留=
+    消环后 base/gateway 全入口签名一致；不触发 fail-closed 路径（无 judge 消费点）。
     """
     fail = {"ok": False, "answer": None, "parsed": None, "tier": None, "model": None,
             "degraded": True, "degrade_reason": None,
@@ -174,7 +178,7 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
 
 
 def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, db,
-          trace=None) -> dict:
+          trace=None, judge_fn=None) -> dict:
     """网关统一入口（design §2 签名）。
 
     判定先由规则 judge 完成（零改动）；仅 resolved 且 mode=model 时经模型生成答案。
@@ -182,11 +186,16 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
           usage, cost_cents, answer_source}。
     trace：B-S3 Trace 对象（可 None）；gateway 子 span 由 main.py 写，此处不写
     （保持 spans 顺序与宿主语义零改动，design §4）。
+    REF1 T04（specs/refactor1-batch specs.md S4，tasks T04）：judge 由调用方注入
+    （judge_fn 形参，缺省 None=首次判定调用即 TypeError fail closed）——消
+    base→apps 环（base/ 全目录零 apps.service import 判据）；判定语义
+    零改动（judge 本体 apps/service/judge.py 零 diff，装配层传 judge）。
     """
-    from apps.service.judge import judge  # 懒加载（stub.py 先例）
     from base.gateway.stub import stand_in_reply
 
-    result = judge(text, pack, db)
+    if judge_fn is None:
+        raise TypeError("reply() 缺 judge_fn（judge 由调用方注入，fail closed）")
+    result = judge_fn(text, pack, db)
     mode = config.get("gateway_mode") or "rule_stand_in"
     gw = {"mode": mode, "model": None, "degraded": False, "degrade_reason": None,
           "usage": {"prompt_tokens": None, "completion_tokens": None},
@@ -220,7 +229,7 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
 
     for tier in chain:
         if tier == "rule_stand_in":
-            result = stand_in_reply(text, pack, db)
+            result = stand_in_reply(text, pack, db, judge_fn=judge_fn)
             answer = result["answer"]
             break
         base_url = config.get(f"{tier}_base_url") or MOCK_URL

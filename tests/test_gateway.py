@@ -11,6 +11,8 @@ import os
 import sqlite3
 import sys
 
+import pytest
+
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
@@ -496,3 +498,78 @@ def test_gateway_check8_allowlist_single_source_equivalence():
     loaded = load_gateway_check8_allowlist()
     assert loaded == frozen
     assert len(frozen) == 7
+
+
+# ============ REF1 T04：judge_fn 注入消环（specs/refactor1-batch specs.md S4，tasks T04） ============
+
+def _ref1_pack():
+    from apps.service.judge import load_pack
+    return load_pack(os.path.join("apps", "service", "packs",
+                                  "retail_aftersales.json"))
+
+
+def _ref1_db():
+    from tests.helpers import reset_state
+    reset_state()
+    return sqlite3.connect(os.path.join("data", "tenants", "retail_demo_1.db"))
+
+
+def test_reply_without_judge_fn_type_error():
+    """缺省 judge_fn=None → 首次判定调用即 TypeError（fail closed，S4 逐字）。"""
+    from base.gateway.gateway import reply
+    with pytest.raises(TypeError):
+        reply("req-t04", "retail_demo_1", {"gateway_mode": "rule_stand_in"},
+              "text", {}, None)
+
+
+def test_stand_in_reply_without_judge_fn_type_error():
+    """stub 同口径：缺省 judge_fn=None → TypeError（fail closed）。"""
+    from base.gateway.stub import stand_in_reply
+    with pytest.raises(TypeError):
+        stand_in_reply("text", {}, None)
+
+
+def test_reply_injected_judge_equivalent():
+    """注入 judge → 与直调 judge 逐字等价（stand_in 模式行为零改动，S4）。"""
+    from apps.service.judge import judge
+    from base.gateway.gateway import reply
+    pack = _ref1_pack()
+    db = _ref1_db()
+    try:
+        for text in ("我要投诉", "我要退这个已拆封的商品", "我要退款",
+                     "完全不相关的问法 xyz"):
+            direct = judge(text, pack, db)
+            via_reply = reply("req-t04-eq", "retail_demo_1",
+                              {"gateway_mode": "rule_stand_in"}, text, pack, db,
+                              judge_fn=judge)
+            assert via_reply["status"] == direct["status"]
+            assert via_reply["answer"] == direct["answer"]
+            assert via_reply["intent"] == direct["intent"]
+            assert via_reply["hits"] == direct["hits"]
+            assert via_reply["mode"] == "rule_stand_in"
+            assert via_reply["answer_source"] == "rule_stand_in"
+    finally:
+        db.close()
+
+
+def test_stand_in_reply_injected_judge_equivalent():
+    """stub 注入 judge → 返回与直调 judge 全等（dict 逐字段）。"""
+    from apps.service.judge import judge
+    from base.gateway.stub import stand_in_reply
+    pack = _ref1_pack()
+    db = _ref1_db()
+    try:
+        assert stand_in_reply("我要投诉", pack, db, judge_fn=judge) == \
+            judge("我要投诉", pack, db)
+        assert stand_in_reply("我要退款", pack, db, judge_fn=judge) == \
+            judge("我要退款", pack, db)
+    finally:
+        db.close()
+
+
+def test_base_zero_apps_imports():
+    """grep 判据机器化（S4）：base/ 全部 .py 源码零 `from apps.service` 命中。"""
+    import pathlib
+    hits = [str(p) for p in sorted(pathlib.Path("base").rglob("*.py"))
+            if "from apps.service" in p.read_text(encoding="utf-8")]
+    assert hits == []
