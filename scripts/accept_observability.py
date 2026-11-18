@@ -8,6 +8,11 @@
 - 检查 3 需在日志为空时先做（422/E_TENANT_UNKNOWN 双 0 行断言）；E_TENANT_UNKNOWN
   经"临时移走租户库文件→恢复"真实触发（ScopeError→404，种子状态随后由步骤 0 复原）。
 - 逐项打印 PASS/FAIL；全过 exit 0，任一 FAIL exit 1；EXPECTED_CHECKS=8。
+
+REF1 T11（specs/refactor1-batch specs.md S5/design §5）：公共样板迁
+scripts/_accept_lib.py（check/api/jsonl_rows/audit_rows/login/生命周期/footer）
+——检查 1-8 断言文本/集合逐条守恒零改动；脚本特有 helper（api_raw/trace_rows/
+login_service/main_spans）留本文件。
 """
 import json
 import os
@@ -20,6 +25,21 @@ import urllib.error
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_ROOT)
+
+from scripts._accept_lib import (  # noqa: E402
+    TRACE_PATH,
+    api,
+    audit_rows,
+    check,
+    finish,
+    jsonl_rows,
+    login,
+    reset_state,
+    set_expected,
+    start_server,
+    stop_server,
+)
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 TRACE_PATH = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
 TRACE_TAMPER_COPY = os.path.join(REPO_ROOT, "logs", "trace_tamper_copy.jsonl")
@@ -27,31 +47,8 @@ TENANT1_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_1.db")
 TENANT1 = "retail_demo_1"
 BASE = "http://127.0.0.1:8000"
 EXPECTED_CHECKS = 8
-RESULTS = []
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
-
-
-def api(path, payload=None, method=None, token=None):
-    if path == "/api/chat":  # 限流节奏（用户批准 2026-11-15：种子 rps=5 与既有连发冲突，断言零改动）
-        time.sleep(0.3)
-    """返回 (status, 解析 JSON)；HTTPError 也解析为 JSON 包络。"""
-    data = json.dumps(payload).encode() if payload is not None else None
-    headers = {}
-    if data:
-        headers["Content-Type"] = "application/json"
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"{BASE}{path}", data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return r.status, json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
 
 
 def api_raw(path, token=None, method="GET"):
@@ -67,32 +64,12 @@ def api_raw(path, token=None, method="GET"):
         return e.code, e.read()
 
 
-def jsonl_rows(path):
-    rows = []
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if line:
-                    rows.append(json.loads(line))
-    return rows
-
-
-def audit_rows(rid=None):
-    rows = jsonl_rows(AUDIT_PATH)
-    return rows if rid is None else [r for r in rows if r.get("request_id") == rid]
 
 
 def trace_rows(rid=None):
     rows = jsonl_rows(TRACE_PATH)
     return rows if rid is None else [r for r in rows if r.get("request_id") == rid]
 
-
-def login(username, password):
-    st, body = api("/api/auth/login", {"username": username, "password": password},
-                   method="POST")
-    assert st == 200 and "token" in body, f"登录失败 {username}: {st} {body}"
-    return body["token"]
 
 
 def login_service(client_id, client_secret):
@@ -108,41 +85,14 @@ def main_spans(row):
 
 
 def main():
-    # 步骤 0：重建种子 + 清空 logs/（audit 与 trace 一并清空）
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    for path in (AUDIT_PATH, TRACE_PATH, TRACE_TAMPER_COPY):
+    set_expected(EXPECTED_CHECKS)
+    # 步骤 0：重建种子 + 清空 logs/（audit 与 trace 一并清空）→ 自起自停（lib）
+    reset_state()
+    for path in (TRACE_PATH, TRACE_TAMPER_COPY):
         if os.path.exists(path):
             os.remove(path)
-
-    # 端口占用检查（探针 SO_REUSEADDR 与 uvicorn 绑定条件一致，solutions/0005）
-    probe = socket.socket()
-    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    proc = start_server()
     try:
-        probe.bind(("127.0.0.1", 8000))
-    except OSError:
-        print("端口 8000 被占用，请释放后重跑")
-        sys.exit(2)
-    finally:
-        probe.close()
-
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
-         "--host", "127.0.0.1", "--port", "8000"],
-        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        ready = False
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen(f"{BASE}/api/health", timeout=1) as r:
-                    if json.loads(r.read().decode()).get("ok"):
-                        ready = True
-                        break
-            except Exception:
-                time.sleep(0.2)
-        if not ready:
-            print("FAIL 服务 10 秒内未就绪")
-            sys.exit(1)
 
         # 检查 3（先做：此时审计/trace 必须为空，才能断言"双 0 行"）
         token = login("admin_1", "Admin-Demo-2026")  # 登录为步骤不计检查项
@@ -307,14 +257,7 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
 
-    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    assert len(RESULTS) == EXPECTED_CHECKS, \
-        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
-    if all(RESULTS):
-        print("验收结论：全部 PASS")
-        sys.exit(0)
-    print("验收结论：存在 FAIL")
-    sys.exit(1)
+    finish()
 
 
 if __name__ == "__main__":
