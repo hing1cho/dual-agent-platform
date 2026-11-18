@@ -85,11 +85,12 @@ def test_knowledge_chain_never_imports_judge():
                 "base/knowledge/chunk.py"):
         src = open(os.path.join(base, mod), encoding="utf-8").read()
         assert "import judge" not in src, mod
-    # main.py 知识端点不调用 judge（chat 判定路径与知识链路隔离）
-    main_src = open(os.path.join(base, "apps", "service", "main.py"),
-                    encoding="utf-8").read()
-    kb_section = main_src.split("# ============ 知识端点")[1]
-    assert "judge(" not in kb_section
+    # 知识端点不调用 judge（chat 判定路径与知识链路隔离）。REF1 T06 等价迁移：
+    # 知识段自 main.py 迁 routers/knowledge.py——读源位置随代码走，断言文本/语义
+    # 零改动（specs/refactor1-batch design §3 形状守恒守卫族）
+    kb_src = open(os.path.join(base, "apps", "service", "routers", "knowledge.py"),
+                  encoding="utf-8").read()
+    assert "judge(" not in kb_src
 
 
 def test_seed_injection_sample_flagged(tmp_path, monkeypatch):
