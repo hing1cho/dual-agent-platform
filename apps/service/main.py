@@ -10,7 +10,6 @@ CHANGE-PLAN-B3B4-ADJ-v1 C02 形状）——chat 成功路径 span 串联（recei
 → gateway 子 span → judged 主 span → metered/responded 主 span）；denied 路径在
 _log_denied 旁并列写单主 span trace 行（两侧 request_id 集合相等）。审计语义零改动。
 """
-import hashlib
 import json
 import os
 import re
@@ -30,8 +29,8 @@ from fastapi.responses import (
 )
 
 from base import clock
+from base.packs.loader import LoadError
 from base.audit.log import log_step
-from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.audit.trace import Trace
 from base.billing.meter import record_event
 from apps.service.judge import judge, safety_check  # T04: judge 装配层注入（消 base→apps 环）
@@ -59,14 +58,6 @@ from base.orders.service import (
 )
 from base.security.mask import mask_pii
 from base.security.validate import collect_sources, validate_numbers
-from base.tenants.auth import (
-    AuthError,
-    SeatError,
-    login_service,
-    login_user,
-    logout,
-    resolve_token,
-)
 from base.knowledge.chunk import chunk_content
 from base.knowledge.search import MAX_QUERY_LEN, search as knowledge_search
 from base.knowledge.store import (
@@ -79,7 +70,6 @@ from base.knowledge.store import (
     update_version,
 )
 from base.tenants.db import ScopeError, open_tenant_db
-from base.tenants.rbac import authorize
 from base.workflow.approval import ApprovalError, approve_refund
 from base.workflow.closure import (
     IllegalTransition as ClosureIllegalTransition,  # 别名：knowledge.store 同名异常并存
@@ -96,68 +86,27 @@ from base.workflow.shadow import SHADOW_ANSWER_PREFIX, shadow_config
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
 
-REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
-AUDIT_PATH = os.path.join("logs", "audit.jsonl")
-TRACE_PATH = os.path.join("logs", "trace.jsonl")
-PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
-DEFAULT_PACK_ID = "retail_aftersales"  # 无 tenant_config 行/空值时的代码默认（契约 §5 最低层）
+# REF1 T05 拆分：共享依赖/常量收拢 apps.service.deps（routers 与 main 统一取用；
+# 下列名称继续经 main 命名空间可用=测试/脚本引用面等价迁移，T10 收口时逐名归位）
+from apps.service.deps import (  # noqa: E402
+    AUDIT_PATH,
+    APIError,
+    DEFAULT_PACK_ID,
+    HTTP_STATUS,
+    MESSAGES,
+    PLATFORM_PATH,
+    TRACE_PATH,
+    _error_response,
+    _log_denied,
+    _now_ts,
+    _platform_conn,
+    _request_id,
+    _tenant_pack,
+    require_auth,
+)
+from apps.service.routers import auth as auth_router  # noqa: E402
 
-
-def _now_ts() -> str:
-    """ISO8601 本地时间字符串（与审计/trace 同口径，契约 §3）。
-
-    T11 装配层收拢：取钟唯一入口=base.clock.now()（D2=A 端到端可替换时钟；
-    design §10 调用点清单）。
-    """
-    return clock.now().astimezone().isoformat(timespec="milliseconds")
-
-
-def _tenant_pack(tenant_id: str):
-    """按租户 pack_id 加载场景包（B-S7 specs.md S3，design §3）。
-
-    pack_id 来源：platform.db tenant_config（演示口径=直改库切换）；无行/空值=代码默认。
-    加载经 base.packs.loader（schema v1 + E6）；pack_version 公式不变：
-    scenario@pack 文件 hash 前 8 位。判定逻辑零改动——本函数只决定"用哪个包"。
-    """
-    conn = _platform_conn()
-    try:
-        row = conn.execute(
-            "SELECT pack_id FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
-    finally:
-        conn.close()
-    pack_id = row[0] if row and row[0] else DEFAULT_PACK_ID
-    pack_path = resolve_pack_path(pack_id)
-    pack = load_pack(pack_path, expect_platform="service")
-    with open(pack_path, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()[:8]
-    return pack, f"{pack['scenario']}@{digest}"
-
-# 统一错误包络（契约 §2，本切片全端点生效）：code → HTTP
-HTTP_STATUS = {
-    "E_TENANT_UNKNOWN": 404,
-    "E_CROSS_TENANT": 404,
-    "E_AUTH": 401,
-    "E_FORBIDDEN": 403,
-    "E_VALIDATION": 422,
-    "E_RATE_LIMIT": 429,
-    "E_INTERNAL": 500,
-}
-
-# message 不含堆栈/SQL/密钥；席位耗尽 message 注明 seat_limit（specs.md S6/S8）
-MESSAGES = {
-    "E_TENANT_UNKNOWN": "租户不存在",
-    "E_CROSS_TENANT": "租户资源不可达",
-    "E_AUTH": "认证失败",
-    "E_FORBIDDEN": "权限不足",
-    "E_VALIDATION": "入参校验失败",
-    "E_RATE_LIMIT": "请求过于频繁",
-    "E_INTERNAL": "内部错误",
-}
-
-
-def _request_id(request: Request) -> str:
-    return request.state.request_id  # 中间件入口生成（成功与拒绝路径共用）
-
+app.include_router(auth_router.router)
 
 def finalize_answer(answer: str, sources: set, fallback_answer: str,
                     sources_extra: set = None) -> str:
@@ -313,37 +262,6 @@ def _emit_classify_span(trace, route_result: dict) -> None:
                status="degraded" if cc["degraded"] else "ok")
 
 
-def _error_response(code: str, request_id: str, message: str = None) -> JSONResponse:
-    return JSONResponse(
-        status_code=HTTP_STATUS[code],
-        content={"error": {"code": code,
-                           "message": message or MESSAGES[code],
-                           "request_id": request_id}},
-    )
-
-
-def _log_denied(request_id: str, tenant_id, error_code: str, reason: str) -> None:
-    """1 行 denied 审计（契约 §6 C02：session_id=null；reason 不含堆栈/密钥）。
-
-    B-S3（design §3）：旁并列写 1 行 denied trace（单主 span，detail 同审计形状）——
-    与审计同路径规则，保证两侧 request_id 集合相等（C02 对账不变式）。
-    """
-    log_step(request_id, tenant_id, None, "denied",
-             {"error_code": error_code, "reason": reason}, path=AUDIT_PATH)
-    detail = {"error_code": error_code, "reason": reason}
-    trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, None)
-    trace.span("denied", "denied", detail, status="denied")
-    trace.flush()
-
-
-class APIError(Exception):
-    """业务拒绝（已写完 denied 行后抛出，由 handler 转统一包络）。"""
-
-    def __init__(self, code: str, request_id: str, message: str = None):
-        super().__init__(code)
-        self.code, self.request_id, self.message = code, request_id, message
-
-
 @app.exception_handler(APIError)
 async def api_error_handler(request: Request, exc: APIError):
     return _error_response(exc.code, exc.request_id, exc.message)
@@ -362,125 +280,9 @@ async def attach_request_id(request: Request, call_next):
     return await call_next(request)
 
 
-def _platform_conn() -> sqlite3.Connection:
-    return sqlite3.connect(PLATFORM_PATH)
-
-
-def require_auth(action: str):
-    """鉴权依赖（design §4）：Bearer→auth_tokens→authorize。
-
-    失败路径：写 1 行 denied → 抛 APIError → 统一包络。返回 principal
-    （含 tenant_id/role/actions），端点不得从 body 读租户。
-    """
-    def dependency(request: Request):
-        request_id = _request_id(request)
-        header = request.headers.get("authorization") or ""
-        token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
-        principal = None
-        if token:
-            conn = _platform_conn()
-            try:
-                principal = resolve_token(conn, token)
-            finally:
-                conn.close()
-        if principal is None:
-            _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
-            raise APIError("E_AUTH", request_id)
-        if not authorize(principal, action):
-            _log_denied(request_id, principal["tenant_id"], "E_FORBIDDEN",
-                        f"action_not_allowed:{action}")
-            raise APIError("E_FORBIDDEN", request_id)
-        return principal
-    return dependency
-
-
 @app.get("/api/health")
 def health():
     return {"ok": True}
-
-
-@app.post("/api/auth/login")
-async def auth_login(req: Request):
-    request_id = _request_id(req)
-    try:
-        body = await req.json()
-    except Exception:
-        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
-    if not isinstance(body, dict):
-        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON 对象")
-
-    conn = _platform_conn()
-    try:
-        if body.get("type") == "service":
-            client_id = body.get("client_id")
-            client_secret = body.get("client_secret")
-            if not client_id or not client_secret:
-                return _error_response("E_VALIDATION", request_id)
-            try:
-                principal = login_service(conn, client_id, client_secret)
-            except AuthError:
-                _log_denied(request_id, None, "E_AUTH", "invalid_credentials")
-                return _error_response("E_AUTH", request_id)
-            return {"token": principal["token"],
-                    "principal_type": "service",
-                    "tenant_id": principal["tenant_id"],
-                    "actions": principal["actions"],
-                    "request_id": request_id}
-
-        username = body.get("username")
-        password = body.get("password")
-        if not username or not password:
-            return _error_response("E_VALIDATION", request_id)
-        try:
-            principal = login_user(conn, username, password)
-        except AuthError:
-            # 同 message 不区分"用户不存在"与"密码错误"（S1 存在性不泄漏）
-            _log_denied(request_id, None, "E_AUTH", "invalid_credentials")
-            return _error_response("E_AUTH", request_id)
-        except SeatError:
-            tenant = conn.execute("SELECT tenant_id FROM users WHERE username=?",
-                                  (username,)).fetchone()
-            _log_denied(request_id, tenant[0] if tenant else None,
-                        "E_FORBIDDEN", "seat_limit_exceeded")
-            return _error_response("E_FORBIDDEN", request_id, "seat_limit_exceeded")
-        return {"token": principal["token"],
-                "principal_type": "user",
-                "tenant_id": principal["tenant_id"],
-                "role": principal["role"],
-                "request_id": request_id}
-    finally:
-        conn.close()
-
-
-@app.post("/api/auth/logout")
-def auth_logout(request: Request):
-    request_id = _request_id(request)
-    header = request.headers.get("authorization") or ""
-    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
-    conn = _platform_conn()
-    try:
-        try:
-            logout(conn, token)
-        except AuthError:
-            _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
-            return _error_response("E_AUTH", request_id)
-    finally:
-        conn.close()
-    return {"ok": True}
-
-
-@app.get("/api/tenant/users")
-def tenant_users(principal: dict = Depends(require_auth("admin:users"))):
-    """本租户 users 最小查询（RBAC 矩阵证明用；不含 hash，specs.md S3）。"""
-    conn = _platform_conn()
-    try:
-        rows = conn.execute(
-            "SELECT id, username, role FROM users WHERE tenant_id=? ORDER BY id",
-            (principal["tenant_id"],)).fetchall()
-    finally:
-        conn.close()
-    return {"tenant_id": principal["tenant_id"],
-            "users": [{"id": r[0], "username": r[1], "role": r[2]} for r in rows]}
 
 
 @app.post("/api/chat")
