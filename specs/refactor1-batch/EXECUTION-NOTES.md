@@ -15,3 +15,7 @@
   - check_network 白名单：T11 新增 scripts/_accept_lib.py（含 socket./urllib 样板）→ 白名单追加（0007 判定式：同类先例 accept 家族 ∧ 只增不减 ∧ 可一行回滚 ∧ RETURN 申报；迁移后 accept_*.py 既有条目保留不删=只增不减）。
   - check_doc_numbers 真值联动：T01/T03 新增 tests/test_labels.py、tests/test_badcase_target.py → test 文件真值 52→54；specs/refactor1-batch 对入 → specs 目录 12→13（白名单活文档现无"测试文件 N 个/spec 包 N 个"计数行=存在才对账不触发；T12 新增计数行须与真值一致）。
 - 偏差登记（D-RBAC-1，0007 判定式）：specs/refactor1-batch design §7 与 tasks T01 行写"RBAC 矩阵 4 主体×**9 动作**"，实测动作全集=7 既有（chat:send/dashboard:view/admin:users/knowledge:manage/knowledge:search/admin:approve/shadow:promote）+labels:write=**8**（M4 批次 tasks T09 后基线，grep 全仓 action 字面量点数）。执行按事实集合=8 动作矩阵（labels:write=admin+agent，svc 403/viewer 403），不发明第 9 动作（清单外扩权禁止）；交审计定性（计数笔误形态，0013 课一同族）。
+
+----
+
+**【主会话停机指令 2026-11-18】用户指令变更：项目转"最快出演示 Demo"优先模式——REF1 非演示关键路径，在 T01 TDD 红阶段停机。处置=T01 未提交 WIP（labels.py/test_labels.py/rbac/main 部分实现）入 git stash（"REF1-T01 WIP…"，恢复=pop 后按 spec 继续）；已提交绿色任务 T00 保留。**剩余任务清单（演示后补充批次）：T01 labels 回写/T02 重放判据/T03 badcase 靶子/T04 消环/T05–T10 main 六步拆分/T11 accept_lib/T12 文本同步/T13 终态**。demo 终态=HEAD d593392（T00 绿）+stash 一枚+端口净态。**下一步=A M1 骨架（演示关键路径）**。
