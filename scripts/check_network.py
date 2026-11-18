@@ -11,7 +11,8 @@ import os
 import sys
 
 SCAN_GLOB = ["apps/**/*.py", "base/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
-ALLOWLIST_FILES = {"scripts/accept_skeleton.py", "scripts/accept_tenant.py",
+ALLOWLIST_FILES = {"scripts/_accept_lib.py",  # REF1 T11 授权登记（specs/refactor1-batch tasks T11+EXECUTION-NOTES T00 预登记：accept 家族共享库，0007 判定式：同类先例 accept_* ∧ 只增不减 ∧ 可一行回滚 ∧ RETURN 申报；登记≠豁免语义变更）
+                   "scripts/accept_skeleton.py", "scripts/accept_tenant.py",
                    "scripts/run_eval.py", "tests/helpers.py",
                    "scripts/accept_observability.py",
                    "scripts/accept_knowledge.py",  # B-S5 T13 授权登记（CHANGE-PLAN-B5-ADJ-v1 C03：用例 18=accept_knowledge；沿用切片 2 T13/B-S3 模式，登记≠豁免语义变更）

@@ -9,116 +9,46 @@
   7 席位耗尽与释放；8 成功路径审计 3 行不变式。
 - 仅标准库。逐项 PASS/FAIL；全过 exit 0，任一 FAIL exit 1。
 - 连跑两次：检查项集合/计数/退出码一致（不比 token/request_id/ts/session_id）。
+
+REF1 T11（specs/refactor1-batch specs.md S5/design §5）：公共样板迁
+scripts/_accept_lib.py（api/audit_rows/denied_*/envelope_ok/norm/check/finish/
+reset_state/start_server/stop_server）——检查 1-8 断言文本/集合逐条守恒零改动。
 """
 import json
 import os
-import re
-import socket
-import sqlite3
-import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+sys.path.insert(0, REPO_ROOT)
+
+from scripts._accept_lib import (  # noqa: E402
+    api,
+    audit_rows,
+    check,
+    denied_count,
+    denied_delta,
+    envelope_ok,
+    finish,
+    norm,
+    reset_state,
+    set_expected,
+    start_server,
+    stop_server,
+)
+
 TENANT1 = "retail_demo_1"
 TENANT2 = "retail_demo_2"
 EXPECTED_CHECKS = 8
-RESULTS = []
 # 租户 2 独有数据（不得出现在租户 1 主体可见响应里）
 T2_ONLY = ("SO-2-001", "碳钢螺栓 M10", "不锈钢型材 304", "圆锥滚子轴承", "P-2-001")
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
-
-
-def api(path, payload=None, method=None, token=None, raw=False):
-    if path == "/api/chat":  # 限流节奏（用户批准 2026-11-15：种子 rps=5 与既有连发冲突，断言零改动）
-        time.sleep(0.3)
-    url = f"http://127.0.0.1:8000{path}"
-    data = json.dumps(payload).encode() if payload is not None else None
-    headers = {}
-    if data:
-        headers["Content-Type"] = "application/json"
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            body = r.read()
-            return r.status, (body if raw else json.loads(body.decode()))
-    except urllib.error.HTTPError as e:
-        body = e.read()
-        return e.code, (body if raw else json.loads(body.decode()))
-
-
-def audit_rows():
-    rows = []
-    if os.path.exists(AUDIT_PATH):
-        with open(AUDIT_PATH, encoding="utf-8") as f:
-            rows = [json.loads(line) for line in f if line.strip()]
-    return rows
-
-
-def denied_count():
-    return len([r for r in audit_rows() if r["step"] == "denied"])
-
-
-def denied_delta(before):
-    return denied_count() - before
-
-
-def envelope_ok(body):
-    return (isinstance(body, dict) and set(body) == {"error"}
-            and set(body["error"]) == {"code", "message", "request_id"}
-            and body["error"]["code"].startswith("E_"))
-
-
-def norm(raw: bytes) -> bytes:
-    """逐字节比较用：归一 request_id（不比 request_id，design §10）。"""
-    return re.sub(rb'"req-[0-9a-f]{12}"', b'"req-XXX"', raw)
-
-
 def main():
-    # 步骤 0：重建种子 + 清空审计日志
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    if os.path.exists(AUDIT_PATH):
-        os.remove(AUDIT_PATH)
-
-    probe = socket.socket()
-    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    set_expected(EXPECTED_CHECKS)
+    # 步骤 0：重建种子 + 清空审计日志（净态）→ 自起自停（lib）
+    reset_state()
+    proc = start_server()
     try:
-        probe.bind(("127.0.0.1", 8000))
-    except OSError:
-        print("端口 8000 被占用，请释放后重跑")
-        sys.exit(2)
-    finally:
-        probe.close()
-
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
-         "--host", "127.0.0.1", "--port", "8000"],
-        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        ready = False
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen("http://127.0.0.1:8000/api/health", timeout=1) as r:
-                    if json.loads(r.read().decode()).get("ok"):
-                        ready = True
-                        break
-            except Exception:
-                time.sleep(0.2)
-        if not ready:
-            print("FAIL 服务 10 秒内未就绪")
-            sys.exit(1)
-
         # ---------- 检查 1：登录/登出/错误密码 ----------
         d0 = denied_count()
         st, body = api("/api/auth/login", {"username": "admin_1",
@@ -267,14 +197,7 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
 
-    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    assert len(RESULTS) == EXPECTED_CHECKS, \
-        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
-    if all(RESULTS):
-        print("验收结论：全部 PASS")
-        sys.exit(0)
-    print("验收结论：存在 FAIL")
-    sys.exit(1)
+    finish()
 
 
 if __name__ == "__main__":
