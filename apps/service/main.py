@@ -98,6 +98,9 @@ app.include_router(auth_router.router)
 from apps.service.routers import knowledge as knowledge_router  # noqa: E402
 
 app.include_router(knowledge_router.router)
+from apps.service.routers import observability as observability_router  # noqa: E402
+
+app.include_router(observability_router.router)
 
 def finalize_answer(answer: str, sources: set, fallback_answer: str,
                     sources_extra: set = None) -> str:
@@ -269,11 +272,6 @@ async def unhandled_error_handler(request: Request, exc: Exception):
 async def attach_request_id(request: Request, call_next):
     request.state.request_id = f"req-{uuid.uuid4().hex[:12]}"
     return await call_next(request)
-
-
-@app.get("/api/health")
-def health():
-    return {"ok": True}
 
 
 @app.post("/api/chat")
@@ -627,37 +625,6 @@ async def labels_direct(req: Request,
             "synthetic": False, "request_id": request_id}
 
 
-@app.get("/api/trace/{request_id}")
-def trace_detail(request_id: str, request: Request,
-                 principal: dict = Depends(require_auth("dashboard:view"))):
-    """trace 查询端点（B-S3 design §4）：dashboard:view 鉴权、本租户限定。
-
-    logs/trace.jsonl 线性查找该 request_id（Demo 尺度可接受，文件索引不做）；
-    属本租户→200 返回该行 JSON（原样，含 spans）；不存在或属他租户→404
-    E_CROSS_TENANT，两响应体逐字节一致（存在性不泄漏）+ 1 行 denied 审计/trace。
-    """
-    tenant_id = principal["tenant_id"]
-    row = None
-    if os.path.exists(TRACE_PATH):
-        with open(TRACE_PATH, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    candidate = json.loads(line)
-                except ValueError:
-                    continue
-                if candidate.get("request_id") == request_id:
-                    row = candidate
-                    break
-    if row is None or row.get("tenant_id") != tenant_id:
-        rid = _request_id(request)
-        _log_denied(rid, tenant_id, "E_CROSS_TENANT", "cross_tenant_or_missing_trace")
-        return _error_response("E_CROSS_TENANT", rid)
-    return row
-
-
 # ============ 计费对账单端点（B-S10/M4 design §1；tasks T03 授权） ============
 
 _MONTH_RE = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
@@ -800,122 +767,3 @@ async def shadow_promote(req: Request,
             "report": report_name, "request_id": request_id, "synthetic": True}
 
 
-@app.get("/widget")
-def widget():
-    return FileResponse(os.path.join("apps", "service", "static", "widget.html"),
-                        media_type="text/html")
-
-
-@app.get("/static/widget.js")
-def widget_js():
-    return FileResponse(os.path.join("apps", "service", "static", "widget.js"),
-                        media_type="application/javascript")
-
-
-@app.get("/dashboard")
-def dashboard(principal: dict = Depends(require_auth("dashboard:view"))):
-    # 仅渲染登录租户 1 行 6 计数；HTML 不得出现他租户名称或计数（specs.md design §6）
-    conn = _platform_conn()
-    try:
-        row = conn.execute("SELECT username FROM users WHERE id=?",
-                           (principal["principal_id"],)).fetchone()
-    finally:
-        conn.close()
-    username = row[0] if row else principal["principal_id"]
-    return HTMLResponse(render_dashboard(principal["tenant_id"], username))
-
-
-def render_dashboard(tenant_id: str, username: str) -> str:
-    """服务端渲染看板（string.Template，不引模板引擎——ADR-007 薄层延续）。
-
-    计数来源：sessions/messages/billable_events 查业务库；三态计数查审计日志
-    judged 行；M4 T04 新增块（四指标+原因分布+口径文档）全部由审计重算推导
-    （apps.service.recompute.dashboard_metrics，看板数=重算数，specs/m4-batch
-    specs.md S2/检查 5 严格化）；口径文档与 /api/dashboard/metrics 同源渲染。
-    """
-    import json
-    from string import Template
-
-    from apps.service.recompute import METRICS_DOC, dashboard_metrics
-
-    status_counts = {"resolved": 0, "escalated": 0, "unresolved": 0}
-    if os.path.exists(AUDIT_PATH):
-        with open(AUDIT_PATH, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                row = json.loads(line)
-                if row.get("step") == "judged" and row.get("tenant_id") == tenant_id:
-                    st = row.get("detail", {}).get("status")
-                    if st in status_counts:
-                        status_counts[st] += 1
-
-    db = open_tenant_db(tenant_id, readonly=True)  # 看板只读（受控入口）
-    try:
-        n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-        n_messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
-        n_events = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
-    finally:
-        db.close()
-    sc = status_counts
-    m = dashboard_metrics(AUDIT_PATH, tenant_id, n_sessions=n_sessions)
-    rate = m["resolution_rate"]
-    rate_s = ("n/a（0/0）" if rate["value"] is None
-              else f"{rate['value']:.1f}%（{rate['num']}/{rate['den']}）")
-    erate = m["escalation_rate"]
-    erate_s = ("n/a（0/0）" if erate["value"] is None
-               else f"{erate['value']:.1f}%（{erate['num']}/{erate['den']}）")
-    rsn = m["reasons"]
-    table_rows = (
-        f"<tr><td>{tenant_id}</td><td>{n_sessions}</td><td>{n_messages}</td>"
-        f"<td>{sc['resolved']}</td><td>{sc['escalated']}</td><td>{sc['unresolved']}</td>"
-        f"<td>{n_events}</td>"
-        f"<td>{rate_s}</td><td>{erate_s}</td>"
-        f"<td>{rsn['拦截词']}</td><td>{rsn['超权限']}</td>"
-        f"<td>{rsn['低置信']}</td><td>{rsn['客户主动']}</td></tr>")
-    med = m["first_response_median"]
-    med_s = "n/a" if med is None else f"{med['median_s']:.1f}s"
-    first_response_line = (f"首响时长中位={med_s}（n={med['n'] if med else 0}）"
-                           " · 会话量见 sessions 列")
-    doc_rows = "".join(
-        f"<tr><td>{d['name']}</td><td>{d['definition']}</td>"
-        f"<td>{d['denominator']}</td><td>{d['window']}</td>"
-        f"<td>{d['source']}</td></tr>" for d in METRICS_DOC)
-
-    tpl_path = os.path.join("apps", "service", "templates", "dashboard.html")
-    with open(tpl_path, encoding="utf-8") as f:
-        return Template(f.read()).safe_substitute(
-            table_rows=table_rows, logged_in=username,
-            first_response_line=first_response_line, metrics_doc_rows=doc_rows)
-
-
-@app.get("/api/dashboard/metrics")
-def dashboard_metrics_endpoint(
-        principal: dict = Depends(require_auth("dashboard:view"))):
-    """指标口径文档端点（FR-B08 验收=口径文档化带分母；specs/m4-batch specs.md S2）。
-
-    与看板页同源（apps.service.recompute.metrics_document 单一出口）；本租户
-    指标现值附于 each metric 的 current 字段（跨租户数据零出现——仅本租户重算）。
-    """
-    from apps.service.recompute import dashboard_metrics, metrics_document
-    tenant_id = principal["tenant_id"]
-    db = open_tenant_db(tenant_id, readonly=True)
-    try:
-        n_sessions = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-    finally:
-        db.close()
-    m = dashboard_metrics(AUDIT_PATH, tenant_id, n_sessions=n_sessions)
-    doc = metrics_document()
-    current = {
-        "resolution_rate": m["resolution_rate"],
-        "escalation_rate": m["escalation_rate"],
-        "session_volume": m["session_volume"],
-        "first_response_median": m["first_response_median"],
-        "escalation_reasons": m["reasons"],
-        "csat": None,  # demo 无采集机制（D4=A 口径标注）
-    }
-    metrics = [{**d, "current": current.get(d["key"])} for d in doc["metrics"]]
-    return {"tenant_id": tenant_id,
-            "synthetic_notice": doc["synthetic_notice"],
-            "metrics": metrics}
