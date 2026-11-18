@@ -39,3 +39,4 @@
 - T11.5（2026-11-19）：accept_closure 迁移（99→81 行）——check/run_pytest/port_guard/footer→lib（检查 1-8 委托 pytest 断言文本逐字守恒；footer 变体「FAIL（存在未通过项）」语义等价归一）。取证：连跑两次 8/8 rc=0（/tmp/ref1_t11_cl1.log、cl2.log）。
 - T11.6（2026-11-19）：accept_billing 迁移（249→224 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-9 委托断言逐字守恒）。取证：连跑两次 9/9 rc=0（/tmp/ref1_t11_bill1.log、bill2.log）。
 - T11.7（2026-11-19）：accept_dashboard 迁移（135→111 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-6 委托断言逐字守恒）。取证：连跑两次 6/6 rc=0（/tmp/ref1_t11_dash1.log、dash2.log）。
+- T11.8（2026-11-19）：accept_shadow 迁移（216→192 行）——check/run_pytest/reset_state/端口守护/footer→lib（检查 1-6 委托断言逐字守恒）。取证：连跑两次 6/6 rc=0（/tmp/ref1_t11_sh1.log、sh2.log）。
