@@ -2,7 +2,7 @@
 
 > 合成演示数据 · 规则替身（非模型判定）· 只计量不收费
 
-> 更新：2026-11-18（M4 批次 B-S10/B-S11/B-S12+底座 v1.0 冻结：F-08/FR-B08/09/10 桩→已实现 Demo 口径，F-04 增仿真库台账+变更触发+周报，FR-B07 A3 指针化；D4=A CSAT 口径/D3=A 低置信口径澄清/D2=A 时钟源边界声明见各行）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**退款成功路=refunds 表记账已发生（demo 口径），仍非真实支付。**
+> 更新：2026-11-19（REF1 冻结后一次重构批次：labels 真值回流/badcase 靶子/main.py 六步拆分/消环/accept_lib——见「REF1 重构批次」声明节；D5=A/J1+AUD-07/08/09/11 落地）｜ 2026-11-18（M4 批次 B-S10/B-S11/B-S12+底座 v1.0 冻结：F-08/FR-B08/09/10 桩→已实现 Demo 口径，F-04 增仿真库台账+变更触发+周报，FR-B07 A3 指针化；D4=A CSAT 口径/D3=A 低置信口径澄清/D2=A 时钟源边界声明见各行）｜ 本矩阵逐行对照代码实况，桩行可指出对应 stub 文件。**退款成功路=refunds 表记账已发生（demo 口径），仍非真实支付。**
 
 ## 共享底座 F-01..F-13
 
@@ -48,6 +48,11 @@
 | **无真模型声明** | **未做** | 全链路规则替身，`非模型判定`（切片 1 范围） | B-S4（待 key） |
 | **无真办结口径声明** | **未做** | resolved=规则替身命中意图并计数，**非产品三态"已解决"**（无 24h 重开验证） | M3/B-S8 |
 | **可替换时钟声明（D2=A）** | **已实现（M4 T11）** | base/clock.py=唯一取钟点（CLOCK_SOURCE 缺省 real 既有行为逐字/fixed=CLOCK_FIXED_TS 解析失败 fail closed），装配层（apps/service/main.py）全部取钟调用点收拢；**时钟源边界声明：base/clock.py 不在业务 grep 口径四目录（workflow/orders/eval/billing）内=设计注释载明的单点豁免**；固定钟端到端可复现（reopen 24h 窗/对账 24h 窗跨真实日期边界亲测） | M4 T11 |
+| **真值回流 labels（D5=A，J1）** | **已实现（REF1 T01–T02）** | `base/workflow/labels.py`（四枚举 source=reopen/approve/escalation_closed/抽检+synthetic 显式+注入钟）+三处人工回写（reopen_reason/approve resolution/POST /api/labels 直录 RBAC labels:write=admin+agent）+重放自动回写（run_eval/影子回放 escalated/reopened/disputed 事件处 synthetic=1）+**J1 验收判据=labels 行数=三类事件计数（逐 request 恰 1 行全部 synthetic=1，run_eval 内置双锚定：期望库计数+逐租户行数对账，反向红亲测 ×3）**。**边界：Demo=合成会话回放真值（synthetic=1 回放行/人工直录=0）；无人工标注工作流（G-B100 人力项另行）** | REF1（specs/refactor1-batch） |
+| **badcase 靶子闭环（AUD-11，J2）** | **已实现（REF1 T03）** | badcases 五列只增迁移（fix_target_kind 五枚举/fix_target_ref/status/pack_version_before/after）+transition_badcase（open→fixed 三条件①靶子②run_eval 红转绿③pack_slot 版本变更；缺一 ValueError 表行不变；won't_fix 需 labeler+理由）。**边界：闭环判据=纯函数校验（物理存在/被改核验由调用方承担）；无端点/UI（v1.1 上浮通道另行）** | REF1（specs/refactor1-batch） |
+| **装配层拆分声明（AUD-07）** | **已实现（REF1 T05–T10）** | main.py 1338→66 行（app 装配+include_router×7）；路由按域承载 `apps/service/routers/{auth,knowledge,observability,billing,shadow,workflow,chat,chat_segments}.py`+共享依赖 `deps.py`；chat() 段化 58 行 ≤60（判定语义/审计形状/trace 投影/错误包络逐位不变=全量 pytest+gate+run_eval 60/60+十一验收零回归证明）；体检 `scripts/check_health.py`（files_over_400=0 全仓 PASS+拆分面复杂度 ≤15）。**边界：存量函数复杂度>15 共 47 处报告制（D-T12-1 拆解=清单外）** | REF1（specs/refactor1-batch） |
+| **底座零 apps 依赖声明（AUD-08，F-13）** | **已实现（REF1 T04）** | judge 依赖注入（gateway.reply/stand_in_reply 增 judge_fn 缺省 None=TypeError fail closed；装配层传 judge）；`grep from apps.service in base/`=0（机器化 test_base_zero_apps_imports）；judge 本体零 diff=判定语义零改动。**F-13"底座可复用"成立** | REF1（specs/refactor1-batch） |
+| **验收样板单源声明（AUD-09）** | **已实现（REF1 T11）** | `scripts/_accept_lib.py`（check/finish/api/审计行/净态/自起自停/run_pytest）+11 个 accept 脚本逐一迁移——**断言集合逐条守恒零放宽零删除（铁律 6；迁移 diff 审计可复核）**；accept 家族 11/11 独立 rc=0。**边界：check_network 白名单+_accept_lib 登记（登记≠豁免语义变更）** | REF1（specs/refactor1-batch） |
 
 ## 平台 A：FactoryAgent（全部未做）
 

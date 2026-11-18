@@ -9,9 +9,9 @@
 
 ## 当前阶段
 
-**在办**：REF1 重构批次执行中（2026-11-18 派发；specs/refactor1-batch/ 四件+交接指令-refactor1-batch.md 已对入；T00–T13，手术纪律=每步全量 pytest 绿再 commit；执行流水=specs/refactor1-batch/EXECUTION-NOTES.md）。
+**在办**：REF1 重构批次执行完毕待审计（T00–T12 完成 2026-11-19；T01 labels 回写/T02 重放回写+J1 判据/T03 靶子/T04 消环/T05–T10 main 六步拆分 main.py 66 行+T11 accept_lib 11 脚本/T12 文本同步+体检脚本；执行流水与偏差登记=specs/refactor1-batch/EXECUTION-NOTES.md）。
 
-**下一步**：REF1 T13 终态回归+RETURN 后停止交审计（用户亲自派发，审计指令-refactor1-batch.md）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
+**下一步**：T13 终态回归+RETURN 定稿后停止交审计（用户亲自派发，审计指令-refactor1-batch.md）→v1.1 候选（混合判定弃权/评测统计化/上浮通道）+B-S14 L1 多轮（变更单+对照数据入场券）；人力项=G-B100 标注+D10 公开数据集。里程碑史=docs/plan/MILESTONES.md。
 
 **会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
