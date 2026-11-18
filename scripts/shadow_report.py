@@ -32,7 +32,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from scripts.run_eval import (AUDIT_PATH, EXPECTED_PATH, LOGIN, SESSIONS_PATH)  # noqa: E402
+from scripts.run_eval import (AUDIT_PATH, EXPECTED_PATH, LOGIN, SESSIONS_PATH,
+                              THREE_EVENT_SOURCES, write_replay_label)  # noqa: E402
 from base.workflow.shadow import ensure_shadow_columns  # noqa: E402
 
 PLATFORM_DB = os.path.join(REPO_ROOT, "data", "tenants", "platform.db")
@@ -223,6 +224,21 @@ def replay(tenant: str, threshold: float) -> list:
             results.append({"case_id": c["case_id"], "http_status": st,
                             "judged_status": judged,
                             "expected_status": c["expected_status"]})
+            # REF1 T02 重放回写（specs/refactor1-batch design §1 消费侧扩展，
+            # tasks T02）：三类事件处写 labels(synthetic=1)——影子 dry-run 的
+            # 真值留痕（回放行 synthetic=1，labeler 区分回放器；走 run_eval
+            # 同一 write_replay_label 单一出口）；回写失败 fail closed。
+            if judged in THREE_EVENT_SOURCES:
+                rid_ev = body.get("request_id")
+                if not rid_ev:
+                    raise SystemExit(f"FAIL labels 重放回写缺 request_id "
+                                     f"case_id={c['case_id']}（真值必须可溯源）")
+                try:
+                    write_replay_label(tenant, rid_ev, judged,
+                                       labeler="replay:shadow_report")
+                except Exception as e:  # noqa: BLE001 —— 真值回写失败不静默
+                    raise SystemExit(f"FAIL labels 重放回写失败 "
+                                     f"case_id={c['case_id']}: {e}")
             if st == 200 and body.get("shadow") is not True:
                 raise SystemExit(f"FAIL 影子标注缺失 case_id={c['case_id']}"
                                  "（回放必须走影子租户 dry-run）")
