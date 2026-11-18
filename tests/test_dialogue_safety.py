@@ -244,7 +244,7 @@ def test_rag_tampered_number_downgrades_not_silent(db):
     E2E 篡改路径说明：mock 端点回复=片段前缀回显，数字天然可溯源，无法构造
     篡改注入；故按 design §3 在进程内以 finalize_answer（chat 出口同函数）取证。
     """
-    import apps.service.main as main_mod
+    import apps.service.routers.chat as chat_mod
     from base.orders.service import collect_verification_sources
     from base.security.validate import collect_sources
     fragment = "第一条 满 99 元包邮。"  # 检索片段（合法来源）
@@ -252,9 +252,9 @@ def test_rag_tampered_number_downgrades_not_silent(db):
     sources = collect_sources(db, load_pack(PACK_PATH)) | {fragment}
     extra = collect_verification_sources(db)
     tampered = f"根据知识库：{fragment}超时赔付 888 元（合成演示数据）。"
-    out = main_mod.finalize_answer(tampered, sources, FALLBACK_ANSWER,
+    out = chat_mod.finalize_answer(tampered, sources, FALLBACK_ANSWER,
                                    sources_extra=extra)
     assert out == FALLBACK_ANSWER  # 降级、不静默
     ok = f"根据知识库：{fragment}（引用 KB-1-035 v1#001，合成演示数据）。"
-    assert main_mod.finalize_answer(ok, sources, FALLBACK_ANSWER,
+    assert chat_mod.finalize_answer(ok, sources, FALLBACK_ANSWER,
                                     sources_extra=extra) == ok  # 零误伤

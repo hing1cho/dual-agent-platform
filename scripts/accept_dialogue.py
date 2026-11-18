@@ -193,7 +193,7 @@ def main():
                and "99" in b["answer"] and "满 99 元包邮" in b["answer"]
                and b["citations"][0]["doc_type"] == "policy")
         # 篡改降级：进程内以 chat 出口同函数取证（mock 回复=片段回显无法构造 E2E 篡改）
-        import apps.service.main as main_mod
+        import apps.service.routers.chat as chat_mod
         from base.orders.service import collect_verification_sources
         from base.security.validate import collect_sources
         from base.packs.loader import load_pack
@@ -206,7 +206,7 @@ def main():
         finally:
             db1.close()
         tampered = "根据知识库：第一条 满 99 元包邮。超时赔付 888 元（合成演示数据）。"
-        downgraded = main_mod.finalize_answer(tampered, sources, PACK_FALLBACK,
+        downgraded = chat_mod.finalize_answer(tampered, sources, PACK_FALLBACK,
                                               sources_extra=extra)
         ok4 = ok4 and downgraded == PACK_FALLBACK
         check(4, "RAG 数字全溯源（片段 99 元→resolved）+篡改 888 元→降级 fallback"

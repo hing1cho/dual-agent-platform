@@ -1,4 +1,6 @@
-"""FastAPI 装配层：无业务逻辑，控制流为确定性代码（design §6）。
+"""FastAPI 装配层（REF1 T10 收口，specs/refactor1-batch design §3 ⑦）：app 装配
++统一错误包络 handler+request_id 中间件+include_router。无业务逻辑，控制流为
+确定性代码（design §6）。
 
 切片 2（B M2 租户隔离）：Bearer 鉴权中间件 + 统一错误包络（契约 §2）+ denied 审计
 （CHANGE-PLAN-S2-ADJ-v1 C02）。租户身份唯一来源=token，请求体不携带 tenant_id。
@@ -9,248 +11,18 @@
 CHANGE-PLAN-B3B4-ADJ-v1 C02 形状）——chat 成功路径 span 串联（received → judge 子 spans
 → gateway 子 span → judged 主 span → metered/responded 主 span）；denied 路径在
 _log_denied 旁并列写单主 span trace 行（两侧 request_id 集合相等）。审计语义零改动。
+
+REF1 T05–T10 拆分：路由按域承载 apps/service/routers/{auth,knowledge,observability,
+billing,shadow,workflow,chat}.py；共享依赖 apps/service/deps.py；本文件=装配
+（uvicorn 装配点仍为 apps.service.main:app）。
 """
-import csv as _csv
-import io as _io
-import json
-import os
-import re
-import sqlite3
-import sys
 import uuid
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import (
-    FileResponse,
-    HTMLResponse,
-    JSONResponse,
-    Response,
-)
+from fastapi import FastAPI, Request
 
-from base import clock
-from base.packs.loader import LoadError
-from base.audit.log import log_step
-from base.audit.trace import Trace
-from base.billing.meter import record_event
-from apps.service.judge import judge, safety_check  # T04: judge 装配层注入（消 base→apps 环）
-from base.dialogue.router import (
-    ORDER_ID_RE,
-    PRODUCT_ID_RE,
-    escalation_reason,
-    faq_direct_answer,
-    rag_model_prompt,
-    rag_rule_answer,
-    route,
-)
-from base.gateway.gateway import (
-    RateLimitError,
-    check_rate_limit,
-    load_tenant_config,
-    model_generate,
-    reply as gateway_reply,
-)
-from base.orders.refund_executor import REFUND_AUTO_LIMIT_CENTS, execute_refund
-from base.orders.service import (
-    collect_verification_sources,
-    verify_order,
-    verify_product,
-)
-from base.security.mask import mask_pii
-from base.security.validate import collect_sources, validate_numbers
-from base.tenants.db import ScopeError, open_tenant_db
-from base.workflow.closure import ensure_schema as closure_ensure_schema  # chat 退款接线建表
-from base.workflow.shadow import SHADOW_ANSWER_PREFIX, shadow_config
+from apps.service.deps import APIError, _error_response
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
-
-# REF1 T05 拆分：共享依赖/常量收拢 apps.service.deps（routers 与 main 统一取用；
-# 下列名称继续经 main 命名空间可用=测试/脚本引用面等价迁移，T10 收口时逐名归位）
-from apps.service.deps import (  # noqa: E402
-    AUDIT_PATH,
-    APIError,
-    DEFAULT_PACK_ID,
-    HTTP_STATUS,
-    MESSAGES,
-    PLATFORM_PATH,
-    TRACE_PATH,
-    _error_response,
-    _log_denied,
-    _now_ts,
-    _platform_conn,
-    _request_id,
-    _tenant_pack,
-    require_auth,
-)
-from apps.service.routers import auth as auth_router  # noqa: E402
-
-app.include_router(auth_router.router)
-from apps.service.routers import knowledge as knowledge_router  # noqa: E402
-
-app.include_router(knowledge_router.router)
-from apps.service.routers import observability as observability_router  # noqa: E402
-
-app.include_router(observability_router.router)
-from apps.service.routers import billing as billing_router  # noqa: E402
-from apps.service.routers import shadow as shadow_router  # noqa: E402
-
-app.include_router(billing_router.router)
-app.include_router(shadow_router.router)
-from apps.service.routers import workflow as workflow_router  # noqa: E402
-
-app.include_router(workflow_router.router)
-
-def finalize_answer(answer: str, sources: set, fallback_answer: str,
-                    sources_extra: set = None) -> str:
-    """chat 答案统一出口（F-05，B-S5 design §4）：渲染后、返回前调用。
-
-    1) 数值溯源校验：任一数值 token 不可溯源 → 整条答案降级为 pack fallback
-       （校验不可旁路，不静默放行；判定/计量/审计语义不变——被替换答案仍按
-       原判定计量，诚实矩阵标注"校验失败=答案降级"）。B-S6（design §3）：
-       sources=渲染模板常量+DB 字段值+检索片段文本；sources_extra=核验服务返回
-       值集合——答案数字唯一来源=检索片段/系统核验，签名加可选参数零改动。
-    2) PII 脱敏：中文模式表薄层（S7），命中片段替换 ***。
-    """
-    check = validate_numbers(answer, sources, sources_extra=sources_extra)
-    if not check["ok"]:
-        answer = fallback_answer
-    masked, _ = mask_pii(answer)
-    return masked
-
-
-def _stand_in_result(status: str, answer: str, intent, mode: str, *,
-                     degraded=False, degrade_reason=None) -> dict:
-    """非网关段（faq/rag 规则版/核验段）结果形状：与 gateway_reply stand_in 分支
-    字段逐字对齐（mode=租户配置档位；answer_source=实际答案来源 rule_stand_in）。"""
-    return {"status": status, "answer": answer, "intent": intent,
-            "hits": [{"layer": "route", "hit": True, "keyword": None,
-                      "intent": intent}],
-            "mode": mode, "answer_source": "rule_stand_in", "model": None,
-            "degraded": degraded, "degrade_reason": degrade_reason,
-            "usage": {"prompt_tokens": None, "completion_tokens": None},
-            "cost_cents": None}
-
-
-def _faq_segment(db, route_result: dict, mode: str):
-    """段1 FAQ 直答（design §2）：chunk 内容引用渲染；片段文本入溯源来源。"""
-    hit = route_result["retrieval_hits"][0]
-    answer = faq_direct_answer(hit, route_result["router_mode"])
-    return _stand_in_result("resolved", answer, "faq", mode), (hit["text"],)
-
-
-def _rag_segment(request_id, tenant_id, config, mode: str, text: str,
-                 route_result: dict):
-    """段2 RAG 回答（design §2）：mode=model 经模型基于片段生成（禁止新增数字），
-    失败降级规则版（degraded 留痕不静默，S5）；片段文本入溯源来源。"""
-    hits = route_result["retrieval_hits"]
-    gen = None
-    if mode == "model":
-        system, user = rag_model_prompt(text, hits)
-        gen = model_generate(request_id, tenant_id, config, system=system,
-                             user_prompt=user, function="router_rag")
-    if gen is not None and gen["ok"]:
-        result = _stand_in_result("resolved", gen["answer"] + "（合成演示数据）",
-                                  "rag", mode)
-        result["answer_source"] = "model"
-        result["model"] = gen["tier"]
-        result["degraded"] = gen["degraded"]
-        result["degrade_reason"] = gen["degrade_reason"]
-        result["usage"] = gen["usage"]
-        result["cost_cents"] = gen["cost_cents"]
-        return result, tuple(h["text"] for h in hits)
-    # 规则版（rule 模式；或 model 降级——degraded=true 留痕不静默，S5）
-    answer = rag_rule_answer(hits[0])
-    return (_stand_in_result("resolved", answer, "rag", mode,
-                             degraded=gen is not None,
-                             degrade_reason=gen["degrade_reason"] if gen else None),
-            (hits[0]["text"],))
-
-
-def _verify_segment(text: str, db, mode: str):
-    """段3 订单/商品核验回答（FR-B04 S3：数值唯一来源=核验服务；不存在不编造）。"""
-    m = ORDER_ID_RE.search(text)
-    if m:
-        v = verify_order(db, m.group())
-        if v:
-            answer = (f"订单 {v['order_id']} 当前状态：{v['status']}，"
-                      f"金额 {v['amount_cents'] / 100:.2f} 元"
-                      "（合成演示数据，核验服务返回）。")
-        else:
-            return (_stand_in_result(
-                "unresolved",
-                "未查到该订单（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
-                None, mode), ())
-        return _stand_in_result("resolved", answer, None, mode), ()
-    v = verify_product(db, PRODUCT_ID_RE.search(text).group())
-    if v:
-        answer = (f"商品 {v['name']}：价格 {v['price_cents'] / 100:.2f} 元，"
-                  f"库存 {v['stock']}（合成演示数据，核验服务返回）。")
-        return _stand_in_result("resolved", answer, None, mode), ()
-    return (_stand_in_result(
-        "unresolved",
-        "未查到该商品（合成演示数据，核验服务无记录）。已记录，可转人工处理。",
-        None, mode), ())
-
-
-def _judged_audit_detail(status, intent, result, forced_reason=None):
-    """judged 审计行/主 span detail 组装（specs/m3-supplement design §2，T2）：
-    status=escalated 时增 escalation_reason（判定链既有信号映射，见
-    base.dialogue.router.escalation_reason；无法归类=「客户主动」缺省+warn 日志，
-    不许空值；D9 超限预判以 forced_reason="超权限" 注入——权限上限信号不走 hits）。
-    resolved/unresolved 不携带该字段（契约 §6 加字段=judged 条件字段，加字段合规）。
-    """
-    detail = {"status": status, "intent": intent}
-    if status != "escalated":
-        return detail
-    reason = forced_reason or escalation_reason(result)
-    if reason is None:
-        reason = "客户主动"
-        print("warn: escalation_reason 无法归类（escalated 判定无可映射信号），"
-              "按口径缺省=客户主动", file=sys.stderr)
-    detail["escalation_reason"] = reason
-    return detail
-
-
-def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
-                        answer, now, pack):
-    """D9 退款执行器接线（specs/m3-supplement specs.md S1；授权链=CHANGE-PLAN-M3-ADJ-v1
-    C04 + proposal D1 用户拍板=A）：resolved+intent=refund → execute_refund →
-    话术/状态按结果分支（契约 §6 例外一：成功→metered、失败→responded，恰 4 行审计；
-    超限不进执行器——零 refund 事件，100% 转人工，FR-B05 口径）。话术=场景包字段
-    （行业内容不进控制面，solutions/0001）。返回 (status, answer, refund_detail)，
-    refund_detail 非 None 时由调用方补写 trace 主 span（与审计 refund 行同形状同序）。
-    """
-    closure_ensure_schema(db)  # refunds/disputes 运行期建表（幂等，M3 D4 同口径）
-    if amount_cents > REFUND_AUTO_LIMIT_CENTS:
-        return "escalated", pack["refund_over_limit_answer"], None
-    result = execute_refund(db, request_id, None, order_id, amount_cents, now,
-                            audit_path=AUDIT_PATH, initiator=initiator)
-    st = result["status"]
-    if st == "executed":
-        # 成功=登记完成口径（judge/model 渲染答案保留；模板已去桩句，C04 ④）
-        return "resolved", answer, {"order_id": order_id,
-                                    "amount_cents": amount_cents,
-                                    "status": "executed"}
-    if st == "duplicate":
-        return "escalated", pack["refund_duplicate_answer"], None
-    # failed：refunds=rolled_back（回滚记账）+disputes 入队 → 已转人工核对口径
-    return "escalated", pack["refund_fail_answer"], {"order_id": order_id,
-                                                     "amount_cents": amount_cents,
-                                                     "status": "rolled_back"}
-
-
-def _emit_classify_span(trace, route_result: dict) -> None:
-    """路由分类模型调用留痕（gateway:classify 子 span，C02 detail 形状）。"""
-    cc = route_result.get("classify_call")
-    if not cc:
-        return
-    trace.span("judged", "gateway:classify",
-               {"mode": "model", "model": cc["tier"],
-                "degraded": bool(cc["degraded"]),
-                "degrade_reason": cc["degrade_reason"],
-                "usage": cc["usage"] or {"prompt_tokens": None,
-                                         "completion_tokens": None},
-                "cost_cents": cc["cost_cents"]},
-               status="degraded" if cc["degraded"] else "ok")
 
 
 @app.exception_handler(APIError)
@@ -271,214 +43,24 @@ async def attach_request_id(request: Request, call_next):
     return await call_next(request)
 
 
-@app.post("/api/chat")
-async def chat(req: Request, principal: dict = Depends(require_auth("chat:send"))):
-    request_id = _request_id(req)
-    try:
-        body = await req.json()
-    except Exception:
-        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
-    if not isinstance(body, dict):
-        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON 对象")
-    session_id = body.get("session_id")
-    text = body.get("text")
-    tenant_id = principal["tenant_id"]  # 租户身份唯一来源=token（design §6）
+# 路由装配（拆分顺序=design §3 ①–⑥；路径互异，注册序不改变匹配语义）
+from apps.service.routers import auth as auth_router  # noqa: E402
 
-    # 422 不写审计（C02 口径）
-    if not isinstance(text, str) or not text.strip():
-        return _error_response("E_VALIDATION", request_id)
+app.include_router(auth_router.router)
+from apps.service.routers import knowledge as knowledge_router  # noqa: E402
 
-    # 网关租户配置（B-S4 design §4；配置优先级照契约 §5，本切片=租户配置层+env key）
-    config_conn = _platform_conn()
-    try:
-        config = load_tenant_config(config_conn, tenant_id)
-        # 影子开关（specs/m4-batch specs.md S3/design §3，T05）：缺省 0=既有行为逐字
-        shadow_on = shadow_config(config_conn, tenant_id)["mode"] == 1
-    finally:
-        config_conn.close()
+app.include_router(knowledge_router.router)
+from apps.service.routers import observability as observability_router  # noqa: E402
 
-    # 限流计数在判定之前（design §2）；429 不写审计/trace（specs.md S6，与 422 同口径）
-    try:
-        check_rate_limit(tenant_id, config["rate_limit_rps"])
-    except RateLimitError:
-        return _error_response("E_RATE_LIMIT", request_id)
+app.include_router(observability_router.router)
+from apps.service.routers import billing as billing_router  # noqa: E402
+from apps.service.routers import shadow as shadow_router  # noqa: E402
 
-    try:
-        db = open_tenant_db(tenant_id)
-    except ScopeError:
-        # 理论不可达（token 租户必注册）；保留 E_TENANT_UNKNOWN 码位（design §5）
-        return _error_response("E_TENANT_UNKNOWN", request_id)
+app.include_router(billing_router.router)
+app.include_router(shadow_router.router)
+from apps.service.routers import workflow as workflow_router  # noqa: E402
 
-    try:
-        if session_id is None:
-            session_id = f"sess-{uuid.uuid4().hex[:12]}"
-            db.execute("INSERT INTO sessions(id, tenant_id, created_at) VALUES(?,?,?)",
-                       (session_id, tenant_id,
-                        clock.now().isoformat(timespec="seconds")))
-            db.commit()
-        else:
-            owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
-                               (session_id, tenant_id)).fetchone()
-            if not owned:
-                # 存在性不泄漏：他租户会话与不存在会话同一响应（S4）
-                _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
-                            "cross_tenant_session")
-                return _error_response("E_CROSS_TENANT", request_id)
+app.include_router(workflow_router.router)
+from apps.service.routers import chat as chat_router  # noqa: E402
 
-        # 0.5) 租户场景包（B-S7 S3：按 principal 租户 pack_id 加载；判定逻辑零改动）
-        try:
-            PACK, PACK_VERSION = _tenant_pack(tenant_id)
-        except LoadError:
-            # pack_id 配置错误=服务端配置问题（非客户端输入）；带 request_id 可回溯
-            return _error_response("E_INTERNAL", request_id, "场景包加载失败")
-
-        # 1) received（审计与 trace 并列埋点；trace 形状=契约 §6 C02）
-        log_step(request_id, tenant_id, session_id, "received", {"text_len": len(text)},
-                 path=AUDIT_PATH)
-        trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, session_id)
-        trace.span("received", "received", {"text_len": len(text)})
-
-        # 2) 判定+答案生成（B-S6 design §4 新流程）：
-        #    安全层（规则，模型零参与）→ 三段式路由（FR-B03）→ 段1/段2/段3 →
-        #    finalize_answer（validate+mask，B-S5 机制不变）。
-        #    task 段与低置信兜底仍走既有判定链路（gateway_reply，语义零改动）。
-        mode = config.get("gateway_mode") or "rule_stand_in"
-        route_result = None
-        fragments = ()  # 本答案引用的检索片段文本（faq/rag 段；数字溯源来源）
-        if safety_check(text, PACK) is not None:
-            # S1 安全层命中：既有判定路径（四级判定语义零改动；非 resolved 恒不调
-            # 模型——模型零参与，行为与 B-S4 签收态逐字一致）
-            result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
-                                   trace, judge_fn=judge)
-        else:
-            route_result = route(text, db, PACK, mode=mode, request_id=request_id,
-                                 tenant_id=tenant_id, config=config)
-            _emit_classify_span(trace, route_result)
-            seg = route_result["segment"]
-            if seg == "faq":
-                result, fragments = _faq_segment(db, route_result, mode)
-            elif seg == "rag":
-                result, fragments = _rag_segment(request_id, tenant_id, config, mode,
-                                                 text, route_result)
-            elif seg == "task" and route_result["task_signal"] == "id":
-                result, fragments = _verify_segment(text, db, mode)
-            else:
-                # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
-                result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
-                                       trace, judge_fn=judge)
-        status, answer, intent = result["status"], result["answer"], result["intent"]
-        segment_value = route_result["segment"] if route_result is not None else None
-
-        # D9 退款超限预判（judged 落盘前；specs/m3-supplement design §2"权限上限→
-        # 超权限"）：金额>自动上限=权限上限转人工，judged 行即如实记 escalated+
-        # escalation_reason=超权限；超限不进执行器（契约 §6：零 refund 事件）。
-        # 退款对象=judge 渲染所指首行订单（话术与执行对象一致；首行必存在——judge
-        # 渲染 refund 模板已查同一行，理论不可达 None）。
-        refund_order = None
-        forced_reason = None
-        if status == "resolved" and intent == "refund":
-            refund_order = db.execute(
-                "SELECT id, amount_cents FROM orders ORDER BY id LIMIT 1").fetchone()
-            if refund_order[1] > REFUND_AUTO_LIMIT_CENTS:
-                status = "escalated"
-                forced_reason = "超权限"
-                answer = PACK["refund_over_limit_answer"]
-                refund_order = None  # 不进执行器（零 refund 事件）
-
-        # judged 审计行（specs/m3-supplement design §2：escalated 增 escalation_reason，
-        # 组装点唯一；resolved/unresolved 形状零改动）
-        judged_detail = _judged_audit_detail(status, intent, result,
-                                             forced_reason=forced_reason)
-        log_step(request_id, tenant_id, session_id, "judged", judged_detail,
-                 path=AUDIT_PATH)
-        # judge 子 spans（判定依据回溯，design §3：由 result["hits"] 逐条映射；
-        # route 层附路由元数据——安全层/网关路径形状零改动）
-        for h in result["hits"]:
-            detail = {"hit": h["hit"], "keyword": h["keyword"], "intent": h["intent"]}
-            if h["layer"] == "route":
-                detail.update({"segment": segment_value,
-                               "router_mode": route_result["router_mode"],
-                               "task_signal": route_result["task_signal"],
-                               "router_degraded": route_result["degraded"]})
-            trace.span("judged", f"judge:{h['layer']}", detail)
-        # gateway 子 span（C02 detail 形状；usage/cost 由网关填实或保持 null）
-        trace.span("judged", f"gateway:{'model' if result['mode'] == 'model' else 'stand_in'}",
-                   {"mode": result["mode"], "model": result.get("model"),
-                    "degraded": result.get("degraded", False),
-                    "degrade_reason": result.get("degrade_reason"),
-                    "usage": result.get("usage") or {"prompt_tokens": None,
-                                                     "completion_tokens": None},
-                    "cost_cents": result.get("cost_cents")},
-                   status="degraded" if result.get("degraded") else "ok")
-        trace.set_answer_source(result.get("answer_source", "rule_stand_in"))
-        # judged 主 span（detail 镜像审计 judged 行；含 pack_version/segment 判定依据）
-        trace.span("judged", "judged",
-                   {**judged_detail, "pack_version": PACK_VERSION,
-                    "segment": segment_value})
-
-        # D9 执行（judged 落盘后——契约 §6 judged→refund 顺序）：resolved+intent=
-        # refund → 执行器 → 话术/状态按结果分支。判定链路（judge/安全层/路由）零
-        # 改动——本段只消费判定结果。refund 主 span 与审计 refund 行同形状同序
-        # （契约 §6 例外一，verify_traces 投影对账）；幂等无 refund 事件（执行器
-        # 零写）；超限已在上方预判拦截，不会进本段。
-        refund_detail = None
-        if refund_order is not None and not shadow_on:
-            # 影子模式跳过执行器（dry-run 只建议不执行=零副作用，specs.md S3
-            # 零对外发送口径；判定超限预判仍执行——judged 行忠实反映判定链）
-            status, answer, refund_detail = _chat_refund_wiring(
-                db, request_id, refund_order[0], refund_order[1],
-                initiator=principal.get("principal_id"), answer=answer,
-                now=clock.now(), pack=PACK)
-            if refund_detail is not None:
-                trace.span("refund", "refund", refund_detail)
-
-        # F-05 输出校验+脱敏（渲染后、返回前；design §4 接入点；
-        # B-S6：检索片段文本并入溯源来源，答案数字必须来自片段/系统核验）
-        answer = finalize_answer(answer,
-                                 collect_sources(db, PACK) | set(fragments),
-                                 PACK["fallback_answer"],
-                                 sources_extra=collect_verification_sources(db))
-        if shadow_on:
-            # 影子标注（specs.md S3：answer 明示"影子建议（不对外发送）"；前缀无
-            # 数字，validate 在 finalize_answer 内已对原答案执行）
-            answer = SHADOW_ANSWER_PREFIX + answer
-
-        # 3) metered（仅 resolved 且非影子）/ responded（escalated/unresolved/影子，
-        # 不计量——影子期免费=零计量，specs.md S3；responded detail={"status":...}
-        # 既有形状零改动，契约 §6 不新增 step）
-        if status == "resolved" and not shadow_on:
-            record_event(db, request_id, session_id, "resolution",
-                         now=clock.now())  # 装配层注入（T11 收拢）
-            log_step(request_id, tenant_id, session_id, "metered",
-                     {"event_type": "resolution"}, path=AUDIT_PATH)
-            trace.span("metered", "metered", {"event_type": "resolution"})
-            billable = True
-        else:
-            log_step(request_id, tenant_id, session_id, "responded",
-                     {"status": status}, path=AUDIT_PATH)
-            trace.span("responded", "responded", {"status": status})
-            billable = False
-        trace.flush()  # 成功路径 flush 点：恰 1 行（design §1）
-
-        db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
-                   "VALUES(?,?,?,?,?)",
-                   (session_id, "user", text, request_id,
-                    clock.now().isoformat(timespec="seconds")))
-        db.commit()
-    finally:
-        db.close()
-
-    resp = {
-        "request_id": request_id,
-        "session_id": session_id,
-        "status": status,
-        "answer": answer,
-        "mode": result["mode"],  # 响应 mode 取网关实际模式（B-S4 design §4）
-        "segment": segment_value,  # B-S6 FR-B03：三段式路由结果（safety 路径=null）
-        "citations": route_result["citations"] if route_result is not None else [],
-        "billable": billable,
-        "synthetic": True,
-    }
-    if shadow_on:
-        resp["shadow"] = True  # 影子标注（缺省 0=响应形状零改动，无此键）
-    return resp
+app.include_router(chat_router.router)

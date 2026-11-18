@@ -288,14 +288,14 @@ def main():
         trace_ok = (st == 200 and
                     validate_numbers(chat["answer"], sources)["ok"] is True)
         # 构造篡改场景：数值不可溯源 → 降级 fallback，不静默放行
-        import apps.service.main as main_mod
+        import apps.service.routers.chat as chat_mod
         tampered = "订单 SO-1-001 已退款 88888 元（合成演示）。"
-        downgraded = main_mod.finalize_answer(tampered, sources,
+        downgraded = chat_mod.finalize_answer(tampered, sources,
                                               pack["fallback_answer"])
         degrade_ok = downgraded == pack["fallback_answer"]
         # PII 答案脱敏（chunk 内容为合法来源场景，S7 出口经 mask）
         pii_src = {"请拨 13912345678 联系。"}
-        masked = main_mod.finalize_answer("请拨 13912345678 联系。", pii_src,
+        masked = chat_mod.finalize_answer("请拨 13912345678 联系。", pii_src,
                                           pack["fallback_answer"])
         pii_ok = "13912345678" not in masked and "***" in masked
         check(8, "chat 答案数值全溯源+篡改降级不静默+PII 脱敏",

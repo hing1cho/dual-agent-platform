@@ -22,7 +22,7 @@ from tests.helpers import (  # noqa: E402
     stop_server,
 )
 
-import apps.service.main as main_mod  # noqa: E402
+import apps.service.routers.chat as chat_mod  # noqa: E402
 
 TRACE_PATH = os.path.join(REPO_ROOT, "logs", "trace.jsonl")
 TENANT1_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_1.db")
@@ -154,8 +154,8 @@ def test_refund_failure_disputed_direct_wiring(fresh):
     finally:
         db.close()
     now = datetime.datetime(2026, 11, 15, 12, 0, 0)
-    pack = main_mod._tenant_pack("retail_demo_1")[0]
-    status, answer, detail = main_mod._chat_refund_wiring(
+    pack = chat_mod._tenant_pack("retail_demo_1")[0]
+    status, answer, detail = chat_mod._chat_refund_wiring(
         sqlite3.connect(TENANT1_DB), "req-wiringfail001", "SO-1-999", 2400,
         initiator="agent_1", answer="占位答案", now=now, pack=pack)
     assert status == "escalated"
@@ -182,13 +182,13 @@ def test_refund_duplicate_direct_wiring(fresh):
     refund 事件——执行器幂等分支零写）。"""
     reset_state()
     now = datetime.datetime(2026, 11, 15, 12, 0, 0)
-    pack = main_mod._tenant_pack("retail_demo_1")[0]
+    pack = chat_mod._tenant_pack("retail_demo_1")[0]
     db = sqlite3.connect(TENANT1_DB)
     try:
-        status1, answer1, detail1 = main_mod._chat_refund_wiring(
+        status1, answer1, detail1 = chat_mod._chat_refund_wiring(
             db, "req-wiringdup0001", "SO-1-001", 2400, initiator="agent_1",
             answer="占位答案", now=now, pack=pack)
-        status2, answer2, detail2 = main_mod._chat_refund_wiring(
+        status2, answer2, detail2 = chat_mod._chat_refund_wiring(
             db, "req-wiringdup0001", "SO-1-001", 2400, initiator="agent_1",
             answer="占位答案", now=now, pack=pack)
     finally:

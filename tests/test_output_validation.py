@@ -83,9 +83,9 @@ def test_pack_templates_are_sources(db):
 
 
 def test_validation_cannot_be_bypassed_lint():
-    """旁路尝试：main.py chat 渲染后、返回前必须调用 validate_numbers + mask_pii。"""
-    import apps.service.main as main_mod
-    src = open(main_mod.__file__, encoding="utf-8").read()
+    """旁路尝试：chat 渲染后、返回前必须调用 validate_numbers + mask_pii。（REF1 T10 等价迁移：读源位置随代码走 routers/chat.py，断言零改动）"""
+    import apps.service.routers.chat_segments as segments_mod
+    src = open(segments_mod.__file__, encoding="utf-8").read()
     assert "validate_numbers(" in src
     assert "mask_pii(" in src
     assert "finalize_answer" in src  # chat 返回路径经统一出口函数
@@ -93,20 +93,20 @@ def test_validation_cannot_be_bypassed_lint():
 
 def test_finalize_answer_downgrades_tamper_not_silent(db, monkeypatch):
     """校验失败=答案降级为 fallback（不静默放行）；正常答案原样通过。"""
-    import apps.service.main as main_mod
+    import apps.service.routers.chat as chat_mod
     sources = collect_sources(db, PACK)
     tampered = "订单 SO-1-001 已退款 88888 元（合成演示）。"
-    out = main_mod.finalize_answer(tampered, sources, PACK["fallback_answer"])
+    out = chat_mod.finalize_answer(tampered, sources, PACK["fallback_answer"])
     assert out == PACK["fallback_answer"]  # 降级、不静默
     normal = "您的订单 SO-1-001 状态为 已发货。"
-    assert main_mod.finalize_answer(normal, sources, PACK["fallback_answer"]) == normal  # 零误伤
+    assert chat_mod.finalize_answer(normal, sources, PACK["fallback_answer"]) == normal  # 零误伤
 
 
 def test_finalize_answer_masks_pii():
-    import apps.service.main as main_mod
+    import apps.service.routers.chat as chat_mod
     # 电话串作为合法来源（B-S6 起知识 chunk 内容入答案；S7：出口经 mask）
     sources = {"请拨 13912345678 联系（合成演示）。"}
-    out = main_mod.finalize_answer("请拨 13912345678 联系（合成演示）。", sources, PACK["fallback_answer"])
+    out = chat_mod.finalize_answer("请拨 13912345678 联系（合成演示）。", sources, PACK["fallback_answer"])
     assert "13912345678" not in out and "***" in out
 
 
@@ -137,8 +137,8 @@ def test_sources_extra_default_none_backward_compatible(db):
 
 
 def test_main_passes_verification_sources_extra_lint():
-    """main.py chat 出口接入核验服务来源集合（design §3：核验服务返回 ∪ 模板常量）。"""
-    import apps.service.main as main_mod
-    src = open(main_mod.__file__, encoding="utf-8").read()
+    """chat 出口接入核验服务来源集合（design §3：核验服务返回 ∪ 模板常量）。（REF1 T10 等价迁移：读源位置随代码走 routers/chat.py，断言零改动）"""
+    import apps.service.routers.chat as chat_mod
+    src = open(chat_mod.__file__, encoding="utf-8").read()
     assert "collect_verification_sources(db)" in src
     assert "sources_extra=" in src

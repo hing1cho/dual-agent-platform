@@ -26,7 +26,7 @@ from tests.helpers import (  # noqa: E402
     stop_server,
 )
 
-import apps.service.main as main_mod  # noqa: E402
+import apps.service.routers.chat as chat_mod  # noqa: E402
 from base.dialogue.router import ESCALATION_REASONS, escalation_reason  # noqa: E402
 
 TENANT1_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_1.db")
@@ -100,31 +100,31 @@ def test_map_unclassifiable_returns_none():
 
 def test_assemble_detail_four_categories_into_judged_detail():
     pack = {"fallback_status": "unresolved"}
-    d1 = main_mod._judged_audit_detail(
+    d1 = chat_mod._judged_audit_detail(
         "escalated", None,
         {"status": "escalated", "intent": None,
          "hits": [{"layer": "escalation", "hit": True, "keyword": "投诉",
                    "intent": None}]})
     assert d1["escalation_reason"] == "客户主动"
-    d2 = main_mod._judged_audit_detail(
+    d2 = chat_mod._judged_audit_detail(
         "escalated", None,
         {"status": "escalated", "intent": None,
          "hits": [{"layer": "block", "hit": True, "keyword": "拆封",
                    "intent": None}]})
     assert d2["escalation_reason"] == "拦截词"
-    d3 = main_mod._judged_audit_detail(
+    d3 = chat_mod._judged_audit_detail(
         "escalated", None,
         {"status": "escalated", "intent": None, "hits": []},
         forced_reason="超权限")
     assert d3["escalation_reason"] == "超权限"
-    d4 = main_mod._judged_audit_detail(
+    d4 = chat_mod._judged_audit_detail(
         "escalated", None,
         {"status": "escalated", "intent": None,
          "hits": [{"layer": "fallback", "hit": True, "keyword": None,
                    "intent": None}]})
     assert d4["escalation_reason"] == "低置信"
     # 非 escalated 判定不携带该字段（judged 形状加字段=条件字段）
-    d5 = main_mod._judged_audit_detail(
+    d5 = chat_mod._judged_audit_detail(
         "resolved", "refund",
         {"status": "resolved", "intent": "refund",
          "hits": [{"layer": "intent", "hit": True, "keyword": "退款",
@@ -135,7 +135,7 @@ def test_assemble_detail_four_categories_into_judged_detail():
 
 def test_assemble_default_customer_initiated_with_warn(capsys):
     """无法归类 → 缺省「客户主动」+warn 日志（stderr），不许空值。"""
-    d = main_mod._judged_audit_detail(
+    d = chat_mod._judged_audit_detail(
         "escalated", None, {"status": "escalated", "intent": None, "hits": []})
     assert d["escalation_reason"] == "客户主动"
     err = capsys.readouterr().err
