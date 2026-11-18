@@ -9,13 +9,16 @@ B-S8（specs/m3-batch-bs8s9 design §6 授权加行，T04）：admin:approve（a
 service 白名单不含=svc 审批一律拒绝——审批分离 F-07/E7）。
 M4（specs/m4-batch specs.md S3 授权加行，T09）：shadow:promote（切正式仅 admin；
 svc 机制级硬拒=admin:approve 同款）。
+REF1（specs/refactor1-batch tasks T01 授权加行）：labels:write（labels 直录；
+admin+agent；viewer 矩阵不含、svc 数据驱动白名单不含=403，无机制级硬拒需要）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
     "admin": {"chat:send", "dashboard:view", "admin:users",
               "knowledge:manage", "knowledge:search", "admin:approve",
-              "shadow:promote"},  # M4 T09 加行（specs/m4-batch specs.md S3）
-    "agent": {"chat:send", "dashboard:view", "knowledge:search"},
+              "shadow:promote", "labels:write"},  # M4 T09 加行（specs/m4-batch specs.md S3）+REF1 T01 labels:write
+    "agent": {"chat:send", "dashboard:view", "knowledge:search",
+              "labels:write"},  # REF1 T01 加行（specs/refactor1-batch tasks T01）
     "viewer": {"dashboard:view", "knowledge:search"},
 }
 

@@ -1,7 +1,10 @@
 """T03 RBAC 纯函数测试：矩阵逐字对齐 specs.md S3 + 4 主体角色×动作全组合穷举。
 
 M4 T09 扩展第 7 动作 shadow:promote（specs/m4-batch specs.md S3 授权：切正式
-仅 admin，svc 机制级硬拒=admin:approve 同款先例）。"""
+仅 admin，svc 机制级硬拒=admin:approve 同款先例）。
+REF1 T01 扩展第 8 动作 labels:write（specs/refactor1-batch tasks T01 授权：
+labels 直录 admin+agent；viewer/svc 不含。spec 文本"9 动作"为计数笔误——实测
+动作全集 7 既有+labels:write=8，按事实集合执行，D-RBAC-1 登记 EXECUTION-NOTES）。"""
 import os
 import sys
 
@@ -33,6 +36,7 @@ EXPECTED = {
     ("admin", "knowledge:search"): True,
     ("admin", "admin:approve"): True,  # B-S8 T04 RBAC 加行（design §6 授权）
     ("admin", "shadow:promote"): True,  # M4 T09 RBAC 加行（specs/m4-batch specs.md S3 授权：切正式仅 admin）
+    ("admin", "labels:write"): True,  # REF1 T01 RBAC 加行（specs/refactor1-batch tasks T01 授权）
     ("agent", "chat:send"): True,
     ("agent", "dashboard:view"): True,
     ("agent", "admin:users"): False,
@@ -40,6 +44,7 @@ EXPECTED = {
     ("agent", "knowledge:search"): True,
     ("agent", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
     ("agent", "shadow:promote"): False,  # M4 T09：切正式仅 admin
+    ("agent", "labels:write"): True,  # REF1 T01：labels 直录 admin+agent
     ("viewer", "chat:send"): False,
     ("viewer", "dashboard:view"): True,
     ("viewer", "admin:users"): False,
@@ -47,6 +52,7 @@ EXPECTED = {
     ("viewer", "knowledge:search"): True,
     ("viewer", "admin:approve"): False,  # B-S8 T04：审批分离（仅 admin）
     ("viewer", "shadow:promote"): False,  # M4 T09：切正式仅 admin
+    ("viewer", "labels:write"): False,  # REF1 T01：viewer 不含直录
     ("service", "chat:send"): True,
     ("service", "dashboard:view"): False,
     ("service", "admin:users"): False,
@@ -54,13 +60,14 @@ EXPECTED = {
     ("service", "knowledge:search"): False,
     ("service", "admin:approve"): False,  # B-S8 T04：svc 白名单不含审批动作
     ("service", "shadow:promote"): False,  # M4 T09：svc 机制级硬拒（白名单误配也拒绝，admin:approve 同款）
+    ("service", "labels:write"): False,  # REF1 T01：svc 白名单不含（数据驱动 403）
 }
 
 
 @pytest.mark.parametrize(
     "role,action,expected", [(role, action, expected) for (role, action), expected in EXPECTED.items()]
 )
-def test_matrix_exhaustive_4_principals_x_7_actions(role, action, expected):
+def test_matrix_exhaustive_4_principals_x_8_actions(role, action, expected):
     assert authorize(_principal(role), action) is expected
 
 
@@ -91,11 +98,13 @@ def test_fail_closed_unknown_role_type_or_none():
 
 def test_role_matrix_literal_matches_design_section3():
     # M4 T09：admin 加行 shadow:promote（specs/m4-batch specs.md S3 授权，
-    # 断言影响面执行中发现同族字面矩阵断言同步——0013 课二）
+    # 断言影响面执行中发现同族字面矩阵断言同步——0013 课二）；
+    # REF1 T01：labels:write 加行（admin+agent，tasks T01 授权）
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
                   "knowledge:manage", "knowledge:search", "admin:approve",
-                  "shadow:promote"},
-        "agent": {"chat:send", "dashboard:view", "knowledge:search"},
+                  "shadow:promote", "labels:write"},
+        "agent": {"chat:send", "dashboard:view", "knowledge:search",
+                  "labels:write"},
         "viewer": {"dashboard:view", "knowledge:search"},
     }
