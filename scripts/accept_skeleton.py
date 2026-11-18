@@ -19,48 +19,25 @@ import time
 import urllib.request
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_ROOT)
+
+from scripts._accept_lib import (  # noqa: E402
+    api,
+    audit_rows,
+    check,
+    finish,
+    reset_state,
+    set_expected,
+    start_server,
+    stop_server,
+)
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 TENANT1 = "retail_demo_1"
 TENANT2 = "retail_demo_2"
 EXPECTED_CHECKS = 11
-RESULTS = []
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
-
-def api(path, payload=None, method=None, token=None):
-    if path == "/api/chat":  # 限流节奏（用户批准 2026-11-15：种子 rps=5 与既有连发冲突，断言零改动）
-        time.sleep(0.3)
-    url = f"http://127.0.0.1:8000{path}"
-    data = json.dumps(payload).encode() if payload is not None else None
-    headers = {}
-    if data:
-        headers["Content-Type"] = "application/json"
-    if token:
-        headers["Authorization"] = f"Bearer {token}"  # 切片 2：鉴权契约（specs.md S9 迁移）
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return r.status, json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
-
-
-def audit_rows(rid=None):
-    rows = []
-    if os.path.exists(AUDIT_PATH):
-        with open(AUDIT_PATH, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if line:
-                    row = json.loads(line)
-                    if rid is None or row.get("request_id") == rid:
-                        rows.append(row)
-    return rows
 
 
 def events_count(tenant):
@@ -72,43 +49,11 @@ def events_count(tenant):
 
 
 def main():
-    # 步骤 0：重建种子 + 清空审计日志
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    if os.path.exists(AUDIT_PATH):
-        os.remove(AUDIT_PATH)
-
-    # 端口占用检查：占用即报错退出，不换端口。
-    # 探针设 SO_REUSEADDR 与 uvicorn 绑定条件一致——否则前一轮服务 socket 的
-    # TIME_WAIT 会让探针假阳性（真实服务本可正常 bind）。
-    probe = socket.socket()
-    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    set_expected(EXPECTED_CHECKS)
+    # 步骤 0：重建种子 + 清空审计日志（净态）→ 自起自停（lib）
+    reset_state()
+    proc = start_server()
     try:
-        probe.bind(("127.0.0.1", 8000))
-    except OSError:
-        print("端口 8000 被占用，请释放后重跑")
-        sys.exit(2)
-    finally:
-        probe.close()
-
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.service.main:app",
-         "--host", "127.0.0.1", "--port", "8000"],
-        cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        # 就绪轮询（10 秒超时）
-        ready = False
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen("http://127.0.0.1:8000/api/health", timeout=1) as r:
-                    if json.loads(r.read().decode()).get("ok"):
-                        ready = True
-                        break
-            except Exception:
-                time.sleep(0.2)
-        if not ready:
-            print("FAIL 服务 10 秒内未就绪")
-            sys.exit(1)
 
         # 检查 1：健康
         st, body = api("/api/health")
@@ -275,20 +220,9 @@ def main():
               f"recompute={rc} events={events_after}")
 
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        stop_server(proc)
 
-    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    assert len(RESULTS) == EXPECTED_CHECKS, \
-        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
-    if all(RESULTS):
-        print("验收结论：全部 PASS")
-        sys.exit(0)
-    print("验收结论：存在 FAIL")
-    sys.exit(1)
+    finish()
 
 
 if __name__ == "__main__":
