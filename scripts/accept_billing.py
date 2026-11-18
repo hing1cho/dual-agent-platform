@@ -24,45 +24,27 @@ import datetime
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
+from scripts._accept_lib import (  # noqa: E402
+    check,
+    finish,
+    port_guard,
+    reset_state,
+    run_pytest,
+    set_expected,
+)
+
 EXPECTED_CHECKS = 9
-RESULTS = []
 TENANT1 = "retail_demo_1"
 TENANT2 = "retail_demo_2"
 
 
-def check(no, desc, ok, extra=""):
-    print(f"{'PASS' if ok else 'FAIL'} 检查{no} {desc}" + (f"（{extra}）" if extra else ""))
-    RESULTS.append(ok)
-    return ok
 
-
-def run_pytest(*target):
-    r = subprocess.run([sys.executable, "-m", "pytest", *target, "-q"],
-                       cwd=REPO_ROOT, capture_output=True, text=True, timeout=600)
-    tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
-    return r.returncode == 0, tail[0]
-
-
-def reset_state():
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    audit = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
-    if os.path.exists(audit):
-        os.remove(audit)
 
 
 def main():
-    # 步骤 0：净态守护（端口占用直接报错，不换端口）
-    for port in (8000, 8001):
-        probe = socket.socket()
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            probe.bind(("127.0.0.1", port))
-        except OSError:
-            print(f"FAIL 步骤0 端口 {port} 被占用，请释放后重跑（排他会话纪律）")
-            sys.exit(2)
-        finally:
-            probe.close()
+    set_expected(EXPECTED_CHECKS)
+    # 步骤 0：净态守护（端口占用直接报错，不换端口；lib port_guard）
+    port_guard(8000, 8001)
 
     ok, tail = run_pytest("tests/test_billing.py", "tests/test_billing_statement.py")
     check(1, "BE- ID/迁移幂等/防刷 UNIQUE/对账单四态/阶梯计价（TDD 判据层）", ok, tail)
@@ -235,14 +217,7 @@ def main():
                 "（含 billing=审计指令口径独立复扫）",
           violations == [], f"违规={violations}" if violations else "0 命中")
 
-    print(f"\n共 {len(RESULTS)} 项检查，{sum(RESULTS)} 项 PASS（期望 {EXPECTED_CHECKS}）")
-    assert len(RESULTS) == EXPECTED_CHECKS, \
-        f"实际检查数 {len(RESULTS)} != EXPECTED_CHECKS {EXPECTED_CHECKS}"
-    if all(RESULTS):
-        print("验收结论：全部 PASS")
-        sys.exit(0)
-    print("验收结论：存在 FAIL")
-    sys.exit(1)
+    finish()
 
 
 if __name__ == "__main__":
