@@ -42,9 +42,20 @@ def base():
     stop_server(proc)
 
 
+def _clear_logs():
+    """fixture 级双清（同 _accept_lib.clear_logs 语义）：集合比较需审计/trace 同一
+    清场视野——reset_state 只清 audit，trace 跨测试累积会使全量集合比较失真
+    （0013 课三 runner 清场职责的测试侧镜像；不动共享 tests/helpers）。"""
+    for name in ("audit.jsonl", "trace.jsonl"):
+        p = os.path.join(REPO_ROOT, "logs", name)
+        if os.path.exists(p):
+            os.remove(p)
+
+
 @pytest.fixture()
 def fresh(base):
     reset_state()
+    _clear_logs()
     return base
 
 

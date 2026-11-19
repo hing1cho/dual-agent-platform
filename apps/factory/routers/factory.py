@@ -13,6 +13,7 @@ pack 驱动）→config 回答；**包加载前置=域归属守卫**（D-A1：�
 计量裁定**（D-A2：一律 responded，不 metered 不写计费事件——骨架期不接 F-02/F-08，
 A M4 接入）；审计恒 received→judged→responded 恰 3 行（契约 §6 responded 不计量）。
 """
+import os
 import sys
 import uuid
 
@@ -231,3 +232,37 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             "mode": "rule_stand_in",
             "billable": False,
             "synthetic": True}
+
+
+# ============ trace 查询（T04，S1 审计/trace 白嫖接线） ============
+
+
+@router.get("/api/trace/{request_id}")
+def trace_detail(request_id: str, request: Request,
+                 principal: dict = Depends(require_auth("dashboard:view"))):
+    """trace 查询端点（B 侧 routers/observability.py 同构独立实现）：dashboard:view
+    鉴权、本租户限定；logs/trace.jsonl 线性查找（Demo 尺度）；属本租户→200 返回该行
+    JSON 原样；不存在或属他租户→404 E_CROSS_TENANT 两响应体逐字节一致（存在性不
+    泄漏）+1 行 denied 审计/trace。"""
+    import json
+
+    tenant_id = principal["tenant_id"]
+    row = None
+    if os.path.exists(TRACE_PATH):
+        with open(TRACE_PATH, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    candidate = json.loads(line)
+                except ValueError:
+                    continue
+                if candidate.get("request_id") == request_id:
+                    row = candidate
+                    break
+    if row is None or row.get("tenant_id") != tenant_id:
+        rid = _request_id(request)
+        _log_denied(rid, tenant_id, "E_CROSS_TENANT", "cross_tenant_or_missing_trace")
+        return _error_response("E_CROSS_TENANT", rid)
+    return row
