@@ -1,0 +1,12 @@
+{
+ "seed": 20261119,
+ "total": 30,
+ "fields_per_doc": 7,
+ "layouts": {
+  "kv": 10,
+  "table": 10,
+  "drawing": 10
+ },
+ "synthetic": true,
+ "标注": "合成演示数据（铁律 1：PDF 文本层+truth+manifest 全覆盖）"
+}

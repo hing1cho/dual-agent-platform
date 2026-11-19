@@ -86,13 +86,17 @@ def test_part_no_form_and_collision_adversarial_sample():
 
 
 def test_synthetic_annotation_in_pdf_text_layer():
-    """铁律 1：每份 PDF 文本层含「合成演示数据」标注；truth/manifest 文件含标注。"""
+    """铁律 1：每份 PDF 文本层含「合成演示数据」标注；manifest 承载标注字段
+    （truth.json=design 形状纯字段映射 {文件名:{字段:值}}，标注由 manifest
+    synthetic/标注 字段+PDF 文本层承载——S3 口径）。"""
     for pdf_path in sorted(SAMPLES.glob("*.pdf")):
         with pdfplumber.open(str(pdf_path)) as pdf:
             text = "\n".join(p.extract_text() or "" for p in pdf.pages)
         assert "合成演示数据" in text, f"{pdf_path.name} 文本层缺合成标注"
-    assert "合成演示数据" in (SAMPLES / "truth.json").read_text(encoding="utf-8")
-    assert "合成演示数据" in (SAMPLES / "manifest.json").read_text(encoding="utf-8")
+    manifest_raw = (SAMPLES / "manifest.json").read_text(encoding="utf-8")
+    assert "合成演示数据" in manifest_raw
+    manifest = json.loads(manifest_raw)
+    assert manifest["synthetic"] is True and "标注" in manifest
 
 
 def test_manifest_fields_seed_counts_layouts():
