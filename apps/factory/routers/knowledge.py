@@ -19,7 +19,7 @@ search=knowledge:search（admin/knowledge_engineer）——**D-T07-1**：S7 括�
 doc_type=process_card（S5；D-T06-1 base LEGAL 加枚举值）；分块=chunking.
 chunk_process_card（工序段+metadata）；效期/工序白名单=set_ext_valid_to/
 set_published_processes（factory_knowledge_ext 附属表，design §3）；now=base.clock
-（apps/factory 零 datetime.now——契约 §3 时钟铁律）。
+（apps/factory 零本地钟直调——契约 §3 时钟铁律）。
 """
 import base64
 import binascii
@@ -252,7 +252,7 @@ def kb_deprecate_endpoint(doc_id: str, req: Request,
 def kb_search(request: Request, q: str = "",
               principal: dict = Depends(require_auth("knowledge:search"))):
     """S6 谓词下推检索（MATCH+published+tenant+效期+工序白名单同语句）；
-    now=base.clock（时钟注入，apps/factory 零 datetime.now）；无命中=200 空列表。"""
+    now=base.clock（时钟注入，apps/factory 零本地钟直调）；无命中=200 空列表。"""
     request_id = _request_id(request)
     if not q.strip():
         return _error_response("E_VALIDATION", request_id, "查询不能为空")

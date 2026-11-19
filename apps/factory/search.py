@@ -11,7 +11,7 @@ published_processes TEXT JSON, valid_to TEXT)；factory_demo.db 单库内同库
 JOIN（零跨库）。published_processes=NULL=全部工序（缺省发布语义，S6）；
 valid_to=NULL=不设效期。
 
-`now` 参数注入（契约 §3 时钟铁律；apps/factory 零 datetime.now）：datetime
+`now` 参数注入（契约 §3 时钟铁律；apps/factory 零本地钟直调）：datetime
 归一为 ISO 日期串，字符串透传（ISO 格式字典序=日期序）。空/超长（>200）查询
 → ValueError（调用层映射 422，与 base 检索同构）。查询词项 AND 匹配，零命中
 回退 OR（召回兜底，与 base.search 同语义）；两次查询路径同一 SQL 结构。
@@ -96,7 +96,7 @@ def search_factory(conn, query: str, tenant_id: str, now, k: int = DEFAULT_K,
     """S6 谓词下推检索：返回引用 {doc_id, doc_title, version, seq, process, score}。
 
     单语句谓词：MATCH+published+tenant_id+valid_to≥now+工序白名单（同 SQL）。
-    now=时钟注入（必填，apps/factory 零 datetime.now）。
+    now=时钟注入（必填，apps/factory 零本地钟直调）。
     """
     if not isinstance(query, str) or not query.strip():
         raise ValueError("查询不能为空")
