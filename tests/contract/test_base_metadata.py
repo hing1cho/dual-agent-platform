@@ -29,8 +29,8 @@ def _conn(tmp_path):
     return conn
 
 
-def test_base_version_is_1_1_0():
-    assert base.__version__ == "1.1.0"
+def test_base_version_tracks_frozen_semver():
+    assert base.__version__ == "1.2.0"  # A M4-1 T06（CHANGE-PLAN-A4-CPQ-v1 ③）
 
 
 def test_schema_has_metadata_column_default_null(tmp_path):

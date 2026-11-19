@@ -1,7 +1,9 @@
 """T02 行业角色权限矩阵+A 域种子测试（specs/a-m1-skeleton specs.md S2，TDD 先写先红）。
 
-- knowledge_engineer/approver 两角色 ×8 动作穷举（FR-A01：行业角色权限矩阵用例全过；
-  specs S2 逐字集合；动作全集=既有 8 动作，无新动作——EXECUTION-NOTES D-A0-1）；
+- knowledge_engineer/approver 两角色动作穷举（FR-A01：行业角色权限矩阵用例全过；
+  A M4-1 T06 严格化同步（specs/a-m4-1-cpq tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③，
+  A M1 预留位兑现）：knowledge_engineer+quote:write/approver+quote:approve——
+  B 三角色行零 diff；动作全集 8→10 只增不减）；
 - B 侧三角色矩阵零改动守护（子矩阵字面断言=admin/agent/viewer 行零 diff）；
 - 席位/fail-closed 语义不因加行改变；
 - A 域种子（design §3）：platform.db factory_demo 租户+3 用户+tenant_config
@@ -22,9 +24,10 @@ from data.synthetic.seed import main as seed_main  # noqa: E402
 from tests.factory.test_factory_auth import FACTORY_TENANT  # noqa: E402
 
 ACTIONS = ["chat:send", "dashboard:view", "admin:users", "knowledge:manage",
-           "knowledge:search", "admin:approve", "shadow:promote", "labels:write"]
+           "knowledge:search", "admin:approve", "shadow:promote", "labels:write",
+           "quote:write", "quote:approve"]  # A M4-1 T06 加值（只增不减）
 
-# specs.md S2 逐字集合（报价审批动作=A M4 接入时定名，M1 不授予任何审批动作）
+# specs.md S2 逐字集合+A M4-1 T06 加值（quote:write/quote:approve 预留位兑现）
 EXPECTED_A = {
     ("knowledge_engineer", "knowledge:manage"): True,
     ("knowledge_engineer", "knowledge:search"): True,
@@ -39,7 +42,11 @@ EXPECTED_A = {
     ("approver", "knowledge:manage"): False,
     ("approver", "knowledge:search"): False,
     ("approver", "admin:users"): False,
-    ("approver", "admin:approve"): False,  # M1 预留不授予（A M4 定名后另行走变更单）
+    ("approver", "admin:approve"): False,  # admin:approve 永不为行业角色
+    ("knowledge_engineer", "quote:write"): True,   # A M4-1 T06（询盘/草稿/回流发起）
+    ("knowledge_engineer", "quote:approve"): False,  # 签发仅 approver（铁律 7）
+    ("approver", "quote:write"): False,   # 发起与审批分离（S6）
+    ("approver", "quote:approve"): True,  # A M1 预留位兑现（CHANGE-PLAN-A4-CPQ-v1 ③）
     ("approver", "shadow:promote"): False,
     ("approver", "labels:write"): False,
 }
