@@ -1,9 +1,14 @@
-"""计费计量（F-08）：可计费事件记录。仅 status=resolved 时由 main.py 调用（design §6）。
+"""计费计量（F-08）：可计费事件记录。仅白名单事件类型由调用方在对应分支调用。
 
-本模块自行守护计量口径：只有 event_type="resolution"（判定 resolved）才入表；
+本模块自行守护计量口径：只有 event_type ∈ BILLABLE_EVENT_TYPES 才入表；
 escalated/unresolved/影子模式（shadow_mode=1，T05 chat 链前置拦截）一律不计量
 （specs/m4-batch specs.md S1，双保险——main.py 只在 resolved 分支调用）。
-Demo 只计量不收费；真实化：办结+24h 重开回滚+防刷+对账（M4，FR-B09）。
+**A M4-1 白名单加值**（specs/a-m4-1-cpq tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③，
+2026-11-20 用户批准——加法演进）：BILLABLE_EVENT_TYPES=("resolution",
+"quote_issued")——B 侧 resolution 语义逐字不变（BILLABLE_EVENT_TYPE 单值常量
+保留=closure.py import 零 diff，B 消费面零 diff）；quote_issued=A 报价签发动作
+计量（方案 B 双事件，session_id=null 报价操作无会话）。非白名单事件类型照旧
+静默忽略。Demo 只计量不收费；真实化：办结+24h 重开回滚+防刷+对账（M4，FR-B09）。
 
 契约 §1 BE- 生效（自 B-S10/M4 计费真实化起生效，specs/m4-batch tasks T01 授权）：
 - billable_events 只增列 billing_id TEXT（ALTER TABLE 迁移+幂等；自增 PK 保留
@@ -16,7 +21,8 @@ import datetime
 import json
 import uuid
 
-BILLABLE_EVENT_TYPE = "resolution"
+BILLABLE_EVENT_TYPE = "resolution"  # B 侧单值常量保留（closure.py import 零 diff）
+BILLABLE_EVENT_TYPES = ("resolution", "quote_issued")  # A M4-1 白名单加值（加法演进）
 BILLING_ID_PREFIX = "BE-"
 
 # 迁移目标形状：种子 schema（切片 1）+ billing_id 只增列（契约 §1 BE-）
@@ -46,14 +52,16 @@ def ensure_schema(db) -> None:
 
 def record_event(db, request_id: str, session_id: str, event_type: str,
                  now: datetime.datetime) -> None:
-    """向 billable_events 表追加一行计量事件；非 resolution 事件类型直接忽略（不计量）。
+    """向 billable_events 表追加一行计量事件；非白名单事件类型直接忽略（不计量）。
 
-    计量行带 billing_id=BE-<uuid4.hex[:12]>（契约 §1）；request_id UNIQUE 防刷。
-    created_at 由调用方注入 now（契约 §3 时钟注入+specs.md S8：计费模块零系统
-    取时调用，24h 认账窗全部注入 now）——本模块零系统取时（grep 口径零命中）。
+    白名单=BILLABLE_EVENT_TYPES（A M4-1 加值=("resolution","quote_issued")；
+    escalated/unresolved 照旧不触发计量 S1）。计量行带 billing_id=
+    BE-<uuid4.hex[:12]>（契约 §1）；request_id UNIQUE 防刷。created_at 由调用方
+    注入 now（契约 §3 时钟注入+specs.md S8：计费模块零系统取时调用，24h 认账窗
+    全部注入 now）——本模块零系统取时（grep 口径零命中）。
     """
-    if event_type != BILLABLE_EVENT_TYPE:
-        return  # escalated/unresolved 不触发计量（S1）
+    if event_type not in BILLABLE_EVENT_TYPES:
+        return  # escalated/unresolved/未知类型不触发计量（S1；A M4-1 白名单加值）
     if now is None:
         raise ValueError("record_event 必须注入 now（契约 §3 时钟注入铁律）")
     ensure_schema(db)  # 幂等迁移（防刷索引+BE- 列就绪）

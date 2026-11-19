@@ -102,6 +102,8 @@ def test_role_matrix_literal_matches_design_section3():
     # REF1 T01：labels:write 加行（admin+agent，tasks T01 授权）；
     # A M1 T02：knowledge_engineer/approver 两行（specs/a-m1-skeleton specs.md S2
     # 授权加行，tasks T02；B 三角色行零改动守护=tests/factory/test_factory_rbac.py）
+    # A M4-1 T06：A 两行加值 quote:write/quote:approve（specs/a-m4-1-cpq
+    # tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③，A M1 预留位兑现；B 三角色行零 diff）
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
                   "knowledge:manage", "knowledge:search", "admin:approve",
@@ -110,6 +112,6 @@ def test_role_matrix_literal_matches_design_section3():
                   "labels:write"},
         "viewer": {"dashboard:view", "knowledge:search"},
         "knowledge_engineer": {"knowledge:manage", "knowledge:search",
-                               "chat:send", "dashboard:view"},
-        "approver": {"chat:send", "dashboard:view"},
+                               "chat:send", "dashboard:view", "quote:write"},
+        "approver": {"chat:send", "dashboard:view", "quote:approve"},
     }

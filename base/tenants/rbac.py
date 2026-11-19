@@ -15,6 +15,11 @@ A M1（specs/a-m1-skeleton specs.md S2/design §2 授权加行，tasks T02）：
 knowledge_engineer（knowledge:manage/search/chat:send/dashboard:view）/approver
 （chat:send/dashboard:view；报价审批动作=A M4 接入时定名，M1 不授予）——B 侧三角色
 行零改动（加行不改行），tests/factory/test_factory_rbac.py B 子矩阵零改动守护。
+A M4-1（specs/a-m4-1-cpq tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③ 授权，2026-11-20
+用户批准——A M1 预留位兑现）：knowledge_engineer+quote:write（询盘/草稿/回流
+发起）/approver+quote:approve（报价签发；发起与审批分离=铁律 7：两动作互斥
+跨行，knowledge_engineer 不持 quote:approve、approver 不持 quote:write）——
+B 三角色行零 diff（加值不改行）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
@@ -25,8 +30,10 @@ ROLE_MATRIX = {  # role → set(actions)
               "labels:write"},  # REF1 T01 加行（specs/refactor1-batch tasks T01）
     "viewer": {"dashboard:view", "knowledge:search"},
     "knowledge_engineer": {"knowledge:manage", "knowledge:search",
-                           "chat:send", "dashboard:view"},  # A M1 T02 加行（specs/a-m1-skeleton specs.md S2）
-    "approver": {"chat:send", "dashboard:view"},  # A M1 T02 加行（报价审批动作 A M4 定名预留，M1 不授予）
+                           "chat:send", "dashboard:view",
+                           "quote:write"},  # A M1 T02 加行+A M4-1 T06 quote:write（CHANGE-PLAN-A4-CPQ-v1 ③）
+    "approver": {"chat:send", "dashboard:view",
+                 "quote:approve"},  # A M1 T02 加行+A M4-1 T06 quote:approve（A M1 预留位兑现，铁律 7 发起审批分离）
 }
 
 

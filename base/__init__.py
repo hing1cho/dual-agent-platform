@@ -4,6 +4,10 @@ semver 打版（契约 §7：底座共享包 semver；平台锁定版本；升�
 消费者契约测试）。v1.0.0=B M4 批次冻结版（specs/m4-batch tasks T10，
 冻结记录=docs/plan/底座v1.0冻结记录.md）；v1.1.0=A M2 追加（specs/a-m2-knowledge
 T01，CHANGE-PLAN-A2-BASE-v1 授权：knowledge_chunks 加 metadata 槽位只加字段，
-冻结记录追加 v1.1.0 条目）。
+冻结记录追加 v1.1.0 条目）；v1.2.0=A M4-1 追加（specs/a-m4-1-cpq tasks T06，
+CHANGE-PLAN-A4-CPQ-v1 ③ 授权，2026-11-20 用户批准——加法演进：RBAC 加行
+quote:write/quote:approve（A M1 预留位兑现，B 三角色行零 diff）+meter 事件类型
+白名单 BILLABLE_EVENT_TYPES=("resolution","quote_issued")（BILLABLE_EVENT_TYPE
+单值常量保留，B 消费面零 diff），无改/删既有字段语义）。
 """
-__version__ = "1.1.0"
+__version__ = "1.2.0"
