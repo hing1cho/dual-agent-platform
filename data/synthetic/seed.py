@@ -7,6 +7,9 @@ created_at 固定 "2026-11-14T00:00:00"（禁用 datetime.now，保证确定性�
 
 切片 2 增补：身份库 data/tenants/platform.db（切片 2 design §1/§2 逐字，
 不得改名/改值/加行；凭据为合成演示值，生产禁用）。
+A M1 增补（specs/a-m1-skeleton design §3 授权，tasks T02）：factory_demo 租户行/
+3 用户/tenant_config 行/工厂最小库=sessions+messages 子集——B 侧种子行零改动
+（加行不改行），tests/factory/test_factory_rbac.py B 行守护。
 """
 import json
 import os
@@ -134,11 +137,16 @@ TENANT_CONFIG_DEFAULTS = [
      "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "retail_aftersales", FIXED_TS),
     ("retail_demo_2", "rule_stand_in", "http://127.0.0.1:8001/v1",
      "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "retail_aftersales", FIXED_TS),
+    # A M1 T02 加行（specs/a-m1-skeleton design §3 授权，B 两行零改动）：
+    # factory_demo 场景包=machining_query（工厂注册表，apps/factory/packs/registry.json）
+    ("factory_demo", "rule_stand_in", "http://127.0.0.1:8001/v1",
+     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "machining_query", FIXED_TS),
 ]
 
 PLATFORM_TENANTS = [
     ("retail_demo_1", "零售演示租户 1", 5, FIXED_TS),
     ("retail_demo_2", "零售演示租户 2", 2, FIXED_TS),
+    ("factory_demo", "机加工演示租户（合成演示数据）", 5, FIXED_TS),  # A M1 T02 加行
 ]
 
 # (id, username, password, tenant_id, role)；display_name=username（design §2 未给显示名，取最小合成值）
@@ -149,6 +157,11 @@ PLATFORM_USERS = [
     ("U-2-001", "admin_2", "Admin-Demo-2026", "retail_demo_2", "admin"),
     ("U-2-002", "agent_2", "Agent-Demo-2026", "retail_demo_2", "agent"),
     ("U-2-003", "viewer_2", "Viewer-Demo-2026", "retail_demo_2", "viewer"),
+    # A M1 T02 加行（specs/a-m1-skeleton design §3：知识工程师/审批人/域 admin；凭据合成演示值，
+    # 与 tests/factory 夹具逐字一致）
+    ("U-F-001", "admin_f1", "Admin-Demo-2026", "factory_demo", "admin"),
+    ("U-F-002", "knowledge_engineer_1", "KE-Demo-2026", "factory_demo", "knowledge_engineer"),
+    ("U-F-003", "approver_1", "AP-Demo-2026", "factory_demo", "approver"),
 ]
 
 # (id, name, client_secret, tenant_id, actions)
@@ -156,6 +169,33 @@ PLATFORM_SERVICE_ACCOUNTS = [
     ("SA-1-001", "svc_after_sales_1", "Svc-Demo-2026", "retail_demo_1", ["chat:send"]),
     ("SA-2-001", "svc_after_sales_2", "Svc-Demo-2026", "retail_demo_2", ["chat:send"]),
 ]
+
+# ============ A M1：工厂租户最小库（specs/a-m1-skeleton design §3） ============
+# 骨架期只用 sessions/messages（复用 B schema 子集），不建 orders/products/knowledge
+# 表——机加工零件/工序 config 数据随包 data 槽（apps/factory/packs/machining_query.json）。
+
+FACTORY_SCHEMA = """
+CREATE TABLE sessions(
+  id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);
+CREATE TABLE messages(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, text TEXT,
+  request_id TEXT, created_at TEXT);
+"""
+
+
+def seed_factory_tenant() -> str:
+    """重建工厂租户最小库 factory_demo.db（幂等：先删旧文件）。返回库文件路径。"""
+    db_path = os.path.join(TENANT_DIR, "factory_demo.db")
+    if os.path.exists(db_path):
+        os.remove(db_path)
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.executescript(FACTORY_SCHEMA)
+        conn.commit()
+    finally:
+        conn.close()
+    return db_path
+
 
 def seed_platform() -> str:
     """重建身份库 platform.db（幂等：先删旧文件）。返回库文件路径。"""
@@ -211,9 +251,11 @@ def main() -> None:
     write_manifest()
     for tenant_id in ("retail_demo_1", "retail_demo_2"):
         seed_tenant(tenant_id, build_tenant_data(tenant_id))
+    seed_factory_tenant()  # A M1 T02：工厂租户最小库（sessions/messages 子集）
     seed_platform()
     print("合成演示数据已生成：2 租户 × 20 商品 × 50 订单（合成演示数据）")
-    print("合成演示账号已生成：6 用户 + 2 服务账号（凭据为合成演示值，生产禁用）")
+    print("合成演示账号已生成：9 用户 + 2 服务账号（凭据为合成演示值，生产禁用；"
+          "A M1 起 factory_demo 租户 3 用户+最小库）")
 
 
 if __name__ == "__main__":

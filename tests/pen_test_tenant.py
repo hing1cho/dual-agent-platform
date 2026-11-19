@@ -217,7 +217,9 @@ def test_path_traversal_blocked_at_data_layer(payload):
     # platform.db 与租户库均未被改动（存在性未受穿越影响）
     platform = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", "platform.db"))
     try:
-        assert platform.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 2
+        # A M1 T02 严格化同步（0013 课二）：种子 3 租户（factory_demo 入列）；
+        # 断言语义不变=穿越后 platform.db 零改动守护
+        assert platform.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 3
     finally:
         platform.close()
 

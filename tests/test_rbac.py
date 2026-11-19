@@ -99,7 +99,9 @@ def test_fail_closed_unknown_role_type_or_none():
 def test_role_matrix_literal_matches_design_section3():
     # M4 T09：admin 加行 shadow:promote（specs/m4-batch specs.md S3 授权，
     # 断言影响面执行中发现同族字面矩阵断言同步——0013 课二）；
-    # REF1 T01：labels:write 加行（admin+agent，tasks T01 授权）
+    # REF1 T01：labels:write 加行（admin+agent，tasks T01 授权）；
+    # A M1 T02：knowledge_engineer/approver 两行（specs/a-m1-skeleton specs.md S2
+    # 授权加行，tasks T02；B 三角色行零改动守护=tests/factory/test_factory_rbac.py）
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
                   "knowledge:manage", "knowledge:search", "admin:approve",
@@ -107,4 +109,7 @@ def test_role_matrix_literal_matches_design_section3():
         "agent": {"chat:send", "dashboard:view", "knowledge:search",
                   "labels:write"},
         "viewer": {"dashboard:view", "knowledge:search"},
+        "knowledge_engineer": {"knowledge:manage", "knowledge:search",
+                               "chat:send", "dashboard:view"},
+        "approver": {"chat:send", "dashboard:view"},
     }

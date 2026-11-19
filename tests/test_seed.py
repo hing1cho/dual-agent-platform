@@ -2,6 +2,8 @@
 
 切片 2 扩展：身份库 platform.db（2 租户/6 用户/2 服务账号、pbkdf2 可复核、
 svc actions 白名单字面量、幂等重跑计数不变）。
+A M1 扩展（specs/a-m1-skeleton tasks T02 授权严格化同步，0013 课二）：3 租户/9 用户/
+factory_demo 席位 5+工厂最小库——B 侧行值零改动（加行不改行）。
 """
 import hashlib
 import os
@@ -25,7 +27,9 @@ def test_seed_builds_two_tenants_with_expected_rows(tmp_path, monkeypatch):
     seed_main()
     files = sorted(os.listdir(tmp_path))
     # 切片 2：身份库 platform.db 与租户库并存
-    assert files == ["platform.db", "retail_demo_1.db", "retail_demo_2.db"]
+    # A M1 T02：factory_demo.db 最小库入列（严格化同步，B 两侧库断言零改动）
+    assert files == ["factory_demo.db", "platform.db", "retail_demo_1.db",
+                     "retail_demo_2.db"]
     for name in ("retail_demo_1", "retail_demo_2"):
         conn = _db(name) if tmp_path is None else sqlite3.connect(os.path.join(tmp_path, f"{name}.db"))
         n_products = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
@@ -69,11 +73,12 @@ def test_platform_db_exists_with_expected_counts(tmp_path, monkeypatch):
     monkeypatch.setattr("data.synthetic.seed.TENANT_DIR", str(tmp_path))
     seed_main()
     conn = _platform_conn(tmp_path)
-    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 2
-    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 6
+    # A M1 T02 严格化同步：tenants 2→3/users 6→9/seats 增 factory_demo=5（加行不改行）
+    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 3
+    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 9
     assert conn.execute("SELECT COUNT(*) FROM service_accounts").fetchone()[0] == 2
     seats = dict(conn.execute("SELECT id, seat_limit FROM tenants").fetchall())
-    assert seats == {"retail_demo_1": 5, "retail_demo_2": 2}
+    assert seats == {"factory_demo": 5, "retail_demo_1": 5, "retail_demo_2": 2}
     # 种子不含任何已签发 token（登出=删行，签发只在登录时发生）
     assert conn.execute("SELECT COUNT(*) FROM auth_tokens").fetchone()[0] == 0
     conn.close()
@@ -118,7 +123,8 @@ def test_platform_seed_idempotent_counts_unchanged(tmp_path, monkeypatch):
     seed_main()
     seed_main()  # 重跑幂等：先删 platform.db 重建，计数不变
     conn = _platform_conn(tmp_path)
-    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 2
-    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 6
+    # A M1 T02 严格化同步：tenants 2→3/users 6→9（svc 账户数不变=2）
+    assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 3
+    assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 9
     assert conn.execute("SELECT COUNT(*) FROM service_accounts").fetchone()[0] == 2
     conn.close()

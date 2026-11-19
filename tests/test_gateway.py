@@ -45,7 +45,8 @@ def test_tenant_config_seed_defaults(tmp_path, monkeypatch):
             "SELECT tenant_id, gateway_mode, fast_base_url, quality_base_url, api_key_ref,"
             " rate_limit_rps FROM tenant_config"))
     conn.close()
-    assert set(rows) == {"retail_demo_1", "retail_demo_2"}
+    # A M1 T02 严格化同步（0013 课二）：factory_demo 行入列（B 两行零改动）
+    assert set(rows) == {"retail_demo_1", "retail_demo_2", "factory_demo"}
     for tid, (mode, fast, quality, key_ref, rps) in rows.items():
         assert mode == "rule_stand_in", tid  # 种子默认替身模式
         assert fast == MOCK_URL and quality == MOCK_URL, tid
@@ -59,7 +60,8 @@ def test_tenant_config_key_ref_is_env_name_not_value(tmp_path, monkeypatch):
     vals = [r[0] for r in conn.execute("SELECT api_key_ref FROM tenant_config")]
     conn.close()
     # 全库无 key 值：字段内容必须是环境变量名（不含值本身）
-    assert vals == ["MODEL_API_KEY", "MODEL_API_KEY"]
+    # A M1 T02 严格化同步：三行全部环境变量名引用（不含值本身，契约 §5）
+    assert vals == ["MODEL_API_KEY", "MODEL_API_KEY", "MODEL_API_KEY"]
 
 
 def test_tenant_config_idempotent(tmp_path, monkeypatch):
@@ -68,7 +70,7 @@ def test_tenant_config_idempotent(tmp_path, monkeypatch):
     conn = sqlite3.connect(path)
     n = conn.execute("SELECT COUNT(*) FROM tenant_config").fetchone()[0]
     conn.close()
-    assert n == 2
+    assert n == 3  # A M1 T02 严格化同步：tenant_config 2→3（factory_demo 行）
 
 
 # ============ T03：decide_chain 纯函数穷举（design §5） ============

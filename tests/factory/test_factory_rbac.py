@@ -129,6 +129,7 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
     try:
         tables = {r[0] for r in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        tables.discard("sqlite_sequence")  # AUTOINCREMENT 内部表，非 schema 子集成员
         # design §3：骨架期只用 sessions/messages，不建 orders（也不建 products/knowledge 表）
         assert tables == {"sessions", "messages"}
         assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0

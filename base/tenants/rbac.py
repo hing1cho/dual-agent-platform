@@ -11,6 +11,10 @@ M4（specs/m4-batch specs.md S3 授权加行，T09）：shadow:promote（切正�
 svc 机制级硬拒=admin:approve 同款）。
 REF1（specs/refactor1-batch tasks T01 授权加行）：labels:write（labels 直录；
 admin+agent；viewer 矩阵不含、svc 数据驱动白名单不含=403，无机制级硬拒需要）。
+A M1（specs/a-m1-skeleton specs.md S2/design §2 授权加行，tasks T02）：行业两角色
+knowledge_engineer（knowledge:manage/search/chat:send/dashboard:view）/approver
+（chat:send/dashboard:view；报价审批动作=A M4 接入时定名，M1 不授予）——B 侧三角色
+行零改动（加行不改行），tests/factory/test_factory_rbac.py B 子矩阵零改动守护。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
@@ -20,6 +24,9 @@ ROLE_MATRIX = {  # role → set(actions)
     "agent": {"chat:send", "dashboard:view", "knowledge:search",
               "labels:write"},  # REF1 T01 加行（specs/refactor1-batch tasks T01）
     "viewer": {"dashboard:view", "knowledge:search"},
+    "knowledge_engineer": {"knowledge:manage", "knowledge:search",
+                           "chat:send", "dashboard:view"},  # A M1 T02 加行（specs/a-m1-skeleton specs.md S2）
+    "approver": {"chat:send", "dashboard:view"},  # A M1 T02 加行（报价审批动作 A M4 定名预留，M1 不授予）
 }
 
 

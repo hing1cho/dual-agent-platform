@@ -30,8 +30,12 @@ from base.packs.loader import LoadError, load_pack, resolve_pack_path  # noqa: E
 def test_seed_platform_ddl_has_pack_id_column():
     from data.synthetic.seed import PLATFORM_DDL, TENANT_CONFIG_DEFAULTS
     assert "pack_id TEXT" in PLATFORM_DDL
+    # A M1 T02 严格化同步（0013 课二）：B 两行默认包零改动 + factory_demo 行=machining_query
     for row in TENANT_CONFIG_DEFAULTS:
-        assert row[-2] == "retail_aftersales", f"种子 pack_id 非默认: {row}"
+        if row[0].startswith("retail"):
+            assert row[-2] == "retail_aftersales", f"种子 pack_id 非默认: {row}"
+    factory = [r for r in TENANT_CONFIG_DEFAULTS if r[0] == "factory_demo"]
+    assert len(factory) == 1 and factory[0][-2] == "machining_query"
 
 
 def test_seed_platform_db_pack_id_values():
@@ -44,7 +48,9 @@ def test_seed_platform_db_pack_id_values():
             "SELECT tenant_id, pack_id FROM tenant_config ORDER BY tenant_id").fetchall()
     finally:
         conn.close()
-    assert rows == [("retail_demo_1", "retail_aftersales"),
+    # A M1 T02 严格化同步：factory_demo 行=machining_query（B 两行值零改动）
+    assert rows == [("factory_demo", "machining_query"),
+                    ("retail_demo_1", "retail_aftersales"),
                     ("retail_demo_2", "retail_aftersales")]
 
 
