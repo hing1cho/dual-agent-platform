@@ -28,7 +28,7 @@
  "inquiries": [
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0001",
    "part_no": "TK-2026-0001",
    "qty": 35,
@@ -39,7 +39,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0002",
    "part_no": "TK-2026-0002",
    "qty": 40,
@@ -50,7 +50,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0003",
    "part_no": "TK-2026-0003",
    "qty": 18,
@@ -61,7 +61,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0004",
    "part_no": "TK-2026-0004",
    "qty": 30,
@@ -72,7 +72,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0005",
    "part_no": "TK-2026-0007",
    "qty": 8,
@@ -83,7 +83,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0006",
    "part_no": "TK-2026-0008",
    "qty": 60,
@@ -94,7 +94,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0007",
    "part_no": "TK-2026-0002",
    "qty": 22,
@@ -105,7 +105,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0008",
    "part_no": "TK-2026-0004",
    "qty": 16,
@@ -116,7 +116,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0009",
    "part_no": "TK-2026-9777",
    "qty": 10,
@@ -127,7 +127,7 @@
   },
   {
    "created_at": "2026-11-01T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "INQ-2-0010",
    "part_no": "TK-2026-9666",
    "qty": 5,
@@ -401,11 +401,11 @@
  "quotes": [
   {
    "created_at": "2026-03-18T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0001",
    "inquiry_id": null,
    "issued_at": "2026-03-18T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 135330,
@@ -523,11 +523,11 @@
   },
   {
    "created_at": "2026-03-30T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0002",
    "inquiry_id": null,
    "issued_at": "2026-03-30T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 212030,
@@ -655,11 +655,11 @@
   },
   {
    "created_at": "2026-04-10T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0003",
    "inquiry_id": null,
    "issued_at": "2026-04-10T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 200580,
@@ -807,11 +807,11 @@
   },
   {
    "created_at": "2026-05-06T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0004",
    "inquiry_id": null,
    "issued_at": "2026-05-06T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 202995,
@@ -929,11 +929,11 @@
   },
   {
    "created_at": "2026-05-25T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0005",
    "inquiry_id": null,
    "issued_at": "2026-05-25T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 284160,
@@ -1061,11 +1061,11 @@
   },
   {
    "created_at": "2026-06-09T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0006",
    "inquiry_id": null,
    "issued_at": "2026-06-09T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 166595,
@@ -1193,11 +1193,11 @@
   },
   {
    "created_at": "2026-06-16T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0007",
    "inquiry_id": null,
    "issued_at": "2026-06-16T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 185556,
@@ -1325,11 +1325,11 @@
   },
   {
    "created_at": "2026-07-21T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0008",
    "inquiry_id": null,
    "issued_at": "2026-07-21T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 351015,
@@ -1477,11 +1477,11 @@
   },
   {
    "created_at": "2026-07-29T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0009",
    "inquiry_id": null,
    "issued_at": "2026-07-29T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 102600,
@@ -1609,11 +1609,11 @@
   },
   {
    "created_at": "2026-08-07T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0010",
    "inquiry_id": null,
    "issued_at": "2026-08-07T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 189440,
@@ -1741,11 +1741,11 @@
   },
   {
    "created_at": "2026-08-14T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0011",
    "inquiry_id": null,
    "issued_at": "2026-08-14T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 125400,
@@ -1873,11 +1873,11 @@
   },
   {
    "created_at": "2026-09-03T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0012",
    "inquiry_id": null,
    "issued_at": "2026-09-03T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 119286,
@@ -2005,11 +2005,11 @@
   },
   {
    "created_at": "2026-09-24T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0013",
    "inquiry_id": null,
    "issued_at": "2026-09-24T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 355200,
@@ -2137,11 +2137,11 @@
   },
   {
    "created_at": "2026-10-13T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0014",
    "inquiry_id": null,
    "issued_at": "2026-10-13T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 96900,
@@ -2269,11 +2269,11 @@
   },
   {
    "created_at": "2026-10-20T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0015",
    "inquiry_id": null,
    "issued_at": "2026-10-20T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 196885,
@@ -2401,11 +2401,11 @@
   },
   {
    "created_at": "2026-10-27T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0016",
    "inquiry_id": null,
    "issued_at": "2026-10-27T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 81198,
@@ -2523,11 +2523,11 @@
   },
   {
    "created_at": "2026-10-30T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0017",
    "inquiry_id": null,
    "issued_at": "2026-10-30T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 260754,
@@ -2675,11 +2675,11 @@
   },
   {
    "created_at": "2026-11-06T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0018",
    "inquiry_id": null,
    "issued_at": "2026-11-06T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 99242,
@@ -2797,11 +2797,11 @@
   },
   {
    "created_at": "2026-11-13T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0019",
    "inquiry_id": null,
    "issued_at": "2026-11-13T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 150435,
@@ -2949,11 +2949,11 @@
   },
   {
    "created_at": "2026-11-17T09:00:00",
-   "created_by": "knowledge_engineer_2",
+   "created_by": "U-F-004",
    "id": "Q-2-0020",
    "inquiry_id": null,
    "issued_at": "2026-11-17T15:00:00",
-   "issued_by": "approver_2",
+   "issued_by": "U-F-005",
    "layers": [
     {
      "amount_cents": 159048,

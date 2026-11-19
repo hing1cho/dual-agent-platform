@@ -252,12 +252,11 @@ INQUIRY_SPECS = {
     ],
 }
 
-# 人员（种子用户逐字；工厂自持角色=knowledge_engineer 发起/approver 签发）
+# 人员（种子用户 principal_id 逐字——S6 绑定校验可比性：created_by 存
+# principal_id[base resolve_token 形状]，发起≠审批主体同一身份域）
 TENANT_STAFF = {
-    "factory_demo": {"engineer": "knowledge_engineer_1",
-                     "approver": "approver_1"},
-    "factory_demo_2": {"engineer": "knowledge_engineer_2",
-                       "approver": "approver_2"},
+    "factory_demo": {"engineer": "U-F-002", "approver": "U-F-003"},
+    "factory_demo_2": {"engineer": "U-F-004", "approver": "U-F-005"},
 }
 
 

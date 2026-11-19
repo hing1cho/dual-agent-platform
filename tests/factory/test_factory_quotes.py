@@ -79,7 +79,7 @@ def _ontology(conn):
     return part, route, equip, material
 
 
-def _create(conn, qty=10, created_by="knowledge_engineer_1"):
+def _create(conn, qty=10, created_by="U-F-002"):
     part, route, equip, material = _ontology(conn)
     return create_quote(conn, TENANT, None, part, route, equip, material,
                         RATE_CARD, qty, 0, 0, created_by, NOW)
@@ -109,7 +109,7 @@ def test_create_quote_draft_with_layers(db):
     assert q["id"] == "Q-0-0021"  # 语料已占 0001–0020，序号只增不复用
     assert q["status"] == "draft"
     assert q["rate_card_version"] == "v1.0"
-    assert q["created_by"] == "knowledge_engineer_1"
+    assert q["created_by"] == "U-F-002"  # principal_id 身份域（S6 绑定可比）
     assert q["created_at"] == "2026-11-20T10:30:00"  # 注入钟
     rows = db.execute("SELECT layer, amount_cents FROM factory_quote_layers"
                       " WHERE quote_id=? ORDER BY layer", (q["id"],)).fetchall()
@@ -123,8 +123,14 @@ def test_create_quote_draft_with_layers(db):
 # ---------- 签名 canonical 重算一致/篡改→mismatch ----------
 
 
-def test_signature_canonical_recompute(db):
+def test_signature_canonical_recompute(db, monkeypatch):
+    """签名 canonical 形状逐字（独立字面量对拍；签名在签发时落库——draft 无签名）。"""
+    monkeypatch.setattr("apps.factory.quotes.authorize", lambda p, a: True)
     q = _create(db)
+    assert q["signature"] is None  # 草稿未签发=无签名（S6 签名随 issue 落库）
+    issue_quote(db, q["id"], {"principal_type": "user", "role": "approver",
+                              "principal_id": "U-F-003",
+                              "tenant_id": TENANT}, NOW)
     layers = [dict(r) for r in db.execute(
         "SELECT layer, amount_cents FROM factory_quote_layers WHERE quote_id=?"
         " ORDER BY layer", (q["id"],)).fetchall()]
@@ -132,17 +138,16 @@ def test_signature_canonical_recompute(db):
                [[l["layer"], l["amount_cents"]] for l in layers]]
     expected = hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
-    assert q["signature"] == expected  # canonical 形状逐字（独立字面量对拍）
     row = db.execute("SELECT signature FROM factory_quotes WHERE id=?",
                      (q["id"],)).fetchone()
-    assert row["signature"] == expected
+    assert row["signature"] == expected  # canonical 重算一致
 
 
 def test_verify_valid_issued_then_tamper_mismatch(db, monkeypatch):
     monkeypatch.setattr("apps.factory.quotes.authorize", lambda p, a: True)
     q = _create(db)
     issue_quote(db, q["id"], {"principal_type": "user", "role": "approver",
-                              "principal_id": "approver_1",
+                              "principal_id": "U-F-003",
                               "tenant_id": TENANT}, NOW)
     v = verify_quote(db, q["id"], "v1.0")
     assert v == {"valid": True}
@@ -166,7 +171,7 @@ def test_verify_rate_card_superseded_after_bump(db, monkeypatch):
     monkeypatch.setattr("apps.factory.quotes.authorize", lambda p, a: True)
     q = _create(db)
     issue_quote(db, q["id"], {"principal_type": "user", "role": "approver",
-                              "principal_id": "approver_1",
+                              "principal_id": "U-F-003",
                               "tenant_id": TENANT}, NOW)
     assert verify_quote(db, q["id"], "v1.0") == {"valid": True}
     publish_rate_card(db, "v1.1", NOW)  # 费率卡 bump（人工治理动作）
@@ -180,16 +185,16 @@ def test_verify_rate_card_superseded_after_bump(db, monkeypatch):
 def test_issue_self_approval_forbidden(db, monkeypatch):
     """自批自签：发起主体=审批主体→ApprovalError（authorize 放行也拒——绑定层）。"""
     monkeypatch.setattr("apps.factory.quotes.authorize", lambda p, a: True)
-    q = _create(db, created_by="knowledge_engineer_1")
+    q = _create(db, created_by="U-F-002")
     with pytest.raises(ApprovalError):
         issue_quote(db, q["id"], {"principal_type": "user", "role": "approver",
-                                  "principal_id": "knowledge_engineer_1",
+                                  "principal_id": "U-F-002",
                                   "tenant_id": TENANT}, NOW)
     # 发起不可证（created_by 空）→ 同拒（fail closed）
     q2 = _create(db, created_by="")
     with pytest.raises(ApprovalError):
         issue_quote(db, q2["id"], {"principal_type": "user", "role": "approver",
-                                   "principal_id": "approver_1",
+                                   "principal_id": "U-F-003",
                                    "tenant_id": TENANT}, NOW)
 
 
@@ -200,7 +205,7 @@ def test_issue_authorize_failure_forbidden(db):
     with pytest.raises(ApprovalError):
         issue_quote(db, q["id"], {"principal_type": "user",
                                   "role": "knowledge_engineer",
-                                  "principal_id": "knowledge_engineer_1",
+                                  "principal_id": "U-F-002",
                                   "tenant_id": TENANT}, NOW)
 
 
@@ -210,17 +215,17 @@ def test_issue_writes_state_and_clock(db, monkeypatch):
     monkeypatch.setattr("apps.factory.quotes.authorize", lambda p, a: True)
     q = _create(db)
     approver = {"principal_type": "user", "role": "approver",
-                "principal_id": "approver_1", "tenant_id": TENANT}
+                "principal_id": "U-F-003", "tenant_id": TENANT}
     out = issue_quote(db, q["id"], approver, NOW)
     assert out["status"] == "issued"
-    assert out["issued_by"] == "approver_1"
+    assert out["issued_by"] == "U-F-003"
     assert out["issued_at"] == "2026-11-20T10:30:00"  # 注入钟逐字
     with pytest.raises(IllegalTransition):
         issue_quote(db, q["id"], approver, NOW)  # issued→issue 非法
     row = db.execute("SELECT status, issued_at, issued_by FROM factory_quotes"
                      " WHERE id=?", (q["id"],)).fetchone()
     assert (row["status"], row["issued_at"], row["issued_by"]) == \
-        ("issued", "2026-11-20T10:30:00", "approver_1")
+        ("issued", "2026-11-20T10:30:00", "U-F-003")
 
 
 def test_issue_unknown_quote_keyerror(db, monkeypatch):
@@ -228,7 +233,7 @@ def test_issue_unknown_quote_keyerror(db, monkeypatch):
     with pytest.raises(KeyError):
         issue_quote(db, "Q-0-9999", {"principal_type": "user",
                                      "role": "approver",
-                                     "principal_id": "approver_1",
+                                     "principal_id": "U-F-003",
                                      "tenant_id": TENANT}, NOW)
 
 
@@ -239,10 +244,10 @@ def test_outcome_upsert_overwrite(db):
     q = _create(db)
     record_outcome(db, TENANT, q["id"], won=1, reason="中标",
                    actual_minutes=42, actual_yield="0.97",
-                   recorded_by="knowledge_engineer_1", now=NOW)
+                   recorded_by="U-F-002", now=NOW)
     record_outcome(db, TENANT, q["id"], won=0, reason="价格未谈拢",
                    actual_minutes=38, actual_yield="0.99",
-                   recorded_by="knowledge_engineer_1",
+                   recorded_by="U-F-002",
                    now=NOW + datetime.timedelta(hours=1))
     rows = db.execute("SELECT won, reason, actual_minutes, actual_yield,"
                       " recorded_by, recorded_at FROM factory_quote_outcomes"
