@@ -9,9 +9,14 @@ publish=同步重建（DELETE 全表+INSERT）；deprecate=即刻移除；draft 
 RETRIEVAL_IMPL 分词=jieba 预分词空格拼接（ADR-004 ①b，2026-11-15 provisional）；
 jieba=MIT，进依赖白名单（CHANGE-PLAN-B5-ADJ-v1 C05）。
 分块由调用方传入（chunk 模块在 API 层接入，T07），store 只负责存储与挂点。
+v1.1.0（CHANGE-PLAN-A2-BASE-v1，2026-11-19 用户批准）：knowledge_chunks 加
+`metadata TEXT DEFAULT NULL` 列（JSON 槽位，行业 chunk 元数据承载——只加字段）；
+chunk 入库点对含 `metadata` 键的 chunk dict JSON 序列化透传（非 dict/缺省=NULL），
+B 调用点逐字不变零影响。
 """
 import datetime
 import hashlib
+import json
 import re
 
 import jieba  # ADR-004 冻结结论：SQLite FTS5 + jieba 预分词（MIT，依赖白名单内）
@@ -28,7 +33,8 @@ CREATE TABLE IF NOT EXISTS knowledge_versions(
   PRIMARY KEY(doc_id, version));
 CREATE TABLE IF NOT EXISTS knowledge_chunks(
   chunk_id TEXT PRIMARY KEY, doc_id TEXT, version INTEGER, seq INTEGER,
-  text TEXT, injection_flag INTEGER DEFAULT 0, pii_flag INTEGER DEFAULT 0);
+  text TEXT, injection_flag INTEGER DEFAULT 0, pii_flag INTEGER DEFAULT 0,
+  metadata TEXT DEFAULT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(text, chunk_id UNINDEXED);
 """
 
@@ -69,12 +75,22 @@ def next_doc_id(conn, tenant_id: str) -> str:
     return f"KB-{tenant_no}-{seq:03d}"
 
 
+def _chunk_metadata(c) -> str:
+    """v1.1.0（CHANGE-PLAN-A2-BASE-v1）：chunk dict 的 metadata 键 JSON 序列化；
+    非 dict/缺省=None（B 调用点不传 metadata → 入库 NULL，零影响）。"""
+    md = c.get("metadata")
+    if isinstance(md, dict):
+        return json.dumps(md, ensure_ascii=False, sort_keys=True)
+    return None
+
+
 def _insert_chunks(conn, doc_id: str, version: int, chunks) -> None:
     conn.executemany(
         "INSERT INTO knowledge_chunks(chunk_id, doc_id, version, seq, text,"
-        " injection_flag, pii_flag) VALUES(?,?,?,?,?,?,?)",
+        " injection_flag, pii_flag, metadata) VALUES(?,?,?,?,?,?,?,?)",
         [(f"{doc_id}-v{version}-{c['seq']:03d}", doc_id, version, c["seq"],
-          c["text"], int(c.get("injection_flag", 0)), int(c.get("pii_flag", 0)))
+          c["text"], int(c.get("injection_flag", 0)), int(c.get("pii_flag", 0)),
+          _chunk_metadata(c))
          for c in chunks])
 
 

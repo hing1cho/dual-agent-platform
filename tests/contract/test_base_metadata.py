@@ -40,7 +40,9 @@ def test_schema_has_metadata_column_default_null(tmp_path):
         cols = {r[1]: r for r in conn.execute("PRAGMA table_info(knowledge_chunks)")}
         assert "metadata" in cols, cols
         assert cols["metadata"][2].upper() == "TEXT"
-        assert cols["metadata"][4] is None  # dflt_value=NULL
+        # DEFAULT NULL 的 PRAGMA dflt_value 字面形状='NULL'（SQLite 报告约定：无默认=None、
+        # 字面默认如 '0' 报 '0'；T01a 首版判据误写 is None，按 PRAGMA 实测形状修正=更精确）
+        assert cols["metadata"][4] == "NULL"
     finally:
         conn.close()
 
