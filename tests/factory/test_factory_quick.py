@@ -72,32 +72,32 @@ ROUTE_OUTSOURCED = ROUTE_EASY_2 + [
 
 
 def test_tier_small_easy():
-    assert quick_tier(PART_SMALL, ROUTE_EASY_2, RATE_CARD) == "small_easy"
+    assert quick_tier(PART_SMALL, ROUTE_EASY_2, RATE_CARD, MATERIAL) == "small_easy"
 
 
 def test_weight_boundary_exact_5000g_is_small():
     """≤5000g 为小件（含边界恰 5000.00g）；+10g 过界=大件。"""
-    assert quick_tier(PART_AT_BOUNDARY, ROUTE_EASY_3, RATE_CARD) == "small_easy"
-    assert quick_tier(PART_OVER_BOUNDARY, ROUTE_EASY_3, RATE_CARD) == \
-        "large_easy"
+    assert quick_tier(PART_AT_BOUNDARY, ROUTE_EASY_3, RATE_CARD, MATERIAL_AL) == "small_easy"
+    assert quick_tier(PART_OVER_BOUNDARY, ROUTE_EASY_3, RATE_CARD,
+                      MATERIAL_AL) == "large_easy"
 
 
 def test_process_count_boundary_three_easy_four_hard():
-    assert quick_tier(PART_SMALL, ROUTE_EASY_3, RATE_CARD) == "small_easy"
-    assert quick_tier(PART_SMALL, ROUTE_EASY_4, RATE_CARD) == "small_hard"
+    assert quick_tier(PART_SMALL, ROUTE_EASY_3, RATE_CARD, MATERIAL) == "small_easy"
+    assert quick_tier(PART_SMALL, ROUTE_EASY_4, RATE_CARD, MATERIAL) == "small_hard"
 
 
 def test_grinding_makes_hard():
-    assert quick_tier(PART_SMALL, ROUTE_GRINDING, RATE_CARD) == "small_hard"
+    assert quick_tier(PART_SMALL, ROUTE_GRINDING, RATE_CARD, MATERIAL) == "small_hard"
 
 
 def test_outsourced_makes_hard():
-    assert quick_tier(PART_SMALL, ROUTE_OUTSOURCED, RATE_CARD) == "small_hard"
+    assert quick_tier(PART_SMALL, ROUTE_OUTSOURCED, RATE_CARD, MATERIAL) == "small_hard"
 
 
 def test_large_hard_combo():
-    assert quick_tier(PART_OVER_BOUNDARY, ROUTE_GRINDING, RATE_CARD) == \
-        "large_hard"
+    assert quick_tier(PART_OVER_BOUNDARY, ROUTE_GRINDING, RATE_CARD,
+                      MATERIAL_AL) == "large_hard"
 
 
 # ---------- 快估计算（可快估档；值=独立手算对拍） ----------

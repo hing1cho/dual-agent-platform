@@ -29,6 +29,14 @@ from decimal import Decimal, ROUND_HALF_UP
 LAYER_NAMES = (("L1", "材料"), ("L2", "加工"), ("L3", "管理"),
                ("L4", "利润"), ("L5", "税"))
 
+# ---- 快估档位边界常量（specs.md S4 冻结，costing.py 头部单处——变更走变更单） ----
+TIER_SMALL_MAX_G = Decimal(5000)  # 件大小边界：毛坯重量 ≤5000g=小件（含边界）
+TIER_EASY_MAX_PROCESSES = 3       # 难度边界：工序数 ≤3 且无磨削且无外协=易
+GRINDING_KEYWORD = "磨削"         # 磨削判据（工序名含字面量）
+TIERS = ("small_easy", "large_easy", "small_hard", "large_hard")
+HARD_TIERS = ("small_hard", "large_hard")
+QUICK_ESTIMATE_LABEL = "快估参考价，非正式报价，不进签发"  # S4 标注逐字
+
 
 def cents(x: Decimal) -> int:
     """唯一舍入点（design §3）：quantize ROUND_HALF_UP→int（整数分，契约 §4）。"""
@@ -46,6 +54,68 @@ def _params(rate_card: dict) -> dict:
     if not isinstance(raw, dict):
         raise ValueError("费率卡 params 缺失（fail closed）")
     return {k: _dec(v) for k, v in raw.items()}
+
+
+def blank_weight_g(part: dict, rate_card: dict, material) -> Decimal:
+    """毛坯重量_g（S3 公式同源单点：快估档位与正式轨共用，防双算漂移）。
+
+    (长+2×余量)×(宽+2×余量)×(高+2×余量)÷1000×密度——余量=费率卡 margin_mm、
+    密度=材料行 density_g_cm3（引擎零硬编码费率，档位与正式轨同源）。
+    """
+    l_dim, w_dim, h_dim = (_dec(part["blank_l_mm"]), _dec(part["blank_w_mm"]),
+                           _dec(part["blank_h_mm"]))
+    if l_dim <= 0 or w_dim <= 0 or h_dim <= 0:
+        raise ValueError(f"毛坯尺寸非法（负/零值）: {part['part_no']!r}")
+    if material is None:
+        raise ValueError("材料行缺失（fail closed）")
+    density = _dec(material["density_g_cm3"])
+    if density <= 0:
+        raise ValueError("材料密度非法（≤0）: fail closed")
+    margin = _params(rate_card)["margin_mm"]
+    return (l_dim + 2 * margin) * (w_dim + 2 * margin) * \
+        (h_dim + 2 * margin) / Decimal(1000) * density
+
+
+def quick_tier(part: dict, route: list, rate_card: dict, material) -> str:
+    """档位判定（S4 冻结判据）：件大小×难度→TIERS 四值之一。
+
+    件大小=毛坯重量（S3 公式同源含余量/密度）≤5000g 小件；难度=工序数 ≤3 且
+    无磨削且无外协为易。fail closed：空路线/负尺寸/缺材料 ValueError（同正式
+    轨口径）。material 形参=密度来源（design §3 签名 sketch 的实现补全，见
+    EXECUTION-NOTES D-T03-1）。
+    """
+    if not route:
+        raise ValueError("工艺路线为空（fail closed）")
+    weight = blank_weight_g(part, rate_card, material)
+    is_small = weight <= TIER_SMALL_MAX_G
+    is_hard = (len(route) > TIER_EASY_MAX_PROCESSES
+               or any(GRINDING_KEYWORD in str(s.get("name") or "")
+                      for s in route)
+               or any(int(s.get("outsourced") or 0) for s in route))
+    prefix = "small" if is_small else "large"
+    suffix = "hard" if is_hard else "easy"
+    return f"{prefix}_{suffix}"
+
+
+def quick_estimate(part: dict, route: list, equipment_map: dict, material,
+                   rate_card: dict, qty: int):
+    """快估（S4）：可快估档=五层合计（本体默认参数直算 season/repeat=0）×快估
+    系数 2.5；难档→None（调用方 refused——不给默认系数不给假数，宁可拒答）。
+
+    **快估不进签发**（FR-A05 报价单须逐层导出=正式轨专属）：输出仅 {quick_estimate,
+    tier, quick_estimate_cents_label} 三键——无 layers 无签名，纯计算零副作用
+    （不落任何状态行）。数量=询盘 qty（询盘上下文）；本体默认参数=路线/设备/
+    材料取本体行+费率卡 latest_published（调用方装载）。
+    """
+    tier = quick_tier(part, route, rate_card, material)
+    if tier in HARD_TIERS:
+        return None
+    result = compute_layers(part, route, equipment_map, material, rate_card,
+                            qty, 0, 0)
+    factor = _params(rate_card)["quick_estimate_factor"]
+    return {"quick_estimate": cents(Decimal(result["total_cents"]) * factor),
+            "tier": tier,
+            "quick_estimate_cents_label": QUICK_ESTIMATE_LABEL}
 
 
 def compute_layers(part: dict, route: list, equipment_map: dict,
@@ -74,14 +144,11 @@ def compute_layers(part: dict, route: list, equipment_map: dict,
     if density <= 0:
         raise ValueError("材料密度非法（≤0）: fail closed")
 
-    # 毛坯重量与 L1 材料（单件舍入后再乘数量，S3 冻结次序）
+    # 毛坯重量与 L1 材料（单件舍入后再乘数量，S3 冻结次序；重量=blank_weight_g
+    # 同源单点——快估档位与正式轨共用，防双算漂移）
+    weight_g = blank_weight_g(part, rate_card, material)
     margin = p["margin_mm"]
-    l_dim, w_dim, h_dim = (_dec(part["blank_l_mm"]), _dec(part["blank_w_mm"]),
-                           _dec(part["blank_h_mm"]))
-    if l_dim <= 0 or w_dim <= 0 or h_dim <= 0:
-        raise ValueError(f"毛坯尺寸非法（负/零值）: {part['part_no']!r}")
-    weight_g = (l_dim + 2 * margin) * (w_dim + 2 * margin) * \
-        (h_dim + 2 * margin) / Decimal(1000) * density
+    l_dim = _dec(part["blank_l_mm"])
     unit_price = material["unit_price_cents_per_kg"]
     if _dec(unit_price) <= 0:
         raise ValueError("材料单价非法（≤0）: fail closed")
@@ -113,8 +180,10 @@ def compute_layers(part: dict, route: list, equipment_map: dict,
                          "minutes_per_piece": str(minutes),
                          "rate_cents_per_hour": rate, "outsourced": outsourced,
                          "amount_cents": amount})
-    l1_inputs = {"blank_l_mm": str(l_dim), "blank_w_mm": str(w_dim),
-                 "blank_h_mm": str(h_dim), "margin_mm": str(margin),
+    l1_inputs = {"blank_l_mm": str(l_dim),
+                 "blank_w_mm": str(_dec(part["blank_w_mm"])),
+                 "blank_h_mm": str(_dec(part["blank_h_mm"])),
+                 "margin_mm": str(margin),
                  "density_g_cm3": str(density),
                  "unit_price_cents_per_kg": unit_price,
                  "blank_loss_rate": str(p["blank_loss_rate"]), "qty": qty,
