@@ -180,7 +180,13 @@ CREATE TABLE sessions(
 CREATE TABLE messages(
   id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, text TEXT,
   request_id TEXT, created_at TEXT);
+CREATE TABLE billable_events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT, session_id TEXT,
+  event_type TEXT, created_at TEXT);
 """
+# billable_events 空表入子集（D-T05-2）：specs S2 授予 dashboard:view→B 看板（控制面
+# 行业无关）对租户库查 billable_events 计数，缺表=500；零计量裁定不变（A chat-lite
+# 恒 responded，本表恒空——tests/factory 断言承载）。
 
 
 def seed_factory_tenant() -> str:

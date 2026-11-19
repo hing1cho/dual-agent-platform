@@ -75,7 +75,10 @@ def _provision_factory_rows():
                 " id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);"
                 "CREATE TABLE IF NOT EXISTS messages("
                 " id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT,"
-                " text TEXT, request_id TEXT, created_at TEXT);")
+                " text TEXT, request_id TEXT, created_at TEXT);"
+                "CREATE TABLE IF NOT EXISTS billable_events("
+                " id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT, session_id TEXT,"
+                " event_type TEXT, created_at TEXT);")
             db.commit()
         finally:
             db.close()

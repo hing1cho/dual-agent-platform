@@ -130,8 +130,9 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
         tables = {r[0] for r in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         tables.discard("sqlite_sequence")  # AUTOINCREMENT 内部表，非 schema 子集成员
-        # design §3：骨架期只用 sessions/messages，不建 orders（也不建 products/knowledge 表）
-        assert tables == {"sessions", "messages"}
+        # design §3+D-T05-2：sessions/messages+billable_events 空表（dashboard:view
+        # 控制面可达性）；不建 orders/products/knowledge 表
+        assert tables == {"sessions", "messages", "billable_events"}
         assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
         assert db.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
     finally:
