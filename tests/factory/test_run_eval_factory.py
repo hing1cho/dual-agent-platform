@@ -5,8 +5,10 @@
 - 常量：EXPECTED_CASES=60+阈值（引用正确率 ≥0.95/拒答率 ≥0.90，#19 provisional）；
 - 三指标计算带 n 与分母定义+误拒率反向成对在场；
 - 引用判定=citation_compare 集合口径（base/eval/golden 复用不重写）；
-- 逐题比对（expected_status/refused/citations+审计 4 行+拒答 ticket_id+答出非空
-  citations+桩标注）；
+- 逐题比对（expected_status/refused/citations+审计 4 行步序分支[A M4-1 T09
+  严格化同步，specs/a-m4-1-cpq S9+CHANGE-PLAN-A4-CPQ-v1 ②：answered=
+  received→judged→retrieved→metered/refused=received→judged→retrieved→responded]
+  +拒答 ticket_id+答出非空 citations+桩标注）；
 - 阈值门（rc 语义）+步骤 0 清场（audit+trace，0013 课三 runner 清场职责）+
   kb_map 活映射==冻结值校验（语料漂移 FAIL）。
 """
@@ -46,7 +48,7 @@ def _results(answered_correct=30, refused_ok=30, false_refusals=0, citation_wron
                     "refused": refused,
                     "citations": [] if refused else
                     ([] if not correct else ["KB-0-004"]),
-                    "audit_steps": ["received", "judged", "retrieved", "responded"],
+                    "audit_steps": ["received", "judged", "retrieved", "metered"],
                     "passed": False, "errors": []})
     for i in range(30):
         out.append({"id": f"A-EV-{31 + i:03d}", "expected_status": "unresolved",
@@ -123,7 +125,8 @@ def test_citation_verdict_uses_golden_set_semantics():
 
 
 def _body(status="resolved", refused=False, citations=None, ticket_id=None):
-    b = {"status": status, "mode": "rule_stand_in", "billable": False,
+    b = {"status": status, "mode": "rule_stand_in",
+         "billable": status == "resolved",  # A M4-1 T09：答出计费（变更单②）
          "synthetic": True, "answer": "a"}
     if refused:
         b.update({"refused": True, "ticket_id": ticket_id, "citations": []})
@@ -137,7 +140,7 @@ def test_compare_case_perfect_passes():
                                        "expected_refused": False,
                                        "expected_citations": ["KB-0-004"]},
                           _body(), 200,
-                          ["received", "judged", "retrieved", "responded"])
+                          ["received", "judged", "retrieved", "metered"])
     assert errs == []
 
 
@@ -160,6 +163,26 @@ def test_compare_case_flags_mismatch_shapes():
                            _body(refused=True, ticket_id=None), 200,
                            ["received", "judged", "retrieved", "responded"])
     assert errs4 and any("ticket" in e for e in errs4)  # 拒答必带 ticket_id
+
+
+def test_compare_case_steps_branch_by_expected_status():
+    """步序分支（T09）：answered→metered 收尾/refused→responded 收尾；错配即红。"""
+    exp_r = {"expected_status": "resolved", "expected_refused": False,
+             "expected_citations": ["KB-0-004"]}
+    exp_u = {"expected_status": "unresolved", "expected_refused": True,
+             "expected_citations": []}
+    answered = ["received", "judged", "retrieved", "metered"]
+    refused = ["received", "judged", "retrieved", "responded"]
+    assert R.compare_case("A-EV-001", exp_r, _body(), 200, answered) == []
+    assert R.compare_case("A-EV-031", exp_u, _body(refused=True,
+                                                   ticket_id="WO-0-0001"),
+                          200, refused) == []
+    errs_r = R.compare_case("A-EV-001", exp_r, _body(), 200, refused)
+    assert errs_r and any("审计" in e for e in errs_r)
+    errs_u = R.compare_case("A-EV-031", exp_u, _body(refused=True,
+                                                     ticket_id="WO-0-0001"),
+                            200, answered)
+    assert errs_u and any("审计" in e for e in errs_u)
 
 
 # ---------- 阈值门/步骤 0/kb_map 校验 ----------
