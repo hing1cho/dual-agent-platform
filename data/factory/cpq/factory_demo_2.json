@@ -1,0 +1,3083 @@
+{
+ "equipment": [
+  {
+   "equipment_id": "N1",
+   "name": "数控车床",
+   "rate_cents_per_hour": 28000,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "name": "检具 2",
+   "rate_cents_per_hour": 12000,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "name": "五轴中心",
+   "rate_cents_per_hour": 52000,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "W1",
+   "name": "外协磨床 2",
+   "rate_cents_per_hour": 40000,
+   "synthetic": 1
+  }
+ ],
+ "inquiries": [
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0001",
+   "part_no": "TK-2026-0001",
+   "qty": 35,
+   "requirements": "新询盘：法兰批量（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0002",
+   "part_no": "TK-2026-0002",
+   "qty": 40,
+   "requirements": "新询盘：轴套试制（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0003",
+   "part_no": "TK-2026-0003",
+   "qty": 18,
+   "requirements": "新询盘：齿轮坯含磨削（难档，合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0004",
+   "part_no": "TK-2026-0004",
+   "qty": 30,
+   "requirements": "新询盘：支架小批（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0005",
+   "part_no": "TK-2026-0007",
+   "qty": 8,
+   "requirements": "新询盘：基板外协磨（难档，合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0006",
+   "part_no": "TK-2026-0008",
+   "qty": 60,
+   "requirements": "新询盘：衬套含磨削（难档，合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0007",
+   "part_no": "TK-2026-0002",
+   "qty": 22,
+   "requirements": "新询盘：轴套返单（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0008",
+   "part_no": "TK-2026-0004",
+   "qty": 16,
+   "requirements": "新询盘：支架加急（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0009",
+   "part_no": "TK-2026-9777",
+   "qty": 10,
+   "requirements": "应拒单：零件不在本体（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  },
+  {
+   "created_at": "2026-11-01T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "INQ-2-0010",
+   "part_no": "TK-2026-9666",
+   "qty": 5,
+   "requirements": "应拒单：零件不在本体（合成演示数据）",
+   "status": "open",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2"
+  }
+ ],
+ "materials": [
+  {
+   "density_g_cm3": "7.85",
+   "grade": "45钢",
+   "synthetic": 1,
+   "unit_price_cents_per_kg": 850
+  },
+  {
+   "density_g_cm3": "7.85",
+   "grade": "40Cr",
+   "synthetic": 1,
+   "unit_price_cents_per_kg": 900
+  },
+  {
+   "density_g_cm3": "2.78",
+   "grade": "2A12",
+   "synthetic": 1,
+   "unit_price_cents_per_kg": 2200
+  },
+  {
+   "density_g_cm3": "7.20",
+   "grade": "HT250",
+   "synthetic": 1,
+   "unit_price_cents_per_kg": 500
+  }
+ ],
+ "parts": [
+  {
+   "blank_h_mm": "55",
+   "blank_l_mm": "110",
+   "blank_w_mm": "85",
+   "drawing_no": "DWG-G-001",
+   "material_grade": "45钢",
+   "name": "演示法兰",
+   "part_no": "TK-2026-0001",
+   "synthetic": 1
+  },
+  {
+   "blank_h_mm": "75",
+   "blank_l_mm": "65",
+   "blank_w_mm": "65",
+   "drawing_no": "DWG-G-002",
+   "material_grade": "40Cr",
+   "name": "演示轴套",
+   "part_no": "TK-2026-0002",
+   "synthetic": 1
+  },
+  {
+   "blank_h_mm": "85",
+   "blank_l_mm": "125",
+   "blank_w_mm": "125",
+   "drawing_no": "DWG-G-003",
+   "material_grade": "2A12",
+   "name": "演示齿轮坯",
+   "part_no": "TK-2026-0003",
+   "synthetic": 1
+  },
+  {
+   "blank_h_mm": "62",
+   "blank_l_mm": "160",
+   "blank_w_mm": "105",
+   "drawing_no": "DWG-G-004",
+   "material_grade": "HT250",
+   "name": "演示支架",
+   "part_no": "TK-2026-0004",
+   "synthetic": 1
+  },
+  {
+   "blank_h_mm": "70",
+   "blank_l_mm": "180",
+   "blank_w_mm": "140",
+   "drawing_no": "DWG-G-007",
+   "material_grade": "2A12",
+   "name": "演示基板",
+   "part_no": "TK-2026-0007",
+   "synthetic": 1
+  },
+  {
+   "blank_h_mm": "110",
+   "blank_l_mm": "45",
+   "blank_w_mm": "45",
+   "drawing_no": "DWG-G-008",
+   "material_grade": "HT250",
+   "name": "演示衬套",
+   "part_no": "TK-2026-0008",
+   "synthetic": 1
+  }
+ ],
+ "processes": [
+  {
+   "equipment_id": "N1",
+   "minutes_per_piece": "35",
+   "name": "车削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0001",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "12",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0001",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N1",
+   "minutes_per_piece": "12",
+   "name": "下料",
+   "outsourced": 0,
+   "part_no": "TK-2026-0002",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N1",
+   "minutes_per_piece": "28",
+   "name": "车削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0002",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "10",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0002",
+   "seq": 3,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "minutes_per_piece": "30",
+   "name": "锻造",
+   "outsourced": 0,
+   "part_no": "TK-2026-0003",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "minutes_per_piece": "22",
+   "name": "正火",
+   "outsourced": 0,
+   "part_no": "TK-2026-0003",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N1",
+   "minutes_per_piece": "26",
+   "name": "车削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0003",
+   "seq": 3,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "W1",
+   "minutes_per_piece": "18",
+   "name": "磨削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0003",
+   "seq": 4,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "10",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0003",
+   "seq": 5,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "minutes_per_piece": "40",
+   "name": "铣削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0004",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "minutes_per_piece": "18",
+   "name": "钻孔",
+   "outsourced": 0,
+   "part_no": "TK-2026-0004",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "9",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0004",
+   "seq": 3,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N3",
+   "minutes_per_piece": "55",
+   "name": "铣削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0007",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "W1",
+   "minutes_per_piece": "25",
+   "name": "磨削",
+   "outsourced": 1,
+   "part_no": "TK-2026-0007",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "11",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0007",
+   "seq": 3,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N1",
+   "minutes_per_piece": "20",
+   "name": "车削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0008",
+   "seq": 1,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "W1",
+   "minutes_per_piece": "12",
+   "name": "磨削",
+   "outsourced": 0,
+   "part_no": "TK-2026-0008",
+   "seq": 2,
+   "synthetic": 1
+  },
+  {
+   "equipment_id": "N2",
+   "minutes_per_piece": "7",
+   "name": "检验",
+   "outsourced": 0,
+   "part_no": "TK-2026-0008",
+   "seq": 3,
+   "synthetic": 1
+  }
+ ],
+ "quotes": [
+  {
+   "created_at": "2026-03-18T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0001",
+   "inquiry_id": null,
+   "issued_at": "2026-03-18T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 135330,
+     "inputs": {
+      "blank_h_mm": "55",
+      "blank_l_mm": "110",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "85",
+      "blank_weight_g": "5054.74060",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 30,
+      "unit_price_cents_per_kg": 850
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 573469,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 500000,
+        "equipment_id": "N1",
+        "minutes_per_piece": "35",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 73469,
+        "equipment_id": "N2",
+        "minutes_per_piece": "12",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 2
+       }
+      ],
+      "qty": 30,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 85056,
+     "inputs": {
+      "base_cents": 708799,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 198464,
+     "inputs": {
+      "base_cents": 793855,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 129001,
+     "inputs": {
+      "base_cents": 992319,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0001",
+   "qty": 30,
+   "rate_card_version": "v1.0",
+   "signature": "f3169fa8e432014738d56b8677bd80b91218d97abb4b046b3a3b3975e38d9039",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1121320
+  },
+  {
+   "created_at": "2026-03-30T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0002",
+   "inquiry_id": null,
+   "issued_at": "2026-03-30T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 212030,
+     "inputs": {
+      "blank_h_mm": "75",
+      "blank_l_mm": "65",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "65",
+      "blank_weight_g": "3205.31985",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 70,
+      "unit_price_cents_per_kg": 900
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1476190,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 400000,
+        "equipment_id": "N1",
+        "minutes_per_piece": "12",
+        "name": "下料",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 933333,
+        "equipment_id": "N1",
+        "minutes_per_piece": "28",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 142857,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 70,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 下料@N1 rate=28000分/时",
+       "seq=2 车削@N1 rate=28000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 202586,
+     "inputs": {
+      "base_cents": 1688220,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 472702,
+     "inputs": {
+      "base_cents": 1890806,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 307256,
+     "inputs": {
+      "base_cents": 2363508,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0002",
+   "qty": 70,
+   "rate_card_version": "v1.0",
+   "signature": "9fe8be51299372e6d44e53b0177a76e03d4723d9547a4edddff45f2ea2f4110f",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2670764
+  },
+  {
+   "created_at": "2026-04-10T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0003",
+   "inquiry_id": null,
+   "issued_at": "2026-04-10T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 200580,
+     "inputs": {
+      "blank_h_mm": "85",
+      "blank_l_mm": "125",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "125",
+      "blank_weight_g": "4341.38978",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 20,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1453061,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 530612,
+        "equipment_id": "N3",
+        "minutes_per_piece": "30",
+        "name": "锻造",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 389116,
+        "equipment_id": "N3",
+        "minutes_per_piece": "22",
+        "name": "正火",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 247619,
+        "equipment_id": "N1",
+        "minutes_per_piece": "26",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 3
+       },
+       {
+        "amount_cents": 244898,
+        "equipment_id": "W1",
+        "minutes_per_piece": "18",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 4
+       },
+       {
+        "amount_cents": 40816,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 5
+       }
+      ],
+      "qty": 20,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 锻造@N3 rate=52000分/时",
+       "seq=2 正火@N3 rate=52000分/时",
+       "seq=3 车削@N1 rate=28000分/时",
+       "seq=4 磨削@W1 rate=40000分/时",
+       "seq=5 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 198437,
+     "inputs": {
+      "base_cents": 1653641,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 463020,
+     "inputs": {
+      "base_cents": 1852078,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 300963,
+     "inputs": {
+      "base_cents": 2315098,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0003",
+   "qty": 20,
+   "rate_card_version": "v1.0",
+   "signature": "8501525a624457aa1821163cadf3f5bb65231c933d78afc282b35d21e576be07",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2616061
+  },
+  {
+   "created_at": "2026-05-06T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0004",
+   "inquiry_id": null,
+   "issued_at": "2026-05-06T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 202995,
+     "inputs": {
+      "blank_h_mm": "55",
+      "blank_l_mm": "110",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "85",
+      "blank_weight_g": "5054.74060",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 45,
+      "unit_price_cents_per_kg": 850
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 860204,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 750000,
+        "equipment_id": "N1",
+        "minutes_per_piece": "35",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 110204,
+        "equipment_id": "N2",
+        "minutes_per_piece": "12",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 2
+       }
+      ],
+      "qty": 45,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 121205,
+     "inputs": {
+      "base_cents": 1063199,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 296101,
+     "inputs": {
+      "base_cents": 1184404,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 192466,
+     "inputs": {
+      "base_cents": 1480505,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0001",
+   "qty": 45,
+   "rate_card_version": "v1.0",
+   "signature": "8950948b9fbdc18338899fc7370d1a16a63520f7f6c95e603f83c10a8fef13c4",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1672971
+  },
+  {
+   "created_at": "2026-05-25T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0005",
+   "inquiry_id": null,
+   "issued_at": "2026-05-25T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 284160,
+     "inputs": {
+      "blank_h_mm": "62",
+      "blank_l_mm": "160",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "105",
+      "blank_weight_g": "9021.36960",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 60,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 3187755,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 2122449,
+        "equipment_id": "N3",
+        "minutes_per_piece": "40",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 955102,
+        "equipment_id": "N3",
+        "minutes_per_piece": "18",
+        "name": "钻孔",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 110204,
+        "equipment_id": "N2",
+        "minutes_per_piece": "9",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 60,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 钻孔@N3 rate=52000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 416630,
+     "inputs": {
+      "base_cents": 3471915,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 972136,
+     "inputs": {
+      "base_cents": 3888545,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 631889,
+     "inputs": {
+      "base_cents": 4860681,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0004",
+   "qty": 60,
+   "rate_card_version": "v1.0",
+   "signature": "7cb99c67ce73e58de844e99b8bcd8d169ddcb0ec7578090b44cb8aee5e255bf7",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 5492570
+  },
+  {
+   "created_at": "2026-06-09T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0006",
+   "inquiry_id": null,
+   "issued_at": "2026-06-09T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 166595,
+     "inputs": {
+      "blank_h_mm": "75",
+      "blank_l_mm": "65",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "65",
+      "blank_weight_g": "3205.31985",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 55,
+      "unit_price_cents_per_kg": 900
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1159864,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 314286,
+        "equipment_id": "N1",
+        "minutes_per_piece": "12",
+        "name": "下料",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 733333,
+        "equipment_id": "N1",
+        "minutes_per_piece": "28",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 112245,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 55,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 下料@N1 rate=28000分/时",
+       "seq=2 车削@N1 rate=28000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 151216,
+     "inputs": {
+      "base_cents": 1326459,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 369419,
+     "inputs": {
+      "base_cents": 1477675,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 240122,
+     "inputs": {
+      "base_cents": 1847094,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0002",
+   "qty": 55,
+   "rate_card_version": "v1.0",
+   "signature": "2739c40453208c0bf151eedc29c8a711ed14aaf8ebc2817e819d3f401a9f21c2",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2087216
+  },
+  {
+   "created_at": "2026-06-16T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0007",
+   "inquiry_id": null,
+   "issued_at": "2026-06-16T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 185556,
+     "inputs": {
+      "blank_h_mm": "70",
+      "blank_l_mm": "180",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "140",
+      "blank_weight_g": "5737.51968",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 14,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 969524,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 680952,
+        "equipment_id": "N3",
+        "minutes_per_piece": "55",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 257143,
+        "equipment_id": "W1",
+        "minutes_per_piece": "25",
+        "name": "磨削",
+        "outsourced": 1,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 31429,
+        "equipment_id": "N2",
+        "minutes_per_piece": "11",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 14,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 138610,
+     "inputs": {
+      "base_cents": 1155080,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 323423,
+     "inputs": {
+      "base_cents": 1293690,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 210225,
+     "inputs": {
+      "base_cents": 1617113,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0007",
+   "qty": 14,
+   "rate_card_version": "v1.0",
+   "signature": "73553eced3f84de5164405b21269db9d15f941b325ce1f256098bb3ef84c37b3",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1827338
+  },
+  {
+   "created_at": "2026-07-21T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0008",
+   "inquiry_id": null,
+   "issued_at": "2026-07-21T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 351015,
+     "inputs": {
+      "blank_h_mm": "85",
+      "blank_l_mm": "125",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "125",
+      "blank_weight_g": "4341.38978",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 35,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 2542856,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 928571,
+        "equipment_id": "N3",
+        "minutes_per_piece": "30",
+        "name": "锻造",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 680952,
+        "equipment_id": "N3",
+        "minutes_per_piece": "22",
+        "name": "正火",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 433333,
+        "equipment_id": "N1",
+        "minutes_per_piece": "26",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 3
+       },
+       {
+        "amount_cents": 428571,
+        "equipment_id": "W1",
+        "minutes_per_piece": "18",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 4
+       },
+       {
+        "amount_cents": 71429,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 5
+       }
+      ],
+      "qty": 35,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 锻造@N3 rate=52000分/时",
+       "seq=2 正火@N3 rate=52000分/时",
+       "seq=3 车削@N1 rate=28000分/时",
+       "seq=4 磨削@W1 rate=40000分/时",
+       "seq=5 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 329901,
+     "inputs": {
+      "base_cents": 2893871,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 805943,
+     "inputs": {
+      "base_cents": 3223772,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 523863,
+     "inputs": {
+      "base_cents": 4029715,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0003",
+   "qty": 35,
+   "rate_card_version": "v1.0",
+   "signature": "e743db502d4ea12baef22e6e61207750c75333de0535b307551ad8e64ab6c2ac",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 4553578
+  },
+  {
+   "created_at": "2026-07-29T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0009",
+   "inquiry_id": null,
+   "issued_at": "2026-07-29T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 102600,
+     "inputs": {
+      "blank_h_mm": "110",
+      "blank_l_mm": "45",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "45",
+      "blank_weight_g": "2172.35520",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 90,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1720408,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 857143,
+        "equipment_id": "N1",
+        "minutes_per_piece": "20",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 734694,
+        "equipment_id": "W1",
+        "minutes_per_piece": "12",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 128571,
+        "equipment_id": "N2",
+        "minutes_per_piece": "7",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 90,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 218761,
+     "inputs": {
+      "base_cents": 1823008,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 0,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 510442,
+     "inputs": {
+      "base_cents": 2041769,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 331787,
+     "inputs": {
+      "base_cents": 2552211,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0008",
+   "qty": 90,
+   "rate_card_version": "v1.0",
+   "signature": "d7b3b57a5cae48425712a32755a287341c79c21c6915d02ba7557caf38e76f49",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2883998
+  },
+  {
+   "created_at": "2026-08-07T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0010",
+   "inquiry_id": null,
+   "issued_at": "2026-08-07T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 189440,
+     "inputs": {
+      "blank_h_mm": "62",
+      "blank_l_mm": "160",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "105",
+      "blank_weight_g": "9021.36960",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 40,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 2125170,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 1414966,
+        "equipment_id": "N3",
+        "minutes_per_piece": "40",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 636735,
+        "equipment_id": "N3",
+        "minutes_per_piece": "18",
+        "name": "钻孔",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 73469,
+        "equipment_id": "N2",
+        "minutes_per_piece": "9",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 40,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 钻孔@N3 rate=52000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 263866,
+     "inputs": {
+      "base_cents": 2314610,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 644619,
+     "inputs": {
+      "base_cents": 2578476,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 419002,
+     "inputs": {
+      "base_cents": 3223095,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0004",
+   "qty": 40,
+   "rate_card_version": "v1.0",
+   "signature": "ee1edbc4a4d62c777ff1efca7fadce74793fb2a2cc1191b85115aabea89000b9",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 3642097
+  },
+  {
+   "created_at": "2026-08-14T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0011",
+   "inquiry_id": null,
+   "issued_at": "2026-08-14T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 125400,
+     "inputs": {
+      "blank_h_mm": "110",
+      "blank_l_mm": "45",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "45",
+      "blank_weight_g": "2172.35520",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 110,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 2102721,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 1047619,
+        "equipment_id": "N1",
+        "minutes_per_piece": "20",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 897959,
+        "equipment_id": "W1",
+        "minutes_per_piece": "12",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 157143,
+        "equipment_id": "N2",
+        "minutes_per_piece": "7",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 110,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 254006,
+     "inputs": {
+      "base_cents": 2228121,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 620532,
+     "inputs": {
+      "base_cents": 2482127,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 403346,
+     "inputs": {
+      "base_cents": 3102659,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0008",
+   "qty": 110,
+   "rate_card_version": "v1.0",
+   "signature": "6cb57c9d482524fe5826e4b214fd938cdbf24545641161aa9c2c1ab9c29cd8e8",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 3506005
+  },
+  {
+   "created_at": "2026-09-03T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0012",
+   "inquiry_id": null,
+   "issued_at": "2026-09-03T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 119286,
+     "inputs": {
+      "blank_h_mm": "70",
+      "blank_l_mm": "180",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "140",
+      "blank_weight_g": "5737.51968",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 9,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 623265,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 437755,
+        "equipment_id": "N3",
+        "minutes_per_piece": "55",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 165306,
+        "equipment_id": "W1",
+        "minutes_per_piece": "25",
+        "name": "磨削",
+        "outsourced": 1,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 20204,
+        "equipment_id": "N2",
+        "minutes_per_piece": "11",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 9,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 84651,
+     "inputs": {
+      "base_cents": 742551,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 206801,
+     "inputs": {
+      "base_cents": 827202,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 134420,
+     "inputs": {
+      "base_cents": 1034003,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0007",
+   "qty": 9,
+   "rate_card_version": "v1.0",
+   "signature": "919cc0c10445b7f60f1c9f5019fb5d3328828032cc6864ce9851e0c02ebad30f",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1168423
+  },
+  {
+   "created_at": "2026-09-24T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0013",
+   "inquiry_id": null,
+   "issued_at": "2026-09-24T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 355200,
+     "inputs": {
+      "blank_h_mm": "62",
+      "blank_l_mm": "160",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "105",
+      "blank_weight_g": "9021.36960",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 75,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 3984694,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 2653061,
+        "equipment_id": "N3",
+        "minutes_per_piece": "40",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 1193878,
+        "equipment_id": "N3",
+        "minutes_per_piece": "18",
+        "name": "钻孔",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 137755,
+        "equipment_id": "N2",
+        "minutes_per_piece": "9",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 75,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 钻孔@N3 rate=52000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 494748,
+     "inputs": {
+      "base_cents": 4339894,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1208661,
+     "inputs": {
+      "base_cents": 4834642,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 785629,
+     "inputs": {
+      "base_cents": 6043303,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0004",
+   "qty": 75,
+   "rate_card_version": "v1.0",
+   "signature": "561f9f8e343f3aa7b06cb4466a6587e390088526d07a99f0cd3c04f79dce00d2",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 6828932
+  },
+  {
+   "created_at": "2026-10-13T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0014",
+   "inquiry_id": null,
+   "issued_at": "2026-10-13T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 96900,
+     "inputs": {
+      "blank_h_mm": "110",
+      "blank_l_mm": "45",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "45",
+      "blank_weight_g": "2172.35520",
+      "density_g_cm3": "7.20",
+      "margin_mm": "3",
+      "qty": 85,
+      "unit_price_cents_per_kg": 500
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1624831,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 809524,
+        "equipment_id": "N1",
+        "minutes_per_piece": "20",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 693878,
+        "equipment_id": "W1",
+        "minutes_per_piece": "12",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 121429,
+        "equipment_id": "N2",
+        "minutes_per_piece": "7",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 85,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 196277,
+     "inputs": {
+      "base_cents": 1721731,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 479502,
+     "inputs": {
+      "base_cents": 1918008,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 311676,
+     "inputs": {
+      "base_cents": 2397510,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0008",
+   "qty": 85,
+   "rate_card_version": "v1.0",
+   "signature": "0df3717b6c0059a5ea0123be0bbc7ed0f3b3702fee447b135f225e2f09e02d21",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2709186
+  },
+  {
+   "created_at": "2026-10-20T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0015",
+   "inquiry_id": null,
+   "issued_at": "2026-10-20T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 196885,
+     "inputs": {
+      "blank_h_mm": "75",
+      "blank_l_mm": "65",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "65",
+      "blank_weight_g": "3205.31985",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 65,
+      "unit_price_cents_per_kg": 900
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1370749,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 371429,
+        "equipment_id": "N1",
+        "minutes_per_piece": "12",
+        "name": "下料",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 866667,
+        "equipment_id": "N1",
+        "minutes_per_piece": "28",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 132653,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 65,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 下料@N1 rate=28000分/时",
+       "seq=2 车削@N1 rate=28000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 178710,
+     "inputs": {
+      "base_cents": 1567634,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 436586,
+     "inputs": {
+      "base_cents": 1746344,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 283781,
+     "inputs": {
+      "base_cents": 2182930,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0002",
+   "qty": 65,
+   "rate_card_version": "v1.0",
+   "signature": "14adb90c97acc872c3f0120f4e807a83118ac18f02abb4289d6123af0b5d4b9e",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 2466711
+  },
+  {
+   "created_at": "2026-10-27T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0016",
+   "inquiry_id": null,
+   "issued_at": "2026-10-27T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 81198,
+     "inputs": {
+      "blank_h_mm": "55",
+      "blank_l_mm": "110",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "85",
+      "blank_weight_g": "5054.74060",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 18,
+      "unit_price_cents_per_kg": 850
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 344082,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 300000,
+        "equipment_id": "N1",
+        "minutes_per_piece": "35",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 44082,
+        "equipment_id": "N2",
+        "minutes_per_piece": "12",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 2
+       }
+      ],
+      "qty": 18,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 48482,
+     "inputs": {
+      "base_cents": 425280,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 118441,
+     "inputs": {
+      "base_cents": 473762,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 76986,
+     "inputs": {
+      "base_cents": 592203,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0001",
+   "qty": 18,
+   "rate_card_version": "v1.0",
+   "signature": "43eb5dbca2737c6e024478aa29dcb734a12045a3dbe8a41da409276a369e5f72",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 669189
+  },
+  {
+   "created_at": "2026-10-30T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0017",
+   "inquiry_id": null,
+   "issued_at": "2026-10-30T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 260754,
+     "inputs": {
+      "blank_h_mm": "85",
+      "blank_l_mm": "125",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "125",
+      "blank_weight_g": "4341.38978",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 26,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1888979,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 689796,
+        "equipment_id": "N3",
+        "minutes_per_piece": "30",
+        "name": "锻造",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 505850,
+        "equipment_id": "N3",
+        "minutes_per_piece": "22",
+        "name": "正火",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 321905,
+        "equipment_id": "N1",
+        "minutes_per_piece": "26",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 3
+       },
+       {
+        "amount_cents": 318367,
+        "equipment_id": "W1",
+        "minutes_per_piece": "18",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 4
+       },
+       {
+        "amount_cents": 53061,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 5
+       }
+      ],
+      "qty": 26,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 锻造@N3 rate=52000分/时",
+       "seq=2 正火@N3 rate=52000分/时",
+       "seq=3 车削@N1 rate=28000分/时",
+       "seq=4 磨削@W1 rate=40000分/时",
+       "seq=5 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 245070,
+     "inputs": {
+      "base_cents": 2149733,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 0,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 598701,
+     "inputs": {
+      "base_cents": 2394803,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 389156,
+     "inputs": {
+      "base_cents": 2993504,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0003",
+   "qty": 26,
+   "rate_card_version": "v1.0",
+   "signature": "43552a95fbbaf489228f33f609060ae4c95efa4ac901a846f56c5746f5711f13",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 3382660
+  },
+  {
+   "created_at": "2026-11-06T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0018",
+   "inquiry_id": null,
+   "issued_at": "2026-11-06T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 99242,
+     "inputs": {
+      "blank_h_mm": "55",
+      "blank_l_mm": "110",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "85",
+      "blank_weight_g": "5054.74060",
+      "density_g_cm3": "7.85",
+      "margin_mm": "3",
+      "qty": 22,
+      "unit_price_cents_per_kg": 850
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 420545,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 366667,
+        "equipment_id": "N1",
+        "minutes_per_piece": "35",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 53878,
+        "equipment_id": "N2",
+        "minutes_per_piece": "12",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 2
+       }
+      ],
+      "qty": 22,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 车削@N1 rate=28000分/时",
+       "seq=2 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 68612,
+     "inputs": {
+      "base_cents": 519787,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 1,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 147100,
+     "inputs": {
+      "base_cents": 588399,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 95615,
+     "inputs": {
+      "base_cents": 735499,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0001",
+   "qty": 22,
+   "rate_card_version": "v1.0",
+   "signature": "dddb53fb83af5ed7b47afee7d9e44b2d22fd02b4a72fe0740d5fc01ed68f2c0b",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 831114
+  },
+  {
+   "created_at": "2026-11-13T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0019",
+   "inquiry_id": null,
+   "issued_at": "2026-11-13T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 150435,
+     "inputs": {
+      "blank_h_mm": "85",
+      "blank_l_mm": "125",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "125",
+      "blank_weight_g": "4341.38978",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 15,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 1089795,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 397959,
+        "equipment_id": "N3",
+        "minutes_per_piece": "30",
+        "name": "锻造",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 291837,
+        "equipment_id": "N3",
+        "minutes_per_piece": "22",
+        "name": "正火",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 185714,
+        "equipment_id": "N1",
+        "minutes_per_piece": "26",
+        "name": "车削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 28000,
+        "seq": 3
+       },
+       {
+        "amount_cents": 183673,
+        "equipment_id": "W1",
+        "minutes_per_piece": "18",
+        "name": "磨削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 40000,
+        "seq": 4
+       },
+       {
+        "amount_cents": 30612,
+        "equipment_id": "N2",
+        "minutes_per_piece": "10",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 5
+       }
+      ],
+      "qty": 15,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 锻造@N3 rate=52000分/时",
+       "seq=2 正火@N3 rate=52000分/时",
+       "seq=3 车削@N1 rate=28000分/时",
+       "seq=4 磨削@W1 rate=40000分/时",
+       "seq=5 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 163710,
+     "inputs": {
+      "base_cents": 1240230,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 1,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 350985,
+     "inputs": {
+      "base_cents": 1403940,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 228140,
+     "inputs": {
+      "base_cents": 1754925,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0003",
+   "qty": 15,
+   "rate_card_version": "v1.0",
+   "signature": "6e844baf200c70469c2b68b45e7d08acd80e05174b111dfe893b4c63170d9092",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1983065
+  },
+  {
+   "created_at": "2026-11-17T09:00:00",
+   "created_by": "knowledge_engineer_2",
+   "id": "Q-2-0020",
+   "inquiry_id": null,
+   "issued_at": "2026-11-17T15:00:00",
+   "issued_by": "approver_2",
+   "layers": [
+    {
+     "amount_cents": 159048,
+     "inputs": {
+      "blank_h_mm": "70",
+      "blank_l_mm": "180",
+      "blank_loss_rate": "0.05",
+      "blank_w_mm": "140",
+      "blank_weight_g": "5737.51968",
+      "density_g_cm3": "2.78",
+      "margin_mm": "3",
+      "qty": 12,
+      "unit_price_cents_per_kg": 2200
+     },
+     "layer": "L1",
+     "name": "材料",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 831020,
+     "inputs": {
+      "items": [
+       {
+        "amount_cents": 583673,
+        "equipment_id": "N3",
+        "minutes_per_piece": "55",
+        "name": "铣削",
+        "outsourced": 0,
+        "rate_cents_per_hour": 52000,
+        "seq": 1
+       },
+       {
+        "amount_cents": 220408,
+        "equipment_id": "W1",
+        "minutes_per_piece": "25",
+        "name": "磨削",
+        "outsourced": 1,
+        "rate_cents_per_hour": 40000,
+        "seq": 2
+       },
+       {
+        "amount_cents": 26939,
+        "equipment_id": "N2",
+        "minutes_per_piece": "11",
+        "name": "检验",
+        "outsourced": 0,
+        "rate_cents_per_hour": 12000,
+        "seq": 3
+       }
+      ],
+      "qty": 12,
+      "yield_rate": "0.98"
+     },
+     "layer": "L2",
+     "name": "加工",
+     "refs": {
+      "hours_source": [
+       "seq=1 铣削@N3 rate=52000分/时",
+       "seq=2 磨削@W1 rate=40000分/时",
+       "seq=3 检验@N2 rate=12000分/时"
+      ],
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 130689,
+     "inputs": {
+      "base_cents": 990068,
+      "learning_curve_rate": "0.05",
+      "overhead_rate": "0.12",
+      "repeat_flag": 1,
+      "season_flag": 1,
+      "season_uplift_rate": "0.15"
+     },
+     "layer": "L3",
+     "name": "管理",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 280189,
+     "inputs": {
+      "base_cents": 1120757,
+      "profit_rate": "0.25"
+     },
+     "layer": "L4",
+     "name": "利润",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    },
+    {
+     "amount_cents": 182123,
+     "inputs": {
+      "base_cents": 1400946,
+      "tax_rate": "0.13"
+     },
+     "layer": "L5",
+     "name": "税",
+     "refs": {
+      "hours_source": null,
+      "process_card": null,
+      "rate_card_version": "v1.0"
+     }
+    }
+   ],
+   "part_no": "TK-2026-0007",
+   "qty": 12,
+   "rate_card_version": "v1.0",
+   "signature": "8a7eb8145b3c016a46e2078b75cc8975d9be3e9ef92f6d470137142b02e3418c",
+   "status": "issued",
+   "synthetic": 1,
+   "tenant_id": "factory_demo_2",
+   "total_cents": 1583069
+  }
+ ]
+}

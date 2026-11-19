@@ -22,8 +22,8 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from data.synthetic.seed import main as seed_main  # noqa: E402
 
-GEN = os.path.join(REPO := os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))), "scripts", "gen_factory_cpq_data.py")
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GEN = os.path.join(REPO, "scripts", "gen_factory_cpq_data.py")
 CORPUS_DIR = os.path.join(REPO, "data", "factory", "cpq")
 TENANTS = ("factory_demo", "factory_demo_2")
 QUOTE_TOTAL, INQ_TOTAL = 40, 20  # S2 冻结数量（20/10 每租户）

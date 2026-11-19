@@ -1,0 +1,33 @@
+{
+ "generator": "scripts/gen_factory_cpq_data.py",
+ "notice": "合成演示数据",
+ "rate_card_pointer": "apps/factory/ratecard.py seed_rate_cards（v1.0/v1.1，PRD-A §4.1 逐字）",
+ "seed": 20261120,
+ "seed_pointer": "data/synthetic/seed.py _load_cpq_corpus",
+ "synthetic": true,
+ "tenants": {
+  "factory_demo": {
+   "equipment": 4,
+   "inquiries": 10,
+   "materials": 4,
+   "parts": 6,
+   "processes": 19,
+   "quote_layers": 100,
+   "quotes": 20
+  },
+  "factory_demo_2": {
+   "equipment": 4,
+   "inquiries": 10,
+   "materials": 4,
+   "parts": 6,
+   "processes": 19,
+   "quote_layers": 100,
+   "quotes": 20
+  }
+ },
+ "totals": {
+  "inquiries": 20,
+  "quotes": 40
+ },
+ "truth_method": "生成器内嵌独立五层算式（specs S3 逐字，零 import 引擎）；验收=引擎重算逐层误差 0"
+}
