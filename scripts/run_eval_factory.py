@@ -29,6 +29,7 @@ T05 授权=0007 判定式：同类先例 run_eval.py 白名单先行登记 ∧ �
 回滚 ∧ RETURN 申报；登记≠豁免语义变更）。
 """
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -194,7 +195,7 @@ def compute_metrics(results: list) -> dict:
                if set(r.get("citations") or []) == set(r["expected_citations"]))
            / len(answered)) if answered else 0.0
     refusal_rate = (sum(1 for r in refused_expected if r["refused"] is True)
-                    / len(refused_expected)) if refused_expected else 0.0
+                    / len(refused_expected)) if refused_expected else None
     false_refusal = (sum(1 for r in answerable if r["refused"] is True)
                      / len(answerable)) if answerable else 0.0
     return {"citation_accuracy": {"value": acc, "n": len(answered),
@@ -205,44 +206,51 @@ def compute_metrics(results: list) -> dict:
                                    "denominator": "分母=可答题数（A-EVAL60 resolved 题；反向指标，无冻结设计值）"}}
 
 
-def format_report(metrics: dict) -> str:
-    """指标报告（S2/S6 措辞铁律：规则替身基线（非模型判定）+provisional 在场）。"""
-    lines = ["A-EVAL60 指标报告（仓内合成评测集；规则替身基线（非模型判定），"
-             "provisional，复冻待 G-A60 黄金集标注）"]
+def format_report(metrics: dict, title: str = None) -> str:
+    """指标报告（S2/S6 措辞铁律：规则替身基线（非模型判定）+provisional 在场）；
+    n=0 分母（如公开集无应拒答题）→ N/A 如实展示（不填估计值）。"""
+    lines = [title or ("A-EVAL60 指标报告（仓内合成评测集；规则替身基线（非模型判定），"
+                       "provisional，复冻待 G-A60 黄金集标注）")]
     labels = {"citation_accuracy": "引用正确率", "refusal_rate": "拒答率",
               "false_refusal_rate": "误拒率（反向指标，成对展示）"}
     for key, label in labels.items():
         m = metrics[key]
-        lines.append(f"  {label}：{m['value']:.2%}（n={m['n']}，"
-                     f"{m['denominator']}）")
+        if m["n"] == 0 and m["value"] is None:
+            lines.append(f"  {label}：N/A（n=0，{m['denominator']}——本集无该类题）")
+        else:
+            lines.append(f"  {label}：{m['value']:.2%}（n={m['n']}，"
+                         f"{m['denominator']}）")
     return "\n".join(lines)
 
 
 def threshold_gate(metrics: dict) -> bool:
     """阈值门（#19 provisional）：引用正确率 ≥0.95 且 拒答率 ≥0.90；
-    误拒率仅观测展示无冻结设计值（变更单②）。"""
-    return (metrics["citation_accuracy"]["value"] >= THRESH_CITATION
-            and metrics["refusal_rate"]["value"] >= THRESH_REFUSAL)
+    误拒率仅观测展示无冻结设计值（变更单②）；n=0 指标（None）=门不通过
+    （fail-safe，不假绿）。"""
+    acc = metrics["citation_accuracy"]["value"]
+    ref = metrics["refusal_rate"]["value"]
+    return (acc is not None and acc >= THRESH_CITATION
+            and ref is not None and ref >= THRESH_REFUSAL)
 
 
-# ---------- 模式入口 ----------
+def verify_external_spec(spec_path: str) -> None:
+    """S8 checksum 校验：sha256(转录件)==gen 脚本锁定常量；不一致=挂起不判
+    （防转录漂移静默改评测）。"""
+    from scripts.gen_factory_public_eval import CWRU_SPEC_SHA256
+    digest = hashlib.sha256(open(spec_path, "rb").read()).hexdigest()
+    if digest != CWRU_SPEC_SHA256:
+        raise RuntimeError(
+            f"checksum 校验失败（转录件 sha256 {digest[:12]} != 锁定常量 "
+            f"{CWRU_SPEC_SHA256[:12]}）——挂起不判不假绿")
 
 
-def run_default() -> None:
-    cases = json.load(open(os.path.join(QAEVAL_DIR, "cases.json"),
-                           encoding="utf-8"))["cases"]
-    assert len(cases) == EXPECTED_CASES, \
-        f"评测集 {len(cases)} 题 != EXPECTED_CASES {EXPECTED_CASES}"
+def _start_server_and_login():
+    """端口探针+uvicorn 自起自停（返回 proc 供 finally 必杀）+登录取 token。"""
     port_probe()
-    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
-                   cwd=REPO_ROOT, check=True)
-    clear_artifacts(os.path.join(REPO_ROOT, "logs"))
-    import_corpus()
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "apps.service.main:app",
          "--host", "127.0.0.1", "--port", "8000"],
         cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    passed, results = 0, []
     try:
         ready = False
         for _ in range(50):
@@ -262,28 +270,52 @@ def run_default() -> None:
         if st != 200 or "token" not in body:
             print(f"FAIL 登录步骤 {LOGIN[0]}（rc={st}）")
             sys.exit(1)
-        token = body["token"]
-        for c in cases:
-            exp = c
-            st, rbody = api("/factory/api/chat",
-                            {"session_id": None, "text": c["query_text"]},
-                            token=token)
-            rid = rbody.get("request_id") if st == 200 else None
-            steps = [r["step"] for r in audit_rows(rid)] if rid else []
-            errs = compare_case(c["id"], exp, rbody, st, steps)
-            cits = [x["doc_id"] for x in (rbody.get("citations") or [])] \
-                if st == 200 else []
-            results.append({"id": c["id"], "expected_status": exp["expected_status"],
-                            "expected_refused": exp["expected_refused"],
-                            "expected_citations": exp["expected_citations"],
-                            "status": rbody.get("status") if st == 200 else None,
-                            "refused": bool(rbody.get("refused")) if st == 200 else None,
-                            "citations": cits, "passed": not errs, "errors": errs})
-            if errs:
-                print(f"FAIL case_id={c['id']} request_id={rid} " + "；".join(errs))
-            else:
-                passed += 1
-                print(f"PASS case_id={c['id']} request_id={rid}")
+        return proc, body["token"]
+    except Exception:
+        proc.terminate()
+        proc.wait(timeout=5)
+        raise
+
+
+def _replay(token: str, cases: list) -> tuple:
+    """带鉴权逐题重放+比对（S6）；返回 (passed, results)。"""
+    passed, results = 0, []
+    for c in cases:
+        exp = c
+        st, rbody = api("/factory/api/chat",
+                        {"session_id": None, "text": c["query_text"]},
+                        token=token)
+        rid = rbody.get("request_id") if st == 200 else None
+        steps = [r["step"] for r in audit_rows(rid)] if rid else []
+        errs = compare_case(c["id"], exp, rbody, st, steps)
+        cits = [x["doc_id"] for x in (rbody.get("citations") or [])] \
+            if st == 200 else []
+        results.append({"id": c["id"], "expected_status": exp["expected_status"],
+                        "expected_refused": exp["expected_refused"],
+                        "expected_citations": exp["expected_citations"],
+                        "status": rbody.get("status") if st == 200 else None,
+                        "refused": bool(rbody.get("refused")) if st == 200 else None,
+                        "citations": cits, "passed": not errs, "errors": errs})
+        if errs:
+            print(f"FAIL case_id={c['id']} request_id={rid} " + "；".join(errs))
+        else:
+            passed += 1
+            print(f"PASS case_id={c['id']} request_id={rid}")
+    return passed, results
+
+
+def run_default() -> None:
+    cases = json.load(open(os.path.join(QAEVAL_DIR, "cases.json"),
+                           encoding="utf-8"))["cases"]
+    assert len(cases) == EXPECTED_CASES, \
+        f"评测集 {len(cases)} 题 != EXPECTED_CASES {EXPECTED_CASES}"
+    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
+                   cwd=REPO_ROOT, check=True)
+    clear_artifacts(os.path.join(REPO_ROOT, "logs"))
+    import_corpus()
+    proc, token = _start_server_and_login()
+    try:
+        passed, results = _replay(token, cases)
         print()
         metrics = compute_metrics(results)
         print(format_report(metrics))
@@ -294,6 +326,54 @@ def run_default() -> None:
             print("FAIL 阈值门未达（#19 provisional：引用正确率 ≥0.95/拒答率 ≥0.90）")
             sys.exit(1)
         print("A-EVAL60 回归结论：全部 PASS")
+        sys.exit(0)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def run_external_cwru() -> None:
+    """--external cwru（S8）：checksum 校验失败=挂起不判 rc=2；语料=CWRU 转录件
+    单文档导入（base 通用 JSON 直存链路）；重放 20 题可复现（passed==20）。"""
+    from scripts.gen_factory_public_eval import import_cwru_corpus
+    spec_path = os.path.join(REPO_ROOT, "data", "factory", "external",
+                             "cwru_spec.json")
+    try:
+        verify_external_spec(spec_path)
+    except RuntimeError as e:
+        print(f"公开集评测：挂起——{e}")
+        sys.exit(2)
+    cases = json.load(open(os.path.join(REPO_ROOT, "data", "factory", "external",
+                                        "cwru_eval.json"),
+                           encoding="utf-8"))["cases"]
+    assert len(cases) == 20, f"公开集派生集 {len(cases)} 题 != 20"
+    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
+                   cwd=REPO_ROOT, check=True)
+    clear_artifacts(os.path.join(REPO_ROOT, "logs"))
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        doc_id = import_cwru_corpus(conn, TENANT)
+    finally:
+        conn.close()
+    frozen = json.load(open(os.path.join(REPO_ROOT, "data", "factory", "external",
+                                         "kb_map.json"), encoding="utf-8"))
+    if doc_id != frozen["map"]["cwru_spec"]:
+        print("FAIL 语料漂移：活导入 doc_id != kb_map.json 冻结值（不判不假绿）")
+        sys.exit(1)
+    proc, token = _start_server_and_login()
+    try:
+        passed, results = _replay(token, cases)
+        print()
+        metrics = compute_metrics(results)
+        print(format_report(metrics, "CWRU-EXT20 指标报告（公开数据集派生，合成 QA；"
+                                        "规则替身基线（非模型判定））"))
+        if passed != 20:
+            print(f"FAIL passed={passed}/20（存在未通过用例）")
+            sys.exit(1)
+        print("CWRU-EXT20 回归结论：全部 PASS（公开集 ≥1 集接入回归可复现）")
         sys.exit(0)
     finally:
         proc.terminate()
@@ -315,10 +395,10 @@ def main() -> None:
         print("黄金集评测：挂起——--golden 消费面 T07 接线前不可用（不判不假绿）")
         sys.exit(2)
     if args.external:
-        # T06 接线点（S8）：接线前挂起不判不假绿
-        print(f"公开集评测：挂起——--external {args.external} 消费面 T06 接线前不可用"
-              f"（不判不假绿）")
-        sys.exit(2)
+        if args.external != "cwru":
+            print(f"公开集评测：挂起——未知公开集 {args.external}（本片接入=CWRU）")
+            sys.exit(2)
+        run_external_cwru()
     run_default()
 
 

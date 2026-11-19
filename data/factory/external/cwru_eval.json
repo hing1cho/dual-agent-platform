@@ -1,0 +1,264 @@
+{
+ "cases": [
+  {
+   "id": "CWRU-EV-01",
+   "query_text": "驱动端 内圈 BPFI 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "5.4152（multiple of running speed in Hz（转频倍数））",
+   "source_field": "drive_end.frequency_coefficients.BPFI",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-02",
+   "query_text": "驱动端 外圈 BPFO 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "3.5848（multiple of running speed in Hz（转频倍数））",
+   "source_field": "drive_end.frequency_coefficients.BPFO",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-03",
+   "query_text": "驱动端 保持架 FTF 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.39828（multiple of running speed in Hz（转频倍数））",
+   "source_field": "drive_end.frequency_coefficients.FTF",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-04",
+   "query_text": "驱动端 滚动体 BSF 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "4.7135（multiple of running speed in Hz（转频倍数））",
+   "source_field": "drive_end.frequency_coefficients.BSF",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-05",
+   "query_text": "驱动端轴承 内径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.9843 英寸",
+   "source_field": "drive_end.dimensions_inch.inner_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-06",
+   "query_text": "驱动端轴承 外径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "2.0472 英寸",
+   "source_field": "drive_end.dimensions_inch.outer_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-07",
+   "query_text": "驱动端轴承 厚度",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.5906 英寸",
+   "source_field": "drive_end.dimensions_inch.thickness",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-08",
+   "query_text": "驱动端轴承 钢球直径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.3126 英寸",
+   "source_field": "drive_end.dimensions_inch.ball_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-09",
+   "query_text": "驱动端轴承 节圆直径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "1.537 英寸",
+   "source_field": "drive_end.dimensions_inch.pitch_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-10",
+   "query_text": "风扇端 内圈 BPFI 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "4.9469（multiple of running speed in Hz（转频倍数））",
+   "source_field": "fan_end.frequency_coefficients.BPFI",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-11",
+   "query_text": "风扇端 外圈 BPFO 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "3.053（multiple of running speed in Hz（转频倍数））",
+   "source_field": "fan_end.frequency_coefficients.BPFO",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-12",
+   "query_text": "风扇端 保持架 FTF 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.3817（multiple of running speed in Hz（转频倍数））",
+   "source_field": "fan_end.frequency_coefficients.FTF",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-13",
+   "query_text": "风扇端 滚动体 BSF 故障频率系数",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "3.9874（multiple of running speed in Hz（转频倍数））",
+   "source_field": "fan_end.frequency_coefficients.BSF",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-14",
+   "query_text": "风扇端轴承 内径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.6693 英寸",
+   "source_field": "fan_end.dimensions_inch.inner_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-15",
+   "query_text": "风扇端轴承 外径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "1.5748 英寸",
+   "source_field": "fan_end.dimensions_inch.outer_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-16",
+   "query_text": "风扇端轴承 厚度",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.4724 英寸",
+   "source_field": "fan_end.dimensions_inch.thickness",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-17",
+   "query_text": "风扇端轴承 钢球直径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "0.2656 英寸",
+   "source_field": "fan_end.dimensions_inch.ball_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-18",
+   "query_text": "风扇端轴承 节圆直径",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "1.122 英寸",
+   "source_field": "fan_end.dimensions_inch.pitch_diameter",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-19",
+   "query_text": "驱动端轴承型号",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "6205-2RS JEM SKF",
+   "source_field": "drive_end.model",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "CWRU-EV-20",
+   "query_text": "风扇端轴承型号",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "question_type": "qa",
+   "answer": "6203-2RS JEM SKF",
+   "source_field": "fan_end.model",
+   "fabricated_tokens": []
+  }
+ ]
+}

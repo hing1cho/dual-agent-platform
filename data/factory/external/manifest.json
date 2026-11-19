@@ -1,0 +1,24 @@
+{
+ "name": "CWRU-EXT20",
+ "seed": 20261119,
+ "total": 20,
+ "answerable": 20,
+ "refused": 0,
+ "synthetic": true,
+ "标注": "公开数据集派生，合成 QA（官方公开参数表人工转录；来源 URL+官方页标题+转录日期在转录件头；缺数字留空不猜）",
+ "derived_from": {
+  "spec": "data/factory/external/cwru_spec.json",
+  "source_url": "https://engineering.case.edu/bearingdatacenter",
+  "official_title": "Bearing Data Center",
+  "transcribed_at": "2026-11-20",
+  "spec_sha256": "22b76fedec757ae08eb883e9ec0112c09a1e1da8033963df6b3b1a6e8b4b3716"
+ },
+ "kb_map": "data/factory/external/kb_map.json",
+ "分母纪律": "公开集派生集（CWRU-EXT20）与 A-EVAL60、G-A60 分母各自独立，不得互用",
+ "cmapss": {
+  "status": "范围外登记",
+  "reason": "官方公开页（NASA PCoE Data Set Repository）可达但仅概述性描述（Four different sets under different combinations of operational conditions and fault modes），逐子集工况数值表在原始数据包内——与原始数据文件不入库（raw/ gitignore）边界冲突，按 S8 第 4 条兜底登记；路线图承诺以 CWRU 单集『公开集（≥1 集接入）回归可复现』兑现",
+  "checked_url": "https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/",
+  "checked_at": "2026-11-20"
+ }
+}

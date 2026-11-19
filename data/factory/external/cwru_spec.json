@@ -1,0 +1,82 @@
+{
+ "source_url": "https://engineering.case.edu/bearingdatacenter",
+ "official_title": "Bearing Data Center",
+ "transcribed_at": "2026-11-20",
+ "标注": "公开数据集派生，合成 QA（铁律 1/铁律 8：仅转录官方公开页面数字，缺数字留空不猜；来源 URL+官方页标题+转录日期随件登记）",
+ "transcribed_pages": [
+  "https://engineering.case.edu/bearingdatacenter（首页：装置概览）",
+  "https://engineering.case.edu/bearingdatacenter/apparatus-and-procedures（Apparatus and Procedures）",
+  "https://engineering.case.edu/bearingdatacenter/bearing-information（Bearing Information）",
+  "https://engineering.case.edu/bearingdatacenter/fault-specifications（Fault Specifications）"
+ ],
+ "apparatus": {
+  "motor_hp": 2,
+  "motor_brand": "Reliance Electric",
+  "fault_method": "EDM（电火花加工）",
+  "fault_diameter_range_inch": [0.007, 0.040],
+  "fault_sizes_mils": [7, 14, 21, 28, 40],
+  "load_range_hp": [0, 3],
+  "speed_range_rpm": [1720, 1797],
+  "bearing_brand_note": "SKF bearings were used for the 7, 14 and 21 mils diameter faults, and NTN equivalent bearings were used for the 28 mil and 40 mil faults"
+ },
+ "drive_end": {
+  "model": "6205-2RS JEM SKF",
+  "bearing_type": "deep groove ball bearing（深沟球轴承）",
+  "dimensions_inch": {
+   "inner_diameter": 0.9843,
+   "outer_diameter": 2.0472,
+   "thickness": 0.5906,
+   "ball_diameter": 0.3126,
+   "pitch_diameter": 1.537
+  },
+  "frequency_coefficients": {
+   "BPFI": 5.4152,
+   "BPFO": 3.5848,
+   "FTF": 0.39828,
+   "BSF": 4.7135
+  },
+  "frequency_note": "multiple of running speed in Hz（转频倍数）"
+ },
+ "fan_end": {
+  "model": "6203-2RS JEM SKF",
+  "bearing_type": "deep groove ball bearing（深沟球轴承）",
+  "dimensions_inch": {
+   "inner_diameter": 0.6693,
+   "outer_diameter": 1.5748,
+   "thickness": 0.4724,
+   "ball_diameter": 0.2656,
+   "pitch_diameter": 1.122
+  },
+  "frequency_coefficients": {
+   "BPFI": 4.9469,
+   "BPFO": 3.0530,
+   "FTF": 0.3817,
+   "BSF": 3.9874
+  },
+  "frequency_note": "multiple of running speed in Hz（转频倍数）"
+ },
+ "fault_specifications": [
+  {"end": "Drive End", "location": "Inner Raceway", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Inner Raceway", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Inner Raceway", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Inner Raceway", "diameter_inch": 0.028, "depth_inch": 0.05, "manufacturer": "NTN"},
+  {"end": "Drive End", "location": "Outer Raceway", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Outer Raceway", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Outer Raceway", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Outer Raceway", "diameter_inch": 0.04, "depth_inch": 0.05, "manufacturer": "NTN"},
+  {"end": "Drive End", "location": "Ball", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Ball", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Ball", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Drive End", "location": "Ball", "diameter_inch": 0.028, "depth_inch": 0.15, "manufacturer": "NTN"},
+  {"end": "Fan End", "location": "Inner Raceway", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Inner Raceway", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Inner Raceway", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Outer Raceway", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Outer Raceway", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Outer Raceway", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Ball", "diameter_inch": 0.007, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Ball", "diameter_inch": 0.014, "depth_inch": 0.011, "manufacturer": "SKF"},
+  {"end": "Fan End", "location": "Ball", "diameter_inch": 0.021, "depth_inch": 0.011, "manufacturer": "SKF"}
+ ],
+ "缺数字登记": "官方故障规格表为直径/深度/厂商列；逐工况（0/1/2/3 hp→1797/1772/1750/1730 RPM）映射在 Data Files 页数据文件名内而非公开参数表页——按「缺数字留空不猜」不转录该逐行映射，仅登记 overview 页公开区间（0 至 3 hp；1797 至 1720 RPM）"
+}

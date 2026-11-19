@@ -1,0 +1,7 @@
+{
+ "tenant_id": "factory_demo",
+ "base_seq": 3,
+ "map": {
+  "cwru_spec": "KB-0-004"
+ }
+}
