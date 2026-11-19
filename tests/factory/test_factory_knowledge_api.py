@@ -23,9 +23,10 @@ from reportlab.pdfgen import canvas
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
 from tests.helpers import (  # noqa: E402
-    BASE, REPO_ROOT, audit_rows, get, jbody, login, post, reset_state,
+    BASE, REPO_ROOT, audit_rows, get, http, jbody, login, post, reset_state,
     start_server, stop_server,
 )
+from urllib.parse import quote  # noqa: E402  # 中文 q 参数须 URL 编码（http 客户端 ASCII 编码约束）
 
 pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
 
@@ -133,7 +134,7 @@ def test_json_direct_create_draft(fresh):
     assert body["synthetic"] is True
     assert _doc_count() == 1
     # draft 检索不可见（S6：draft 永不入索引——base 机制）
-    st2, raw2 = get(fresh, "/factory/api/knowledge/search?q=锯床", token=_ke(fresh))
+    st2, raw2 = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=_ke(fresh))
     assert st2 == 200 and jbody(raw2)["results"] == []
 
 
@@ -212,8 +213,8 @@ def test_version_chain_publish_deprecate_flow(fresh):
     doc_id = jbody(raw)["id"]
     # 新版本（S7：base 机制语义——版本+1 回 draft）
     new_content = JSON_CONTENT + "\n【精车】变更：公差 ±0.01mm"
-    st, raw = post(fresh, f"/factory/api/knowledge/documents/{doc_id}",
-                   token=token,
+    st, raw = http(fresh, f"/factory/api/knowledge/documents/{doc_id}",
+                   token=token, method="PUT",
                    body={"content": new_content, "fields": dict(JSON_FIELDS),
                          "change_note": "公差收紧（合成演示数据）"})
     assert st == 200 and jbody(raw)["status"] == "draft"
@@ -221,7 +222,7 @@ def test_version_chain_publish_deprecate_flow(fresh):
     # 发布带 published_processes（S7：可带，持久化于文档 metadata=ext 表）
     st, raw = _publish(fresh, token, doc_id, published_processes=["下料", "检验"])
     assert st == 200 and jbody(raw)["status"] == "published"
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=token)
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=token)
     assert st == 200 and jbody(raw)["results"]
     assert all(r["process"] == "下料" for r in jbody(raw)["results"])
     st, raw = get(fresh, "/factory/api/knowledge/search?q=CK6150", token=token)
@@ -230,7 +231,7 @@ def test_version_chain_publish_deprecate_flow(fresh):
     st, raw = post(fresh, f"/factory/api/knowledge/documents/{doc_id}/deprecate",
                    token=token)
     assert st == 200 and jbody(raw)["status"] == "deprecated"
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=token)
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=token)
     assert jbody(raw)["results"] == []
 
 
@@ -241,7 +242,7 @@ def test_publish_default_all_processes(fresh):
     st, raw = _publish(fresh, token, doc_id)  # 缺省=全部工序（S6）
     assert st == 200
     for kw in ("锯床", "CA6140", "CK6150", "三坐标"):
-        st, raw = get(fresh, f"/factory/api/knowledge/search?q={kw}", token=token)
+        st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote(kw)}", token=token)
         assert jbody(raw)["results"], kw
 
 
@@ -253,17 +254,17 @@ def test_search_dual_boundary_clock_api(fresh):
                           title="过期卡（合成演示数据）")
     doc_id = jbody(raw)["id"]
     _publish(fresh, token, doc_id)
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=token)
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=token)
     assert jbody(raw)["results"] == []  # 效期外零召回（now=2026-11-19 固定钟）
     # 新版本效期恢复 → 可见（S5：metadata 随版本走）
-    st, raw = post(fresh, f"/factory/api/knowledge/documents/{doc_id}",
-                   token=token,
+    st, raw = http(fresh, f"/factory/api/knowledge/documents/{doc_id}",
+                   token=token, method="PUT",
                    body={"content": JSON_CONTENT,
                          "fields": dict(JSON_FIELDS, 效期止="2027-12-31"),
                          "change_note": "效期恢复"})
     assert st == 200
     _publish(fresh, token, doc_id)
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=token)
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=token)
     assert jbody(raw)["results"]
     assert all(r["version"] == 2 for r in jbody(raw)["results"])
 
@@ -277,7 +278,7 @@ def test_unknown_doc_404_existence_not_leaked(fresh):
                  f"/factory/api/knowledge/documents/{'KB-9-999'}/publish",
                  f"/factory/api/knowledge/documents/{'KB-9-999'}/deprecate"):
         if path.endswith("documents/KB-9-999"):
-            st, raw = post(fresh, path, token=token,
+            st, raw = http(fresh, path, token=token, method="PUT",
                            body={"content": JSON_CONTENT,
                                  "fields": dict(JSON_FIELDS)})
         else:
@@ -328,11 +329,11 @@ def test_rbac_matrix_endpoint_exhaustive(fresh):
     assert st == 401
     # search 端点矩阵：admin ✓ / ke ✓ / approver ✗（D-T07-1）/ 匿名 ✗
     for tok in (admin, token):
-        st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=tok)
+        st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=tok)
         assert st == 200
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床", token=approver)
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=approver)
     assert st == 403 and jbody(raw)["error"]["code"] == "E_FORBIDDEN"
-    st, raw = get(fresh, "/factory/api/knowledge/search?q=锯床")
+    st, raw = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}")
     assert st == 401
     # approver 对 manage 端点也 ✗（publish 越权组合，S7"approver×导入=403 等"）
     st, raw = _publish(fresh, approver, doc_id)
@@ -348,7 +349,7 @@ def test_knowledge_ops_no_regular_audit(fresh):
     _, raw = _create_json(fresh, token)
     doc_id = jbody(raw)["id"]
     _publish(fresh, token, doc_id)
-    get(fresh, "/factory/api/knowledge/search?q=锯床", token=token)
+    get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=token)
     post(fresh, f"/factory/api/knowledge/documents/{doc_id}", token=token,
          body={"content": JSON_CONTENT, "fields": dict(JSON_FIELDS)})
     assert len(audit_rows()) == before  # 常规行零新增（denied/422 亦零）
