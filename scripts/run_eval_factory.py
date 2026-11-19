@@ -383,6 +383,46 @@ def run_external_cwru() -> None:
             proc.kill()
 
 
+def run_golden() -> None:
+    """--golden（S6/S7）：G-A60 消费——文件缺/qa 行标注列全空=挂起输出 rc=0
+    （不假绿不假红，B run_eval 同款）；有标注=同 runner 重放（步骤 0+默认语料
+    导入+chat 逐题）+三态/引用比对（base cohens_kappa/citation_compare 复用）。
+    黄金集无冻结阈值门（#19=仓内 A-EVAL60 实测；G-A60 复冻待标注，人力项）。"""
+    from apps.factory import eval_golden
+    p = eval_golden.default_golden_path()
+    probe = eval_golden.golden_report(path=p)  # 预检：挂起快路径不赝始化服务
+    if probe["status"] in ("missing", "suspended"):
+        print(eval_golden.format_report(probe))
+        sys.exit(0)
+    annotated = eval_golden._annotated(
+        [r for r in eval_golden.load_golden(p)
+         if (r.get("question_type") or "").strip() != "inquiry"])
+    subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
+                   cwd=REPO_ROOT, check=True)
+    clear_artifacts(os.path.join(REPO_ROOT, "logs"))
+    import_corpus()
+    proc, token = _start_server_and_login()
+    try:
+        predictions, citation_predictions = {}, {}
+        for r in annotated:
+            st, rbody = api("/factory/api/chat",
+                            {"session_id": None, "text": r["query_text"]},
+                            token=token)
+            predictions[r["id"]] = rbody.get("status") if st == 200 else "unresolved"
+            citation_predictions[r["id"]] = [
+                x["doc_id"] for x in (rbody.get("citations") or [])]
+        rep = eval_golden.golden_report(path=p, predictions=predictions,
+                                        citation_predictions=citation_predictions)
+        print(eval_golden.format_report(rep))
+        sys.exit(0)  # 报告输出（黄金集无冻结阈值门——kappa/一致率如实展示）
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="A-EVAL60 评测 runner / 黄金集 / 公开集")
     parser.add_argument("--golden", action="store_true",
@@ -391,9 +431,7 @@ def main() -> None:
                         help="公开集派生评测模式（如 --external cwru）")
     args = parser.parse_args()
     if args.golden:
-        # T07 接线点（S7）：接线前挂起不判不假绿（挂起语义与 #8 先例同构）
-        print("黄金集评测：挂起——--golden 消费面 T07 接线前不可用（不判不假绿）")
-        sys.exit(2)
+        run_golden()  # T07 接线（S7）：挂起语义随 eval_golden 机制
     if args.external:
         if args.external != "cwru":
             print(f"公开集评测：挂起——未知公开集 {args.external}（本片接入=CWRU）")

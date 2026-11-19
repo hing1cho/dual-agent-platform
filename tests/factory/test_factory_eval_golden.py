@@ -91,7 +91,10 @@ def test_annotated_tri_state_and_citation_compare(tmp_path):
                                         [tri["G-001"], tri["G-002"]])
     assert rep["agreement"] == 1.0
     assert rep["citations"]["status"] == "ok"
-    assert rep["citations"]["summary"]["correct"] == 2
+    # 引用判定分母=有真值 case（base citation_compare 口径——应拒答题
+    # citations_truth 留空不入引用分母，复用不重写）
+    assert rep["citations"]["annotated"] == 1
+    assert rep["citations"]["summary"]["correct"] == 1
     text = eval_golden.format_report(rep)
     assert "同人隔时重标" in text  # 附件 D §5 措辞铁律
     assert "G-A60" in text  # 分母命名纪律
