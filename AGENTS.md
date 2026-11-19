@@ -9,9 +9,11 @@
 
 ## 当前阶段
 
-**在办**：A M1 切片执行完毕，待审计（specs/a-m1-skeleton/ RETURN.md 已出，T00–T06 全链+出口判据达成；用户亲自派发审计=handoffs/审计指令-a-m1-skeleton.md）。
+**在办**：无（A M1 签收达成，等 A M2 spec 起草/派发、B-S14 派发或用户指令）。
 
-🎉 **REF1 重构批次签收（2026-11-19，tag `ref1-signoff`）**：labels 真值回流（J1 判据 20/20）+badcase 靶子+main.py 六步拆分（1252→66 行/files_over_400=0/环=0）+accept_lib（11/11 断言守恒）；审计 PASS 证据链完整（两条说明=计数笔误/环境假红）；SIGNOFF=specs/refactor1-batch/SIGNOFF.md。**下一步**：派发 **B-S14 L1 多轮切片**（spec 四件+指令对已备，前置=本签收 ✓ 即刻可派；真模型轨验收需 key=钥匙串在位）→v1.1 候选（混合判定弃权/评测统计化/上浮通道实现）+**B-S14 L1 多轮（已立项+**spec 四件+指令对已备 2026-11-19**：CHANGE-PLAN-B14-L1-v1，权威源=作品库记忆策略 ADR ③；派发前置=REF1 签收）**；人力项=G-B100 标注+D10 公开数据集（**选项登记已出**：docs/research/D10公开数据集选项-2026-11-18.md——主选 EDC 淘宝电商客服 CC-BY-NC 非商用可用/备选 JDDC，待用户拍板选型后立适配小批次）。**排期原则（2026-11-18 用户拍板）：演示优先=顺序重排而非范围裁剪——每切片全流程（spec 四件/TDD/审计/签收）不变，不为赶 demo 跳过重构/审计/降范围；A 主体先行、B 扩展与 v1.1 依入场券自然跟进。**里程碑史=docs/plan/MILESTONES.md。
+🎉 **A M1 切片签收（2026-11-19，tag `am1-signoff`，A 侧首片）**：apps/factory 子应用挂既有 app（单服务双域 /factory/api 前缀，不占新端口）+行业两角色矩阵（knowledge_engineer/approver，B 三角色行零 diff）+machining_query.json pack 正式化（platform=factory，工厂自持注册表）+judge_lite 四级判定独立实现（同构性=对拍 B 主干全等测试证明，judge.py 零 diff）+审计/trace 白嫖接线（chat-lite 零计量裁定）+A↔B 渗透全组合 404 逐字节；审计 PASS（Critical=0/Important=0/Minor=0，两起取证 FAIL=环境伪影，9 偏差全接受）；SIGNOFF/AUDIT=specs/a-m1-skeleton/{SIGNOFF,AUDIT}.md。执行中发现真缺陷并修复（D-T05-2：dashboard:view 授予→看板查 factory_demo.db 缺表=500，补空表）；教训三条入总汇 §8（控制面端点对租户库 schema 隐式耦合/判据字面量禁入 docstring/非本会话进程占端口停机问用户）。**下一步**：A M2 知识管道（文本层 P0，FR-A02/03/09）spec 起草（计划会话）→A M3 问答评测→A M4 CPQ+工单+小组+ROI（F-08 计量接入）；B-S14 窗口开放；审计建议区 1 条（审计指令 grep 判据措辞）待 A M2 规划时统一裁决。
+
+🎉 **REF1 重构批次签收（2026-11-19，tag `ref1-signoff`）**：labels 真值回流（J1 判据 20/20）+badcase 靶子+main.py 六步拆分（1252→66 行/files_over_400=0/环=0）+accept_lib（11/11 断言守恒）；审计 PASS 证据链完整（两条说明=计数笔误/环境假红）；SIGNOFF=specs/refactor1-batch/SIGNOFF.md。**下一步**：**A M1 骨架+行业权限 spec 已备即刻可派**（specs/a-m1-skeleton/ 四件+指令对，单服务双域 /factory/api 前缀；用户单开会话执行）；其后 A M2 知识管道（文本层 P0）→A M3 问答评测→A M4 CPQ+工单+小组+ROI；**B-S14 L1 多轮（已立项+spec 四件+指令对已备，窗口已开=REF1 签收 ✓）与 B-S13 增长类按用户 2026-11-18 拍板后置于 A 主体完成、总装之前**（排期原则=顺序重排非范围裁剪）→v1.1 候选（混合判定弃权/评测统计化/上浮通道实现）+**B-S14 L1 多轮（已立项+**spec 四件+指令对已备 2026-11-19**：CHANGE-PLAN-B14-L1-v1，权威源=作品库记忆策略 ADR ③；派发前置=REF1 签收）**；人力项=G-B100 标注+D10 公开数据集（**选项登记已出**：docs/research/D10公开数据集选项-2026-11-18.md——主选 EDC 淘宝电商客服 CC-BY-NC 非商用可用/备选 JDDC，待用户拍板选型后立适配小批次）。**排期原则（2026-11-18 用户拍板）：演示优先=顺序重排而非范围裁剪——每切片全流程（spec 四件/TDD/审计/签收）不变，不为赶 demo 跳过重构/审计/降范围；A 主体先行、B 扩展与 v1.1 依入场券自然跟进。**里程碑史=docs/plan/MILESTONES.md。
 
 **会话纪律**：同一时刻单会话触碰 demo 仓库（PLAYBOOK §9；净态自愈见 0009/0010）。版本锁：论证目录=git 仓库（demo/spike-m0/m0-lab 排除）；demo tag 序列（m1-exit…m3-supplement-signoff，随签收递增）见 MILESTONES.md。
 
@@ -62,7 +64,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/research/开源复用清单.md | 48 项功能复用判定 + 许可证红黑名单（2026-11-14 实测） | 选型/引依赖前 |
 | specs/b-m1-skeleton/ | 切片 1 spec 包（已签收）；AUDIT.md/SIGNOFF.md | 查切片 1 口径时 |
 | specs/gates-g1-g3/ | 门禁批次 G1–G3 spec 包（proposal/specs/design/tasks）；执行顺序与逾期记账理由在 proposal | 执行/审计 G 批次前 |
-| specs/b-m2-tenant-isolation/ | 切片 2 spec 包（租户隔离 F-01 真实化）；**G1 签收后才可派发执行** | 执行/审计切片 2 前 |
+| specs/b-m2-tenant-isolation/ | 切片 2 spec 包（租户隔离 F-01 真实化）；**已签收** | 查切片 2 口径时 |
 | handoffs/交接指令-b-m1-skeleton.md | 切片 1 派发指令（历史件） | 查切片 1 派发口径时 |
 | handoffs/审计指令-b-m1-skeleton.md | 切片 1 审计/复审指令（历史件） | 查切片 1 审计口径时 |
 | handoffs/交接指令-gates-g1-g3.md | G 批次粘贴式交接指令（G1 轮 + G2/G3 第二轮提示）+ 用户操作清单 | 派发 G 批次时 |
@@ -72,7 +74,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | specs/b-m3-observability/ | 切片 3 spec 包（F-06 可观测：薄层自研 trace，Langfuse 改判生产参考=C01） | 执行/审计切片 3 前 |
 | handoffs/交接指令-b-m3-observability.md | 切片 3 粘贴式交接指令 + 用户操作清单（前置=切片 2+G1–G3+变更单，均已满足） | 派发切片 3 时 |
 | handoffs/审计指令-b-m3-observability.md | 切片 3 审计/复审指令唯一来源 | 切片 3 执行完成后派审计时 |
-| specs/b-m4-gateway/ | 切片 4 spec 包（F-02 模型网关 Demo mock 口径）；**B-S3 签收后才可派发执行** | 执行/审计切片 4 前 |
+| specs/b-m4-gateway/ | 切片 4 spec 包（F-02 模型网关 Demo mock 口径）；**已签收**（含 C1 定向收口） | 查切片 4 口径时 |
 | handoffs/交接指令-b-m4-gateway.md | 切片 4 粘贴式交接指令 + 用户操作清单（前置=B-S3 签收） | 派发切片 4 时 |
 | handoffs/审计指令-b-m4-gateway.md | 切片 4 审计/复审指令唯一来源 | 切片 4 执行完成后派审计时 |
 | specs/b-m5-knowledge/ | 切片 5 spec 包（F-03 知识管道 + F-05 最小集；**M0 签收后才可派发**——检索槽位按 ADR-004 填入） | 执行/审计切片 5 前 |
@@ -82,12 +84,17 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | handoffs/交接指令-b-m7-scenepack.md / 审计指令-b-m7-scenepack.md | 切片 7 交接/审计指令 | 派发/审计切片 7 时 |
 | specs/b-m6-dialogue/ | 切片 6 spec 包（FR-B03/04 对话真实化；**前置=B-S7 签收**——三段式段2 消费知识层） | 执行/审计切片 6 前 |
 | handoffs/交接指令-b-m6-dialogue.md / 审计指令-b-m6-dialogue.md | 切片 6 交接/审计指令 | 派发/审计切片 6 时 |
-| specs/m0-experiments/ | M0 实验批次 spec 包（OCR 轨+key 轨，非切片；实验代码在 m0-lab/ 不进 demo 仓库）；**B-S4 签收后才可派发** | 派发/审计 M0 实验前 |
-| handoffs/交接指令-m0-experiments.md | M0 批次粘贴式交接指令（含模型档位占位符，派发前先填）+ key 使用纪律 | 派发 M0 实验时 |
-| handoffs/审计指令-m0-experiments.md | M0 批次审计/复审指令唯一来源（重心=证据真实性与裁决规则命中） | M0 实验完成后派审计时 |
+| specs/m0-experiments/ | M0 实验批次 spec 包（OCR 轨+key 轨，非切片；实验代码在 m0-lab/ 不进 demo 仓库）；**双签收（2026-11-15：主批次+key 轨）** | 派发/审计 M0 实验前 |
+| handoffs/交接指令-m0-experiments.md / handoffs/交接指令-m0-keytrack-v1.md | M0 批次/key 轨粘贴式交接指令（历史件，key 使用纪律在文内） | 查 M0 派发口径时 |
+| handoffs/审计指令-m0-experiments.md / handoffs/审计指令-m0-keytrack-v1.md | M0 批次/key 轨审计指令（历史件） | 查 M0 审计口径时 |
+| specs/m3-batch-bs8s9/ | M3 合并批次 spec 四件（B-S8 办结状态机+B-S9 评测 harness）；**已签收（2026-11-15 深夜，tag m3-exit）** | 查 M3 口径/签收记录时 |
+| handoffs/交接指令-m3-batch.md / 审计指令-m3-batch.md + 审计补充-m3-batch-v1.md | M3 批次交接/审计/补充件（历史件） | 查 M3 派发/审计口径时 |
+| specs/adr05-lab/ | ADR-05+RAG #15 lab 微批次签收件（SIGNOFF/AUDIT；ADR-005 裁决记录与实验在 m0-lab/reports）；**已签收（2026-11-16）** | 查评测栈裁决/#15 登记口径时 |
+| specs/m3-supplement/ | M3 补充任务包 spec 四件（D9 接线+escalation_reason+kappa CI+引用判定）；**已签收（2026-11-16，tag m3-supplement-signoff；SIGNOFF/AUDIT 含 §13 C1 处置+§14 复审/RETURN）** | 查补充包口径/签收记录时 |
+| handoffs/交接指令-m3-supplement.md / 审计指令-m3-supplement.md | M3 补充包交接/审计指令（历史件） | 查补充包派发/审计口径时 |
 | docs/plan/验收剧本-v0.2.md | 演示顺序 + JD 能力映射（口径只引用不定义；v0.2 影子模式高潮/数据飞轮/TCO，2026-11-15）；v0.1 为历史件 | 排演示/总装时 |
 | docs/retention-policy.md | 审计与导出包留存策略（G3 交付物；demo/docs/retention-policy.md 为其镜像，B-S3 增补 trace 条目） | 查留存口径时 |
-| handoffs/README.md | handoffs/ 17 个派发件的索引（待用/流转中/历史件三区） | 找派发指令时（优先于翻目录） |
+| handoffs/README.md | handoffs/ 派发件索引（流转中/待用/历史件三区；29 件动态，以该索引为准） | 找派发指令时（优先于翻目录） |
 | docs/process/文档审计-2026-11-14.md | 全量一致性审计记录 + 未定项归属表 | 查"某项定了没/谁负责定"时 |
 | docs/process/变更单模板.md | 口径/检查变更的流程载体（CHANGE-xx 格式与 stop_conditions） | 发起/执行任何口径变更前 |
 | docs/process/CHANGE-INDEX.md | 变更单登记簿（ID/状态/摘要） | 发起/查找变更单时 |
@@ -97,7 +104,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
-| docs/process/G1-gate用例清单.md | G1 gate.sh 验收用例清单（现行 25 项，含反向验证；计数由 scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
+| docs/process/G1-gate用例清单.md | G1 起步用例清单（13 条起步；gate.sh 现行 25 项，史=M3 后 21、M4 后 24——计数由 demo/scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
 | docs/product/方向确认书.md / docs/research/竞品对标-2026-11-14.md | 985 统计证据与对标 | 需要市场论据时 |
 
 ## 会话卫生（摘要）
