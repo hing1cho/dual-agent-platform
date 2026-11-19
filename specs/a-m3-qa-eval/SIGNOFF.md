@@ -1,0 +1,15 @@
+# SIGNOFF — A M3 切片（问答评测，FR-A04/06）
+
+> ⚠️ 合成演示数据 · 规则替身（非模型判定）——本签收针对 Demo 合成口径交付；RAG 答案段/置信度/评测 runner 为确定性规则实现（零模型调用，真模型轨范围外待 key）；全部指标为 Demo 口径（#19 provisional），不声称生产效果。
+
+- **签字**：用户 2026-11-20（AskUserQuestion 拍板："现在签收"、Minor-1=只登记不修）
+- **审计结论**：**PASS——Critical=0 / Important=0，可提交签字**（specs/a-m3-qa-eval/AUDIT.md，独立只读审计 agent 交付物；取证环境两起伪影=PYTHONPATH shim/前台 pytest SIGTERM，均按伪影假设净态复跑定性不计发现；Minor-1 一行登记；建议区 3 条不阻塞）
+- **Minor 处置（用户拍板 2026-11-20）**：Minor-1=黄金集挂起态报告（missing/suspended 分支）未重复"同人隔时重标"措辞——**只登记不修不进复审**（挂起态无一致率/kappa 输出，不涉附件 D §5 所防的"误称人工双标"；建议区 1 同事项同处置，留后续批次顺手消除）
+- **出口判据（specs.md S1–S9，审计逐条亲证）**：S1 RAG 答案段（fallback 态→search_factory 谓词下推复用；答出必带 citations/空 citations 强制转拒答/数字溯源 validate 失败降级拒答/judge_lite 对 am2-signoff 零 diff）✓；S2 置信度规则替身（CONF_FLOOR=0.55+权重 0.45/0.35/0.20+BM25_NORM=5.0 常量集中单处，provisional #7 注记，网格搜索挂起）✓；S3 补录工单（同租户同 query 幂等复用+retest 唯一关闭出口=机器判据+无人工关闭端点+跨租户 404 逐字节+RBAC=A M1 矩阵零改动）✓；S4 chat 接线（RAG 路径审计恰 4 行 received→judged→retrieved→responded/pack 命中路径 3 行逐位不变/judged detail 零改动/既有断言严格化只增不减——git diff 逐处核验删 1 增 18 无放宽）✓；S5 A-EVAL60（30+30 truth 机械派生，两次 diff=0，manifest 合成标注+派生来源指针，分母纪律三集独立）✓；S6 runner（60/60 ×2 逐行一致+三指标带 n 分母+误拒率反向成对+步骤 0 清场+反向红亲测 FLOOR→1.01 加强桩转红复位核验——判据红力度先验规则落地）✓；S7 黄金集 schema+消费（七列冻结 v0.1+挂起三态不填估计值+纯函数消费零重写+qa/inquiry 分流+分母纪律+措辞 ok 分支在场=Minor-1）✓；S8 公开集（CWRU 官方三页 2026-11-20 可达核验转录+sha256 冻结+篡改→挂起不判亲测+派生 20 题两次 diff=0+语料导入可检索+零出站+C-MAPSS 范围外如实登记=决策点 1 兜底）✓；S9 通用（全量 pytest 732 passed+gate 27 ALL PASS ×2+run_eval 60/60 ×2 零回归+十一验收 11/11+accept_a3_qa 8/8 ×2+三 grep 判据零命中+check_deps 零新增+check_doc_numbers 真值 27+files_over_400=0）✓
+- **实测数字（#19 provisional，分母=A-EVAL60 对应题数）**：引用正确率 100%（n=30，分母=答出题数）｜拒答率 100%（n=30，分母=应拒答题数）｜误拒率 0%（n=30，分母=可答题数，反向成对展示）；**数据飞轮机器判据达成**（变更单④：拒答→工单 open→补录发布→同题复测绿→工单 resolved，accept 检查⑤亲测）
+- **证据链**：审计独立取证（无 shim/串行独占/端口净态）与执行侧取证互证：gate 27 ×2（/tmp/am3_gate_final_{1,2}.log）+runner ×2+accept_a3_qa ×2+反向红两拍（FLOOR 0.99 无效→1.01 加强桩，/tmp/am3_t05_red_floor2.log）+篡改挂起亲测；demo/specs/a-m3-qa-eval/{RETURN,EXECUTION-NOTES}.md（逐任务证据+执行侧自省两条入总汇 §8+裁定偏差 9 项申报）；git 链 T00→T09（f07334e 终态）；**demo tag `a-m3-signoff`（本签收原子同轮）**
+- **批次定位**：A 侧第二条链路签收达成（2026-11-20）——FR-A04 RAG 问答+FR-A06 评测 Harness 平台增量全落，验收剧本 A 数据飞轮演示机制就绪（总汇 §9 #2/#14 落点）；检索栈零决策（ADR-004 复用）/零底座变更（base 1.1.0 不动）/零新依赖经审计复核。**下一步=A M4 spec 起草（计划会话，前置=A M3 签收 ✓；预研已备=docs/research/A-M4起草前置研究-2026-11-19.md：四片映射/底座消费面/D-A2 计量解除=最大断言影响面预登记/拆批粒度待拍板）→A M4 CPQ+设备工单+报价小组+ROI（FR-A05/08/12/18+F-08 计量接入）**；B-S14 L1 多轮派发窗口持续开放（A 主体完成后、总装前）；人力项=G-B100/G-A60 标注（#8/#10/#19 复冻前置）+D10 公开数据集选型（EDC 主选待拍板）
+
+## 偏差/裁定登记（执行侧申报 9 项，审计逐条核验无 Critical/Important；关键项：）
+
+D-T03-1（specs.md S3 括注 knowledge_engineer 越权表述与 A M1 签收矩阵冲突→按 S7/D-T07-1 控制口径"RBAC=A M1 矩阵零改动"执行，交审计定性=审计 S3 PASS 收编，矩阵行为零改动）/D-T06-1（CWRU sha256 校验首版"运行时现算同文件自比恒真"=篡改探测穿透假绿→反向红抓拍→冻结字面量+自守卫修复复拍，0002/A M2 同族教训"判据自身被实现细节架空"第三形态）/D-T09-1（run_eval_factory 444 行超 files_over_400→自纠拆分 eval_factory_metrics.py 106 行纯函数层+runner 360 行 re-export 兼容，单测/accept 零改动）/D-T01-1、D-T02-1、D-T05-1 等（清单外/protected/红证据形态类申报）——全量 9 项逐条见 demo/specs/a-m3-qa-eval/RETURN.md 偏差登记节；环境事件（审计方 PYTHONPATH shim+沙箱 SIGTERM=伪影净态复跑定性）。

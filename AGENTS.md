@@ -9,7 +9,9 @@
 
 ## 当前阶段
 
-**在办**：A M3 问答评测执行中（specs/a-m3-qa-eval 四件+CHANGE-PLAN-A3-EVAL-v1 已批 2026-11-19，执行会话进行中；本副本阶段段按 0011 课二登记，权威源=工作区 AGENTS.md 不动）。
+**在办**：无（A M3 签收达成，等 A M4 spec 起草——计划会话下一拍，预研已备 docs/research/A-M4起草前置研究-2026-11-19.md；或 B-S14 派发/用户指令）。
+
+🎉 **A M3 切片签收（2026-11-20，tag `a-m3-signoff`，A 侧第二条链路）**：RAG 答案段 apps/factory/rag.py（fallback 态→search_factory 谓词下推复用；judge_lite 对 am2-signoff 零 diff=判定语义零触碰；答出必带 citations/数字溯源失败降级拒答；规则置信度 CONF_FLOOR=0.55+0.45/0.35/0.20 常量单处 provisional=#7 注记）+拒答→补录工单（replenish.py 幂等建单+retest 唯一关闭出口=**数据飞轮升机器判据达成**，CHANGE-PLAN-A3-EVAL-v1 ④消费路线图 C4 候选注记）+chat 审计 4 行 received→judged→retrieved→responded（pack 路径 3 行逐位不变；契约 §6 第 9/10 例 retrieved/retested 升格）+A-EVAL60 评测集+run_eval_factory 三模式（三指标带 n 分母+误拒率反向成对；#19 provisional=引用正确率 100% n=30/拒答率 100% n=30/误拒率 0%；反向红两拍=加强桩 1.01 先验红力度）+黄金集 G-A60 schema+挂起机制（标注=人力项）+公开集 CWRU 零网络转录（sha256 冻结+自守卫穿透假绿反向红抓拍；C-MAPSS 范围外如实登记）+gate 26→27（accept_a3_qa 8 检查）；零底座变更（base 1.1.0 不动）零新依赖；审计 PASS（Critical=0/Important=0，Minor-1 挂起分支措辞一行登记=用户拍板"只登记不修"）；执行侧自省两条入总汇 §8（反向红判据先验红力度/protected 每 commit 当 lint）。**下一步**：A M4 spec 起草（CPQ+设备工单+报价小组+ROI，FR-A05/08/12/18+F-08 计量接入=D-A2 零计量裁定解除=最大断言影响面；预研已备）→A M4 派发→A M5 私有化+POC（**Docker 缺失口径待用户拍板**）→总装；B-S14 L1 多轮窗口开放（A 主体完成后、总装前）；人力项=G-B100/G-A60 标注（12–20h，#8/#10/#19 复冻前置）+D10 公开数据集选型（EDC 主选待拍板）。
 
 🎉 **A M2 切片签收（2026-11-19，tag `am2-signoff`，A 侧内容首片）**：底座 v1.1.0 升级（knowledge_chunks metadata 槽位只加字段，两侧契约测试 15 测+B 侧零回归；LEGAL 加 process_card=变更单补登第 5 项，审计 M-1 处置）+解析层 pdfplumber 单引擎/0002 三件套（冻结样本集 210/210=100% 分版式各 70/70，反向红亲测；阈值表 #18 provisional）+工序段分块+效期/工序白名单谓词下推单语句（F-03 硬验收结构+行为双证）+知识五端点（JSON 直存/base64 上传解析 422 逐字段报告）+RBAC=A M1 矩阵（S7 括注修正=M-2 处置①，spec 文本与矩阵对齐）+ERP/MES 导入双格式单口径（脏数据零入库）+种子接线+gate 26（accept_factory 9 检查）+审计 PASS（Critical=0/Important=0，三 Minor 一行登记：M-1 补登/M-2 括注修正/M-3 时间戳 flaky 留后续）；执行侧八条自省三条规则入总汇 §8（判据先探针取证/反向红先验红力度/受保护清单最小插入）。**下一步**：A M3 问答评测（FR-A04/06：检索接入 chat+行业黄金集+公开集）→A M4 CPQ+工单+小组+ROI（F-08 计量接入）；B-S14 L1 多轮派发窗口持续开放；人力项=G-B100 标注+D10 公开数据集选型（EDC 主选待拍板）。
 
@@ -64,6 +66,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/product/PRD-FactoryAgent-工业知识Agent平台-v0.2.md | 产品 A 需求 FR-A01~A18 | 实现 A 增量前 |
 | docs/product/PRD-ServiceAgent-客服零售Agent平台-v0.2.md | 产品 B 需求 FR-B01~B17 | 实现 B 增量前 |
 | docs/research/开源复用清单.md | 48 项功能复用判定 + 许可证红黑名单（2026-11-14 实测） | 选型/引依赖前 |
+| docs/research/A-M4起草前置研究-2026-11-19.md | A M4 四片承诺映射/底座消费面/风险预登记（非口径源） | 起草 A M4 spec 前 |
 | specs/b-m1-skeleton/ | 切片 1 spec 包（已签收）；AUDIT.md/SIGNOFF.md | 查切片 1 口径时 |
 | specs/gates-g1-g3/ | 门禁批次 G1–G3 spec 包（proposal/specs/design/tasks）；执行顺序与逾期记账理由在 proposal | 执行/审计 G 批次前 |
 | specs/b-m2-tenant-isolation/ | 切片 2 spec 包（租户隔离 F-01 真实化）；**已签收** | 查切片 2 口径时 |
