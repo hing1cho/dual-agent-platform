@@ -44,7 +44,11 @@ def _norm(raw: bytes) -> bytes:
 
 
 def _provision_factory_rows():
-    """夹具自备 factory_demo 租户行（INSERT OR IGNORE：T02 种子先行后=幂等空操作）。"""
+    """夹具自备 factory_demo 租户行+最小租户库（INSERT OR IGNORE：T02 种子先行后=幂等空操作）。
+
+    租户库 schema=design §3 子集（骨架期只用 sessions/messages，不建 orders——T02
+    正式种子逐字采用同款 DDL）。
+    """
     conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", "platform.db"))
     try:
         conn.execute(
@@ -62,6 +66,19 @@ def _provision_factory_rows():
         conn.commit()
     finally:
         conn.close()
+    db_path = os.path.join(REPO_ROOT, "data", "tenants", f"{FACTORY_TENANT}.db")
+    if not os.path.exists(db_path):  # 幂等：T02 种子重建后不覆盖
+        db = sqlite3.connect(db_path)
+        try:
+            db.executescript(
+                "CREATE TABLE IF NOT EXISTS sessions("
+                " id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);"
+                "CREATE TABLE IF NOT EXISTS messages("
+                " id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT,"
+                " text TEXT, request_id TEXT, created_at TEXT);")
+            db.commit()
+        finally:
+            db.close()
 
 
 @pytest.fixture(scope="module")

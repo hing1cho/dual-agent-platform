@@ -64,3 +64,10 @@ app.include_router(workflow_router.router)
 from apps.service.routers import chat as chat_router  # noqa: E402
 
 app.include_router(chat_router.router)
+
+# A M1 单服务双域（specs/a-m1-skeleton design §1，tasks T01 授权接线）：factory 子应用
+# 挂载于既有 app（子应用内路由 /api/* → 实际 /factory/api/*）；不新建 uvicorn 入口
+# 不占新端口（0009 教训）。B 侧装配零改动=本 mount 两行为唯一接线。
+from apps.factory.main import factory_app  # noqa: E402
+
+app.mount("/factory", factory_app)
