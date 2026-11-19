@@ -16,7 +16,11 @@ R.compare_case/R.compute_metrics 引用形状）。零出站/零 IO（纯函数+
 EXPECTED_CASES = 60
 THRESH_CITATION = 0.95   # 阈值表 #19 provisional（仓内 A-EVAL60 实测，复冻待 G-A60）
 THRESH_REFUSAL = 0.90    # 阈值表 #19 provisional（同上）
-RAG_STEPS = ["received", "judged", "retrieved", "responded"]
+# 审计步序双常量（A M4-1 T09 严格化同步，specs/a-m4-1-cpq S9+CHANGE-PLAN-A4-CPQ-v1
+# ②：D-A2 解除=方案 B——答出收尾 metered/拒答收尾 responded；compare_case 按
+# expected_status 分支，错配即红）
+ANSWERED_STEPS = ["received", "judged", "retrieved", "metered"]
+REFUSED_STEPS = ["received", "judged", "retrieved", "responded"]
 
 
 def _doc_ids(cits) -> list:
@@ -46,8 +50,10 @@ def compare_case(cid, exp, body, st, steps):
             errs.append("拒答 citations 应为空")
         if not body.get("ticket_id"):
             errs.append("ticket_id 缺失（拒答建单，S3）")
-    if steps != RAG_STEPS:
-        errs.append(f"审计步序不符 期望 {RAG_STEPS} 实际 {steps}")
+    expected_steps = (ANSWERED_STEPS if exp["expected_status"] == "resolved"
+                      else REFUSED_STEPS)
+    if steps != expected_steps:
+        errs.append(f"审计步序不符 期望 {expected_steps} 实际 {steps}")
     if body.get("mode") != "rule_stand_in" or body.get("synthetic") is not True:
         errs.append("桩标注缺失（mode/synthetic，铁律 9/1）")
     return errs

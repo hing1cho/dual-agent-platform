@@ -13,8 +13,9 @@ run_eval.py 形状模板同构）。
   10 秒超时；
 - admin_f1 登录取 token 后逐题 POST /factory/api/chat；逐题比对 expected_status/
   refused/citations（引用判定=base/eval/golden.citation_compare 集合口径）+审计行
-  序列（RAG 路径恰 4 行 received→judged→retrieved→responded）+拒答 ticket_id+答出
-  citations 非空+桩标注（mode/synthetic，铁律 9/1）；失败逐条打印
+  序列分支（A M4-1 T09：answered=received→judged→retrieved→metered【D-A2 解除=
+  方案 B，变更单②】/refused=received→judged→retrieved→responded）+拒答
+  ticket_id+答出 citations 非空+桩标注（mode/synthetic，铁律 9/1）；失败逐条打印
   `FAIL case_id=<id> request_id=<rid> ...`（可定位到具体 case）；
 - 结尾指标报告：引用正确率（答出题中引用集合全对比例，分母=答出题数）/拒答率
   （应拒答题中 refused 比例，分母=应拒答题数）/误拒率（可答题中被拒比例，**反向
@@ -53,8 +54,9 @@ TENANT = "factory_demo"
 # 纯函数层（T09 自纠拆分：check_health files_over_400=0 不削弱）——re-export 保持
 # R.EXPECTED_CASES/R.compare_case/R.compute_metrics 等引用形状（单测/accept 兼容）
 from scripts.eval_factory_metrics import (  # noqa: E402
+    ANSWERED_STEPS,
     EXPECTED_CASES,
-    RAG_STEPS,
+    REFUSED_STEPS,
     THRESH_CITATION,
     THRESH_REFUSAL,
     citation_verdict,

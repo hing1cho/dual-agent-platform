@@ -174,13 +174,15 @@ def test_compare_case_steps_branch_by_expected_status():
     answered = ["received", "judged", "retrieved", "metered"]
     refused = ["received", "judged", "retrieved", "responded"]
     assert R.compare_case("A-EV-001", exp_r, _body(), 200, answered) == []
-    assert R.compare_case("A-EV-031", exp_u, _body(refused=True,
-                                                   ticket_id="WO-0-0001"),
+    assert R.compare_case("A-EV-031", exp_u,
+                          _body(status="unresolved", refused=True,
+                                ticket_id="WO-0-0001"),
                           200, refused) == []
     errs_r = R.compare_case("A-EV-001", exp_r, _body(), 200, refused)
     assert errs_r and any("审计" in e for e in errs_r)
-    errs_u = R.compare_case("A-EV-031", exp_u, _body(refused=True,
-                                                     ticket_id="WO-0-0001"),
+    errs_u = R.compare_case("A-EV-031", exp_u,
+                            _body(status="unresolved", refused=True,
+                                  ticket_id="WO-0-0001"),
                             200, answered)
     assert errs_u and any("审计" in e for e in errs_u)
 
