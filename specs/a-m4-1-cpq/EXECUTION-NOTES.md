@@ -22,4 +22,5 @@
   - **grep 判据基线（T00 实测）**：apps/factory 零 datetime.now/utcnow=0；apps/factory 零 apps.service import=0；base/ 零 import apps=0；judge_lite.py sha256=2610dac0500464e27d01733638bc1e2e7e57f76f7e0f10e43b6f9f929c0cf5c8（=manifest 在册值，每任务守恒判据 git diff a-m3-signoff 为空）。
   - **check_network 白名单现状**：ALLOWLIST_FILES=1 项（_accept_lib.py）；T04 起 +2（gen_factory_cpq_data.py/accept_a4_cpq.py 含 socket/urllib 自起自停样板，变更单⑥登记授权，_accept_lib 同族先例，0007 判定式四要件全满足：accept/生成器家族同类 ∧ 白名单只增不减 ∧ 一行可回滚 ∧ RETURN 申报）。
   - **真值快照（check_doc_numbers 基线）**：specs 目录=16、变更单=14、复利笔记=14、test 文件=57、gate=27——T00 后 specs 16→17、变更单 14→15（白名单无该两真值计数行，不触发）；test 文件 57→65 随新测试族（白名单无计数行）；gate 27→28 随 T10（白名单命中 3 行同步）。
-- 设计裁定登记（执行侧按 spec 文本落地，交审计定性）：随任务追加。
+- 设计裁定登记（执行侧按 spec 文本落地，交审计定性）：
+  - **D-T01-1 第二工厂租户落地位置（spec 歧义→用户亲批 2026-11-20）**：S2"本体 2 租户+报价 40（20/租户）+询盘 20（10/租户）"与现状单工厂租户（factory_demo）存在落地歧义——proposal 断言影响面 A–F 组未含 platform 租户计数类断言（test_seed files/tenants/users/seats+pen_test_tenant tenants==3+test_factory_rbac platform 计数，共 8 处）。执行侧按停止条件①发起用户拍板（AskUserQuestion 两案：第二工厂租户全行入库/单租户入库+第二租户仅 JSON），**用户选定=第二工厂租户全行入库（推荐项）**：seed 增 factory_demo_2（tenant 行+tenant_config 行+2 用户 knowledge_engineer_2/approver_2）+本体/报价/询盘按租户分库装载；**计数类断言严格化同步 8 处随 T01 执行，授权链=本问答回复（用户亲批）+变更单②"严格化同步"同族方向性（只增不减无放宽——计数 3→4/9→11 均为加严）**；manifest/protected 随 commit 重算。

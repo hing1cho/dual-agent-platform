@@ -135,14 +135,22 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
         # 控制面可达性）；不建 orders/products 表。A M2 T08 严格化同步（specs/
         # a-m2-knowledge design §6+tasks T08 授权）：knowledge 系表+factory ext
         # 入列+3 份工艺卡种子（draft 待发布）。A M3 T03 严格化同步（specs/
-        # a-m3-qa-eval tasks T03 预授权只增不减）：factory_replenish_tickets 入列
+        # a-m3-qa-eval tasks T03 预授权只增不减）：factory_replenish_tickets 入列。
+        # A M4-1 T01 严格化同步（specs/a-m4-1-cpq tasks T01 预授权只增不减）：
+        # CPQ 表族 9 表入列（rate_cards/inquiries/quotes/quote_layers/
+        # quote_outcomes/parts/processes/equipment/materials）。
         # FTS5 虚表影子表非 schema 成员（同 sqlite_sequence 先例）
         tables = {t for t in tables if not t.startswith("knowledge_fts_")}
         assert tables == {"sessions", "messages", "billable_events",
                           "knowledge_docs", "knowledge_versions",
                           "knowledge_chunks", "knowledge_fts",
                           "factory_knowledge_ext",
-                          "factory_replenish_tickets"}
+                          "factory_replenish_tickets",
+                          "factory_rate_cards", "factory_inquiries",
+                          "factory_quotes", "factory_quote_layers",
+                          "factory_quote_outcomes", "factory_parts",
+                          "factory_processes", "factory_equipment",
+                          "factory_materials"}
         assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
         assert db.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
         assert db.execute(
@@ -195,8 +203,10 @@ def test_b_seed_rows_untouched_by_a_increment(tmp_path, monkeypatch):
     seed_main()
     conn = _platform_conn(tmp_path)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 3
-        assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 9
+        # A M4-1 T01 严格化同步（D-T01-1 用户亲批 2026-11-20：第二工厂租户全行入库，
+        # 方向性=计数加严只增不减；B 种子行零改动守护语义不变=行值字面量零 diff）
+        assert conn.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 4
+        assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 11
         seats = dict(conn.execute("SELECT id, seat_limit FROM tenants").fetchall())
         assert seats["retail_demo_1"] == 5 and seats["retail_demo_2"] == 2
         b_packs = dict(conn.execute(

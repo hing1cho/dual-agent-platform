@@ -218,8 +218,9 @@ def test_path_traversal_blocked_at_data_layer(payload):
     platform = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants", "platform.db"))
     try:
         # A M1 T02 严格化同步（0013 课二）：种子 3 租户（factory_demo 入列）；
-        # 断言语义不变=穿越后 platform.db 零改动守护
-        assert platform.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 3
+        # A M4-1 T01 严格化同步（D-T01-1 用户亲批 2026-11-20）：种子 4 租户
+        # （factory_demo_2 入列）——断言语义不变=穿越后 platform.db 零改动守护
+        assert platform.execute("SELECT COUNT(*) FROM tenants").fetchone()[0] == 4
     finally:
         platform.close()
 

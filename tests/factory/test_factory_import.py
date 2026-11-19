@@ -269,13 +269,20 @@ def test_seed_factory_knowledge_tables(tmp_path, monkeypatch):
         tables.discard("sqlite_sequence")
         # FTS5 虚表影子表（_data/_config/_idx/_docsize/_content）非 schema 成员
         # （同 sqlite_sequence 先例）。A M3 T03 严格化同步（specs/a-m3-qa-eval
-        # tasks T03 预授权只增不减）：factory_replenish_tickets 入列
+        # tasks T03 预授权只增不减）：factory_replenish_tickets 入列。
+        # A M4-1 T01 严格化同步（specs/a-m4-1-cpq tasks T01 预授权只增不减）：
+        # CPQ 表族 9 表入列
         tables = {t for t in tables if not t.startswith("knowledge_fts_")}
         assert tables == {"sessions", "messages", "billable_events",
                           "knowledge_docs", "knowledge_versions",
                           "knowledge_chunks", "knowledge_fts",
                           "factory_knowledge_ext",
-                          "factory_replenish_tickets"}
+                          "factory_replenish_tickets",
+                          "factory_rate_cards", "factory_inquiries",
+                          "factory_quotes", "factory_quote_layers",
+                          "factory_quote_outcomes", "factory_parts",
+                          "factory_processes", "factory_equipment",
+                          "factory_materials"}
         rows = conn.execute(
             "SELECT status, COUNT(*) FROM knowledge_docs"
             " GROUP BY status").fetchall()
