@@ -13,7 +13,8 @@ import sys
 
 SCAN_DIRS = ["apps", "base", "tests", "scripts"]
 LOCK_FILE = "requirements.lock.txt"
-ALLOWED_THIRD_PARTY = {"fastapi", "uvicorn", "pytest", "litellm", "jieba"}  # B-S4 T12 授权：litellm；B-S5 T00/T02：jieba（ADR-004 冻结结论，CHANGE-PLAN-B5-ADJ-v1 C05；只增不减）
+ALLOWED_THIRD_PARTY = {"fastapi", "uvicorn", "pytest", "litellm", "jieba",
+                       "pdfplumber", "reportlab", "openpyxl"}  # B-S4 T12 授权：litellm；B-S5 T00/T02：jieba（ADR-004 冻结结论，CHANGE-PLAN-B5-ADJ-v1 C05）；A M2 T02 授权恰+3：pdfplumber/reportlab/openpyxl（specs/a-m2-knowledge design 依赖白名单，用户 2026-11-19 三项全批；只增不减）
 LOCAL_TOP = {"apps", "base", "tests", "scripts", "data"}
 
 # 1. pip freeze vs lock
