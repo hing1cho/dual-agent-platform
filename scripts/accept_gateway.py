@@ -264,7 +264,7 @@ def main():
         allowlist_ok = allowed is not None
         leaks = [x for x in key_value_leak if x not in (allowed or set())]
         ok8 = (allowlist_ok
-               and refs == ["MODEL_API_KEY"] * 3 and leaks == []  # A M1 T06 严格化同步
+               and refs == ["MODEL_API_KEY"] * 4 and leaks == []  # A M1 T06 严格化同步+A M4-1 T01（D-T01-1 用户亲批 2026-11-20：tenant_config 3→4 行，全部行=环境变量名引用断言语义不变）
                # （specs/a-m1-skeleton tasks T02 seed 增量→tenant_config 2→3 行，
                # 0013 课二：全部行=环境变量名引用，断言语义不变方向严格化）
                and os.environ.get("MODEL_API_KEY") == "MOCK-NO-KEY")

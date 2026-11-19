@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（27 项用例） ====="
+echo "===== gate.sh 开始（28 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -113,9 +113,12 @@ run 26 "factory knowledge acceptance" $PY scripts/accept_factory.py
 # 用例 27：A 问答评测验收（A M3，specs/a-m3-qa-eval tasks T08 授权，CHANGE-PLAN-A3-EVAL-v1：accept_a3_qa 8 检查——A-EVAL60 diff=0/runner 60×2/三指标/反向红/飞轮机器判据/公开集/黄金集挂起/RBAC+judge_lite 零 diff）
 run 27 "factory qa eval acceptance" $PY scripts/accept_a3_qa.py
 
+# 用例 28：A CPQ 验收（A M4-1，specs/a-m4-1-cpq tasks T10 授权+CHANGE-PLAN-A4-CPQ-v1；accept_a4_cpq 9 检查——种子在位/40 条重算误差 0/快估两向/端到端 metered(quote_issued)/签发红线/bump 失效+回流验收题/解释页/计量对账/RBAC+零 diff）
+run 28 "factory cpq acceptance" $PY scripts/accept_a4_cpq.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（27 项用例）"
+  echo "ALL PASS（28 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"

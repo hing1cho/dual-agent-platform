@@ -2,7 +2,7 @@
 
 > 地位：CONSTRAINTS §1「待落地门禁清单」G1 行验收标准"一条命令逐项输出 PASS/FAIL"的**用例展开**。G1 批次执行 agent 按此逐项实现并自验；审计按此逐项取证。
 > 纪律：每个用例必须"故意喂坏样本能红"——只验证 pass 不验证 fail 的门禁不是门禁（E8 反作弊）。
-> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3）。**用例 14/15（G2/G3，specs/gates-g1-g3）与用例 16（B-S3，CHANGE-PLAN-B3B4-ADJ-v1 C03）随后续批次落地增补本清单**（2026-11-15 计划会话补登记，RETURN-b-m3 偏差 D3）。**⟦计数演进：G1–G3 后 16 条 → 补登 17–21（CHANGE-DOC-AUDIT-2026-11-15-v1 C12）→ M4 批次 22–24（specs/m4-batch tasks T14 授权）→ M4F1 批次 25=文档数字对账（specs/m4f1-batch tasks T02 授权，CHANGE-PLAN-REVIEW-2026-11-18-v1 D1=A）——gate 实况：G1–G3 后 16 项、M3 T11 后 21 项、M4 后 24 项、M4F1 T02 后 25 项、A M2 批次 26=A 知识管道 accept_factory（specs/a-m2-knowledge tasks T09 授权）后 26 项、A M3 批次 27=A 问答评测 accept_a3_qa（specs/a-m3-qa-eval tasks T08 授权，CHANGE-PLAN-A3-EVAL-v1）后 27 项；总数由 scripts/check_doc_numbers.py 机器对账（故意写错即 FAIL）⟧**。
+> 注：2026-11-15 增用例 13（消费者契约最小形态，CHANGE-PLAN-S2-ADJ-v1 D3）。**用例 14/15（G2/G3，specs/gates-g1-g3）与用例 16（B-S3，CHANGE-PLAN-B3B4-ADJ-v1 C03）随后续批次落地增补本清单**（2026-11-15 计划会话补登记，RETURN-b-m3 偏差 D3）。**⟦计数演进：G1–G3 后 16 条 → 补登 17–21（CHANGE-DOC-AUDIT-2026-11-15-v1 C12）→ M4 批次 22–24（specs/m4-batch tasks T14 授权）→ M4F1 批次 25=文档数字对账（specs/m4f1-batch tasks T02 授权，CHANGE-PLAN-REVIEW-2026-11-18-v1 D1=A）——gate 实况：G1–G3 后 16 项、M3 T11 后 21 项、M4 后 24 项、M4F1 T02 后 25 项、A M2 批次 26=A 知识管道 accept_factory（specs/a-m2-knowledge tasks T09 授权）后 26 项、A M3 批次 27=A 问答评测 accept_a3_qa（specs/a-m3-qa-eval tasks T08 授权，CHANGE-PLAN-A3-EVAL-v1）后 27 项、A M4-1 批次 28=A CPQ accept_a4_cpq（specs/a-m4-1-cpq tasks T10 授权，CHANGE-PLAN-A4-CPQ-v1）后 28 项；总数由 scripts/check_doc_numbers.py 机器对账（故意写错即 FAIL）⟧**。
 
 ## gate.sh 输出契约
 
@@ -36,6 +36,7 @@
 | 21 | 办结闭环验收（M3，T11 授权） | `scripts/accept_closure.py` 8/8 ×2 一致 | 状态机穷举/回滚/执行器任一路注入 → FAIL |
 | 26 | A 知识管道验收（A M2，specs/a-m2-knowledge tasks T09 授权） | `scripts/accept_factory.py` 9/9（样本 diff=0/解析达标 210 分母/效期双边界/工序级发布态/废止零召回+版本回溯/导入脏数据反题/RBAC 矩阵/跨租户 absence/时钟 grep） | 削弱解析器→达标红/过期卡未滤/脏行入库/datetime 直调 → FAIL 
 | 27 | A 问答评测验收（A M3，specs/a-m3-qa-eval tasks T08 授权+CHANGE-PLAN-A3-EVAL-v1） | `scripts/accept_a3_qa.py` 8/8（①A-EVAL60 diff=0 ②runner 60/60×2 一致 ③三指标 ≥95%/≥90% ④反向红削弱 CONF_FLOOR→误拒率红→还原+hash 复位 ⑤飞轮机器判据 ⑥公开集 CWRU ⑦黄金集挂起 ⑧RBAC+judge_lite 零 diff） | 反向=检查④亲测；阈值门 FLOOR=1.01 削弱 runner FAIL |
+| 28 | A CPQ 验收（A M4-1，specs/a-m4-1-cpq tasks T10 授权+CHANGE-PLAN-A4-CPQ-v1） | `scripts/accept_a4_cpq.py` 9/9（①种子在位费率卡逐字+manifest 对账 ②历史报价 40 引擎重算误差 0 ③快估两向 ④端到端 metered(quote_issued) ⑤签发红线 403/denied/not_issued/valid ⑥bump 失效+回流验收题 ⑦解释页下钻+HTML 标注 ⑧计量对账误差 0 ⑨RBAC 四向+零 diff） | 取证纪律=verify_traces 置于 runner 清场后（0013 课三）；反向=check ②对拍/D-T06-1 教训 |
 | 22 | 计费验收（B-S10，specs/m4-batch tasks T14 授权） | `scripts/accept_billing.py` 9/9（BE- ID/24h 边界注入/对账误差 0/对账单四态+跨租户 404 逐字节/阶梯计价/防刷/影子期免费/时钟 grep 含 billing） | 同族断言注入失败 → exit 1；同 request 双计量 → UNIQUE 拦截红 |
 | 23 | 看板验收（B-S11，specs/m4-batch tasks T14 授权） | `scripts/accept_dashboard.py` 6/6（看板数=重算数 13 列逐项/口径文档带分母+CSAT D4=A/ADR-007 记录命中预设规则/跨租户 absence/首响中位=重算） | 渲染值与重算任一不等 → FAIL |
 | 24 | 影子+仿真库+发布闸验收（B-S12，specs/m4-batch tasks T14 授权） | `scripts/accept_shadow.py` 6/6（台账≥50 亲算/影子报告端到端回放 108/零计量零外发 runtime/发布闸快照比对/篡改副本反向红） | 篡改快照副本 → FAIL 差异类别；台账 <50 → FAIL |
