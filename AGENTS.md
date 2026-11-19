@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**在办**：无（A M3 签收达成，等 A M4 spec 起草——计划会话下一拍，预研已备 docs/research/A-M4起草前置研究-2026-11-19.md；或 B-S14 派发/用户指令）。
+**在办**：A M4-1（A-S4 CPQ+F-08 计量接线）执行中——执行会话按 specs/a-m4-1-cpq/ 四件+指令对跑 T00–T11（排他会话纪律生效；demo 窗口归执行会话）。前置核验 2026-11-20：a-m3-signoff tag 在/git 干净/端口净态/零 key 依赖确认 PASS。
 
 🎉 **A M3 切片签收（2026-11-20，tag `a-m3-signoff`，A 侧第二条链路）**：RAG 答案段 apps/factory/rag.py（fallback 态→search_factory 谓词下推复用；judge_lite 对 am2-signoff 零 diff=判定语义零触碰；答出必带 citations/数字溯源失败降级拒答；规则置信度 CONF_FLOOR=0.55+0.45/0.35/0.20 常量单处 provisional=#7 注记）+拒答→补录工单（replenish.py 幂等建单+retest 唯一关闭出口=**数据飞轮升机器判据达成**，CHANGE-PLAN-A3-EVAL-v1 ④消费路线图 C4 候选注记）+chat 审计 4 行 received→judged→retrieved→responded（pack 路径 3 行逐位不变；契约 §6 第 9/10 例 retrieved/retested 升格）+A-EVAL60 评测集+run_eval_factory 三模式（三指标带 n 分母+误拒率反向成对；#19 provisional=引用正确率 100% n=30/拒答率 100% n=30/误拒率 0%；反向红两拍=加强桩 1.01 先验红力度）+黄金集 G-A60 schema+挂起机制（标注=人力项）+公开集 CWRU 零网络转录（sha256 冻结+自守卫穿透假绿反向红抓拍；C-MAPSS 范围外如实登记）+gate 26→27（accept_a3_qa 8 检查）；零底座变更（base 1.1.0 不动）零新依赖；审计 PASS（Critical=0/Important=0，Minor-1 挂起分支措辞一行登记=用户拍板"只登记不修"）；执行侧自省两条入总汇 §8（反向红判据先验红力度/protected 每 commit 当 lint）。**下一步**：A M4 spec 起草（CPQ+设备工单+报价小组+ROI，FR-A05/08/12/18+F-08 计量接入=D-A2 零计量裁定解除=最大断言影响面；预研已备）→A M4 派发→A M5 私有化+POC（**Docker 缺失口径待用户拍板**）→总装；B-S14 L1 多轮窗口开放（A 主体完成后、总装前）；人力项=G-B100/G-A60 标注（12–20h，#8/#10/#19 复冻前置）+D10 公开数据集选型（EDC 主选待拍板）。
 
