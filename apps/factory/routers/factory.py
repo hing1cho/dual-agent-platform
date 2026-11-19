@@ -9,9 +9,12 @@ chat-lite。
 
 chat-lite（T03，S1/D-A1/D-A2/D-A3）：规则替身四级判定（apps.factory.judge_lite，
 pack 驱动）→config 回答；**包加载前置=域归属守卫**（D-A1：错平台租户在写入任何
-数据前拒载→404 E_CROSS_TENANT+denied）；会话解析存在性不泄漏；**A chat-lite 零
-计量裁定**（D-A2：一律 responded，不 metered 不写计费事件——骨架期不接 F-02/F-08，
-A M4 接入）；审计恒 received→judged→responded 恰 3 行（契约 §6 responded 不计量）。
+数据前拒载→404 E_CROSS_TENANT+denied）；会话解析存在性不泄漏；**A chat 计量接线
+（A M4-1 T08，D-A2 零计量裁定解除=方案 B 双事件，CHANGE-PLAN-A4-CPQ-v1 ②
+2026-11-20 用户拍板）**：resolved（pack 命中/RAG 答出）→metered(resolution)
+（record_event+审计行，B 同款形状；主 span 收尾 metered）——escalated/unresolved
+恒 responded 恒无 metered（F-08 判定联动逐位不变）；报价签发→metered(quote_issued)
+（routers/cpq.py，方案 B 第二事件）。
 """
 import os
 import sys
@@ -37,6 +40,7 @@ from apps.factory.replenish import open_ticket  # A M3 T04：拒答建单（S3 �
 from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
+from base.billing.meter import record_event
 from base.dialogue.router import escalation_reason
 from base.packs.loader import LoadError
 from base.tenants.auth import AuthError, SeatError, login_user, logout
@@ -53,7 +57,7 @@ _WIDGET_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <h1>FactoryAgent 机加工知识助手</h1>
-<p>合成演示数据 · 规则替身（非模型判定）· 骨架期零计量</p>
+<p>合成演示数据 · 规则替身（非模型判定）· 计量接线（A M4-1：chat 办结与报价签发计费，方案 B 双事件）</p>
 <p>本页为 A M1 行走骨架演示入口：机加工图纸/工艺/成本查询经
 <code>POST /factory/api/chat</code>（规则替身判定，非模型判定）。</p>
 <ul>
@@ -232,9 +236,11 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                                      clock.now())  # S3：拒答即建单（幂等复用）
             else:
                 status, answer = "resolved", rag["answer"]  # 答出提升+引用答案
-        # responded（D-A2 零计量裁定：一律 responded，不 metered 不写计费事件；
-        # 骨架期不接 F-02/F-08，A M4 接入。S4：RAG 路径 detail 增 refused+citations
-        # /ticket_id——pack 路径 detail 零改动）
+        # 计量段（A M4-1 T08，S9/design §6；B _meter_or_respond 同构独立实现）：
+        # resolved（pack 命中/RAG 答出）→metered(resolution)（record_event+审计行
+        # +主 span 收尾，B 同款形状；D-A2 解除=变更单②）；escalated/unresolved→
+        # responded（恒无 metered，F-08 判定联动逐位不变）。S4：RAG 路径 responded
+        # detail 增 refused+citations/ticket_id——pack 路径 detail 零改动。
         responded_detail = {"status": status}
         body_extra = {}
         if rag is not None:
@@ -246,9 +252,18 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             else:
                 responded_detail["citations"] = rag["citations"]
                 body_extra = {"refused": False, "citations": rag["citations"]}
-        log_step(request_id, tenant_id, session_id, "responded",
-                 responded_detail, path=AUDIT_PATH)
-        trace.span("responded", "responded", responded_detail)
+        billable = False
+        if status == "resolved":
+            record_event(db, request_id, session_id, "resolution",
+                         now=clock.now())
+            log_step(request_id, tenant_id, session_id, "metered",
+                     {"event_type": "resolution"}, path=AUDIT_PATH)
+            trace.span("metered", "metered", {"event_type": "resolution"})
+            billable = True
+        else:
+            log_step(request_id, tenant_id, session_id, "responded",
+                     responded_detail, path=AUDIT_PATH)
+            trace.span("responded", "responded", responded_detail)
         trace.flush()  # 成功路径 flush 点：恰 1 行
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",
@@ -262,7 +277,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             "status": status,
             "answer": answer,
             "mode": "rule_stand_in",
-            "billable": False,
+            "billable": billable,
             "synthetic": True}
     body.update(body_extra)  # RAG 路径才携带 refused/citations/ticket_id（S4）
     return body

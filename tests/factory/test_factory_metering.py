@@ -202,7 +202,7 @@ def test_recompute_by_type_isomorphic_to_b(tmp_path):
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     mine = recompute_by_type(str(audit), "factory_demo")
-    assert mine == {"resolution": 7, "quote_issued": 0}
+    assert mine == {"resolution": 7}  # 只计在册（零值不补=对账 GROUP BY 同构）
     assert b_recompute(str(audit), "factory_demo") == 7  # 同构全等对拍
 
 
