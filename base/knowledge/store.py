@@ -38,7 +38,11 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks(
 CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(text, chunk_id UNINDEXED);
 """
 
-LEGAL = {"faq", "policy"}
+LEGAL = {"faq", "policy",
+         "process_card"}  # v1.1.0（D-T06-1）：A M2 行业工艺卡类型加枚举值——只增不减
+# （B 侧 faq/policy 行为零改动；授权=specs/a-m2-knowledge S5 逐字（用户 2026-11-19
+# 批准）+0007 判定式（同类先例∧只增不减∧一行可回滚∧RETURN 申报）；B 路由自有
+# 字面校验不变=B 域不收 process_card，隔离保持）
 
 
 class IllegalTransition(Exception):

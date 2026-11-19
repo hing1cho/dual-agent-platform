@@ -131,7 +131,8 @@ def test_chunking_missing_route_section_honest():
     chunks = chunk_process_card(doc)
     assert [c["metadata"]["process"] for c in chunks] == \
         ["下料", "粗车", "精车", "检验"]
-    assert chunks[0]["text"].startswith("下料") and "锯床" in chunks[0]["text"]
+    assert chunks[0]["text"].startswith("【下料】") and "锯床" in chunks[0]["text"]
+    assert "其他说明文字" in chunks[0]["text"]  # 无后续工序段=至文末
     assert chunks[1]["text"] == "粗车"  # 无段文本=工序名本身（诚实缺省）
     assert chunks[2]["text"] == "精车" and chunks[3]["text"] == "检验"
 
