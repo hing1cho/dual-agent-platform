@@ -1,0 +1,19 @@
+{
+ "name": "A-EVAL60",
+ "seed": 20261119,
+ "total": 60,
+ "answerable": 30,
+ "refused": 30,
+ "synthetic": true,
+ "标注": "合成演示数据（铁律 1：评测集全部题目由 A M2 冻结样本机械派生，规则替身评测，非模型判定）",
+ "derived_from": {
+  "truth": "data/factory/parse_samples/truth.json",
+  "manifest": "data/factory/parse_samples/manifest.json",
+  "note": "A M2 冻结样本（seed=20261119）机械派生；语料=truth 7 字段机械展开，零编造参数"
+ },
+ "kb_map": "data/factory/qa_eval/kb_map.json",
+ "分母纪律": "A-EVAL60（仓内合成评测集）与仓外黄金集 G-A60 分母不得互用（S100/G-B100 命名纪律先例）；三指标各带 n 与分母定义",
+ "question_types": [
+  "qa"
+ ]
+}

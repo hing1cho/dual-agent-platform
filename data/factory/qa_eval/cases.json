@@ -1,0 +1,784 @@
+{
+ "cases": [
+  {
+   "id": "A-EV-001",
+   "query_text": "TK-2026-0301 花键轴 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-004"
+   ],
+   "source_sample_id": "drawing_00",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-002",
+   "query_text": "TK-2026-0302 壳体 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-005"
+   ],
+   "source_sample_id": "drawing_01",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-003",
+   "query_text": "TK-2026-0303 端盖 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-006"
+   ],
+   "source_sample_id": "drawing_02",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-004",
+   "query_text": "TK-2026-0304 垫块 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-007"
+   ],
+   "source_sample_id": "drawing_03",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-005",
+   "query_text": "TK-2026-0305 法兰盘 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-008"
+   ],
+   "source_sample_id": "drawing_04",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-006",
+   "query_text": "TK-2026-0306 轴承座 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-009"
+   ],
+   "source_sample_id": "drawing_05",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-007",
+   "query_text": "TK-2026-0307 齿轮坯 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-010"
+   ],
+   "source_sample_id": "drawing_06",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-008",
+   "query_text": "TK-2026-0308 阀体 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-011"
+   ],
+   "source_sample_id": "drawing_07",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-009",
+   "query_text": "TK-2026-0309 轴套 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-012"
+   ],
+   "source_sample_id": "drawing_08",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-010",
+   "query_text": "TK-2026-0310 连杆 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-013"
+   ],
+   "source_sample_id": "drawing_09",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-011",
+   "query_text": "TK-2026-0101 法兰盘 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-014"
+   ],
+   "source_sample_id": "kv_00",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-012",
+   "query_text": "TK-2026-0102 轴承座 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-015"
+   ],
+   "source_sample_id": "kv_01",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-013",
+   "query_text": "TK-2026-0103 齿轮坯 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-016"
+   ],
+   "source_sample_id": "kv_02",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-014",
+   "query_text": "TK-2026-1538 阀体 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-017"
+   ],
+   "source_sample_id": "kv_03",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-015",
+   "query_text": "TK-2026-0105 轴套 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-018"
+   ],
+   "source_sample_id": "kv_04",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-016",
+   "query_text": "TK-2026-0106 连杆 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-019"
+   ],
+   "source_sample_id": "kv_05",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-017",
+   "query_text": "TK-2026-0107 缸体 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-020"
+   ],
+   "source_sample_id": "kv_06",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-018",
+   "query_text": "TK-2026-0108 凸轮轴 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-021"
+   ],
+   "source_sample_id": "kv_07",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-019",
+   "query_text": "TK-2026-0109 花键轴 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-022"
+   ],
+   "source_sample_id": "kv_08",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-020",
+   "query_text": "TK-2026-0110 壳体 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-023"
+   ],
+   "source_sample_id": "kv_09",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-021",
+   "query_text": "TK-2026-0201 轴套 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-024"
+   ],
+   "source_sample_id": "table_00",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-022",
+   "query_text": "TK-2026-0202 连杆 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-025"
+   ],
+   "source_sample_id": "table_01",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-023",
+   "query_text": "TK-2026-0203 缸体 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-026"
+   ],
+   "source_sample_id": "table_02",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-024",
+   "query_text": "TK-2026-0204 凸轮轴 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-027"
+   ],
+   "source_sample_id": "table_03",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-025",
+   "query_text": "TK-2026-0205 花键轴 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-028"
+   ],
+   "source_sample_id": "table_04",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-026",
+   "query_text": "TK-2026-0206 壳体 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-029"
+   ],
+   "source_sample_id": "table_05",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-027",
+   "query_text": "TK-2026-0207 端盖 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-030"
+   ],
+   "source_sample_id": "table_06",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-028",
+   "query_text": "TK-2026-0208 垫块 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-031"
+   ],
+   "source_sample_id": "table_07",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-029",
+   "query_text": "TK-2026-0209 法兰盘 材料 数量",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-032"
+   ],
+   "source_sample_id": "table_08",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-030",
+   "query_text": "TK-2026-0210 轴承座 材料",
+   "expected_status": "resolved",
+   "expected_refused": false,
+   "expected_citations": [
+    "KB-0-033"
+   ],
+   "source_sample_id": "table_09",
+   "question_type": "qa",
+   "fabricated_tokens": []
+  },
+  {
+   "id": "A-EV-031",
+   "query_text": "TK-2026-9999 超声波清洗 声空化阈值",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-9999",
+    "超声波清洗",
+    "声空化阈值"
+   ]
+  },
+  {
+   "id": "A-EV-032",
+   "query_text": "ZQ-8888-7001 等离子喷涂 氦气保护",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7001",
+    "等离子喷涂",
+    "氦气保护"
+   ]
+  },
+  {
+   "id": "A-EV-033",
+   "query_text": "TK-2026-99002 电解抛光 电流密度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99002",
+    "电解抛光",
+    "电流密度"
+   ]
+  },
+  {
+   "id": "A-EV-034",
+   "query_text": "ZQ-8888-7003 激光熔覆 稀释率上限",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7003",
+    "激光熔覆",
+    "稀释率上限"
+   ]
+  },
+  {
+   "id": "A-EV-035",
+   "query_text": "TK-2026-99004 热等静压 氩气防氧化",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99004",
+    "热等静压",
+    "氩气防氧化"
+   ]
+  },
+  {
+   "id": "A-EV-036",
+   "query_text": "ZQ-8888-7005 扩散焊接 温度曲线",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7005",
+    "扩散焊接",
+    "温度曲线"
+   ]
+  },
+  {
+   "id": "A-EV-037",
+   "query_text": "TK-2026-99006 微弧氧化 膜层硬度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99006",
+    "微弧氧化",
+    "膜层硬度"
+   ]
+  },
+  {
+   "id": "A-EV-038",
+   "query_text": "ZQ-8888-7007 真空钎焊 钎料润湿",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7007",
+    "真空钎焊",
+    "钎料润湿"
+   ]
+  },
+  {
+   "id": "A-EV-039",
+   "query_text": "TK-2026-99008 电子束加工 束流偏转",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99008",
+    "电子束加工",
+    "束流偏转"
+   ]
+  },
+  {
+   "id": "A-EV-040",
+   "query_text": "ZQ-8888-7009 化学气相沉积 沉积速率",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7009",
+    "化学气相沉积",
+    "沉积速率"
+   ]
+  },
+  {
+   "id": "A-EV-041",
+   "query_text": "TK-2026-99010 超声波清洗 声空化阈值",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99010",
+    "超声波清洗",
+    "声空化阈值"
+   ]
+  },
+  {
+   "id": "A-EV-042",
+   "query_text": "ZQ-8888-7011 等离子喷涂 氦气保护",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7011",
+    "等离子喷涂",
+    "氦气保护"
+   ]
+  },
+  {
+   "id": "A-EV-043",
+   "query_text": "TK-2026-99012 电解抛光 电流密度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99012",
+    "电解抛光",
+    "电流密度"
+   ]
+  },
+  {
+   "id": "A-EV-044",
+   "query_text": "ZQ-8888-7013 激光熔覆 稀释率上限",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7013",
+    "激光熔覆",
+    "稀释率上限"
+   ]
+  },
+  {
+   "id": "A-EV-045",
+   "query_text": "TK-2026-99014 热等静压 氩气防氧化",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99014",
+    "热等静压",
+    "氩气防氧化"
+   ]
+  },
+  {
+   "id": "A-EV-046",
+   "query_text": "ZQ-8888-7015 扩散焊接 温度曲线",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7015",
+    "扩散焊接",
+    "温度曲线"
+   ]
+  },
+  {
+   "id": "A-EV-047",
+   "query_text": "TK-2026-99016 微弧氧化 膜层硬度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99016",
+    "微弧氧化",
+    "膜层硬度"
+   ]
+  },
+  {
+   "id": "A-EV-048",
+   "query_text": "ZQ-8888-7017 真空钎焊 钎料润湿",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7017",
+    "真空钎焊",
+    "钎料润湿"
+   ]
+  },
+  {
+   "id": "A-EV-049",
+   "query_text": "TK-2026-99018 电子束加工 束流偏转",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99018",
+    "电子束加工",
+    "束流偏转"
+   ]
+  },
+  {
+   "id": "A-EV-050",
+   "query_text": "ZQ-8888-7019 化学气相沉积 沉积速率",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7019",
+    "化学气相沉积",
+    "沉积速率"
+   ]
+  },
+  {
+   "id": "A-EV-051",
+   "query_text": "TK-2026-99020 超声波清洗 声空化阈值",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99020",
+    "超声波清洗",
+    "声空化阈值"
+   ]
+  },
+  {
+   "id": "A-EV-052",
+   "query_text": "ZQ-8888-7021 等离子喷涂 氦气保护",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7021",
+    "等离子喷涂",
+    "氦气保护"
+   ]
+  },
+  {
+   "id": "A-EV-053",
+   "query_text": "TK-2026-99022 电解抛光 电流密度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99022",
+    "电解抛光",
+    "电流密度"
+   ]
+  },
+  {
+   "id": "A-EV-054",
+   "query_text": "ZQ-8888-7023 激光熔覆 稀释率上限",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7023",
+    "激光熔覆",
+    "稀释率上限"
+   ]
+  },
+  {
+   "id": "A-EV-055",
+   "query_text": "TK-2026-99024 热等静压 氩气防氧化",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99024",
+    "热等静压",
+    "氩气防氧化"
+   ]
+  },
+  {
+   "id": "A-EV-056",
+   "query_text": "ZQ-8888-7025 扩散焊接 温度曲线",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7025",
+    "扩散焊接",
+    "温度曲线"
+   ]
+  },
+  {
+   "id": "A-EV-057",
+   "query_text": "TK-2026-99026 微弧氧化 膜层硬度",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99026",
+    "微弧氧化",
+    "膜层硬度"
+   ]
+  },
+  {
+   "id": "A-EV-058",
+   "query_text": "ZQ-8888-7027 真空钎焊 钎料润湿",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7027",
+    "真空钎焊",
+    "钎料润湿"
+   ]
+  },
+  {
+   "id": "A-EV-059",
+   "query_text": "TK-2026-99028 电子束加工 束流偏转",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "TK-2026-99028",
+    "电子束加工",
+    "束流偏转"
+   ]
+  },
+  {
+   "id": "A-EV-060",
+   "query_text": "ZQ-8888-7029 化学气相沉积 沉积速率",
+   "expected_status": "unresolved",
+   "expected_refused": true,
+   "expected_citations": [],
+   "source_sample_id": null,
+   "question_type": "qa",
+   "fabricated_tokens": [
+    "ZQ-8888-7029",
+    "化学气相沉积",
+    "沉积速率"
+   ]
+  }
+ ]
+}
