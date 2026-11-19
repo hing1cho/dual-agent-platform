@@ -15,6 +15,11 @@ knowledge 系表（base ensure_schema+factory ext 附属表）+最小种子=3 �
 JSON 直存（draft 待发布；PDF 样本走导入端点演示端到端——design §6 D-B1）。
 A M3 增补（specs/a-m3-qa-eval tasks T03 预授权只增不减）：factory_replenish_tickets
 表（补录工单，design §3 列集逐字；apps/factory/replenish.py 同 DDL 幂等 ensure）。
+A M4-1 增补（specs/a-m4-1-cpq design §2/tasks T01 预授权+D-T01-1 用户亲批
+2026-11-20）：factory_demo_2 第二工厂租户全行入库（tenant/tenant_config/2 用户
+加行不改行，B 侧行零改动）+CPQ 表族 9 表（design §2 DDL 逐字；apps/factory 自持，
+ratecard.py 同 DDL 幂等 ensure）+费率卡种子两行（PRD-A §4.1 参数逐字，
+published_at=FIXED_TS 注入钟）。
 """
 import json
 import os
@@ -153,12 +158,16 @@ TENANT_CONFIG_DEFAULTS = [
     # factory_demo 场景包=machining_query（工厂注册表，apps/factory/packs/registry.json）
     ("factory_demo", "rule_stand_in", "http://127.0.0.1:8001/v1",
      "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "machining_query", FIXED_TS),
+    # A M4-1 T01 加行（D-T01-1 用户亲批 2026-11-20，factory_demo 行零改动）
+    ("factory_demo_2", "rule_stand_in", "http://127.0.0.1:8001/v1",
+     "http://127.0.0.1:8001/v1", "MODEL_API_KEY", 5, "machining_query", FIXED_TS),
 ]
 
 PLATFORM_TENANTS = [
     ("retail_demo_1", "零售演示租户 1", 5, FIXED_TS),
     ("retail_demo_2", "零售演示租户 2", 2, FIXED_TS),
     ("factory_demo", "机加工演示租户（合成演示数据）", 5, FIXED_TS),  # A M1 T02 加行
+    ("factory_demo_2", "机加工演示租户 2（合成演示数据）", 5, FIXED_TS),  # A M4-1 T01 加行（D-T01-1 用户亲批）
 ]
 
 # (id, username, password, tenant_id, role)；display_name=username（design §2 未给显示名，取最小合成值）
@@ -174,6 +183,9 @@ PLATFORM_USERS = [
     ("U-F-001", "admin_f1", "Admin-Demo-2026", "factory_demo", "admin"),
     ("U-F-002", "knowledge_engineer_1", "KE-Demo-2026", "factory_demo", "knowledge_engineer"),
     ("U-F-003", "approver_1", "AP-Demo-2026", "factory_demo", "approver"),
+    # A M4-1 T01 加行（D-T01-1 用户亲批 2026-11-20，factory_demo 三行零改动）
+    ("U-F-004", "knowledge_engineer_2", "KE2-Demo-2026", "factory_demo_2", "knowledge_engineer"),
+    ("U-F-005", "approver_2", "AP2-Demo-2026", "factory_demo_2", "approver"),
 ]
 
 # (id, name, client_secret, tenant_id, actions)
@@ -199,6 +211,42 @@ CREATE TABLE factory_replenish_tickets(
   id TEXT PRIMARY KEY, tenant_id TEXT, query_text TEXT, status TEXT,
   created_request_id TEXT, created_at TEXT, resolution TEXT,
   resolved_doc_id TEXT, resolved_at TEXT);
+-- A M4-1 T01（specs/a-m4-1-cpq design §2 DDL 逐字；apps/factory 自持，
+-- ratecard.py RATE_CARD_DDL/quotes.py 同 DDL 幂等 ensure——replenish 先例）
+CREATE TABLE IF NOT EXISTS factory_rate_cards(
+  version TEXT PRIMARY KEY, tenant_id TEXT, status TEXT, params TEXT,
+  published_at TEXT, synthetic INTEGER);
+CREATE TABLE IF NOT EXISTS factory_inquiries(
+  id TEXT PRIMARY KEY, tenant_id TEXT, part_no TEXT, qty INTEGER,
+  requirements TEXT, status TEXT, created_by TEXT, created_at TEXT,
+  synthetic INTEGER);
+CREATE TABLE IF NOT EXISTS factory_quotes(
+  id TEXT PRIMARY KEY, tenant_id TEXT, inquiry_id TEXT, part_no TEXT,
+  qty INTEGER, status TEXT, rate_card_version TEXT, total_cents INTEGER,
+  created_by TEXT, created_at TEXT, issued_by TEXT, issued_at TEXT,
+  signature TEXT, synthetic INTEGER);
+CREATE TABLE IF NOT EXISTS factory_quote_layers(
+  quote_id TEXT, tenant_id TEXT, layer TEXT, name TEXT,
+  amount_cents INTEGER, inputs TEXT, refs TEXT, synthetic INTEGER,
+  PRIMARY KEY(quote_id, layer));
+CREATE TABLE IF NOT EXISTS factory_quote_outcomes(
+  quote_id TEXT PRIMARY KEY, tenant_id TEXT, won INTEGER, reason TEXT,
+  actual_minutes INTEGER, actual_yield TEXT, recorded_by TEXT,
+  recorded_at TEXT, synthetic INTEGER);
+CREATE TABLE IF NOT EXISTS factory_parts(
+  tenant_id TEXT, part_no TEXT, name TEXT, blank_l_mm TEXT, blank_w_mm TEXT,
+  blank_h_mm TEXT, material_grade TEXT, drawing_no TEXT, synthetic INTEGER,
+  PRIMARY KEY(tenant_id, part_no));
+CREATE TABLE IF NOT EXISTS factory_processes(
+  tenant_id TEXT, part_no TEXT, seq INTEGER, name TEXT, equipment_id TEXT,
+  minutes_per_piece TEXT, outsourced INTEGER, synthetic INTEGER,
+  PRIMARY KEY(tenant_id, part_no, seq));
+CREATE TABLE IF NOT EXISTS factory_equipment(
+  tenant_id TEXT, equipment_id TEXT, name TEXT, rate_cents_per_hour INTEGER,
+  synthetic INTEGER, PRIMARY KEY(tenant_id, equipment_id));
+CREATE TABLE IF NOT EXISTS factory_materials(
+  tenant_id TEXT, grade TEXT, unit_price_cents_per_kg INTEGER,
+  density_g_cm3 TEXT, synthetic INTEGER, PRIMARY KEY(tenant_id, grade));
 """
 # billable_events 空表入子集（D-T05-2）：specs S2 授予 dashboard:view→B 看板（控制面
 # 行业无关）对租户库查 billable_events 计数，缺表=500；零计量裁定不变（A chat-lite
@@ -219,31 +267,46 @@ FACTORY_KNOWLEDGE_SEEDS = [
 ]
 
 
-def seed_factory_tenant() -> str:
-    """重建工厂租户最小库 factory_demo.db（幂等：先删旧文件）。返回库文件路径。
+# A M4-1 T01（D-T01-1 用户亲批 2026-11-20）：工厂租户全集=双租户（D-T01-1 全行
+# 入库；本体/报价/询盘按租户分库装载随 T04 CPQ 生成器接线）
+FACTORY_TENANTS = ("factory_demo", "factory_demo_2")
+
+
+def seed_factory_tenant() -> list:
+    """重建工厂租户库（幂等：先删旧文件）。A M4-1 T01 起=双租户循环。
 
     A M2 T08：knowledge 系表（base ensure_schema+factory ext）+3 份工艺卡种子
-    （draft 态待发布，发布走 API/accept_factory 端到端演示路径）。"""
-    db_path = os.path.join(TENANT_DIR, "factory_demo.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-    conn = sqlite3.connect(db_path)
-    try:
-        conn.executescript(FACTORY_SCHEMA)
-        kb_ensure_schema(conn)          # knowledge_docs/versions/chunks+FTS（v1.1 含 metadata 槽位）
-        ensure_factory_schema(conn)     # factory_knowledge_ext（A 自持附属表）
-        for fields in FACTORY_KNOWLEDGE_SEEDS:
-            title = f"{fields['零件号']} {fields['名称']} 工艺卡（合成演示数据）"
-            content = "\n".join(f"{k}：{fields[k]}" for k in fields)
-            chunks = chunk_process_card({"title": title, "content": content,
-                                         "fields": dict(fields)})
-            doc = create_document(conn, "factory_demo", "process_card", title,
-                                  content, chunks, now=FIXED_TS)
-            set_ext_valid_to(conn, doc["id"], fields["效期止"])
-        conn.commit()
-    finally:
-        conn.close()
-    return db_path
+    （draft 态待发布，发布走 API/accept_factory 端到端演示路径）。
+    A M4-1 T01：CPQ 表族（design §2）+费率卡种子两行（PRD-A §4.1 参数逐字，
+    published_at=FIXED_TS 注入钟——apps.factory.ratecard.seed_rate_cards）。
+    返回=factory_demo 库路径（既有 5 处调用面【gen_factory_qa_eval/
+    gen_factory_public_eval/test_factory_rag/replenish/public_eval】形状兼容；
+    factory_demo_2 库为同批重建的姊妹库，调用方零改动）。"""
+    from apps.factory.ratecard import seed_rate_cards
+    paths = []
+    for tenant_id in FACTORY_TENANTS:
+        db_path = os.path.join(TENANT_DIR, f"{tenant_id}.db")
+        if os.path.exists(db_path):
+            os.remove(db_path)
+        conn = sqlite3.connect(db_path)
+        try:
+            conn.executescript(FACTORY_SCHEMA)
+            kb_ensure_schema(conn)          # knowledge 系表（v1.1 含 metadata 槽位）
+            ensure_factory_schema(conn)     # factory_knowledge_ext（A 自持附属表）
+            for fields in FACTORY_KNOWLEDGE_SEEDS:
+                title = f"{fields['零件号']} {fields['名称']} 工艺卡（合成演示数据）"
+                content = "\n".join(f"{k}：{fields[k]}" for k in fields)
+                chunks = chunk_process_card({"title": title, "content": content,
+                                             "fields": dict(fields)})
+                doc = create_document(conn, tenant_id, "process_card", title,
+                                      content, chunks, now=FIXED_TS)
+                set_ext_valid_to(conn, doc["id"], fields["效期止"])
+            seed_rate_cards(conn, tenant_id, FIXED_TS)  # 费率卡两行（S1）
+            conn.commit()
+        finally:
+            conn.close()
+        paths.append(db_path)
+    return paths[0]  # factory_demo 路径（调用面形状兼容，A M1–M3 先例）
 
 
 def seed_platform() -> str:
@@ -300,11 +363,12 @@ def main() -> None:
     write_manifest()
     for tenant_id in ("retail_demo_1", "retail_demo_2"):
         seed_tenant(tenant_id, build_tenant_data(tenant_id))
-    seed_factory_tenant()  # A M1 T02：工厂租户最小库（sessions/messages 子集）
+    seed_factory_tenant()  # A M1 T02 最小库；A M4-1 T01 起双工厂租户（D-T01-1）
     seed_platform()
     print("合成演示数据已生成：2 租户 × 20 商品 × 50 订单（合成演示数据）")
-    print("合成演示账号已生成：9 用户 + 2 服务账号（凭据为合成演示值，生产禁用；"
-          "A M1 起 factory_demo 租户 3 用户+最小库）")
+    print("合成演示账号已生成：11 用户 + 2 服务账号（凭据为合成演示值，生产禁用；"
+          "A M4-1 起 factory_demo/factory_demo_2 双工厂租户：3+2 用户+CPQ 表族"
+          "+费率卡种子）")
 
 
 if __name__ == "__main__":

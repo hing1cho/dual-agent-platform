@@ -48,8 +48,10 @@ def test_seed_platform_db_pack_id_values():
             "SELECT tenant_id, pack_id FROM tenant_config ORDER BY tenant_id").fetchall()
     finally:
         conn.close()
-    # A M1 T02 严格化同步：factory_demo 行=machining_query（B 两行值零改动）
+    # A M1 T02 严格化同步：factory_demo 行=machining_query（B 两行值零改动）；
+    # A M4-1 T01 严格化同步（D-T01-1 用户亲批 2026-11-20）：factory_demo_2 行
     assert rows == [("factory_demo", "machining_query"),
+                    ("factory_demo_2", "machining_query"),
                     ("retail_demo_1", "retail_aftersales"),
                     ("retail_demo_2", "retail_aftersales")]
 
