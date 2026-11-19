@@ -1,24 +1,43 @@
-"""factory 域路由（A M1，specs/a-m1-skeleton specs.md S1）：health/widget/auth。
+"""factory 域路由（A M1，specs/a-m1-skeleton specs.md S1/S4）：health/widget/auth/
+chat-lite。
 
 鉴权/包络/审计经 apps.factory.deps 共享（同 B 侧 routers/deps 分层）；login/logout
 复用 base.tenants 全套（F-01 白嫖，S1 逐字）；失败路径写 1 行 denied 审计+trace
 （C02 形状）。widget=内联 HTML（合成标注齐全，铁律 1 界面全覆盖；A M1 骨架期
 不入 check_labels TARGETS 清单——检查零改动，标注校验由 tests/factory pytest
-承载，EXECUTION-NOTES D-T01-2 登记）。chat-lite=T03 接入，trace 查询=T04 接入。
-"""
-import os
+承载，EXECUTION-NOTES D-T01-2 登记）。trace 查询=T04 接入。
 
-from fastapi import APIRouter, Request
+chat-lite（T03，S1/D-A1/D-A2/D-A3）：规则替身四级判定（apps.factory.judge_lite，
+pack 驱动）→config 回答；**包加载前置=域归属守卫**（D-A1：错平台租户在写入任何
+数据前拒载→404 E_CROSS_TENANT+denied）；会话解析存在性不泄漏；**A chat-lite 零
+计量裁定**（D-A2：一律 responded，不 metered 不写计费事件——骨架期不接 F-02/F-08，
+A M4 接入）；审计恒 received→judged→responded 恰 3 行（契约 §6 responded 不计量）。
+"""
+import sys
+import uuid
+
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 
 from apps.factory.deps import (
+    AUDIT_PATH,
+    TRACE_PATH,
     _error_response,
+    _factory_pack,
     _log_denied,
+    _now_ts,
     _platform_conn,
     _request_id,
     require_auth,
 )
+from apps.factory.judge_lite import judge as lite_judge
+from base import clock
+from base.audit.log import log_step
+from base.audit.trace import Trace
+from base.dialogue.router import escalation_reason
+from base.packs.loader import LoadError
 from base.tenants.auth import AuthError, SeatError, login_user, logout
+from base.tenants.db import ScopeError, open_tenant_db
 
 router = APIRouter()
 
@@ -109,3 +128,106 @@ def auth_logout(request: Request):
     finally:
         conn.close()
     return {"ok": True}
+
+
+# ============ chat-lite（T03，S1/S4；零计量裁定 D-A2） ============
+
+
+def _judged_detail(status: str, intent, result: dict):
+    """judged 审计行/主 span detail 组装（契约 §6 judged 条件字段：escalated 增
+    escalation_reason；映射复用底座 base.dialogue.router.escalation_reason——hits
+    形状同构使其可直用；无法归类=「客户主动」缺省+warn 日志，不许空值；
+    resolved/unresolved 不携带）。"""
+    detail = {"status": status, "intent": intent}
+    if status != "escalated":
+        return detail
+    reason = escalation_reason(result)
+    if reason is None:
+        reason = "客户主动"
+        print("warn: escalation_reason 无法归类（escalated 判定无可映射信号），"
+              "按口径缺省=客户主动", file=sys.stderr)
+    detail["escalation_reason"] = reason
+    return detail
+
+
+@router.post("/api/chat")
+async def chat(req: Request, principal: dict = Depends(require_auth("chat:send"))):
+    """chat-lite 编排层：解析→包加载前置（域归属守卫）→会话→received→判定→
+    judged 落盘→responded（零计量）→落库→响应。"""
+    request_id = _request_id(req)
+    try:
+        body = await req.json()
+    except Exception:
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
+    if not isinstance(body, dict):
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON 对象")
+    session_id = body.get("session_id")
+    text = body.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return _error_response("E_VALIDATION", request_id)
+    tenant_id = principal["tenant_id"]  # 租户身份唯一来源=token
+    # 包加载前置=域归属守卫（D-A1）：错平台租户在写入任何数据前拒载（E6 经底座
+    # 加载器），按 S3 映射 404 E_CROSS_TENANT+denied（存在性不泄漏）
+    try:
+        pack, pack_version = _factory_pack(tenant_id)
+    except LoadError:
+        _log_denied(request_id, tenant_id, "E_CROSS_TENANT", "cross_platform_domain")
+        return _error_response("E_CROSS_TENANT", request_id)
+    try:
+        db = open_tenant_db(tenant_id)
+    except ScopeError:
+        return _error_response("E_TENANT_UNKNOWN", request_id)
+    try:
+        if session_id is None:
+            session_id = f"sess-{uuid.uuid4().hex[:12]}"
+            db.execute("INSERT INTO sessions(id, tenant_id, created_at) VALUES(?,?,?)",
+                       (session_id, tenant_id,
+                        clock.now().isoformat(timespec="seconds")))
+            db.commit()
+        else:
+            owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
+                               (session_id, tenant_id)).fetchone()
+            if not owned:
+                # 存在性不泄漏：他租户会话与不存在会话同一响应（S3）
+                _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
+                            "cross_tenant_session")
+                return _error_response("E_CROSS_TENANT", request_id)
+        # received（审计+trace 并列埋点）
+        log_step(request_id, tenant_id, session_id, "received",
+                 {"text_len": len(text)}, path=AUDIT_PATH)
+        trace = Trace(TRACE_PATH, _now_ts(), request_id, tenant_id, session_id)
+        trace.span("received", "received", {"text_len": len(text)})
+        # 判定（规则替身，pack 驱动四级；模型零参与——铁律 9 非模型判定）
+        result = lite_judge(text, pack)
+        status, answer, intent = (result["status"], result["answer"],
+                                  result["intent"])
+        # judged 落盘（审计+judge 子 spans+judged 主 span；判定依据回溯同 B 形状）
+        judged_detail = _judged_detail(status, intent, result)
+        log_step(request_id, tenant_id, session_id, "judged", judged_detail,
+                 path=AUDIT_PATH)
+        for h in result["hits"]:
+            trace.span("judged", f"judge:{h['layer']}",
+                       {"hit": h["hit"], "keyword": h["keyword"],
+                        "intent": h["intent"]})
+        trace.span("judged", "judged", {**judged_detail,
+                                        "pack_version": pack_version})
+        # responded（D-A2 零计量裁定：一律 responded，不 metered 不写计费事件；
+        # 骨架期不接 F-02/F-08，A M4 接入）
+        log_step(request_id, tenant_id, session_id, "responded",
+                 {"status": status}, path=AUDIT_PATH)
+        trace.span("responded", "responded", {"status": status})
+        trace.flush()  # 成功路径 flush 点：恰 1 行
+        db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
+                   "VALUES(?,?,?,?,?)",
+                   (session_id, "user", text, request_id,
+                    clock.now().isoformat(timespec="seconds")))
+        db.commit()
+    finally:
+        db.close()
+    return {"request_id": request_id,
+            "session_id": session_id,
+            "status": status,
+            "answer": answer,
+            "mode": "rule_stand_in",
+            "billable": False,
+            "synthetic": True}

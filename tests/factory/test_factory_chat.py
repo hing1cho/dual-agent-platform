@@ -24,7 +24,7 @@ from apps.factory.judge_lite import judge as lite_judge  # noqa: E402
 from apps.service.judge import judge as b_judge  # 四级同构对拍（只读，零改动）  # noqa: E402
 from base.packs.loader import LoadError, load_pack, resolve_pack_path  # noqa: E402
 from tests.helpers import (  # noqa: E402
-    REPO_ROOT, audit_rows, get, jbody, login, post, reset_state, start_server,
+    BASE, REPO_ROOT, audit_rows, get, jbody, login, post, reset_state, start_server,
     stop_server,
 )
 
@@ -76,7 +76,8 @@ def test_factory_pack_registered_and_loads():
         registry = json.load(f)
     assert registry["machining_query"] == os.path.join("apps", "factory", "packs",
                                                        "machining_query.json")
-    assert resolve_pack_path("machining_query", registry_path=FACTORY_REGISTRY) == A_PACK_PATH
+    assert resolve_pack_path("machining_query", registry_path=FACTORY_REGISTRY) == \
+        os.path.join("apps", "factory", "packs", "machining_query.json")
     pack = load_pack(A_PACK_PATH, expect_platform="factory")
     assert pack["platform"] == "factory"
     assert pack["scenario"] == "machining_query"
@@ -169,7 +170,7 @@ def test_a_pack_isomorphism_live_pack():
 @pytest.fixture(scope="module")
 def base():
     proc = start_server()
-    yield None
+    yield BASE
     stop_server(proc)
 
 
@@ -183,8 +184,12 @@ def _denied_count():
     return len([r for r in audit_rows() if r["step"] == "denied"])
 
 
+def _rows_of(rid):
+    return [r for r in audit_rows() if r["request_id"] == rid]
+
+
 def _steps_of(rid):
-    return [r["step"] for r in audit_rows(rid)]
+    return [r["step"] for r in _rows_of(rid)]
 
 
 def test_chat_lite_drawing_query_resolved_no_metering(fresh):
@@ -203,7 +208,7 @@ def test_chat_lite_drawing_query_resolved_no_metering(fresh):
     assert body["request_id"] and body["session_id"]
     # 零计量审计形状：resolved 也走 responded（received→judged→responded 恰 3 行，无 metered）
     assert _steps_of(body["request_id"]) == ["received", "judged", "responded"]
-    judged = [r for r in audit_rows(body["request_id"]) if r["step"] == "judged"][0]
+    judged = [r for r in _rows_of(body["request_id"]) if r["step"] == "judged"][0]
     assert judged["detail"]["status"] == "resolved"
     assert judged["detail"]["intent"] == "drawing_query"
 
@@ -217,7 +222,7 @@ def test_chat_lite_escalation_and_fallback(fresh):
     with open(A_PACK_PATH, encoding="utf-8") as f:
         e_answer = json.load(f)["escalation_answer"]
     assert body["answer"] == e_answer
-    judged = [r for r in audit_rows(body["request_id"]) if r["step"] == "judged"][0]
+    judged = [r for r in _rows_of(body["request_id"]) if r["step"] == "judged"][0]
     assert judged["detail"]["status"] == "escalated"
     assert judged["detail"]["intent"] is None
     assert judged["detail"]["escalation_reason"] == "客户主动"  # 契约 §6 judged 条件字段
@@ -284,4 +289,5 @@ def test_chat_lite_b_side_pack_untouched(fresh):
                    body={"session_id": None, "text": "我要退款"})
     body = jbody(raw)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
-    assert _steps_of(body["request_id"]) == ["received", "judged", "metered"]  # B 恰 3 行不变式
+    # B refund 路径=契约 §6 例外一恰 4 行（D9 接线；一般 resolved=3 行不含 refund 步）
+    assert _steps_of(body["request_id"]) == ["received", "judged", "refund", "metered"]

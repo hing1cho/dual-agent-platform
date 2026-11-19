@@ -1,0 +1,68 @@
+{
+  "pack_version": "1.0.0",
+  "platform": "factory",
+  "scenario": "machining_query",
+  "synthetic": true,
+  "escalation_keywords": [
+    "签发",
+    "审批",
+    "太贵",
+    "投诉",
+    "能退"
+  ],
+  "escalation_answer": "已转人工工程师跟进（合成演示数据，规则替身判定），报价签发/审批走人工流程。",
+  "block_keywords": [],
+  "block_answer": "该请求已被包级拦截词命中（合成演示数据，规则替身拦截），已转人工工程师处理。",
+  "intents": [
+    {
+      "name": "drawing_query",
+      "keywords": [
+        "图纸",
+        "零件图",
+        "查图纸"
+      ],
+      "answer_template": "图纸 DWG-M01（合成演示数据）：法兰盘 FL-01，当前版本 V2.1，工序路线 车→铣→钻→磨，毛坯 45 钢 φ120×30。"
+    },
+    {
+      "name": "process_query",
+      "keywords": [
+        "工艺",
+        "工序",
+        "参数"
+      ],
+      "answer_template": "工艺卡 OP-M01（合成演示数据）：法兰盘 FL-01 工序路线 车→铣→钻→磨，设备费率 80 元/时，单件工时 45 分钟，良率 0.98。"
+    },
+    {
+      "name": "cost_query",
+      "keywords": [
+        "成本",
+        "费用",
+        "报价口径"
+      ],
+      "answer_template": "成本口径（合成演示数据，五层费率卡 v1.0）：材料/加工/管理/利润/税，管理费率 0.12、利润率 0.25、税率 0.13；骨架期只答口径，逐件报价走 CPQ（A M4 接入）。"
+    }
+  ],
+  "fallback_status": "unresolved",
+  "fallback_answer": "这个问题我还答不上来（合成演示数据，规则替身未命中）。已记录，可转人工工程师补录。",
+  "data": {
+    "note": "机加工域最小 config 数据（合成演示数据，随包 data 槽；零件/工序 config，design §3）",
+    "parts": [
+      {
+        "part_no": "FL-01",
+        "name": "法兰盘",
+        "drawing_no": "DWG-M01",
+        "drawing_version": "V2.1",
+        "blank": "45 钢 φ120×30"
+      }
+    ],
+    "processes": [
+      {
+        "part_no": "FL-01",
+        "route": "车→铣→钻→磨",
+        "equipment_rate_cents_per_hour": 8000,
+        "minutes_per_piece": 45,
+        "yield_rate": 0.98
+      }
+    ]
+  }
+}
