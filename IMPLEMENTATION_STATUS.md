@@ -54,11 +54,18 @@
 | **底座零 apps 依赖声明（AUD-08，F-13）** | **已实现（REF1 T04）** | judge 依赖注入（gateway.reply/stand_in_reply 增 judge_fn 缺省 None=TypeError fail closed；装配层传 judge）；`grep from apps.service in base/`=0（机器化 test_base_zero_apps_imports）；judge 本体零 diff=判定语义零改动。**F-13"底座可复用"成立** | REF1（specs/refactor1-batch） |
 | **验收样板单源声明（AUD-09）** | **已实现（REF1 T11）** | `scripts/_accept_lib.py`（check/finish/api/审计行/净态/自起自停/run_pytest）+11 个 accept 脚本逐一迁移——**断言集合逐条守恒零放宽零删除（铁律 6；迁移 diff 审计可复核）**；accept 家族 11/11 独立 rc=0。**边界：check_network 白名单+_accept_lib 登记（登记≠豁免语义变更）** | REF1（specs/refactor1-batch） |
 
-## 平台 A：FactoryAgent（全部未做）
+## 平台 A：FactoryAgent（A M1 骨架已实现 Demo 口径；FR-A02..A06/A08..A18 未做）
 
-| 功能 | 状态 | 一句实况 |
-|---|---|---|
-| FR-A01..A18 | **未做** | A 产品零代码；A-S0 选型 spike 与本仓库无代码关联（spike-m0 为封存证据）；A 全线自 B M4 底座 v1.0 冻结后起算 |
+> A 全线自 B M4 底座 v1.0 冻结后起算（PRD-A §11 里程碑模式）；A-S0 选型 spike 与本仓库无代码关联（spike-m0 为封存证据）。
+
+| 功能 | 状态 | 一句实况 | 来源 |
+|---|---|---|---|
+| FR-A01 多租户与组织权限 | **已实现（A M1，Demo 口径）** | factory_demo 租户消费 base F-01 全套（login/logout/席位/租户库受控入口）；行业两角色矩阵 `knowledge_engineer`（knowledge:manage/search/chat:send/dashboard:view）/`approver`（chat:send/dashboard:view；报价审批动作=A M4 定名预留）——2 角色×8 动作穷举+B 三角色行零改动守护（tests/factory/test_factory_rbac.py）；**跨租户 0 泄漏渗透=A↔B 互访全组合 404 逐字节一致+denied 审计（tests/factory/test_factory_pen.py）**；知识域端点级用例=A M2 接入知识管道时补 | A M1（specs/a-m1-skeleton） |
+| FR-A07 可观测与审计 | **部分实现（A M1）** | 审计/trace 白嫖 base F-06：chat-lite 恒 received→judged→responded（**骨架期零计量裁定=responded 不计量，A M4 接入 F-08**）+denied 路径审计/trace 双侧 request_id 集合相等（C02 对账不变式）+trace 查询端点 /factory/api/trace/{rid}（本租户限定+404 存在性不泄漏）+verify_traces 混合日志全量对账 rc=0；**按"报价单/工单"业务对象归因成本=未做（A M4，暂无业务对象）** | A M1（specs/a-m1-skeleton） |
+| chat-lite 机加工问答 | **已实现（A M1，规则替身）** | machining_query.json（platform=factory，E6 校验；schema v1 全槽位；synthetic=1；escalation 词表沿 spike；intents 3 条 config 回答带合成标注；data 槽=零件/工序最小 config）+apps/factory/judge_lite.py 四级判定（escalation→block→intent→fallback，**独立实现零宿主产品域 import，同构性=对拍 apps.service.judge 全等测试证明**；判定主干 judge.py 零 diff）；单服务双域=factory 子应用挂既有 app（/factory/api 前缀，不占新端口） | A M1（specs/a-m1-skeleton） |
+| FR-A02 文档解析 / FR-A03 知识治理 / FR-A04 RAG 问答 / FR-A06 评测 Harness | **未做** | A M2 知识管道（文本层 P0）→A M3 问答评测 | — |
+| FR-A05 CPQ / FR-A12 设备工单 / FR-A08 ROI / FR-A09 文件对接 | **未做** | A M4 接入（CPQ+工单+小组+ROI；F-08 计量接入时点） | — |
+| FR-A10 私有化 / FR-A11 POC 工作台 / FR-A13+ 连接器/编排/模板市场 | **未做** | A M5 / P1 / P2 | — |
 
 ## 门禁批次 G1–G3（specs/gates-g1-g3，2026-11-15 落地）
 
