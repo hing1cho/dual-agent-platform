@@ -24,6 +24,7 @@ ALLOWLIST_FILES = {"scripts/_accept_lib.py",  # REF1 T11 授权登记（specs/re
                    "scripts/accept_shadow.py",  # M4 tasks T14 授权登记（用例 24=accept_shadow；0007 判定式同上）
                    "scripts/shadow_report.py",  # M4 tasks T09/T14 授权登记（影子报告全库回放 dry-run 自起自停；0007 判定式：同类先例 run_eval/accept_* ∧只增不减∧可一行回滚∧RETURN 申报）
                    "base/gateway/gateway.py",  # B-S4 T12 授权（design §8）：经 LiteLLM 出站至租户配置 127.0.0.1 mock 端点
+                   "scripts/run_eval_factory.py",  # A M3 T05 授权登记（specs/a-m3-qa-eval tasks T05+S6；0007 判定式：同类先例 run_eval.py 白名单先行登记 ∧ 只增不减 ∧ 可一行回滚 ∧ RETURN 申报——127.0.0.1 自起自停重放 socket./urllib 样板命中，登记≠豁免语义变更）
                    "scripts/mock_model_server.py"}  # B-S4 T12 授权（design §8）：本机 127.0.0.1 监听
 # 本脚本自身含 MARKERS 字面量（自指），非真实调用点，显式排除
 SELF = os.path.normpath("scripts/check_network.py")

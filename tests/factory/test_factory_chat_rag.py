@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 sys.path.insert(0, os.path.join(REPO_ROOT := os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))), "scripts"))
 
-from gen_factory_qa_eval import import_truth_corpus  # noqa: E402
+from scripts.gen_factory_qa_eval import import_truth_corpus  # noqa: E402
 from tests.helpers import (  # noqa: E402
     BASE, REPO_ROOT, audit_rows, jbody, login, post, reset_state, start_server,
     stop_server)

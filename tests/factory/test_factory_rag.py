@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
 from apps.factory import rag  # noqa: E402  （T02a 红拍期 ImportError=自然红）
 from apps.factory.search import ensure_factory_schema, search_factory  # noqa: E402
 from base.knowledge.store import ensure_schema as kb_ensure_schema  # noqa: E402
-from gen_factory_qa_eval import import_truth_corpus  # noqa: E402
+from scripts.gen_factory_qa_eval import import_truth_corpus  # noqa: E402
 
 FIXED_TS = "2026-11-14T00:00:00"
 TENANT = "factory_demo"

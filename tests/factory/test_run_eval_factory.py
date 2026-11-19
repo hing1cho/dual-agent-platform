@@ -126,8 +126,7 @@ def _body(status="resolved", refused=False, citations=None, ticket_id=None):
     b = {"status": status, "mode": "rule_stand_in", "billable": False,
          "synthetic": True, "answer": "a"}
     if refused:
-        b.update({"refused": True, "ticket_id": ticket_id or "WO-0-0001",
-                  "citations": []})
+        b.update({"refused": True, "ticket_id": ticket_id, "citations": []})
     else:
         b.update({"refused": False, "citations": citations or ["KB-0-004"]})
     return b
@@ -168,7 +167,7 @@ def test_compare_case_flags_mismatch_shapes():
 
 def test_threshold_gate_rc_semantics():
     assert R.threshold_gate(R.compute_metrics(_results())) is True
-    rs = _results(false_refusals=8)  # 引用正确率 22/30≈0.733<0.95
+    rs = _results(citation_wrong=3)  # 引用正确率 27/30=0.9<0.95（S6 分母=答出题数）
     assert R.threshold_gate(R.compute_metrics(rs)) is False
     rs2 = _results(refused_ok=0)     # 拒答率 0<0.90（应拒答题全答出=假绿风险）
     assert R.threshold_gate(R.compute_metrics(rs2)) is False
