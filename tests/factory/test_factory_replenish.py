@@ -205,7 +205,7 @@ def test_replenish_rbac_matrix(fresh):
 def test_retest_cross_tenant_404_byte_identical(fresh):
     """跨租户/未知工单=404 E_CROSS_TENANT 两响应逐字节一致（存在性不泄漏，
     request_id 归一比较——tests.helpers.norm 先例）。"""
-    from tests.helpers import norm
+    from scripts._accept_lib import norm  # request_id 归一（存在性不泄漏取证先例）
     db = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
                                       "factory_demo.db"))
     try:

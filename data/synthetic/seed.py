@@ -13,6 +13,8 @@ A M1 增补（specs/a-m1-skeleton design §3 授权，tasks T02）：factory_dem
 A M2 增补（specs/a-m2-knowledge design §6 授权，tasks T08）：factory_demo.db 加
 knowledge 系表（base ensure_schema+factory ext 附属表）+最小种子=3 份工艺卡
 JSON 直存（draft 待发布；PDF 样本走导入端点演示端到端——design §6 D-B1）。
+A M3 增补（specs/a-m3-qa-eval tasks T03 预授权只增不减）：factory_replenish_tickets
+表（补录工单，design §3 列集逐字；apps/factory/replenish.py 同 DDL 幂等 ensure）。
 """
 import json
 import os
@@ -193,6 +195,10 @@ CREATE TABLE messages(
 CREATE TABLE billable_events(
   id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT, session_id TEXT,
   event_type TEXT, created_at TEXT);
+CREATE TABLE factory_replenish_tickets(
+  id TEXT PRIMARY KEY, tenant_id TEXT, query_text TEXT, status TEXT,
+  created_request_id TEXT, created_at TEXT, resolution TEXT,
+  resolved_doc_id TEXT, resolved_at TEXT);
 """
 # billable_events 空表入子集（D-T05-2）：specs S2 授予 dashboard:view→B 看板（控制面
 # 行业无关）对租户库查 billable_events 计数，缺表=500；零计量裁定不变（A chat-lite

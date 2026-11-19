@@ -41,6 +41,8 @@ async def attach_request_id(request: Request, call_next):
 # 路由装配（routers/ 体系=REF1 拆分后形态；A M1 单文件，域扩展时按 B 侧先例拆分）
 from apps.factory.routers import factory as factory_router  # noqa: E402
 from apps.factory.routers import knowledge as knowledge_router  # noqa: E402  # A M2 T07
+from apps.factory.routers import replenish as replenish_router  # noqa: E402  # A M3 T03
 
 factory_app.include_router(factory_router.router)
 factory_app.include_router(knowledge_router.router)
+factory_app.include_router(replenish_router.router)
