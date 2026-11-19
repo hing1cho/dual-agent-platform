@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**在办**：无（A M1 签收达成，等 A M2 spec 起草/派发、B-S14 派发或用户指令）。
+**在办**：A M2 知识管道行业化执行中（2026-11-19 派发；specs/a-m2-knowledge 四件+指令对+CHANGE-PLAN-A2-BASE-v1 已入 demo；工作区权威源不动，0011 规则——执行进度见 demo/specs/a-m2-knowledge/EXECUTION-NOTES.md）。
 
 🎉 **A M1 切片签收（2026-11-19，tag `am1-signoff`，A 侧首片）**：apps/factory 子应用挂既有 app（单服务双域 /factory/api 前缀，不占新端口）+行业两角色矩阵（knowledge_engineer/approver，B 三角色行零 diff）+machining_query.json pack 正式化（platform=factory，工厂自持注册表）+judge_lite 四级判定独立实现（同构性=对拍 B 主干全等测试证明，judge.py 零 diff）+审计/trace 白嫖接线（chat-lite 零计量裁定）+A↔B 渗透全组合 404 逐字节；审计 PASS（Critical=0/Important=0/Minor=0，两起取证 FAIL=环境伪影，9 偏差全接受）；SIGNOFF/AUDIT=specs/a-m1-skeleton/{SIGNOFF,AUDIT}.md。执行中发现真缺陷并修复（D-T05-2：dashboard:view 授予→看板查 factory_demo.db 缺表=500，补空表）；教训三条入总汇 §8（控制面端点对租户库 schema 隐式耦合/判据字面量禁入 docstring/非本会话进程占端口停机问用户）。**下一步**：A M2 知识管道（文本层 P0，FR-A02/03/09）spec 起草（计划会话）→A M3 问答评测→A M4 CPQ+工单+小组+ROI（F-08 计量接入）；B-S14 窗口开放；审计建议区 1 条（审计指令 grep 判据措辞）待 A M2 规划时统一裁决。
 
