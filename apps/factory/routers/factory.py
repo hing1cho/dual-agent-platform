@@ -32,6 +32,8 @@ from apps.factory.deps import (
     require_auth,
 )
 from apps.factory.judge_lite import judge as lite_judge
+from apps.factory.rag import rag_answer  # A M3 T04：RAG 答案段（fallback 态后）
+from apps.factory.replenish import open_ticket  # A M3 T04：拒答建单（S3 幂等）
 from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
@@ -212,11 +214,41 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                         "intent": h["intent"]})
         trace.span("judged", "judged", {**judged_detail,
                                         "pack_version": pack_version})
+        # RAG 答案段（A M3 T04，specs/a-m3-qa-eval S1/S4/design §1）：仅 fallback
+        # 态（judge unresolved）进本段——judge_lite 判定语义零改动（非新判定层）；
+        # escalated/block/intent 命中路径不进（审计 3 行逐位不变）。答出=status
+        # 提升 resolved+citations 答案；拒答=话术复用+建工单（S3 幂等）。
+        rag = None
+        ticket = None
+        if status == "unresolved":
+            rag = rag_answer(db, text, tenant_id, clock.now(), pack)
+            retrieved_detail = {"k": rag["k"], "refused": rag["refused"]}
+            trace.span("retrieved", "retrieve:fts", retrieved_detail)  # 子 span
+            log_step(request_id, tenant_id, session_id, "retrieved",
+                     retrieved_detail, path=AUDIT_PATH)
+            trace.span("retrieved", "retrieved", retrieved_detail)  # 主 span
+            if rag["refused"]:
+                ticket = open_ticket(db, tenant_id, text, request_id,
+                                     clock.now())  # S3：拒答即建单（幂等复用）
+            else:
+                status, answer = "resolved", rag["answer"]  # 答出提升+引用答案
         # responded（D-A2 零计量裁定：一律 responded，不 metered 不写计费事件；
-        # 骨架期不接 F-02/F-08，A M4 接入）
+        # 骨架期不接 F-02/F-08，A M4 接入。S4：RAG 路径 detail 增 refused+citations
+        # /ticket_id——pack 路径 detail 零改动）
+        responded_detail = {"status": status}
+        body_extra = {}
+        if rag is not None:
+            responded_detail["refused"] = rag["refused"]
+            if rag["refused"]:
+                responded_detail["ticket_id"] = ticket["id"]
+                body_extra = {"refused": True, "ticket_id": ticket["id"],
+                              "citations": []}
+            else:
+                responded_detail["citations"] = rag["citations"]
+                body_extra = {"refused": False, "citations": rag["citations"]}
         log_step(request_id, tenant_id, session_id, "responded",
-                 {"status": status}, path=AUDIT_PATH)
-        trace.span("responded", "responded", {"status": status})
+                 responded_detail, path=AUDIT_PATH)
+        trace.span("responded", "responded", responded_detail)
         trace.flush()  # 成功路径 flush 点：恰 1 行
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",
@@ -225,13 +257,15 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         db.commit()
     finally:
         db.close()
-    return {"request_id": request_id,
+    body = {"request_id": request_id,
             "session_id": session_id,
             "status": status,
             "answer": answer,
             "mode": "rule_stand_in",
             "billable": False,
             "synthetic": True}
+    body.update(body_extra)  # RAG 路径才携带 refused/citations/ticket_id（S4）
+    return body
 
 
 # ============ trace 查询（T04，S1 审计/trace 白嫖接线） ============

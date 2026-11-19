@@ -230,7 +230,24 @@ def test_chat_lite_escalation_and_fallback(fresh):
                      body={"session_id": None, "text": "今天食堂吃什么"})
     body2 = jbody(raw2)
     assert st2 == 200 and body2["status"] == "unresolved" and body2["billable"] is False
-    assert _steps_of(body2["request_id"]) == ["received", "judged", "responded"]
+    # A M3 T04 严格化同步（specs/a-m3-qa-eval S4+tasks T04 预授权，只增不减）：
+    # fallback 态进 RAG 答案段——零命中拒答（refused+ticket_id+citations 空）+
+    # 审计 3→4 行（received→judged→retrieved→responded）+工单副作用断言
+    assert body2["refused"] is True
+    assert body2["citations"] == []
+    assert body2["ticket_id"]
+    assert _steps_of(body2["request_id"]) == ["received", "judged", "retrieved",
+                                              "responded"]
+    import sqlite3 as _s3
+    _db = _s3.connect(os.path.join(REPO_ROOT, "data", "tenants", "factory_demo.db"))
+    try:
+        _row = _db.execute(
+            "SELECT query_text, status, created_request_id FROM"
+            " factory_replenish_tickets WHERE id=?",
+            (body2["ticket_id"],)).fetchone()
+    finally:
+        _db.close()
+    assert _row == ("今天食堂吃什么", "open", body2["request_id"])  # S3 建单溯源
     assert _denied_count() == 0  # 两请求均业务完成，非安全拒绝
 
 
