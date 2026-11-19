@@ -42,7 +42,9 @@ async def attach_request_id(request: Request, call_next):
 from apps.factory.routers import factory as factory_router  # noqa: E402
 from apps.factory.routers import knowledge as knowledge_router  # noqa: E402  # A M2 T07
 from apps.factory.routers import replenish as replenish_router  # noqa: E402  # A M3 T03
+from apps.factory.routers import cpq as cpq_router  # noqa: E402  # A M4-1 T07
 
 factory_app.include_router(factory_router.router)
 factory_app.include_router(knowledge_router.router)
 factory_app.include_router(replenish_router.router)
+factory_app.include_router(cpq_router.router)

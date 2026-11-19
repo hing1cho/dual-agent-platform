@@ -189,7 +189,7 @@ def test_inquiry_create_with_unknown_part_still_builds(fresh):
                          "requirements": "应拒单询盘（合成演示数据）"})
     assert st == 200
     body = jbody(raw)
-    assert body["id"] == "INQ-0-0012" and body["status"] == "open"
+    assert body["id"] == "INQ-0-0011" and body["status"] == "open"  # 序号只增不复用
     assert _steps_of(body["request_id"]) == []  # 询盘零审计行（行自身=trail）
 
 
@@ -287,10 +287,11 @@ def test_rate_cards_read_and_publish(fresh):
     assert st == 422
     st, raw = post(fresh, "/factory/api/rate-cards/v9.9/publish", token=ke)
     assert st == 404 and jbody(raw)["error"]["code"] == "E_CROSS_TENANT"
-    # 读操作零审计行
+    # 读操作零审计行；写侧新增=publish 1 行 cpq_event+404 1 行 denied（存在性不泄漏先例）
     st, raw = get(fresh, "/factory/api/rate-cards", token=ap)
     assert st == 200
-    assert len(audit_rows()) == before + 1  # 仅 publish 的 1 行
+    added = audit_rows()[before:]
+    assert [r["step"] for r in added] == ["cpq_event", "denied"]
 
 
 # ---------- 解释页（S8 逐层下钻+HTML 标注） ----------
