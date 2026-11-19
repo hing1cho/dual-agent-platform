@@ -249,8 +249,9 @@ CREATE TABLE IF NOT EXISTS factory_materials(
   density_g_cm3 TEXT, synthetic INTEGER, PRIMARY KEY(tenant_id, grade));
 """
 # billable_events 空表入子集（D-T05-2）：specs S2 授予 dashboard:view→B 看板（控制面
-# 行业无关）对租户库查 billable_events 计数，缺表=500；零计量裁定不变（A chat-lite
-# 恒 responded，本表恒空——tests/factory 断言承载）。
+# 行业无关）对租户库查 billable_events 计数，缺表=500。A M4-1 T08 起计量接线
+# （D-A2 解除=方案 B：chat resolved→metered(resolution)+签发→metered(quote_issued)，
+# CHANGE-PLAN-A4-CPQ-v1 ②）——本表不再恒空（tests/factory 断言承载）。
 
 
 # A M2 T08：最小工艺卡种子（3 份 JSON 直存，draft 待发布；合成演示数据）

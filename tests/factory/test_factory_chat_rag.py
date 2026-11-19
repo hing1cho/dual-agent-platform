@@ -1,9 +1,9 @@
 """T04 chat RAG 接线+审计形状测试（specs/a-m3-qa-eval S4/design §2；TDD 先写先红）。
 
 - fallback 态（judge unresolved）→ RAG 答案段：答出=resolved+citations+审计恰 4 行
-  received→judged→retrieved→responded（retrieved detail={"k","refused"}；judged
-  detail 零改动；responded detail 增 refused+citations）；拒答=refused+ticket_id+
-  工单落库（幂等复用）+responded detail 增 refused+ticket_id；
+  received→judged→retrieved→metered（A M4-1 T08 严格化同步，specs/a-m4-1-cpq
+  S9+CHANGE-PLAN-A4-CPQ-v1 ②：答出收尾 metered(resolution) 替换 responded——
+  B 同款；拒答=refused+ticket_id+responded 收尾逐位不变）；
 - trace：主 span 投影==审计步序（RAG 路径 4 行投影）+子 span retrieve:*；
 - pack 命中路径（intent/escalation/block）行为与审计**逐位不变**（3 行回归+
   responded detail 无 refused 键+judged detail escalation_reason 形状不变）；
@@ -100,24 +100,22 @@ def test_chat_rag_answer_resolved_citations_4_rows(fresh):
     assert all(set(x) == {"doc_id", "version", "seq", "process"}
                for x in body["citations"])
     assert body["answer"] and body["mode"] == "rule_stand_in"
-    assert body["billable"] is False and body["synthetic"] is True  # 铁律 1
+    assert body["billable"] is True and body["synthetic"] is True  # 铁律 1+D-A2 解除
     rid = body["request_id"]
-    # 审计恰 4 行（fallback 态 RAG 路径形状，S4）
-    assert _steps_of(rid) == ["received", "judged", "retrieved", "responded"]
+    # 审计恰 4 行（答出收尾 metered，A M4-1 T08 严格化同步）
+    assert _steps_of(rid) == ["received", "judged", "retrieved", "metered"]
     judged = [r for r in _rows_of(rid) if r["step"] == "judged"][0]
     assert judged["detail"] == {"status": "unresolved", "intent": None}  # 零改动
     retrieved = [r for r in _rows_of(rid) if r["step"] == "retrieved"][0]
     assert retrieved["detail"]["refused"] is False
     assert isinstance(retrieved["detail"]["k"], int)
-    responded = [r for r in _rows_of(rid) if r["step"] == "responded"][0]
-    assert responded["detail"]["status"] == "resolved"
-    assert responded["detail"]["refused"] is False
-    assert responded["detail"]["citations"] == body["citations"]
+    metered = [r for r in _rows_of(rid) if r["step"] == "metered"][0]
+    assert metered["detail"] == {"event_type": "resolution"}  # B 同款形状逐字
     assert _tickets() == []  # 答出不建工单（S3 拒答才建单）
-    # trace：主 span 投影==审计步序（4 行）+子 span retrieve:*
+    # trace：主 span 投影==审计步序（4 行收尾 metered）+子 span retrieve:*
     row = _trace_row(rid)
     main_steps = [s["step"] for s in row["spans"] if ":" not in s["name"]]
-    assert main_steps == ["received", "judged", "retrieved", "responded"]
+    assert main_steps == ["received", "judged", "retrieved", "metered"]
     child = [s for s in row["spans"] if s["name"].startswith("retrieve:")]
     assert len(child) == 1 and child[0]["step"] == "retrieved"
 
@@ -176,7 +174,7 @@ def test_chat_rag_refusal_idempotent_ticket_reuse(fresh):
 # ---------- S4：pack 命中路径逐位不变（回归） ----------
 
 
-def test_pack_intent_path_unchanged_3_rows(fresh):
+def test_pack_intent_path_unchanged_3_rows_metered(fresh):
     token = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
     with open(PACK_PATH, encoding="utf-8") as f:
         template = json.load(f)["intents"][0]["answer_template"]
@@ -187,9 +185,9 @@ def test_pack_intent_path_unchanged_3_rows(fresh):
     assert body["answer"] == template  # pack 驱动逐字
     assert "refused" not in body and "citations" not in body  # 响应体逐位不变
     rid = body["request_id"]
-    assert _steps_of(rid) == ["received", "judged", "responded"]  # 恰 3 行
-    responded = [r for r in _rows_of(rid) if r["step"] == "responded"][0]
-    assert responded["detail"] == {"status": "resolved"}  # detail 零改动
+    assert _steps_of(rid) == ["received", "judged", "metered"]  # 恰 3 行（收尾 metered）
+    metered = [r for r in _rows_of(rid) if r["step"] == "metered"][0]
+    assert metered["detail"] == {"event_type": "resolution"}  # A M4-1 T08 同步
     assert not [s for s in _trace_row(rid)["spans"]
                 if s["name"].startswith("retrieve:")]  # 零 retrieve 子 span
     assert _tickets() == []

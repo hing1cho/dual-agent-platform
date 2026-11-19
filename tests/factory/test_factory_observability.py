@@ -7,7 +7,9 @@ T03 已接线 chat 成功路径审计/trace（received→judged→responded+judg
 - /factory/api/trace/{request_id}（B 侧同端点同构：dashboard:view 鉴权、本租户限定、
   不存在或他租户→404 E_CROSS_TENANT 逐字节一致+denied 1 行）；
 - verify_traces 全量对账（factory 行入既有对账口径=白嫖形状机器证明）；
-- 零计量裁定加硬（D-A2）：factory 请求审计恒无 metered 步。
+- 计量形状不变式（A M4-1 T08 语义反转=检查加严，specs/a-m4-1-cpq S9+
+  CHANGE-PLAN-A4-CPQ-v1 ②授权：D-A2 零计量裁定解除）：resolved 恰 1 行
+  metered(resolution)；escalated/unresolved/denied 恒无 metered。
 """
 import json
 import os
@@ -147,8 +149,9 @@ def test_verify_traces_reconciliation_covers_factory_rows(fresh):
 
 
 def test_zero_metering_invariant_all_factory_requests(fresh):
-    """零计量裁定加硬：本 fixture 全部 factory chat（resolved/escalated/fallback/
-    denied）审计序列恒无 metered 步。"""
+    """计量形状不变式（A M4-1 T08 语义反转=检查加严，方向性=只增不减无放宽）：
+    resolved 恰 1 行 metered(resolution)；escalated/unresolved/denied 恒无
+    metered——F-08 判定联动逐位（只有 resolved 进计量）。"""
     ke = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
     rids = []
     for text in ("图纸查询", "这个太贵了，我要投诉", "今天食堂吃什么"):
@@ -157,9 +160,16 @@ def test_zero_metering_invariant_all_factory_requests(fresh):
         rids.append(jbody(raw)["request_id"])
     _, raw = post(fresh, "/factory/api/chat", body={"text": "no-token"})
     rids.append(jbody(raw)["error"]["request_id"])
-    for rid in rids:
-        steps = [r["step"] for r in audit_rows() if r["request_id"] == rid]
-        assert "metered" not in steps, rid
+    for i, rid in enumerate(rids):
+        rows = [r for r in audit_rows() if r["request_id"] == rid]
+        steps = [r["step"] for r in rows]
+        metered = [r for r in rows if r["step"] == "metered"]
+        if i == 0:  # resolved：恰 1 行 metered（加严面）
+            assert steps == ["received", "judged", "metered"], rid
+            assert len(metered) == 1 and \
+                metered[0]["detail"] == {"event_type": "resolution"}, rid
+        else:  # escalated/unresolved/denied：恒无 metered（逐位不变）
+            assert "metered" not in steps, rid
 
 
 def test_b_trace_endpoint_zero_regression(fresh):

@@ -5,9 +5,11 @@
 - 四级判定同构证明（D-A3）：judge_lite（独立实现）×apps.service.judge（B 判定主干）
   同一 pack 输入对拍——status/answer/intent/hits 全等（A 包模板零占位符，B 渲染层
   不触库，db=None 安全）；四级顺序铁律 escalation→block→intent→fallback 穷举；
-- S1 chat-lite：intents config 回答/escalated/fallback/合成标注；A chat-lite 零计量
-  裁定（D-A2：resolved 也走 responded，审计恒 received→judged→responded 三行，
-  无 metered）。
+- S1 chat-lite：intents config 回答/escalated/fallback/合成标注；A chat 计量接线
+  （A M4-1 T08 严格化同步，specs/a-m4-1-cpq S9+CHANGE-PLAN-A4-CPQ-v1 ②：D-A2
+  零计量裁定解除=方案 B 双事件——pack resolved→metered(resolution) 恰 3 行
+  received→judged→metered+billable=true；escalated/unresolved 恒 responded
+  恒无 metered 逐位不变）。
 
 判定主干 apps/service/judge.py 零 diff：本文件只读它做对拍，不改它（守护断言在
 tests/contract 与 protected 基线）。
@@ -202,12 +204,12 @@ def test_chat_lite_drawing_query_resolved_no_metering(fresh):
     body = jbody(raw)
     assert body["status"] == "resolved"
     assert body["answer"] == template  # config 回答=包模板逐字（pack 驱动）
-    assert body["billable"] is False  # A chat-lite 零计量裁定
+    assert body["billable"] is True  # A M4-1 T08：D-A2 解除（方案 B，变更单②）
     assert body["synthetic"] is True
     assert body["mode"] == "rule_stand_in"  # 非模型判定（铁律 9）
     assert body["request_id"] and body["session_id"]
-    # 零计量审计形状：resolved 也走 responded（received→judged→responded 恰 3 行，无 metered）
-    assert _steps_of(body["request_id"]) == ["received", "judged", "responded"]
+    # 计量接线（S9）：resolved→metered（received→judged→metered 恰 3 行，B 同款）
+    assert _steps_of(body["request_id"]) == ["received", "judged", "metered"]
     judged = [r for r in _rows_of(body["request_id"]) if r["step"] == "judged"][0]
     assert judged["detail"]["status"] == "resolved"
     assert judged["detail"]["intent"] == "drawing_query"
@@ -279,7 +281,8 @@ def test_chat_lite_validation_422_no_audit(fresh):
 
 
 def test_chat_lite_trace_row_shape(fresh):
-    """trace 白嫖形状：恰 1 行；主 span 投影==审计步序（received→judged→responded）。"""
+    """trace 白嫖形状：恰 1 行；主 span 投影==审计步序（received→judged→metered，
+    A M4-1 T08 同步）。"""
     token = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
     _, raw = post(fresh, "/factory/api/chat", token=token,
                   body={"session_id": None, "text": "图纸查询"})
@@ -295,7 +298,7 @@ def test_chat_lite_trace_row_shape(fresh):
     assert row["answer_source"] == "rule_stand_in"
     assert row["tenant_id"] == "factory_demo"
     main_steps = [s["step"] for s in row["spans"] if ":" not in s["name"]]
-    assert main_steps == ["received", "judged", "responded"]
+    assert main_steps == ["received", "judged", "metered"]
     assert _steps_of(rid) == main_steps  # 主 span 投影==审计步序（对账不变式）
 
 
