@@ -36,7 +36,7 @@
 │   ├── research/              # 研究：竞品对标、开源复用清单（48 项判定+许可证）
 │   ├── process/               # 过程记录：注意事项/文档审计/评审记录、变更单模板、切片审计模板、G1 用例
 │   ├── eval/                  # 评测执行层：G-B100/A60 标注指南
-│   └── solutions/             # 复利笔记（每课一文件，现 11 篇 0001-0011，持续追加；计数由 scripts/check_doc_numbers.py 机器对账）
+│   └── solutions/             # 复利笔记（每课一文件，现 14 篇 0001-0014，持续追加；计数由 scripts/check_doc_numbers.py 机器对账）
 ├── specs/                     # 变更 spec（OpenSpec 形态，每切片一目录）
 │   └── b-m1-skeleton/         # 切片 1：proposal/specs/design/tasks + AUDIT.md（审计写入）
 ├── handoffs/                  # 派发指令：交接指令（执行）、审计指令（审计/复审），每切片一对
