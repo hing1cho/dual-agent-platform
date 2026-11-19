@@ -132,7 +132,7 @@ def test_json_direct_create_draft(fresh):
     assert body["status"] == "draft" and body["version"] == 1
     assert body["id"].startswith("KB-")
     assert body["synthetic"] is True
-    assert _doc_count() == 1
+    assert _doc_count() == 3 + 1  # T08 种子预置 3 份+draft 1（0013 课二同步）
     # draft 检索不可见（S6：draft 永不入索引——base 机制）
     st2, raw2 = get(fresh, f"/factory/api/knowledge/search?q={quote('锯床')}", token=_ke(fresh))
     assert st2 == 200 and jbody(raw2)["results"] == []
@@ -153,7 +153,7 @@ def test_upload_form_parse_and_ingest(fresh):
                             encoding="utf-8"))["kv_00"]
     for k, v in truth.items():
         assert body["parsed_fields"][k] == _re.sub(r"\s+", "", v), k
-    assert _doc_count() == 1
+    assert _doc_count() == 3 + 1  # T08 种子预置 3 份+draft 1（0013 课二同步）
 
 
 def test_upload_scanned_pdf_422_field_report_not_ingested(fresh, tmp_path):
@@ -192,9 +192,10 @@ def test_upload_bad_b64_422(fresh):
 def test_json_missing_route_422(fresh):
     fields = dict(JSON_FIELDS)
     fields.pop("工序路线")
+    before = _doc_count()
     st, raw = _create_json(fresh, _ke(fresh), fields=fields)
     assert st == 422 and "工序路线" in jbody(raw)["error"]["message"]
-    assert _doc_count() == 0
+    assert _doc_count() == before  # 不入库（种子基线不变）
 
 
 # ---------- 版本链/发布带 published_processes/废止（S7） ----------

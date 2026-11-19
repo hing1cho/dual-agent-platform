@@ -106,11 +106,15 @@ def search_factory(conn, query: str, tenant_id: str, now, k: int = DEFAULT_K,
     tokens = tokenize(query).split()
     if not tokens:
         return []
-    rows = conn.execute(_SEARCH_SQL, (" ".join(tokens), tenant_id, now_str, k)
+    # MATCH 串短语化（双引号包裹）：jieba 分词可能产生含 FTS5 语法字符的 token
+    # （如零件号 TK-2026-3001 分出"-"）——裸 token 会触发 fts5 syntax error；
+    # 引号短语对常规查询语义等价（单 token 无空格=词匹配）。
+    quoted = [f'"{t}"' for t in tokens]
+    rows = conn.execute(_SEARCH_SQL, (" ".join(quoted), tenant_id, now_str, k)
                         ).fetchall()
     if not rows and allow_or_fallback and len(tokens) > 1:
         rows = conn.execute(_SEARCH_SQL,
-                            (" OR ".join(tokens), tenant_id, now_str, k)).fetchall()
+                            (" OR ".join(quoted), tenant_id, now_str, k)).fetchall()
     return [
         {"doc_id": r[0], "doc_title": r[1], "version": r[2], "seq": r[3],
          "process": r[4], "score": r[5]}

@@ -6,6 +6,7 @@
 - 席位/fail-closed 语义不因加行改变；
 - A 域种子（design §3）：platform.db factory_demo 租户+3 用户+tenant_config
   pack_id=machining_query；factory_demo.db=sessions/messages 子集（不建 orders）。
+  A M2 T08 严格化同步：knowledge 系表+factory ext+3 工艺卡种子（design §6）。
 
 纯函数段无 I/O；种子段用 tmp_path 隔离（同 test_seed.py 口径）。
 """
@@ -131,10 +132,20 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
             "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         tables.discard("sqlite_sequence")  # AUTOINCREMENT 内部表，非 schema 子集成员
         # design §3+D-T05-2：sessions/messages+billable_events 空表（dashboard:view
-        # 控制面可达性）；不建 orders/products/knowledge 表
-        assert tables == {"sessions", "messages", "billable_events"}
+        # 控制面可达性）；不建 orders/products 表。A M2 T08 严格化同步（specs/
+        # a-m2-knowledge design §6+tasks T08 授权）：knowledge 系表+factory ext
+        # 入列+3 份工艺卡种子（draft 待发布）
+        # FTS5 虚表影子表非 schema 成员（同 sqlite_sequence 先例）
+        tables = {t for t in tables if not t.startswith("knowledge_fts_")}
+        assert tables == {"sessions", "messages", "billable_events",
+                          "knowledge_docs", "knowledge_versions",
+                          "knowledge_chunks", "knowledge_fts",
+                          "factory_knowledge_ext"}
         assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
         assert db.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
+        assert db.execute(
+            "SELECT COUNT(*) FROM knowledge_docs WHERE status='draft'"
+        ).fetchone()[0] == 3
     finally:
         db.close()
 

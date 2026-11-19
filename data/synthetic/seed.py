@@ -10,6 +10,9 @@ created_at 固定 "2026-11-14T00:00:00"（禁用 datetime.now，保证确定性�
 A M1 增补（specs/a-m1-skeleton design §3 授权，tasks T02）：factory_demo 租户行/
 3 用户/tenant_config 行/工厂最小库=sessions+messages 子集——B 侧种子行零改动
 （加行不改行），tests/factory/test_factory_rbac.py B 行守护。
+A M2 增补（specs/a-m2-knowledge design §6 授权，tasks T08）：factory_demo.db 加
+knowledge 系表（base ensure_schema+factory ext 附属表）+最小种子=3 份工艺卡
+JSON 直存（draft 待发布；PDF 样本走导入端点演示端到端——design §6 D-B1）。
 """
 import json
 import os
@@ -25,6 +28,13 @@ if BASE not in sys.path:
 
 # pbkdf2 哈希算法单一来源：base/tenants/auth.py（种子与认证共用同一实现）
 from base.tenants.auth import PBKDF2_ITERATIONS, hash_secret  # noqa: E402,F401
+
+# A M2 T08：knowledge 系表机制复用（base store+factory ext 附属表——apps/factory
+# __init__ 为空，不拉 fastapi；判定/场景包零触碰）
+from apps.factory.chunking import chunk_process_card  # noqa: E402
+from apps.factory.search import (  # noqa: E402
+    ensure_factory_schema, set_ext_valid_to)
+from base.knowledge.store import create_document, ensure_schema as kb_ensure_schema  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TENANT_DIR = os.path.join(BASE, "data", "tenants")
@@ -189,14 +199,41 @@ CREATE TABLE billable_events(
 # 恒 responded，本表恒空——tests/factory 断言承载）。
 
 
+# A M2 T08：最小工艺卡种子（3 份 JSON 直存，draft 待发布；合成演示数据）
+FACTORY_KNOWLEDGE_SEEDS = [
+    {"零件号": "TK-2026-0001", "名称": "演示法兰", "版本": "A",
+     "工序路线": "下料→车削→检验", "材料": "45钢", "数量": "50件",
+     "效期止": "2027-06-30"},
+    {"零件号": "TK-2026-0002", "名称": "演示轴套", "版本": "B",
+     "工序路线": "下料→铣削→钻孔→检验", "材料": "40Cr", "数量": "80件",
+     "效期止": "2027-03-15"},
+    {"零件号": "TK-2026-0003", "名称": "演示齿轮坯", "版本": "A1",
+     "工序路线": "锻造→正火→车削→磨削→检验", "材料": "20钢", "数量": "30件",
+     "效期止": "2027-12-31"},
+]
+
+
 def seed_factory_tenant() -> str:
-    """重建工厂租户最小库 factory_demo.db（幂等：先删旧文件）。返回库文件路径。"""
+    """重建工厂租户最小库 factory_demo.db（幂等：先删旧文件）。返回库文件路径。
+
+    A M2 T08：knowledge 系表（base ensure_schema+factory ext）+3 份工艺卡种子
+    （draft 态待发布，发布走 API/accept_factory 端到端演示路径）。"""
     db_path = os.path.join(TENANT_DIR, "factory_demo.db")
     if os.path.exists(db_path):
         os.remove(db_path)
     conn = sqlite3.connect(db_path)
     try:
         conn.executescript(FACTORY_SCHEMA)
+        kb_ensure_schema(conn)          # knowledge_docs/versions/chunks+FTS（v1.1 含 metadata 槽位）
+        ensure_factory_schema(conn)     # factory_knowledge_ext（A 自持附属表）
+        for fields in FACTORY_KNOWLEDGE_SEEDS:
+            title = f"{fields['零件号']} {fields['名称']} 工艺卡（合成演示数据）"
+            content = "\n".join(f"{k}：{fields[k]}" for k in fields)
+            chunks = chunk_process_card({"title": title, "content": content,
+                                         "fields": dict(fields)})
+            doc = create_document(conn, "factory_demo", "process_card", title,
+                                  content, chunks, now=FIXED_TS)
+            set_ext_valid_to(conn, doc["id"], fields["效期止"])
         conn.commit()
     finally:
         conn.close()

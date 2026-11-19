@@ -21,9 +21,10 @@ from openpyxl import Workbook
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
 from tests.helpers import (  # noqa: E402
-    BASE, REPO_ROOT, audit_rows, jbody, login, post, reset_state, start_server,
-    stop_server,
+    BASE, REPO_ROOT, audit_rows, get, jbody, login, post, reset_state,
+    start_server, stop_server,
 )
+from urllib.parse import quote  # noqa: E402
 
 VALID_ROW = {"零件号": "TK-2026-3001", "名称": "导入法兰", "版本": "A",
              "工序路线": "下料→粗车→检验", "材料": "45钢", "数量": "100件",
@@ -235,23 +236,10 @@ def test_import_batch_endpoint_rows(fresh):
     rep = jbody(raw)["report"]
     assert rep["total"] == 2 and rep["ok"] == 1 and rep["invalid"] == 1
     assert [r["row"] for r in rep["rows"] if not r["ok"]] == [2]
-    st2, raw2 = get_search(fresh, token, "TK-2026-3001")
+    st2, raw2 = get(fresh, f"/factory/api/knowledge/search?q={quote('导入法兰')}",
+                    token=token)
     assert st2 == 200  # draft 检索不可见 → results 空（但端点可用）
     assert jbody(raw2)["results"] == []
-
-
-def get_search(fresh, token, q):
-    from urllib.parse import quote
-    return _get(fresh, f"/factory/api/knowledge/search?q={quote(q)}", token)
-
-
-def _get(fresh, path, token):
-    import urllib.request
-    req = urllib.request.Request(f"{fresh}{path}")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=5) as r:
-        return r.status, r.read()
 
 
 def test_import_batch_rbac_and_dry_run(fresh):
@@ -279,6 +267,9 @@ def test_seed_factory_knowledge_tables(tmp_path, monkeypatch):
         tables = {r[0] for r in conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         tables.discard("sqlite_sequence")
+        # FTS5 虚表影子表（_data/_config/_idx/_docsize/_content）非 schema 成员
+        # （同 sqlite_sequence 先例）
+        tables = {t for t in tables if not t.startswith("knowledge_fts_")}
         assert tables == {"sessions", "messages", "billable_events",
                           "knowledge_docs", "knowledge_versions",
                           "knowledge_chunks", "knowledge_fts",

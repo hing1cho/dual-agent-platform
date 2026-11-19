@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, Request
 
 from apps.factory.chunking import chunk_process_card
 from apps.factory.deps import _error_response, _request_id, require_auth
+from apps.factory.importers import import_rows
 from apps.factory.parse import FIELDS as PARSE_FIELDS, parse_pdf
 from apps.factory.search import (
     ensure_factory_schema,
@@ -264,3 +265,31 @@ def kb_search(request: Request, q: str = "",
         db.close()
     return {"tenant_id": principal["tenant_id"], "results": results,
             "request_id": request_id}
+
+
+@router.post("/api/knowledge/import-batch")
+async def kb_import_batch(req: Request,
+                          principal: dict = Depends(
+                              require_auth("knowledge:manage"))):
+    """ERP/MES 批量导入（S8）：rows 逐行校验（apps.factory.importers 单口径，
+    与 CLI 同源）；invalid 行零入库+per-row 报告；dry_run=true 零入库；
+    报告落 logs/imports/<ts>_report.json（可被外部调度器经 CLI 调用——
+    Demo 无常驻进程，诚实矩阵标注）。"""
+    request_id = _request_id(req)
+    try:
+        body = await req.json()
+    except Exception:
+        return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
+    if not isinstance(body, dict) or not isinstance(body.get("rows"), list):
+        return _error_response("E_VALIDATION", request_id,
+                               "rows 必须为行对象列表")
+    dry_run = bool(body.get("dry_run", False))
+    db = _open_knowledge_db(principal["tenant_id"])
+    try:
+        report = import_rows(db, principal["tenant_id"], body["rows"],
+                             dry_run=dry_run)
+    except ValueError as e:
+        return _error_response("E_VALIDATION", request_id, str(e))
+    finally:
+        db.close()
+    return {"report": report, "request_id": request_id}
