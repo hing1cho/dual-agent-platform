@@ -21,7 +21,7 @@ A M1 骨架签收后，A 侧第一个内容切片：把 base F-03 知识管道�
 3. **冻结样本集**：`scripts/gen_factory_parse_samples.py`（reportlab，seed 确定性，两次 diff=0）→ `data/factory/parse_samples/`（30 份合成机加工工艺卡/图纸 PDF=KV 版式 10+表格版式 10+图纸标题页 10；每份 7 真值字段：零件号/名称/版本/工序路线/材料/数量/效期止）+ truth.json + manifest（合成标注全覆盖）。
 4. **解析达标断言**：对冻结样本集全量解析，字段准确率 ≥90%（分母=样本字段总数；分版式报告带 n）；故意削弱解析器→红（反向红亲测）。
 5. **行业分块器+检索** `apps/factory/chunking.py + search.py`：工艺卡按工序段切分，chunk metadata 注入（零件号/版本/工序/效期止）；检索谓词下推（published+**效期窗口含 now**+**已发布工序白名单**与 MATCH 同语句，禁止检索后过滤——F-03 硬验收）；效期外零召回/未发布工序段零召回行为级测试（时钟注入可测双边界）。
-6. **A 知识 API** `/factory/api/knowledge/*`：导入（含解析 PDF 上传形态+JSON 直存形态）/新版本/发布/废止/检索；RBAC=knowledge:manage（admin_f1）/knowledge:search（knowledge_engineer+approver+admin——矩阵已在 A M1 授予）；版本链/废止零召回复用 base（A 侧行为级测试）。
+6. **A 知识 API** `/factory/api/knowledge/*`：导入（含解析 PDF 上传形态+JSON 直存形态）/新版本/发布/废止/检索；RBAC=knowledge:manage（admin_f1）/knowledge:search（knowledge_engineer+admin——A M1 签收矩阵口径；原括注误列 approver，2026-11-19 用户拍板修正=审计 M-2 处置①）；版本链/废止零召回复用 base（A 侧行为级测试）。
 7. **ERP/MES 导入**：CSV+Excel（openpyxl）批量导入工艺卡行；导入校验（必填/枚举/日期格式）+**脏数据不入库**（invalid 行零入库）+失败告警（导入报告 per-row errors+stderr 摘要）；`scripts/factory_import.py` 定时批量入口（可被外部调度器/cron 调用，Demo 不做常驻进程——诚实矩阵标注）。
 8. **种子接线**：factory_demo.db 增 knowledge 系表（base ensure_schema）+ 种子=冻结样本经导入入口入库（端到端演示路径，不重复造种子）；test_seed 断言同步。
 9. **gate 26 入列**：`scripts/accept_factory.py`（A 知识管道验收：解析达标/效期双边界/工序级发布态/导入校验/脏数据不入库/跨租户 absence）；gate.sh 25→26+G1 清单+check_doc_numbers 真值⑤联动（白名单文档 gate 总数行同步 26）。

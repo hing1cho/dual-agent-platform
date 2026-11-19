@@ -64,7 +64,7 @@
   THEN 两种形态：①JSON 直存（title/content/process_card 结构化字段）；②multipart PDF 上传→S2 解析→字段入库（解析失败=422 带逐字段缺失报告，不入库）；文档获 KB-ID（契约 §1）+status=draft。
 - WHEN PUT 新版本 / POST publish（可带 published_processes）/ POST deprecate
   THEN base 机制语义（版本链/同步重建索引/废止移出索引）+ published_processes 持久化于文档 metadata。
-- WHEN GET /factory/api/knowledge/search（knowledge:search=knowledge_engineer/approver/admin_f1）
+- WHEN GET /factory/api/knowledge/search（knowledge:search=knowledge_engineer/admin_f1——A M1 签收矩阵口径；原括注误列 approver 与矩阵冲突，2026-11-19 用户拍板修正=审计 M-2 处置①）
   THEN S6 谓词下推检索；返回带引用（doc_id/version/seq/工序）；**跨租户 0 泄漏**（本租户谓词同语句）+denied 审计（A M1 同款包络）。
 - WHEN 越权组合（approver×导入=403 等）
   THEN 403 E_FORBIDDEN+denied 1 行（A M1 矩阵语义，端点级穷举测试）。

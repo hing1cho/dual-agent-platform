@@ -9,7 +9,9 @@
 
 ## 当前阶段
 
-**在办**：A M2 知识管道行业化执行中（2026-11-19 派发；specs/a-m2-knowledge 四件+指令对+CHANGE-PLAN-A2-BASE-v1 已入 demo；工作区权威源不动，0011 规则——执行进度见 demo/specs/a-m2-knowledge/EXECUTION-NOTES.md）。
+**在办**：无（A M2 签收达成，等 A M3 起草/派发、B-S14 派发或用户指令）。
+
+🎉 **A M2 切片签收（2026-11-19，tag `am2-signoff`，A 侧内容首片）**：底座 v1.1.0 升级（knowledge_chunks metadata 槽位只加字段，两侧契约测试 15 测+B 侧零回归；LEGAL 加 process_card=变更单补登第 5 项，审计 M-1 处置）+解析层 pdfplumber 单引擎/0002 三件套（冻结样本集 210/210=100% 分版式各 70/70，反向红亲测；阈值表 #18 provisional）+工序段分块+效期/工序白名单谓词下推单语句（F-03 硬验收结构+行为双证）+知识五端点（JSON 直存/base64 上传解析 422 逐字段报告）+RBAC=A M1 矩阵（S7 括注修正=M-2 处置①，spec 文本与矩阵对齐）+ERP/MES 导入双格式单口径（脏数据零入库）+种子接线+gate 26（accept_factory 9 检查）+审计 PASS（Critical=0/Important=0，三 Minor 一行登记：M-1 补登/M-2 括注修正/M-3 时间戳 flaky 留后续）；执行侧八条自省三条规则入总汇 §8（判据先探针取证/反向红先验红力度/受保护清单最小插入）。**下一步**：A M3 问答评测（FR-A04/06：检索接入 chat+行业黄金集+公开集）→A M4 CPQ+工单+小组+ROI（F-08 计量接入）；B-S14 L1 多轮派发窗口持续开放；人力项=G-B100 标注+D10 公开数据集选型（EDC 主选待拍板）。
 
 🎉 **A M1 切片签收（2026-11-19，tag `am1-signoff`，A 侧首片）**：apps/factory 子应用挂既有 app（单服务双域 /factory/api 前缀，不占新端口）+行业两角色矩阵（knowledge_engineer/approver，B 三角色行零 diff）+machining_query.json pack 正式化（platform=factory，工厂自持注册表）+judge_lite 四级判定独立实现（同构性=对拍 B 主干全等测试证明，judge.py 零 diff）+审计/trace 白嫖接线（chat-lite 零计量裁定）+A↔B 渗透全组合 404 逐字节；审计 PASS（Critical=0/Important=0/Minor=0，两起取证 FAIL=环境伪影，9 偏差全接受）；SIGNOFF/AUDIT=specs/a-m1-skeleton/{SIGNOFF,AUDIT}.md。执行中发现真缺陷并修复（D-T05-2：dashboard:view 授予→看板查 factory_demo.db 缺表=500，补空表）；教训三条入总汇 §8（控制面端点对租户库 schema 隐式耦合/判据字面量禁入 docstring/非本会话进程占端口停机问用户）。**下一步**：A M2 知识管道（文本层 P0，FR-A02/03/09）spec 起草（计划会话）→A M3 问答评测→A M4 CPQ+工单+小组+ROI（F-08 计量接入）；B-S14 窗口开放；审计建议区 1 条（审计指令 grep 判据措辞）待 A M2 规划时统一裁决。
 
@@ -104,7 +106,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
-| docs/process/G1-gate用例清单.md | G1 起步用例清单（13 条起步；gate.sh 现行 26 项，史=M3 后 21、M4 后 24、A M2 后 26——计数由 demo/scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
+| docs/process/G1-gate用例清单.md | G1 起步用例清单（13 条起步；gate.sh 现行 25 项，史=M3 后 21、M4 后 24——计数由 demo/scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
 | docs/product/方向确认书.md / docs/research/竞品对标-2026-11-14.md | 985 统计证据与对标 | 需要市场论据时 |
 
 ## 会话卫生（摘要）

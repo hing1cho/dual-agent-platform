@@ -9,6 +9,7 @@
 2. `base/__init__.py`：`__version__` 1.0.0→1.1.0。
 3. `docs/plan/底座v1.0冻结记录.md`：追加 v1.1.0 条目（变更内容/日期/本变更单号/回归证据指针）。
 4. `tests/contract/test_base_version.py`：守护断言同步 1.1.0。
+5. ⟦2026-11-19 审计 M-1 补登（用户拍板=审计建议 1 采纳）：`base/knowledge/store.py` LEGAL doc_type 枚举值加 `process_card`——A M2 T06 执行期落地（RETURN D-T06-1，S5 逐字要求；只增不减，faq/policy 保留，B 路由自有字面校验不变=B 域不收 process_card 隔离保持，B 侧零回归有据）；原「变更内容」四项未逐字列此项=口径账实不一致，本项补登消除。⟧
 
 ## 语义与影响
 
