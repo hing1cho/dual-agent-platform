@@ -1,0 +1,115 @@
+"""A 问答 RAG 答案段（specs/a-m3-qa-eval S1/S2/design §1；FR-A04）。
+
+编排层 fallback 态后的**答案生成段**（非新判定层）：judge_lite 四级判定语义零改动
+（本模块不 import judge_lite、不改其返回语义；编排层读 result["status"]=="unresolved"
+才进本段）。检索=search_factory（A M2 既有签名零改动，谓词下推+时钟注入）。
+
+置信度（S2 规则替身基线，#7 provisional，非模型判定——铁律 9）：
+- 检索分：bm25 归一（SQLite bm25 越负越好，max(0,-score)/BM25_NORM 封顶 1.0；
+  BM25_NORM=5.0 实测标定 D-T02-1：评测语料答出题 top1 |bm25|≥5.24、OR 弱匹配≈0）；
+- 覆盖度：tokenize(query) 词元（去重保序）在 top1 片段文本的命中比例；
+- 命中数信号：n≥2 加成（1.0/0.0）；
+- CONF=0.45·检索分+0.35·覆盖度+0.20·命中信号，CONF_FLOOR=0.55——**常量集中本文件
+  头部单处**（网格搜索挂起待 G-A60 标注，阈值表 #7 注记/变更单②）。
+
+答案组装：top1..top3 片段要点行摘录（截取原文行，不生成新句）；citations 必带
+（{doc_id,version,seq,process}×top3），**citations 为空则不构成答案**（强制带引用，
+FR-A04——空=转拒答路径）；数字溯源=片段文本+pack 模板常量喂 base.security.validate
+（F-05 语义零改动，B-S6 finalize_answer 同款语义复用），校验失败=降级拒答不静默。
+
+拒答：answer=pack["fallback_answer"]（话术零新增，行业内容在包，0003 纪律）、
+citations=[]、refused=True、不编造不猜答。零网络调用/零模型调用；零本地钟直调
+（now 注入透传 search_factory，契约 §3）。返回含 k（命中数）/conf（置信度）诊断
+字段——编排层审计 retrieved 行 detail={"k","refused"} 与 trace 承载（S4）。
+"""
+from base.knowledge.store import tokenize
+from base.security.validate import validate_numbers
+from apps.factory.search import search_factory
+
+# ---- 置信度常量（provisional 基线，集中单处可调；变更单②/#7 注记授权） ----
+CONF_WEIGHTS = {"retrieval": 0.45, "coverage": 0.35, "hit": 0.20}
+CONF_FLOOR = 0.55
+BM25_NORM = 5.0  # 检索分归一常数（D-T02-1 实测标定，见模块 docstring）
+TOP_CITATIONS_K = 3  # citations 组装窗口（design §1：top1..top3）
+DEFAULT_K = 5  # 检索窗口（与 search_factory DEFAULT_K 同值，显式透传）
+
+# 数字溯源来源的 pack 模板常量键（与 base.security.collect_sources 包部分同口径）
+_PACK_TEMPLATE_KEYS = ("escalation_answer", "block_answer", "fallback_answer")
+
+
+def _chunk_text(conn, doc_id: str, version: int, seq: int) -> str:
+    """片段文本（chunks 表按 doc_id/version 取，S2 覆盖度与溯源来源同源）。"""
+    row = conn.execute(
+        "SELECT text FROM knowledge_chunks WHERE doc_id=? AND version=? AND seq=?",
+        (doc_id, version, seq)).fetchone()
+    return row[0] if row else ""
+
+
+def _confidence(query: str, hits: list, conn) -> float:
+    """S2 规则三分量置信度（空命中=0.0，纯函数可重放）。"""
+    if not hits:
+        return 0.0
+    retrieval = min(1.0, max(0.0, -hits[0]["score"]) / BM25_NORM)
+    text = _chunk_text(conn, hits[0]["doc_id"], hits[0]["version"],
+                       hits[0]["seq"]) or ""
+    tokens = list(dict.fromkeys(tokenize(query).split()))
+    coverage = (sum(1 for t in tokens if t in text) / len(tokens)
+                if tokens else 0.0)
+    hit_signal = 1.0 if len(hits) >= 2 else 0.0
+    conf = (CONF_WEIGHTS["retrieval"] * retrieval
+            + CONF_WEIGHTS["coverage"] * coverage
+            + CONF_WEIGHTS["hit"] * hit_signal)
+    return round(conf, 6)
+
+
+def _citations_from_hits(hits: list, k: int = TOP_CITATIONS_K) -> list:
+    """citations=[{doc_id, version, seq, process}...top k]（S1 形状逐字）。"""
+    return [{"doc_id": h["doc_id"], "version": h["version"], "seq": h["seq"],
+             "process": h["process"]} for h in hits[:k]]
+
+
+def _answer_excerpt(conn, hits: list, k: int = TOP_CITATIONS_K) -> str:
+    """top1..top3 片段要点行摘录（截取原文首行，去重保序，不生成新句）。"""
+    pieces = []
+    for h in hits[:k]:
+        text = _chunk_text(conn, h["doc_id"], h["version"], h["seq"]) or ""
+        first = text.splitlines()[0].strip() if text.strip() else ""
+        if first and first not in pieces:
+            pieces.append(first)
+    return "；".join(pieces)
+
+
+def _refusal(pack: dict, k: int, conf: float) -> dict:
+    """拒答（S1）：话术=pack fallback_answer 复用（零新增），不编造不猜答。"""
+    return {"answer": pack["fallback_answer"], "citations": [],
+            "status": "unresolved", "refused": True, "k": k, "conf": conf}
+
+
+def rag_answer(conn, query: str, tenant_id: str, now, pack: dict) -> dict:
+    """S1 主入口：检索→置信度门→引用答案或拒答（纯函数层，零网络/零模型调用）。
+
+    now=时钟注入透传（apps/factory 零本地钟直调）；pack=fallback 话术来源+
+    数字溯源模板常量。返回 {answer, citations, status, refused, k, conf}。
+    """
+    hits = search_factory(conn, query, tenant_id, now, k=DEFAULT_K)
+    n = len(hits)
+    conf = _confidence(query, hits, conn)
+    if not hits or conf < CONF_FLOOR:
+        return _refusal(pack, n, conf)
+    citations = _citations_from_hits(hits)
+    if not citations:  # S1：citations 为空则不构成答案（强制带引用）
+        return _refusal(pack, n, conf)
+    answer = _answer_excerpt(conn, hits)
+    sources = {_chunk_text(conn, h["doc_id"], h["version"], h["seq"])
+               for h in hits}
+    for key in _PACK_TEMPLATE_KEYS:
+        if pack.get(key):
+            sources.add(pack[key])
+    for intent in pack.get("intents", []):
+        if intent.get("answer_template"):
+            sources.add(intent["answer_template"])
+    verdict = validate_numbers(answer, sources)
+    if not verdict["ok"]:  # S1：数字溯源校验失败=降级拒答（不静默放行）
+        return _refusal(pack, n, conf)
+    return {"answer": answer, "citations": citations, "status": "resolved",
+            "refused": False, "k": n, "conf": conf}
