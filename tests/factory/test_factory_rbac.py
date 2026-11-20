@@ -152,6 +152,8 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
         # A M4-1 T01 严格化同步（specs/a-m4-1-cpq tasks T01 预授权只增不减）：
         # CPQ 表族 9 表入列（rate_cards/inquiries/quotes/quote_layers/
         # quote_outcomes/parts/processes/equipment/materials）。
+        # A M4-2 T03 严格化同步（specs/a-m4-2-ops-team-roi tasks T03 预授权
+        # 只增不减）：factory_workorders 入列（设备工单 15 条种子）。
         # FTS5 虚表影子表非 schema 成员（同 sqlite_sequence 先例）
         tables = {t for t in tables if not t.startswith("knowledge_fts_")}
         assert tables == {"sessions", "messages", "billable_events",
@@ -163,7 +165,7 @@ def test_seed_factory_db_minimal_schema(tmp_path, monkeypatch):
                           "factory_quotes", "factory_quote_layers",
                           "factory_quote_outcomes", "factory_parts",
                           "factory_processes", "factory_equipment",
-                          "factory_materials"}
+                          "factory_materials", "factory_workorders"}
         assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
         assert db.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
         assert db.execute(

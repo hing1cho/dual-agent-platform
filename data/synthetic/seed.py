@@ -20,6 +20,11 @@ A M4-1 增补（specs/a-m4-1-cpq design §2/tasks T01 预授权+D-T01-1 用户�
 加行不改行，B 侧行零改动）+CPQ 表族 9 表（design §2 DDL 逐字；apps/factory 自持，
 ratecard.py 同 DDL 幂等 ensure）+费率卡种子两行（PRD-A §4.1 参数逐字，
 published_at=FIXED_TS 注入钟）。
+A M4-2 增补（specs/a-m4-2-ops-team-roi design §2/tasks T03 预授权只增不减）：
+factory_workorders 表（设备工单，MW- 前缀；apps/factory/workorder.py WORKORDERS_DDL
+同 DDL 幂等 ensure）+15 工单种子（seed 固定=workorder_seed.WORKORDER_SEED 字面
+常量，状态分布 4+3+3+5，equipment ⊆ maintenance 包设备 5 台；不入知识 FTS=
+评测零干扰 D-T02-1）。
 """
 import json
 import os
@@ -233,6 +238,11 @@ CREATE TABLE IF NOT EXISTS factory_quote_outcomes(
   quote_id TEXT PRIMARY KEY, tenant_id TEXT, won INTEGER, reason TEXT,
   actual_minutes INTEGER, actual_yield TEXT, recorded_by TEXT,
   recorded_at TEXT, synthetic INTEGER);
+CREATE TABLE IF NOT EXISTS factory_workorders(
+  id TEXT PRIMARY KEY, tenant_id TEXT, equipment_id TEXT, fault_desc TEXT,
+  status TEXT, fix_plan TEXT, fix_citations TEXT, fix_summary TEXT,
+  created_request_id TEXT, created_at TEXT, fix_confirmed_at TEXT,
+  closed_at TEXT, synthetic INTEGER);
 CREATE TABLE IF NOT EXISTS factory_parts(
   tenant_id TEXT, part_no TEXT, name TEXT, blank_l_mm TEXT, blank_w_mm TEXT,
   blank_h_mm TEXT, material_grade TEXT, drawing_no TEXT, synthetic INTEGER,
@@ -285,6 +295,7 @@ def seed_factory_tenant() -> list:
     factory_demo_2 库为同批重建的姊妹库，调用方零改动）。"""
     from apps.factory.cpq_seed import load_cpq_corpus
     from apps.factory.ratecard import seed_rate_cards
+    from apps.factory.workorder_seed import load_workorder_corpus
     paths = []
     for tenant_id in FACTORY_TENANTS:
         db_path = os.path.join(TENANT_DIR, f"{tenant_id}.db")
@@ -305,6 +316,7 @@ def seed_factory_tenant() -> list:
                 set_ext_valid_to(conn, doc["id"], fields["效期止"])
             seed_rate_cards(conn, tenant_id, FIXED_TS)  # 费率卡两行（S1）
             load_cpq_corpus(conn, tenant_id)  # CPQ 语料（T04：本体+报价+询盘）
+            load_workorder_corpus(conn, tenant_id, FIXED_TS)  # 15 工单种子（A M4-2 T03）
             conn.commit()
         finally:
             conn.close()
