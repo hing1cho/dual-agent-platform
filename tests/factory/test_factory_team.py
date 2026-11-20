@@ -30,9 +30,12 @@ TEAM_PY = os.path.join(REPO_ROOT, "apps", "factory", "team.py")
 
 @pytest.fixture(scope="module")
 def base():
+    os.environ.pop("MODEL_API_KEY", None)  # 本模块=无 key 契约（key_ref_unset 分支
+    # 显式化；跨模块 env 污染防护——守卫模块的演示值在本夹具窗口内清除）
     proc = start_server()
     yield BASE
     stop_server(proc)
+    os.environ["MODEL_API_KEY"] = "MOCK-NO-KEY"  # 复原（守卫模块 model 轨契约值）
 
 
 @pytest.fixture()

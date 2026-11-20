@@ -41,6 +41,8 @@ os.environ.setdefault("MODEL_API_KEY", "MOCK-NO-KEY")
 
 @pytest.fixture(scope="module")
 def base():
+    os.environ["MODEL_API_KEY"] = "MOCK-NO-KEY"  # 本模块=model 轨契约（key 环境变量
+    # 演示值显式化——前序模块可能清除该变量，服务子进程按本契约启动）
     proc = start_server()
     yield BASE
     stop_server(proc)
