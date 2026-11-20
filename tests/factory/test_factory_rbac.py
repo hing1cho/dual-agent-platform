@@ -25,7 +25,8 @@ from tests.factory.test_factory_auth import FACTORY_TENANT  # noqa: E402
 
 ACTIONS = ["chat:send", "dashboard:view", "admin:users", "knowledge:manage",
            "knowledge:search", "admin:approve", "shadow:promote", "labels:write",
-           "quote:write", "quote:approve"]  # A M4-1 T06 加值（只增不减）
+           "quote:write", "quote:approve",
+           "workorder:manage"]  # A M4-1 T06 加值+A M4-2 T01 加值（只增不减）
 
 # specs.md S2 逐字集合+A M4-1 T06 加值（quote:write/quote:approve 预留位兑现）
 EXPECTED_A = {
@@ -47,15 +48,20 @@ EXPECTED_A = {
     ("knowledge_engineer", "quote:approve"): False,  # 签发仅 approver（铁律 7）
     ("approver", "quote:write"): False,   # 发起与审批分离（S6）
     ("approver", "quote:approve"): True,  # A M1 预留位兑现（CHANGE-PLAN-A4-CPQ-v1 ③）
+    ("knowledge_engineer", "workorder:manage"): True,   # A M4-2 T01（设备工单域，S2 端点动作）
+    ("approver", "workorder:manage"): False,  # A M4-2 T01（approver 不持=变更单①）
     ("approver", "shadow:promote"): False,
     ("approver", "labels:write"): False,
 }
 
-# B 侧三角色矩阵零改动守护（specs/refactor1-batch 后基线，逐字；加行不改行）
+# B 侧三角色矩阵零改动守护（specs/refactor1-batch 后基线，逐字；加行不改行）。
+# A M4-2 T01 严格化同步（D-T01-1 用户拍板 2026-11-21：workorder:manage 入
+# admin 行=A/B 共用角色行加值，授权=CHANGE-PLAN-A4-2-v1 ①；agent/viewer 行
+# 字面零 diff 不变；B 行为义务=run_eval 60/60 零回归+B 租户工单端点域守卫 404）
 EXPECTED_B_ROWS = {
     "admin": {"chat:send", "dashboard:view", "admin:users",
               "knowledge:manage", "knowledge:search", "admin:approve",
-              "shadow:promote", "labels:write"},
+              "shadow:promote", "labels:write", "workorder:manage"},
     "agent": {"chat:send", "dashboard:view", "knowledge:search", "labels:write"},
     "viewer": {"dashboard:view", "knowledge:search"},
 }

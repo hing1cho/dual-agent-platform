@@ -37,6 +37,7 @@ EXPECTED = {
     ("admin", "admin:approve"): True,  # B-S8 T04 RBAC 加行（design §6 授权）
     ("admin", "shadow:promote"): True,  # M4 T09 RBAC 加行（specs/m4-batch specs.md S3 授权：切正式仅 admin）
     ("admin", "labels:write"): True,  # REF1 T01 RBAC 加行（specs/refactor1-batch tasks T01 授权）
+    ("admin", "workorder:manage"): True,  # A M4-2 T01 加行（CHANGE-PLAN-A4-2-v1 ①授权：D-T01-1 用户拍板两行加=admin 入 A 设备工单域，B 行为义务=run_eval 零回归+agent/viewer 字面零 diff）
     ("agent", "chat:send"): True,
     ("agent", "dashboard:view"): True,
     ("agent", "admin:users"): False,
@@ -104,14 +105,18 @@ def test_role_matrix_literal_matches_design_section3():
     # 授权加行，tasks T02；B 三角色行零改动守护=tests/factory/test_factory_rbac.py）
     # A M4-1 T06：A 两行加值 quote:write/quote:approve（specs/a-m4-1-cpq
     # tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③，A M1 预留位兑现；B 三角色行零 diff）
+    # A M4-2 T01：workorder:manage 加值（CHANGE-PLAN-A4-2-v1 ①授权，
+    # D-T01-1 用户拍板 2026-11-21=knowledge_engineer+admin 两行加；approver/
+    # agent/viewer 不持——admin 行加值走 M4 T09/REF1 T01 严格化同步先例）
     assert ROLE_MATRIX == {
         "admin": {"chat:send", "dashboard:view", "admin:users",
                   "knowledge:manage", "knowledge:search", "admin:approve",
-                  "shadow:promote", "labels:write"},
+                  "shadow:promote", "labels:write", "workorder:manage"},
         "agent": {"chat:send", "dashboard:view", "knowledge:search",
                   "labels:write"},
         "viewer": {"dashboard:view", "knowledge:search"},
         "knowledge_engineer": {"knowledge:manage", "knowledge:search",
-                               "chat:send", "dashboard:view", "quote:write"},
+                               "chat:send", "dashboard:view", "quote:write",
+                               "workorder:manage"},
         "approver": {"chat:send", "dashboard:view", "quote:approve"},
     }
