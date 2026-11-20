@@ -30,7 +30,7 @@ def _conn(tmp_path):
 
 
 def test_base_version_tracks_frozen_semver():
-    assert base.__version__ == "1.2.0"  # A M4-1 T06（CHANGE-PLAN-A4-CPQ-v1 ③）
+    assert base.__version__ == "1.3.0"  # A M4-2 T01（CHANGE-PLAN-A4-2-v1 ①；D-T01-2 本断言=T00 影响面盘点遗漏的同族版本字面，执行中补同步）
 
 
 def test_schema_has_metadata_column_default_null(tmp_path):

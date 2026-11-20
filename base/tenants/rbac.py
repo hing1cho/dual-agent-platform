@@ -20,18 +20,26 @@ A M4-1（specs/a-m4-1-cpq tasks T06+CHANGE-PLAN-A4-CPQ-v1 ③ 授权，2026-11-2
 发起）/approver+quote:approve（报价签发；发起与审批分离=铁律 7：两动作互斥
 跨行，knowledge_engineer 不持 quote:approve、approver 不持 quote:write）——
 B 三角色行零 diff（加值不改行）。
+A M4-2（specs/a-m4-2-ops-team-roi tasks T01+CHANGE-PLAN-A4-2-v1 ① 授权，
+2026-11-21 用户批准）：workorder:manage（A 设备工单域动作，域语义独立不复用
+knowledge:manage——0003"行业词进包机制进控制面"域隔离精神）加行
+knowledge_engineer+admin（D-T01-1 用户拍板 2026-11-21：admin=A/B 共用角色行
+加值，B 行为义务=run_eval 零回归+agent/viewer 字面零 diff）；approver/svc
+不持。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
     "admin": {"chat:send", "dashboard:view", "admin:users",
               "knowledge:manage", "knowledge:search", "admin:approve",
-              "shadow:promote", "labels:write"},  # M4 T09 加行（specs/m4-batch specs.md S3）+REF1 T01 labels:write
+              "shadow:promote", "labels:write",
+              "workorder:manage"},  # M4 T09 加行+REF1 T01 labels:write+A M4-2 T01 workorder:manage（D-T01-1）
     "agent": {"chat:send", "dashboard:view", "knowledge:search",
               "labels:write"},  # REF1 T01 加行（specs/refactor1-batch tasks T01）
     "viewer": {"dashboard:view", "knowledge:search"},
     "knowledge_engineer": {"knowledge:manage", "knowledge:search",
                            "chat:send", "dashboard:view",
-                           "quote:write"},  # A M1 T02 加行+A M4-1 T06 quote:write（CHANGE-PLAN-A4-CPQ-v1 ③）
+                           "quote:write",
+                           "workorder:manage"},  # A M1 T02+A M4-1 T06 quote:write+A M4-2 T01 workorder:manage（CHANGE-PLAN-A4-2-v1 ①）
     "approver": {"chat:send", "dashboard:view",
                  "quote:approve"},  # A M1 T02 加行+A M4-1 T06 quote:approve（A M1 预留位兑现，铁律 7 发起审批分离）
 }
