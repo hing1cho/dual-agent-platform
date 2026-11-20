@@ -9,7 +9,9 @@
 
 ## 当前阶段
 
-**在办**：A M4-1（A-S4 CPQ+F-08 计量接线）执行中——执行会话按 specs/a-m4-1-cpq/ 四件+指令对跑 T00–T11（排他会话纪律生效；demo 窗口归执行会话）。前置核验 2026-11-20：a-m3-signoff tag 在/git 干净/端口净态/零 key 依赖确认 PASS。
+**在办**：无（A M4-1 签收达成 2026-11-20，tag `a-m4-1-signoff`；下一步=**A M4-2 spec 起草**[A-S5 设备工单+A-S6 报价小组+A-S7 ROI 看板——起草前置=A M4-1 签收 ✓，本体/费率卡/quote_outcome 形状已冻结；新计划会话沿用预研 §7 来源白名单+§8 开场指令模式]；或 B-S14 派发/用户指令）。A M4 拆两批已拍板（2026-11-20 用户"拆吧"）：A M4-1=A-S4 CPQ+F-08 计量接线 ✓ 签收、A M4-2=A-S5/S6/S7 待起草。
+
+🎉 **A M4-1 批次签收（2026-11-20，tag `a-m4-1-signoff`，A 侧第三条链路=A-S4 CPQ 全出口）**：五层成本引擎（Decimal 精确算术+cents 单点 ROUND_HALF_UP+手算 fixture 三组逐层全等+**五层逐项可重算与合成成本真值误差 0**[40 报价双实现对拍]+QuoteFlow 实跑数字全零命中=诚实边界守住）+费率卡 v1.0 published/v1.1 draft 版本链+快估四档难档禁轨（不给假数）+审批签发红线（quote:approve 仅 approver+**自批自签 403 权限层禁止**+状态机纯函数穷举）+sha256 canonical 签名三态+**费率卡 bump 旧签名失效可复现**（回流 actual_minutes→publish v1.1→rate_card_superseded，验收题兑现 D8=A）+解释页逐层下钻+quote_outcome 回流（UPSERT 不涨行）+**D-A2 零计量裁定解除=方案 B 双事件**（chat resolved→metered(resolution)+报价签发→metered(quote_issued)；meter 白名单加值 closure.py import 零 diff；对账独立 SQL 复算误差 0；escalated/unresolved/denied 恒不计费不变）+base v1.1.0→v1.2.0 加法演进（RBAC quote:write/quote:approve+两侧契约测试）+契约 §6 第 11 例 cpq_event+gate 27→28（accept_a4_cpq 9 检查）。审计 PASS（2026-11-20，Critical=0/Important=0；Minor 2 条=工作区权威源回写义务，本签收批兑现；verify_traces 首次 FAIL=取证序列伪影净态复跑排除）；pytest 819 passed/反向红亲测（meter 白名单剔除 quote_issued→红）；执行侧自省五条入总汇 §8。**下一步**：A M4-2 spec 起草（A-S5/S6/S7）→派发→A M5 私有化+POC（**Docker 缺失口径待拍板**）→总装；B-S14 窗口开放；人力项=G-B100/G-A60 标注+D10 选型；文档批=CHANGE-PLAN-DOC-AUDIT-2026-11-20-v1 随签收执行。
 
 🎉 **A M3 切片签收（2026-11-20，tag `a-m3-signoff`，A 侧第二条链路）**：RAG 答案段 apps/factory/rag.py（fallback 态→search_factory 谓词下推复用；judge_lite 对 am2-signoff 零 diff=判定语义零触碰；答出必带 citations/数字溯源失败降级拒答；规则置信度 CONF_FLOOR=0.55+0.45/0.35/0.20 常量单处 provisional=#7 注记）+拒答→补录工单（replenish.py 幂等建单+retest 唯一关闭出口=**数据飞轮升机器判据达成**，CHANGE-PLAN-A3-EVAL-v1 ④消费路线图 C4 候选注记）+chat 审计 4 行 received→judged→retrieved→responded（pack 路径 3 行逐位不变；契约 §6 第 9/10 例 retrieved/retested 升格）+A-EVAL60 评测集+run_eval_factory 三模式（三指标带 n 分母+误拒率反向成对；#19 provisional=引用正确率 100% n=30/拒答率 100% n=30/误拒率 0%；反向红两拍=加强桩 1.01 先验红力度）+黄金集 G-A60 schema+挂起机制（标注=人力项）+公开集 CWRU 零网络转录（sha256 冻结+自守卫穿透假绿反向红抓拍；C-MAPSS 范围外如实登记）+gate 26→27（accept_a3_qa 8 检查）；零底座变更（base 1.1.0 不动）零新依赖；审计 PASS（Critical=0/Important=0，Minor-1 挂起分支措辞一行登记=用户拍板"只登记不修"）；执行侧自省两条入总汇 §8（反向红判据先验红力度/protected 每 commit 当 lint）。**下一步**：A M4 spec 起草（CPQ+设备工单+报价小组+ROI，FR-A05/08/12/18+F-08 计量接入=D-A2 零计量裁定解除=最大断言影响面；预研已备）→A M4 派发→A M5 私有化+POC（**Docker 缺失口径待用户拍板**）→总装；B-S14 L1 多轮窗口开放（A 主体完成后、总装前）；人力项=G-B100/G-A60 标注（12–20h，#8/#10/#19 复冻前置）+D10 公开数据集选型（EDC 主选待拍板）。
 
@@ -24,7 +26,7 @@
 ## 铁律（零例外，违反即停）
 
 1. 合成数据强制标注"合成演示数据"——界面、报告、导出物全覆盖（2026-11-15 起**扩展到全部 .md 交付物**：README/IMPLEMENTATION_STATUS 等状态文档首部加标注行；CHANGE-PLAN-S2-ADJ-v1 C01）。
-2. API key 只走环境变量；不落任何文件、不打印、不进 git。
+2. API key 只走环境变量；不落任何文件、不打印、不进 git。⟦2026-11-20 CHANGE-PLAN-KEYCHAIN-KEY-v1 细化：resting place 允许 macOS 系统加密凭据库（Keychain）；明文文件/日志/git 仍禁止；使用时仍只走环境变量⟧
 3. 黄金集/私藏验收集不进公开仓库目录。
 4. F-xx 验收口径**唯一来源=共享底座规格**；PRD 与本文件只引用，不重复定义。
 5. 场景包不跨产品混装：A 只装制造包，B 只装零售包；控制面不读行业内容。
@@ -44,6 +46,11 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 ```
 
 （命令用绝对路径：本文件被复制进 demo/ 仓库后依然可直接执行，无需改路径。）
+
+# 真模型轨 key 注入（从 macOS 钥匙串取用，CHANGE-PLAN-KEYCHAIN-KEY-v1；命令零 key 本体，可固化 alias 进 .zshrc）
+export MODEL_API_KEY=$(security find-generic-password -s MODEL_API_KEY -w)
+# 首次录入（隐藏输入，用户执行一次；钥匙串已有条目则跳过）：
+# security add-generic-password -s MODEL_API_KEY -a deepseek -w
 
 开工后在此补充：测试 / 构建 / 一条命令验收 / 断网演示。命令变更必须同步本文件。
 
@@ -66,7 +73,7 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/b
 | docs/product/PRD-FactoryAgent-工业知识Agent平台-v0.2.md | 产品 A 需求 FR-A01~A18 | 实现 A 增量前 |
 | docs/product/PRD-ServiceAgent-客服零售Agent平台-v0.2.md | 产品 B 需求 FR-B01~B17 | 实现 B 增量前 |
 | docs/research/开源复用清单.md | 48 项功能复用判定 + 许可证红黑名单（2026-11-14 实测） | 选型/引依赖前 |
-| docs/research/A-M4起草前置研究-2026-11-19.md | A M4 四片承诺映射/底座消费面/风险预登记（非口径源） | 起草 A M4 spec 前 |
+| docs/research/A-M4起草前置研究-2026-11-19.md | A M4 拆两批拍板/四片承诺映射/底座消费面/风险预登记/**§7 起草来源白名单纪律+§8 开场指令**（非口径源） | 起草 A M4-1 spec 前 |
 | specs/b-m1-skeleton/ | 切片 1 spec 包（已签收）；AUDIT.md/SIGNOFF.md | 查切片 1 口径时 |
 | specs/gates-g1-g3/ | 门禁批次 G1–G3 spec 包（proposal/specs/design/tasks）；执行顺序与逾期记账理由在 proposal | 执行/审计 G 批次前 |
 | specs/b-m2-tenant-isolation/ | 切片 2 spec 包（租户隔离 F-01 真实化）；**已签收** | 查切片 2 口径时 |

@@ -14,6 +14,7 @@
 
 | 文件 | 所属 | 备注 |
 |---|---|---|
+| 交接指令-a-m4-1-cpq.md / 审计指令-a-m4-1-cpq.md | A M4-1 批次（已签收 2026-11-20，tag a-m4-1-signoff） | 审计 PASS（Critical=0/Important=0，Minor 2 条=工作区回写义务签收批兑现）；方案 B 双事件计量+五层成本误差 0（40 报价对拍）+base v1.2.0+gate 28；verify_traces 取证序列伪影定性范本（建议区 1=模板已加紧邻注记） |
 | 交接指令-a-m3-qa-eval.md / 审计指令-a-m3-qa-eval.md | A M3 切片（已签收 2026-11-20，tag a-m3-signoff） | 审计 PASS（Critical=0/Important=0，Minor-1 挂起分支措辞一行登记=用户拍板"只登记不修"）；飞轮机器判据+gate 27+三指标 #19 provisional；A M1 先例一次性派发件只读化（861861c） |
 | 交接指令-m4f1-batch.md / 审计指令-m4f1-batch.md | M4F1=M4 签收后首批（已签收 2026-11-18 晨，tag m4f1-signoff） | 审计两轮：Important=2（影子过时注记/阈值表游离行）修复后复审可签字；D1=A 真模型 78 条兑现 |
 | 交接指令-refactor1-batch.md / 审计指令-refactor1-batch.md | REF1 重构批次（已签收 2026-11-19，tag ref1-signoff） | 审计 PASS 证据链完整（五件手术+7 偏差如实）；手抄转录漂移被逐字 diff 审计程序抓出=机器守恒审计范本 |

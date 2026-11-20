@@ -1,0 +1,15 @@
+# SIGNOFF — A M4-1 批次（A-S4 CPQ+F-08 计量接线）
+
+> ⚠️ 合成演示数据 —— 本签收针对 Demo 合成口径交付；五层成本引擎/报价状态机/计量为确定性实现（零模型调用）；全部数字为 Demo 口径，不声称生产效果。
+
+- **签字**：用户 2026-11-20（AskUserQuestion 拍板："现在签收"+文档批"一并修"）
+- **审计结论**：**PASS——Critical=0 / Important=0，可提交签字**（specs/a-m4-1-cpq/AUDIT.md，独立只读审计 agent 交付物；verify_traces 首次 FAIL=取证序列伪影经净态复跑排除不计发现；Minor 2 条一行登记=工作区权威源回写缺口，**本签收批兑现**；建议区 3 条随文档批处置）
+- **出口判据（specs.md S1–S10，审计逐条亲证）**：S1 费率卡对象（v1.0 published 参数逐字 10 项+v1.1 draft 利润 0.26+版本链追加不改写+publish 审计 1 行 cpq_event）✓；S2 最小本体+生成器（五对象 DDL+双工厂 6 零件/20 报价+40 报价逐 ID 双实现对拍 checked=40 mism=[] 误差 0+seed 两次 diff=0）✓；S3 五层成本引擎（Decimal+cents 单点 ROUND_HALF_UP+手算 fixture 三组逐层全等+QuoteFlow 实跑数字全零命中=诚实边界）✓；S4 快估四档（难档禁快轨 refused 不给假数+快估不进签发结构性排除）✓；S5 询盘与报价草稿（INQ-/Q- ID+quote:write+工艺匹配失败 422 拒答不编造+跨租户 404 逐字节）✓；S6 审批签发红线（quote:approve 仅 approver+**自批自签 403 权限层禁止**+状态机纯函数穷举+sha256 canonical 签名）✓；S7 签名失效与费率卡 bump（验签三态+**回流验收题=回流 actual_minutes→publish v1.1→旧签名 rate_card_superseded 端到端可复现**）✓；S8 解释页（JSON 逐层下钻三键+HTML 页+合成标注）✓；S9 F-08 计量接线（**方案 B 双事件=chat resolved→metered(resolution)+签发→metered(quote_issued)**；meter 白名单加值零 diff+对账独立 SQL 复算误差 0+cpq_event detail 五键=契约第 11 例逐字+零计量断言族严格化只增不减语义反转=加严）✓；S10 通用（pytest 819 passed+gate 28 ALL PASS ×3+run_eval_factory 60/60 ×2+run_eval B 60/60 ×2 零回归+十一验收+反向红亲测 meter 白名单剔除 quote_issued→红+grep 三条守恒+judge_lite/pack/B 消费面对 a-m3-signoff 零 diff+check_deps 零新增+check_health files_over_400=0[D-T11-1 三处超限自纠拆分 seed.py/生成器/cpq_views]+check_doc_numbers 真值 28）✓
+- **实测**：五层成本逐项可重算与合成成本真值**误差 0**（40 报价全对拍）；FR-A05 端到端（询盘→草稿→审批→签发→解释页→回流失效可复现）全线贯通；**D-A2 零计量裁定解除**（A 侧 chat resolved 与报价签发进计量，escalated/unresolved/denied 恒不计费不变）
+- **证据链**：审计独立取证（无 shim/串行净态/写权限自检）与执行侧取证互证：gate 28 ×3（/tmp/am41_t11_gate_final{1,2,3}.log）+accept_a4_cpq 9/9 ×2+反向红（/tmp/am41_t11_reverse_red2.log）+对账独立复算；demo/specs/a-m4-1-cpq/{RETURN,EXECUTION-NOTES}.md（出口判据 7/7+裁定登记 8 项+自省五条）；git 链 T00→T11（2a3e66e 终态）；**demo tag `a-m4-1-signoff`（本签收原子同轮）**
+- **Minor 处置（签收批兑现，2026-11-20）**：Minor-1=CHANGE-PLAN-A4-CPQ-v1 状态行 proposed→已批准（本批翻转）；Minor-2=工作区权威源回写（契约 §6 第 11 例升格/CONSTRAINTS gate 计数 28/阈值表 #13 A 侧注记/CHANGE-INDEX 状态行）——本批逐项兑现
+- **批次定位**：A 侧第三条链路签收达成（2026-11-20）——**A-S4 CPQ 全出口**（FR-A05 验收列逐项：端到端/成本明细+审批记录/未审批不可签发/五层误差 0/费率卡变更签名失效/解释页逐层下钻/quote_outcome 回流）；F-08 A 侧消费（第二消费者）+F-07 审批分离 A 侧复用（approval 模式零底座行为变更）；base v1.2.0 加法演进（RBAC quote:write/quote:approve=meter 事件白名单=两侧契约测试）。**下一步=A M4-2 spec 起草（A-S5 设备工单+A-S6 报价小组+A-S7 ROI 看板；起草前置=A M4-1 签收 ✓——本体/费率卡/quote_outcome 形状已冻结）**；或 B-S14 派发；人力项=G-B100/G-A60 标注+D10 选型；文档批=CHANGE-PLAN-DOC-AUDIT-2026-11-20-v1（DOCS-AUDIT+审计建议区，本批一并执行）
+
+## 偏差/裁定登记（执行侧裁定登记 8 项，审计逐条核验无 Critical/Important；关键项：）
+
+D-T01-1（accept_gateway 检查 8 refs==*3 未随 tenant_config 4 行同步→*4 严格化=T01 扫描面 tests/ 未覆盖 accept_* 教训补遗）/D-T02-1（process_card_ref 调用方注入）/D-T04-1（生成器内嵌 canonical 签名与 quotes.py 同 spec 双实现互证）/D-T05-1（created_by 身份域）/D-T07-1（API 面自批结构性不可达——权限层禁止成立）/D-T10-1（check_network 白名单实际 +0=预授权 +2 未消耗）/D-T11-1（三处 files_over_400 自纠拆分：seed.py 439→378/生成器 487→283 纯数据语料/cpq.py 542→399 拆 cpq_views）——全量 8 项见 demo/specs/a-m4-1-cpq/RETURN.md 裁定登记节+自省五条（EXECUTION-NOTES）。
