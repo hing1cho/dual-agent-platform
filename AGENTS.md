@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**在办**：无（A M4-1 签收达成 2026-11-20，tag `a-m4-1-signoff`；下一步=**A M4-2 spec 起草**[A-S5 设备工单+A-S6 报价小组+A-S7 ROI 看板——起草前置=A M4-1 签收 ✓，本体/费率卡/quote_outcome 形状已冻结；新计划会话沿用预研 §7 来源白名单+§8 开场指令模式]；或 B-S14 派发/用户指令）。A M4 拆两批已拍板（2026-11-20 用户"拆吧"）：A M4-1=A-S4 CPQ+F-08 计量接线 ✓ 签收、A M4-2=A-S5/S6/S7 待起草。
+**在办**：**A M4-2 批次执行中**（2026-11-21 派发，执行 agent 按交接指令-a-m4-2-ops-team-roi.md 跑 T00–T09：A-S5 设备工单+A-S6 报价小组+A-S7 ROI 看板；决策点三项全批=base v1.3 RBAC 加行/团队双轨[rule 主轨+model 轨，核算员恒确定性=F-05]/变更单批准；进度唯一来源=demo/specs/a-m4-2-ops-team-roi/RETURN.md+EXECUTION-NOTES.md）。A M4-1 ✓ 签收（a-m4-1-signoff）；B-S14 派发窗口开放（A 主体完成后、总装前）。
 
 🎉 **A M4-1 批次签收（2026-11-20，tag `a-m4-1-signoff`，A 侧第三条链路=A-S4 CPQ 全出口）**：五层成本引擎（Decimal 精确算术+cents 单点 ROUND_HALF_UP+手算 fixture 三组逐层全等+**五层逐项可重算与合成成本真值误差 0**[40 报价双实现对拍]+QuoteFlow 实跑数字全零命中=诚实边界守住）+费率卡 v1.0 published/v1.1 draft 版本链+快估四档难档禁轨（不给假数）+审批签发红线（quote:approve 仅 approver+**自批自签 403 权限层禁止**+状态机纯函数穷举）+sha256 canonical 签名三态+**费率卡 bump 旧签名失效可复现**（回流 actual_minutes→publish v1.1→rate_card_superseded，验收题兑现 D8=A）+解释页逐层下钻+quote_outcome 回流（UPSERT 不涨行）+**D-A2 零计量裁定解除=方案 B 双事件**（chat resolved→metered(resolution)+报价签发→metered(quote_issued)；meter 白名单加值 closure.py import 零 diff；对账独立 SQL 复算误差 0；escalated/unresolved/denied 恒不计费不变）+base v1.1.0→v1.2.0 加法演进（RBAC quote:write/quote:approve+两侧契约测试）+契约 §6 第 11 例 cpq_event+gate 27→28（accept_a4_cpq 9 检查）。审计 PASS（2026-11-20，Critical=0/Important=0；Minor 2 条=工作区权威源回写义务，本签收批兑现；verify_traces 首次 FAIL=取证序列伪影净态复跑排除）；pytest 819 passed/反向红亲测（meter 白名单剔除 quote_issued→红）；执行侧自省五条入总汇 §8。**下一步**：A M4-2 spec 起草（A-S5/S6/S7）→派发→A M5 私有化+POC（**Docker 缺失口径待拍板**）→总装；B-S14 窗口开放；人力项=G-B100/G-A60 标注+D10 选型；文档批=CHANGE-PLAN-DOC-AUDIT-2026-11-20-v1 随签收执行。
 
