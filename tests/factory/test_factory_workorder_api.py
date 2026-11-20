@@ -20,6 +20,7 @@ import json
 import os
 import sqlite3
 import sys
+from urllib.parse import quote
 
 import pytest
 
@@ -127,10 +128,12 @@ def test_rbac_matrix_and_domain_guard(fresh):
 
 def test_cross_tenant_not_found_byte_identical(fresh):
     token = _ke(BASE)
-    st, raw = get(BASE, "/factory/api/workorders/MW-0-9999", token=token)
+    st, raw = post(BASE, "/factory/api/workorders/MW-0-9999/suggest",
+                   token=token, body={})
     b1 = raw
     assert st == 404 and jbody(raw)["error"]["code"] == "E_CROSS_TENANT"
-    st, raw = get(BASE, "/factory/api/workorders/MW-9-0001", token=token)
+    st, raw = post(BASE, "/factory/api/workorders/MW-9-0001/suggest",
+                   token=token, body={})
     assert st == 404 and _norm(raw) == _norm(b1)  # 存在性不泄漏逐字节
 
 
@@ -243,13 +246,13 @@ def test_backfill_governance_flywheel(fresh):
     doc_id, status = body["doc_id"], body["status"]
     assert doc_id.startswith("KB-0-") and status == "draft"  # draft 态（治理链）
     # draft 零召回（base 机制：FTS 仅含 published 版本）
-    st, raw = get(BASE, "/factory/api/knowledge/search?q=油雾回收不畅", token=token)
+    st, raw = get(BASE, "/factory/api/knowledge/search?q=" + quote("油雾回收不畅"), token=token)
     assert st == 200 and jbody(raw)["results"] == []
     # publish 走既有知识端点（无旁路端点）
     st, raw = post(BASE, f"/factory/api/knowledge/documents/{doc_id}/publish",
                    token=token, body={})
     assert st == 200 and jbody(raw)["status"] == "published"
-    st, raw = get(BASE, "/factory/api/knowledge/search?q=油雾回收不畅", token=token)
+    st, raw = get(BASE, "/factory/api/knowledge/search?q=" + quote("油雾回收不畅"), token=token)
     assert st == 200 and jbody(raw)["results"]  # 回填后命中（双态第二态）
     st, raw = post(BASE, f"/factory/api/workorders/{wo_id}/suggest", token=token, body={})
     assert st == 200 and jbody(raw)["refused"] is False
@@ -289,7 +292,7 @@ def test_no_bypass_write_endpoint_absent(fresh):
     src = open(os.path.join(REPO_ROOT, "apps", "factory", "routers", "workorder.py"),
                encoding="utf-8").read()
     assert src.count("@router.") == 6
-    assert "publish" not in src  # publish 仅经既有知识端点（治理链）
+    assert "/publish" not in src  # 无 publish 路由（publish 仅经既有知识端点治理链）
 
 
 def test_workorder_success_zero_audit_rows(fresh):

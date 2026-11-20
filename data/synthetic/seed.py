@@ -241,8 +241,8 @@ CREATE TABLE IF NOT EXISTS factory_quote_outcomes(
 CREATE TABLE IF NOT EXISTS factory_workorders(
   id TEXT PRIMARY KEY, tenant_id TEXT, equipment_id TEXT, fault_desc TEXT,
   status TEXT, fix_plan TEXT, fix_citations TEXT, fix_summary TEXT,
-  created_request_id TEXT, created_at TEXT, fix_confirmed_at TEXT,
-  closed_at TEXT, synthetic INTEGER);
+  replenish_ticket_id TEXT, created_request_id TEXT, created_at TEXT,
+  fix_confirmed_at TEXT, closed_at TEXT, synthetic INTEGER);
 CREATE TABLE IF NOT EXISTS factory_parts(
   tenant_id TEXT, part_no TEXT, name TEXT, blank_l_mm TEXT, blank_w_mm TEXT,
   blank_h_mm TEXT, material_grade TEXT, drawing_no TEXT, synthetic INTEGER,

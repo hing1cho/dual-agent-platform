@@ -23,8 +23,8 @@ WORKORDERS_DDL = """
 CREATE TABLE IF NOT EXISTS factory_workorders(
   id TEXT PRIMARY KEY, tenant_id TEXT, equipment_id TEXT, fault_desc TEXT,
   status TEXT, fix_plan TEXT, fix_citations TEXT, fix_summary TEXT,
-  created_request_id TEXT, created_at TEXT, fix_confirmed_at TEXT,
-  closed_at TEXT, synthetic INTEGER);
+  replenish_ticket_id TEXT, created_request_id TEXT, created_at TEXT,
+  fix_confirmed_at TEXT, closed_at TEXT, synthetic INTEGER);
 """
 
 STATES = ("reported", "diagnosed", "fix_confirmed", "closed")
@@ -36,8 +36,9 @@ TRANSITIONS = {
 }
 
 _COLUMNS = ("id", "tenant_id", "equipment_id", "fault_desc", "status",
-            "fix_plan", "fix_citations", "fix_summary", "created_request_id",
-            "created_at", "fix_confirmed_at", "closed_at", "synthetic")
+            "fix_plan", "fix_citations", "fix_summary", "replenish_ticket_id",
+            "created_request_id", "created_at", "fix_confirmed_at",
+            "closed_at", "synthetic")
 
 
 class IllegalTransition(Exception):
@@ -115,9 +116,9 @@ def create_workorder(db, tenant_id: str, equipment_id: str, fault_desc: str,
     wo_id = _next_workorder_id(db, tenant_id)
     db.execute(
         "INSERT INTO factory_workorders(id, tenant_id, equipment_id, fault_desc,"
-        " status, fix_plan, fix_citations, fix_summary, created_request_id,"
-        " created_at, fix_confirmed_at, closed_at, synthetic)"
-        " VALUES(?,?,?,?,'reported',NULL,NULL,NULL,?,?,NULL,NULL,1)",
+        " status, fix_plan, fix_citations, fix_summary, replenish_ticket_id,"
+        " created_request_id, created_at, fix_confirmed_at, closed_at, synthetic)"
+        " VALUES(?,?,?,?,'reported',NULL,NULL,NULL,NULL,?,?,NULL,NULL,1)",
         (wo_id, tenant_id, equipment_id, fault_desc.strip(), request_id, now))
     db.commit()
     return _get_workorder(db, tenant_id, wo_id)
@@ -152,6 +153,17 @@ def confirm_fix(db, tenant_id: str, workorder_id: str, fix_summary: str,
         (new_state, fix_summary.strip(), now, workorder_id))
     db.commit()
     return _get_workorder(db, tenant_id, workorder_id)
+
+
+def link_replenish_ticket(db, tenant_id: str, workorder_id: str,
+                          ticket_id: str) -> None:
+    """MW→WO 衔接（proposal design §2：两域工单衔接点仅此一处——零命中拒答转
+    补录时工单行引用补录单 id；端点层 T04 调用）。"""
+    _get_workorder(db, tenant_id, workorder_id)
+    db.execute(
+        "UPDATE factory_workorders SET replenish_ticket_id=? WHERE id=?",
+        (ticket_id, workorder_id))
+    db.commit()
 
 
 def close_visit(db, tenant_id: str, workorder_id: str, now) -> dict:
