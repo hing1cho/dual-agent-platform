@@ -24,12 +24,14 @@ run_id=TR-<租户号>-<4位序>（契约 §1 精神，只增不复用，factory_
 """
 import json
 import re
+import sqlite3
 
 from apps.factory.costing import HARD_TIERS, compute_layers, quick_tier
-from apps.factory.deps import AUDIT_PATH, TRACE_PATH, _now_ts
+from apps.factory.deps import AUDIT_PATH, PLATFORM_PATH, TRACE_PATH, _now_ts
 from apps.factory.quotes import create_quote
 from base.audit.log import log_step
 from base.audit.trace import Trace
+from base.gateway.gateway import load_tenant_config, model_generate
 
 TEAM_RUNS_DDL = """
 CREATE TABLE IF NOT EXISTS factory_team_runs(
@@ -39,6 +41,11 @@ CREATE TABLE IF NOT EXISTS factory_team_runs(
 """
 
 HANDOVER_STEP = "team_handover"  # 契约 §6 第 12 例（demo 副本 T08 登记）
+
+FEATURE_KEYS = ("part_no", "name", "material_grade", "qty", "blank_l_mm",
+                "blank_w_mm", "blank_h_mm", "route_processes")
+AMOUNT_HINT_KEYS = ("price", "amount", "cost", "cents", "fee", "rate", "价",
+                    "费", "金额")
 
 
 def ensure_team_schema(db) -> None:
@@ -128,6 +135,62 @@ def os_path_join_roles(role: str) -> str:
                         f"{role}.md")
 
 
+def validate_features_json(answer: str) -> dict:
+    """解析员 model 输出的规则校验器（枚举/必填/格式——0010 课二口径内嵌）：
+    JSON 可解析+键集白名单+qty 正整数+尺寸正数+**金额位数字反题**（F-05：任何
+    金额暗示键在场=整稿作废）。失败抛 ValueError（gateway 侧视同该档输出不可用
+    →下一档→两档全败=降级 rule）。"""
+    try:
+        draft = json.loads(answer)
+    except ValueError as e:
+        raise ValueError(f"model 草稿非 JSON（规则校验器拒收）: {e}") from None
+    if not isinstance(draft, dict):
+        raise ValueError("model 草稿须为 JSON 对象")
+    missing = [k for k in FEATURE_KEYS if k not in draft]
+    if missing:
+        raise ValueError(f"model 草稿缺必填键（不猜值）: {missing}")
+    if not isinstance(draft["qty"], int) or isinstance(draft["qty"], bool)             or draft["qty"] <= 0:
+        raise ValueError("数量须为正整数（不猜值）")
+    for k in ("blank_l_mm", "blank_w_mm", "blank_h_mm"):
+        try:
+            if float(draft[k]) <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            raise ValueError(f"尺寸字段非法（须正数）: {k}") from None
+    for k in draft:
+        if any(h in k.lower() for h in AMOUNT_HINT_KEYS):
+            raise ValueError(f"金额暗示键在场（F-05 红线，整稿作废）: {k}")
+    return draft
+
+
+def role_executor(tenant_id: str, request_id: str, role: str, user_prompt: str,
+                  validator, mode: str = "rule") -> dict:
+    """角色执行器（design §3 双轨接线）：rule 缺省=model 经 base.gateway.
+    model_generate（F-02 全套复用：两档降级/留痕/成本归因/key 环境变量；role
+    prompt 版本库加载，temperature 0 由 gateway 固定）。失败/校验拒收=降级 rule
+    轨+degraded 留痕不静默（铁律 9 双口径分列）。**核算员不经本执行器**（恒
+    rule——station_costing 结构断言承载）。"""
+    if mode != "model":
+        return {"track": "rule", "parsed": None, "answer": None,
+                "degraded": False, "degrade_reason": None}
+    conn = sqlite3.connect(PLATFORM_PATH)
+    try:
+        config = load_tenant_config(conn, tenant_id)
+    finally:
+        conn.close()
+    result = model_generate(request_id, tenant_id, config,
+                            system=_load_role_prompt(role),
+                            user_prompt=user_prompt, function="team_role",
+                            validator=validator)
+    if not result["ok"]:
+        return {"track": "rule", "parsed": None, "answer": None,
+                "degraded": True,
+                "degrade_reason": result["degrade_reason"] or "E_UPSTREAM_MODEL"}
+    return {"track": "model", "parsed": result["parsed"],
+            "answer": result["answer"], "degraded": bool(result["degraded"]),
+            "degrade_reason": result["degrade_reason"]}
+
+
 def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
              request_id: str, mode: str = "rule") -> dict:
     """四站编排主入口（design §3）：返回 {run_id, status, ...}；交接留痕与
@@ -149,19 +212,26 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
         "INSERT INTO factory_team_runs(run_id, tenant_id, inquiry_id, mode,"
         " status, stop_stage, stop_reason, quote_id, model_track, created_at,"
         " synthetic) VALUES(?,?,?,?,'running',NULL,NULL,NULL,NULL,?,1)",
-        (run_id, tenant_id, inquiry_id, mode, iso(now) if hasattr(now, "isoformat") else str(now)))
+        (run_id, tenant_id, inquiry_id, mode,
+         iso(now) if hasattr(now, "isoformat") else str(now)))
     db.commit()
+    # model 轨执行器输出（双口径并记载体；rule 轨结果恒权威——铁律 9 分列）
+    model_out = None
 
     def _finish(status: str, stop_stage=None, stop_reason=None, quote_id=None,
                 extra=None) -> dict:
         db.execute(
             "UPDATE factory_team_runs SET status=?, stop_stage=?, stop_reason=?,"
-            " quote_id=? WHERE run_id=?",
-            (status, stop_stage, stop_reason, quote_id, run_id))
+            " quote_id=?, model_track=? WHERE run_id=?",
+            (status, stop_stage, stop_reason, quote_id,
+             json.dumps(model_out, ensure_ascii=False, sort_keys=True)
+             if model_out else None, run_id))
         db.commit()
         trace.flush()
         out = {"run_id": run_id, "status": status, "inquiry_id": inquiry_id,
                "mode": mode, "synthetic": True}
+        if model_out:
+            out["model"] = model_out  # 双口径并记（口径标注=track 字段，铁律 9）
         if stop_stage:
             out["stage"] = stop_stage
         if stop_reason:
@@ -189,6 +259,13 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
         return _finish("refused", "analyze", "part_not_in_ontology")
     part, route, equip, material = onto
     features = station_analyzer(part, route, qty)
+    if mode == "model":
+        ex_analyzer = role_executor(
+            tenant_id, request_id, "analyzer",
+            json.dumps({"inquiry": {"part_no": part_no, "qty": qty},
+                        "ontology_part_hint": part_no}, ensure_ascii=False),
+            validate_features_json, mode=mode)
+        model_out = {"analyzer": ex_analyzer}
     _handover("analyzer", "costing", "costing", station_span="analyzer",
               span_detail={"features_keys": sorted(features)})
     # ---- 站② 成本核算员（恒 rule） ----
@@ -210,6 +287,14 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
         return _finish("refused", cost["stage"], cost["reason"])
     _handover("costing", "compliance", "compliance")
     # ---- 站③ 合规审查员（规则权威） ----
+    if mode == "model":
+        ex_compliance = role_executor(
+            tenant_id, request_id, "compliance",
+            json.dumps({"checkpoints": ["价格承诺字段非空", "快估不进签发",
+                                        "费率卡版本在位", "工艺路线非空"],
+                        "tier": cost["tier"]}, ensure_ascii=False),
+            None, mode=mode)
+        model_out = {**(model_out or {}), "compliance": ex_compliance}
     verdict = station_compliance(cost, latest_published(db))
     ok, reason = verdict["ok"], verdict["reason"]
     trace.span(HANDOVER_STEP, "team:compliance", {"stage": "compliance",
