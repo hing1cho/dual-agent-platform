@@ -97,6 +97,8 @@ def git_diff_empty(tag, *paths):
 
 def main():
     set_expected(9)
+    reset_state()  # 步骤 0 净态（0009/0013 课三：重建种子+清审计——连跑两次稳定+
+                    # 对账基线干净；先例=accept 家族 reset_state 同款）
     proc = start_server()
 
     try:

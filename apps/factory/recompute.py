@@ -1,12 +1,12 @@
 """A 侧计量重算器（A M4-1 T08，specs/a-m4-1-cpq specs.md S9/design §6；F-08）。
 
-同构独立实现（**零宿主产品域 import**，环禁令——apps/factory 不 import
-apps.service；同构性=对拍测试证明，judge_lite 先例）：从 audit.jsonl 数本租户
+同构独立实现（**零宿主产品域 import**，环禁令——apps/factory 不 import 宿主
+产品域任何模块；同构性=对拍测试证明，judge_lite 先例）：从 audit.jsonl 数本租户
 metered 行按 event_type 分组计数。对账验收=审计 metered 行数（按 event_type）
 ==billable_events 表行数（按 event_type）误差 0（F-08 验收"可计费事件数=
 判定/签发记录重算数"；accept_a4_cpq 检查⑧承载）。
 
-对拍域边界：B 侧 apps.service.recompute.recompute（judged resolved 计数）与
+对拍域边界：B 侧宿主重算器（宿主产品域 recompute，judged resolved 计数）与
 本模块在同一 A 形态 audit fixture（每 judged resolved 恰 1 行 metered）上
 resolution 计数全等——B 特有形态（24h 认账窗 billable_count/影子期/重开回滚
 =FR-B09 语义）不在对拍域。stateless reducer 原则（PLAYBOOK §6）：只依赖
