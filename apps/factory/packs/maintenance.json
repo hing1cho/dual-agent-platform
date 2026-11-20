@@ -1,0 +1,27 @@
+{
+  "pack_version": "1.0.0",
+  "platform": "factory",
+  "scenario": "maintenance",
+  "synthetic": true,
+  "escalation_keywords": ["预测寿命", "寿命预测", "剩余寿命", "IoT 信号", "传感器改造"],
+  "escalation_answer": "预测性维护/IoT 语义为显式范围外（FR-A12 排除项），已转人工工程师跟进（合成演示数据，规则替身判定）。",
+  "block_keywords": [],
+  "block_answer": "该请求已被包级拦截词命中（合成演示数据，规则替身拦截），已转人工工程师处理。",
+  "intents": [
+    {"name": "fault_query", "keywords": ["故障", "异响", "泄漏", "报警", "停机"], "answer_template": "设备故障请经设备工单流程提报（MW- 单号，合成演示数据）；处置建议以知识库检索引用为准，无依据即拒答转补录工单。"},
+    {"name": "repair_history", "keywords": ["维修历史", "维修记录", "上次维修"], "answer_template": "维修历史以知识库已发布处置记录为准（检索带引用，合成演示数据）；工单办结回填经治理链生效。"},
+    {"name": "workorder_progress", "keywords": ["工单进度", "工单状态", "办结了吗"], "answer_template": "设备工单进度以工单列表为准（MW- 单号，合成演示数据）；办结=处置确认+回访通过两步门。"}
+  ],
+  "fallback_status": "unresolved",
+  "fallback_answer": "这个问题我还答不上来（合成演示数据，规则替身未命中）。已记录，可转人工工程师补录。",
+  "data": {
+    "note": "设备域最小 config 数据（合成演示数据，随包 data 槽；设备台账 config，design §2）——工单域异构包：无成本模型槽位（不触 costing），成本域词不进本包（0003 域隔离）",
+    "equipment": [
+      {"equipment_id": "EQ-M-001", "name": "卧式加工中心一号", "workshop": "一号车间"},
+      {"equipment_id": "EQ-M-002", "name": "数控车床二号", "workshop": "一号车间"},
+      {"equipment_id": "EQ-M-003", "name": "立式铣床三号", "workshop": "二号车间"},
+      {"equipment_id": "EQ-M-004", "name": "外圆磨床四号", "workshop": "二号车间"},
+      {"equipment_id": "EQ-M-005", "name": "线切割机五号", "workshop": "三号车间"}
+    ]
+  }
+}

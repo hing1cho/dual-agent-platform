@@ -1,3 +1,4 @@
 {
-  "machining_query": "apps/factory/packs/machining_query.json"
+  "machining_query": "apps/factory/packs/machining_query.json",
+  "maintenance": "apps/factory/packs/maintenance.json"
 }
