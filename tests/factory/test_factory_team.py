@@ -219,6 +219,15 @@ def test_team_run_hard_tier_terminates_honestly(fresh):
     body = jbody(raw)
     assert body["status"] == "refused" and body["stage"] == "costing"
     assert "difficult_tier" in body["reason"]
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        quotes_before = conn.execute(
+            "SELECT COUNT(*) FROM factory_quotes").fetchone()[0]
+    finally:
+        conn.close()
+    st2, raw2 = post(BASE, "/factory/api/team/quote-run", token=token,
+                     body={"inquiry_id": inq_id})
+    assert st2 == 200 and jbody(raw2)["status"] == "refused"
     assert "layers" not in body and "total_cents" not in body \
         and "quote_id" not in body
     rows = _rows_of(body["request_id"], "team_handover")
@@ -228,7 +237,7 @@ def test_team_run_hard_tier_terminates_honestly(fresh):
         n = conn.execute("SELECT COUNT(*) FROM factory_quotes").fetchone()[0]
     finally:
         conn.close()
-    assert n == 0  # 无报价产生（不给假数）
+    assert n == quotes_before  # 无新报价产生（不给假数；种子里有历史 20 条）
 
 
 def test_team_run_rbac_and_missing_inquiry(fresh):
