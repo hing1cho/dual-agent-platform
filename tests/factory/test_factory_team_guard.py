@@ -26,7 +26,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from tests.helpers import (  # noqa: E402
     BASE, REPO_ROOT, audit_rows, jbody, login, post, reset_state,
-    start_server, stop_server,
+    start_mock_server, start_server, stop_mock_server, stop_server,
 )
 
 DB_PATH = os.path.join(REPO_ROOT, "data", "tenants", "factory_demo.db")
@@ -254,6 +254,7 @@ def test_model_track_mock_endpoint_dual_track(fresh):
     （rule 主轨完成 draft）。"""
     token = _ke(BASE)
     _set_model_mode()
+    mock = start_mock_server()
     try:
         inq_id = _make_inquiry(BASE, token)
         body = _run_team(BASE, token, inq_id, mode="model")
@@ -282,4 +283,5 @@ def test_model_track_mock_endpoint_dual_track(fresh):
         assert any(r.get("tier") in ("fast", "quality") for r in rows
                    if r.get("function") == "team_role")
     finally:
+        stop_mock_server(mock)
         _restore_mode()
