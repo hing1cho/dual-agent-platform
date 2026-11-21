@@ -7,6 +7,11 @@ loader 层（T02）负责把它转成 LoadError（违规拒载，不降级不跳
 
 扩展点三字段（documents_adapter/cost_model/approval_chain）仅占位声明：
 本模块只校验其形状（dict），不执行任何值——实现于后续切片（design §6 桩表）。
+
+SEC1 加严（specs/sec1-safety-hardening specs.md S8，CHANGE-PLAN-SEC1-v1 ②）：
+fallback_answer 必填非空+fallback_status ∈ {unresolved, escalated}（resolved
+禁用=防未命中误计费）+intents[].keywords 非空列表——审计 Must 5 三漏洞修复；
+既有四包合规核实=零补包（tests/test_pack_schema_strict.py 正向）。
 """
 import re
 
@@ -16,9 +21,13 @@ SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 REQUIRED_SLOTS = [
     "platform", "scenario", "pack_version", "synthetic",
     "escalation_keywords", "block_keywords", "intents",
+    "fallback_answer",  # SEC1 T07/S8（CHANGE-PLAN-SEC1-v1 ②）：fallback 必填
+    "fallback_status",  # SEC1 T07/S8：枚举校验锚点（缺省判由 REQUIRED 承载）
 ]
 INTENT_REQUIRED = ["name", "keywords", "answer_template"]
 OPTIONAL_EXTENSION_POINTS = {"documents_adapter", "cost_model", "approval_chain"}
+# fallback_status 枚举（SEC1 S8：resolved 禁用——未命中被当 resolved=误计费口径）
+FALLBACK_STATUSES = ("unresolved", "escalated")
 
 
 def _first_error_of(*errors):
@@ -75,10 +84,25 @@ def _check_intents(pack):
         for key in INTENT_REQUIRED:
             v = intent.get(key)
             if key == "keywords":
-                if not isinstance(v, list) or not all(isinstance(k, str) and k for k in v):
+                # SEC1 S8：keywords 空列表拒载（all([]) 真空=旧校验漏洞）
+                if (not isinstance(v, list) or not v
+                        or not all(isinstance(k, str) and k for k in v)):
                     return (f"intents[{i}].keywords", "须为非空字符串列表")
             elif not isinstance(v, str) or not v:
                 return (f"intents[{i}].{key}", "须为非空字符串")
+    return None
+
+
+def _check_fallback(pack):
+    """SEC1 S8 加严：fallback_answer 非空+fallback_status ∈ {unresolved,
+    escalated}（resolved 禁用——防未命中误计费）。"""
+    fa = pack.get("fallback_answer")
+    if not isinstance(fa, str) or not fa.strip():
+        return ("fallback_answer", "须为非空字符串")
+    fs = pack.get("fallback_status")
+    if fs not in FALLBACK_STATUSES:
+        return ("fallback_status",
+                f"须为 {sorted(FALLBACK_STATUSES)} 之一（resolved 禁用），得到 {fs!r}")
     return None
 
 
@@ -117,6 +141,7 @@ def validate_pack(pack):
         _check_str_list(pack, "escalation_keywords"),
         _check_str_list(pack, "block_keywords"),
         _check_intents(pack),
+        _check_fallback(pack),  # SEC1 S8 加严（变更单②）
         _check_extension_points(pack),
     )
     return (True, None) if err is None else (False, err)

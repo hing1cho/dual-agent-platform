@@ -27,6 +27,8 @@ def _write_pack(tmp_path, pack, name="bad.json"):
 
 
 def factory_pack_dict():
+    # SEC1 T07（S8）：fallback 槽位=新必填（夹具对齐=加法；E6 断言语义不变——
+    # 归属校验先于缺失槽位报错的既有优先级保持）
     return {
         "platform": "factory",
         "scenario": "demo_factory",
@@ -36,6 +38,8 @@ def factory_pack_dict():
         "block_keywords": ["带电"],
         "intents": [{"name": "query", "keywords": ["查询"],
                      "answer_template": "查询模板（合成演示数据）"}],
+        "fallback_answer": "这个问题我还答不上来（合成演示）。已记录，可转人工。",
+        "fallback_status": "unresolved",
     }
 
 

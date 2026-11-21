@@ -24,6 +24,9 @@ def valid_pack():
             {"name": "warranty", "keywords": ["保修"],
              "answer_template": "保修查询模板（合成演示数据）"}
         ],
+        # SEC1 T07（S8）：fallback 槽位=新必填（夹具对齐=加法，既有断言零放宽）
+        "fallback_answer": "这个问题我还答不上来（合成演示）。已记录，可转人工。",
+        "fallback_status": "unresolved",
     }
 
 
