@@ -141,7 +141,9 @@ def tri_state_compare(annotations: dict, predictions: dict) -> dict:
     """
     case_ids = sorted(annotations)
     a = [annotations[c] for c in case_ids]
-    b = [predictions[c] for c in case_ids]
+    # SEC1 T09/S10（探针⑮）：部分预测=missing 语义——get 判缺进 mismatches
+    #（predicted=None），不 KeyError、不静默跳分母
+    b = [predictions.get(c) for c in case_ids]
     n = len(case_ids)
     agreement = sum(1 for x, y in zip(a, b) if x == y) / n
     po, pe = _po_pe(a, b)

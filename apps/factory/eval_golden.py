@@ -135,7 +135,8 @@ def golden_report(path: str = None, predictions: dict = None,
                        for rid, s in predictions.items() if rid in tri_annotations}
     case_ids = sorted(tri_annotations)
     a = [tri_annotations[c] for c in case_ids]
-    b = [tri_predictions[c] for c in case_ids]
+    # SEC1 T09（探针⑮同修）：部分预测=missing 进 mismatches（predicted=None）
+    b = [tri_predictions.get(c) for c in case_ids]
     po, pe = _po_pe(a, b)
     kappa = cohens_kappa(a, b)
     mismatches = [{"case_id": c, "expected": x, "predicted": y}

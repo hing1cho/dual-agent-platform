@@ -44,8 +44,9 @@ def test_factory_golden_partial_predictions_missing_not_keyerror(tmp_path):
     csv.write_text(
         "id,session_text,tri_state,answerable\n"
         "a,演示查询,已解决,可答\n"
-        "b,演示查询二,未解决,可答\n", encoding="utf-8")
-    rep = eval_golden.golden_report(path=str(csv), predictions={"a": "已解决"})
+        "b,演示查询二,未解决,应拒答\n", encoding="utf-8")
+    # predictions 值=原始判定态（resolved→三态映射）；b 缺预测=missing
+    rep = eval_golden.golden_report(path=str(csv), predictions={"a": "resolved"})
     assert rep["status"] == "ok"
     assert {"case_id": "b", "expected": "未解决", "predicted": None} \
         in rep["mismatches"]
@@ -64,7 +65,7 @@ def api():
 def test_inquiry_requirements_type_422(api):
     reset_state()
     ke = login(api, "knowledge_engineer_1", "KE-Demo-2026")
-    st, raw = post(api, "/api/inquiries", token=ke,
+    st, raw = post(api, "/factory/api/inquiries", token=ke,
                    body={"part_no": "TK-2026-0001", "qty": 10,
                          "requirements": {}})
     assert st == 422 and jbody(raw)["error"]["code"] == "E_VALIDATION"
@@ -74,13 +75,14 @@ def test_quote_outcome_actual_minutes_type_422(api):
     reset_state()
     eng = login(api, "knowledge_engineer_1", "KE-Demo-2026")
     appr = login(api, "approver_1", "AP-Demo-2026")
-    st, raw = post(api, "/api/inquiries", token=eng,
+    st, raw = post(api, "/factory/api/inquiries", token=eng,
                    body={"part_no": "TK-2026-0001", "qty": 10})
     inq = jbody(raw)["id"]
-    st, raw = post(api, "/api/quotes", token=eng, body={"inquiry_id": inq})
+    st, raw = post(api, "/factory/api/quotes", token=eng,
+                   body={"inquiry_id": inq})
     qid = jbody(raw)["id"]
-    st, _ = post(api, f"/api/quotes/{qid}/issue", token=appr)
-    st, raw = post(api, f"/api/quotes/{qid}/outcome", token=eng,
+    st, _ = post(api, f"/factory/api/quotes/{qid}/issue", token=appr)
+    st, raw = post(api, f"/factory/api/quotes/{qid}/outcome", token=eng,
                    body={"won": True, "actual_minutes": {}})
     assert st == 422 and jbody(raw)["error"]["code"] == "E_VALIDATION"
 

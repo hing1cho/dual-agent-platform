@@ -119,9 +119,19 @@ def publish_rate_card(db, version: str, now) -> dict:
             "published_at": published_at}
 
 
+def _version_key(version: str):
+    """自然排序键（SEC1 T09/S10）：版本内数字段元组（v1.10=(1,10)>v1.9=(1,9)——
+    字典序缺陷修复[审计小项]；非数字段兜底 0）。"""
+    import re as _re
+    nums = _re.findall(r"\d+", str(version))
+    return tuple(int(x) for x in nums) if nums else (0,)
+
+
 def latest_published(db):
-    """已发布行中版本号最大者（S1）；无已发布行=None（不猜）。"""
-    row = db.execute(
-        "SELECT version FROM factory_rate_cards WHERE status=?"
-        " ORDER BY version DESC LIMIT 1", (STATUS_PUBLISHED,)).fetchone()
-    return row[0] if row else None
+    """已发布行中版本号最大者（S1；SEC1 自然排序）；无已发布行=None（不猜）。"""
+    rows = db.execute(
+        "SELECT version FROM factory_rate_cards WHERE status=?",
+        (STATUS_PUBLISHED,)).fetchall()
+    if not rows:
+        return None
+    return max((r[0] for r in rows), key=_version_key)

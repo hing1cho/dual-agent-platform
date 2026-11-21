@@ -44,6 +44,10 @@ def approve_refund(db, request_id: str, approver: dict,
         raise ApprovalError("发起主体不可证，拒绝审批（fail closed）")
     if initiator == approver.get("principal_id"):
         raise ApprovalError("自批自签禁止（发起主体=审批主体）")
+    # 3) 状态守卫（SEC1 T09/D3=proposal #15）：executed/rolled_back/approved
+    # 不可改 approved——审批只作用于争议态放行（审计 Should 15 修复）
+    if status in ("executed", "rolled_back", "approved"):
+        raise ApprovalError(f"状态 {status} 不可审批（状态守卫：仅争议态可放行）")
     db.execute("UPDATE refunds SET status=? WHERE request_id=?",
                (APPROVED_STATUS, request_id))
     db.commit()

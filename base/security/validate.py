@@ -11,6 +11,20 @@ import re
 
 NUM_TOKEN_RE = re.compile(r"\d+(?:\.\d+)?")
 
+# SEC1 T09/S10 单位边界（探针⑬）：数字后随（可含空白）单位字符 ∈ {元,天,小时}
+# 时须在来源集合命中"数字+单位"连续串（裸子串规则对带单位数值失效=审计 2.9）
+UNIT_CHARS = "元天小"
+
+
+def _unit_after(answer: str, m_end: int):
+    i = m_end
+    while i < len(answer) and answer[i] in " \t":
+        i += 1
+    if i < len(answer) and answer[i] in UNIT_CHARS:
+        return answer[i]
+    return None
+
+
 _PACK_TEMPLATE_KEYS = ("escalation_answer", "block_answer", "fallback_answer")
 
 
@@ -20,10 +34,12 @@ def collect_sources(db, pack: dict) -> set:
     for row in db.execute("SELECT id, name, price_cents, stock FROM products").fetchall():
         sources.update(str(c) for c in row)
         sources.add(f"{row[2] / 100:.2f}")  # price_yuan 渲染值
+        sources.add(f"{row[2] / 100:.2f} 元")  # SEC1 单位边界配套（加法）: "{price_yuan} 元" 模板渲染形态
     for row in db.execute("SELECT id, product_id, status, amount_cents, created_at"
                           " FROM orders").fetchall():
         sources.update(str(c) for c in row)
         sources.add(f"{row[3] / 100:.2f}")  # 金额元值（模板可能展示）
+        sources.add(f"{row[3] / 100:.2f} 元")  # SEC1 单位边界配套（加法）
     for key in _PACK_TEMPLATE_KEYS:
         if pack.get(key):
             sources.add(pack[key])
@@ -44,7 +60,14 @@ def validate_numbers(answer: str, sources: set, sources_extra: set = None) -> di
     extra = sources_extra or ()
     for m in NUM_TOKEN_RE.finditer(answer):
         token = m.group()
-        if not any(token in s for s in sources) \
+        unit = _unit_after(answer, m.end())
+        if unit:
+            # SEC1 S10：带单位数值须溯源"数字+单位"连续串（裸子串不认）
+            pat = re.compile(re.escape(token) + r"\s*" + re.escape(unit))
+            if not any(pat.search(s) for s in sources) \
+                    and not any(pat.search(s) for s in extra):
+                return {"ok": False, "offender": token}
+        elif not any(token in s for s in sources) \
                 and not any(token in s for s in extra):
             return {"ok": False, "offender": token}
     return {"ok": True, "offender": None}

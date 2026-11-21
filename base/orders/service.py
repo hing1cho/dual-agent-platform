@@ -52,8 +52,10 @@ def collect_verification_sources(db) -> set:
             f"SELECT {_PRODUCT_COLS} FROM products").fetchall():
         sources.update(str(c) for c in row)
         sources.add(f"{row[2] / 100:.2f}")
+        sources.add(f"{row[2] / 100:.2f} 元")  # SEC1 单位边界配套（加法）
     for row in db.execute(
             f"SELECT {_ORDER_COLS} FROM orders").fetchall():
         sources.update(str(c) for c in row)
         sources.add(f"{row[3] / 100:.2f}")
+        sources.add(f"{row[3] / 100:.2f} 元")  # SEC1 单位边界配套（加法）
     return sources

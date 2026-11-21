@@ -134,8 +134,8 @@ def test_signature_canonical_recompute(db, monkeypatch):
     layers = [dict(r) for r in db.execute(
         "SELECT layer, amount_cents FROM factory_quote_layers WHERE quote_id=?"
         " ORDER BY layer", (q["id"],)).fetchall()]
-    payload = [q["id"], "v1.0", q["total_cents"],
-               [[l["layer"], l["amount_cents"]] for l in layers]]
+    payload = [q["id"], "v1.0", q["total_cents"], q["part_no"], q["qty"],
+               [[l["layer"], l["amount_cents"]] for l in layers]]  # SEC1 T09 签名覆盖
     expected = hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
     row = db.execute("SELECT signature FROM factory_quotes WHERE id=?",

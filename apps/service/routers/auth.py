@@ -47,7 +47,9 @@ async def auth_login(req: Request):
 
         username = body.get("username")
         password = body.get("password")
-        if not username or not password:
+        if not username or not password \
+                or not isinstance(username, str) or not isinstance(password, str):
+            # SEC1 T09/S10：username/password 类型校验（非串 422——审计 Should 18）
             return _error_response("E_VALIDATION", request_id)
         try:
             principal = login_user(conn, username, password)

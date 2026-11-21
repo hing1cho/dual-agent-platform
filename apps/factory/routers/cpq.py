@@ -128,7 +128,9 @@ async def inquiry_create(request: Request,
     qty = body.get("qty")
     requirements = body.get("requirements")
     if not isinstance(part_no, str) or not part_no.strip() \
-            or not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0:
+            or not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0 \
+            or (requirements is not None and not isinstance(requirements, str)):
+        # SEC1 T09/S10：requirements 类型校验（{} 等非串 422 写库前——审计 Should 18）
         return _error_response("E_VALIDATION", request_id)
     db, err = open_cpq_db(tenant_id, request_id)
     if err:
@@ -376,6 +378,10 @@ async def quote_outcome(quote_id: str, request: Request,
         return _error_response("E_VALIDATION", request_id, "请求体必须为 JSON")
     if not isinstance(body, dict) or "won" not in body:
         return _error_response("E_VALIDATION", request_id)
+    _am = body.get("actual_minutes")
+    if _am is not None and (not isinstance(_am, int) or isinstance(_am, bool)):
+        # SEC1 T09/S10：actual_minutes 类型校验（审计 Should 18 写库前 422）
+        return _error_response("E_VALIDATION", request_id, "actual_minutes 必须为整数或 null")
     db, err = open_cpq_db(tenant_id, request_id)
     if err:
         return err

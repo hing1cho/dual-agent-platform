@@ -115,8 +115,9 @@ def test_finalize_answer_masks_pii():
 def test_sources_extra_extends_traceable_set():
     """签名加可选参数 sources_extra：核验服务返回值并入溯源判定（既有调用零改动）。"""
     # 核验服务返回值集合自身可作为唯一来源（空 sources + extra；
-    # 元素形状=collect_verification_sources 的产出：字段值串+元值串）
-    extra = {"24.00", "SO-1-001", "已发货"}
+    # 元素形状=collect_verification_sources 的产出：字段值串+元值串；
+    # SEC1 单位边界配套：元值带单位变体 "24.00 元"——答案 "24.00 元" 按单位规则溯源）
+    extra = {"24.00", "SO-1-001", "已发货", "24.00 元"}
     check = validate_numbers("订单 SO-1-001 已退款 24.00 元。", set(),
                              sources_extra=extra)
     assert check["ok"] is True and check["offender"] is None

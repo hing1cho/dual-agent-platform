@@ -125,13 +125,15 @@ def transition_quote(state, event: str) -> str:
 
 
 def quote_signature(quote_row: dict, layers: list) -> str:
-    """签名（S6 canonical 形状逐字）：Demo 防篡改指纹（生产=非对称签名留生产设计）。
+    """签名（S6 canonical 形状；SEC1 T09 加严：覆盖 qty/part_no——签名对象变更
+    即失效语义完整[审计小项：原 payload 不含 qty/part_no，同价不同料/不同量不可分]）。
 
+    payload=[id, rate_card_version, total_cents, part_no, qty, [(layer,amount)...]]，
     layers=[{layer, amount_cents}...]按 layer 升序 canonical（与生成器同 spec
-    两实现——端到端 verify valid 互证）。
+    两实现同改——端到端 verify valid 互证；既有 quote 行含两字段零 schema 变更）。
     """
     payload = [quote_row["id"], quote_row["rate_card_version"],
-               quote_row["total_cents"],
+               quote_row["total_cents"], quote_row["part_no"], quote_row["qty"],
                [[l["layer"], l["amount_cents"]]
                 for l in sorted(layers, key=lambda x: x["layer"])]]
     return hashlib.sha256(

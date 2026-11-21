@@ -109,12 +109,20 @@ def _extract_from_table(table, page_no: int, pages_text,
 
 
 def parse_pdf(path) -> dict:
-    """S2：解析工艺卡/图纸 PDF。文本层缺失 → text_layer=False（不抛不编造）。"""
-    with pdfplumber.open(str(path)) as pdf:
-        pages_text = [(i + 1, page.extract_text() or "")
-                      for i, page in enumerate(pdf.pages)]
-        pages_tables = [(i + 1, page.extract_tables() or [])
-                        for i, page in enumerate(pdf.pages)]
+    """S2：解析工艺卡/图纸 PDF。文本层缺失 → text_layer=False（不抛不编造）；
+    SEC1 T09（探针⑭）：损坏/非 PDF 文件 → 捕获异常返回 text_layer=False+
+    error="corrupt"（调用层 422 逐字段缺失报告，不抛不猜——S2 语义延伸）。"""
+    try:
+        with pdfplumber.open(str(path)) as pdf:
+            pages_text = [(i + 1, page.extract_text() or "")
+                          for i, page in enumerate(pdf.pages)]
+            pages_tables = [(i + 1, page.extract_tables() or [])
+                            for i, page in enumerate(pdf.pages)]
+    except Exception as e:  # noqa: BLE001 —— 损坏文件形态归一（不抛不编造）
+        print(f"warn: PDF 解析失败（损坏或非 PDF，不猜值）: {type(e).__name__}",
+              file=sys.stderr)
+        return {"fields": {}, "sources": {}, "text_layer": False,
+                "error": "corrupt"}
     full_text = "\n".join(t for _, t in pages_text)
     if not full_text.strip():
         return {"fields": {}, "sources": {}, "text_layer": False}

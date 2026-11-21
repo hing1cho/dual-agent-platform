@@ -151,6 +151,12 @@ async def kb_create(req: Request,
         if not fields.get("工序路线"):
             return _error_response("E_VALIDATION", request_id,
                                    "工序路线缺失（工艺卡入库必填，分块不可能）")
+        _vt = fields.get("效期止")
+        if _vt is not None and not isinstance(_vt, str):
+            # SEC1 T09/S10：效期止写库前类型校验（零半写入——ext 失败则 doc 不建，
+            # 审计 2.11 孤儿 doc 反题）
+            return _error_response("E_VALIDATION", request_id,
+                                   "效期止 必须为 ISO 日期串或 null")
         chunks = chunk_process_card({"title": title, "content": content,
                                      "fields": fields})
         doc = create_document(db, tenant_id, "process_card", title, content,
@@ -183,6 +189,10 @@ async def kb_update(doc_id: str, req: Request,
     if not isinstance(fields, dict) or not fields.get("工序路线"):
         return _error_response("E_VALIDATION", request_id,
                                "fields 必含工序路线（工艺卡入库必填）")
+    _vt = fields.get("效期止")
+    if _vt is not None and not isinstance(_vt, str):
+        return _error_response("E_VALIDATION", request_id,
+                               "效期止 必须为 ISO 日期串或 null")  # SEC1 S10
     db = _open_knowledge_db(principal["tenant_id"])
     try:
         row = db.execute("SELECT title FROM knowledge_docs WHERE id=?",

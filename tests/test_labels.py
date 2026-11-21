@@ -175,9 +175,10 @@ def test_approve_endpoint_resolution_label():
     try:
         from base.workflow.closure import ensure_schema as closure_ensure
         closure_ensure(db)
+        # SEC1 状态守卫=审批合法域争议态（disputed 可放行）
         db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
                    " status, initiator, created_at) VALUES('req-lbl-ap-01',"
-                   " 'AS-LBL-002', 5000, 'executed', 'U-agent-999',"
+                   " 'AS-LBL-002', 5000, 'disputed', 'U-agent-999',"
                    " '2026-11-18T10:00:00')")
         db.commit()
     finally:
@@ -204,9 +205,10 @@ def test_approve_without_resolution_writes_no_label():
     try:
         from base.workflow.closure import ensure_schema as closure_ensure
         closure_ensure(db)
+        # SEC1 状态守卫=审批合法域争议态（disputed 可放行）
         db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
                    " status, initiator, created_at) VALUES('req-lbl-ap-02',"
-                   " 'AS-LBL-003', 5000, 'executed', 'U-agent-999',"
+                   " 'AS-LBL-003', 5000, 'disputed', 'U-agent-999',"
                    " '2026-11-18T10:00:00')")
         db.commit()
     finally:

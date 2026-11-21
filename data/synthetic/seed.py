@@ -114,18 +114,20 @@ def _seed_knowledge(conn, tenant_id: str, data: dict) -> None:
 
     for faq in data["faqs"]:
         doc = create_document(conn, tenant_id, "faq", faq["title"], faq["content"],
-                              chunk_content("faq", faq["title"], faq["content"]))
+                              chunk_content("faq", faq["title"], faq["content"]),
+                              now=FIXED_TS)  # SEC1 T09/S10：确定性（探针⑫）
         if faq["status"] == "published":
-            publish(conn, doc["id"])
+            publish(conn, doc["id"], now=FIXED_TS)
         # draft 保持 draft
     for policy in data["policies"]:
         doc = create_document(conn, tenant_id, "policy", policy["title"],
                               policy["content"],
-                              chunk_content("policy", policy["title"], policy["content"]))
+                              chunk_content("policy", policy["title"], policy["content"]),
+                              now=FIXED_TS)
         if policy["status"] in ("published", "deprecated"):
-            publish(conn, doc["id"])
+            publish(conn, doc["id"], now=FIXED_TS)
         if policy["status"] == "deprecated":
-            deprecate(conn, doc["id"])
+            deprecate(conn, doc["id"], now=FIXED_TS)
 
 
 # ============ 切片 2：身份库 platform.db（design §1 DDL 逐字 / §2 种子逐字） ============

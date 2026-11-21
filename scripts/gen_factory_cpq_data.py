@@ -152,12 +152,10 @@ def independent_layers(part, route, equip_map, material, qty, season, repeat):
     return layers, total
 
 
-def quote_signature(quote_id, total_cents, layers):
-    """签名（specs S6 冻结 canonical 形状逐字；Demo 口径防篡改指纹）：
-    sha256(json.dumps([id, rate_card_version, total_cents, [(layer,amount)...]],
-    sort_keys=True))——与 quotes.py（T05）同 spec 两实现，端到端 verify valid
-    互证（T05b 后 quotes 内嵌哈希字面量单测+accept ⑤ 端到端双承）。"""
-    payload = [quote_id, RATE_VERSION, total_cents,
+def quote_signature(quote_id, total_cents, part_no, qty, layers):
+    """签名（S6 canonical；SEC1 T09 加严覆盖 part_no/qty——与 quotes.py 同 spec
+    两实现同改，端到端 verify valid 互证；语料随本函数重生成）。"""
+    payload = [quote_id, RATE_VERSION, total_cents, part_no, qty,
                [[l["layer"], l["amount_cents"]] for l in layers]]
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
@@ -194,7 +192,8 @@ def build_corpus():
                 "created_by": staff["engineer"], "created_at": created_at,
                 "issued_by": staff["approver"],
                 "issued_at": f"{date}T15:00:00",
-                "signature": quote_signature(f"Q-{no}-{k:04d}", total, layers),
+                "signature": quote_signature(f"Q-{no}-{k:04d}", total,
+                                             part_no, qty, layers),
                 "layers": layers, "synthetic": 1,
             })
         quotes.sort(key=lambda q: q["id"])

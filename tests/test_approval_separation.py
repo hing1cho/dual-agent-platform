@@ -36,9 +36,10 @@ def _db(initiator):
     db = sqlite3.connect(":memory:")
     from base.workflow.closure import ensure_schema
     ensure_schema(db)
+    # SEC1 T09 状态守卫：审批合法域=争议态——夹具对齐（绑定/权限断言不变）
     db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
                " status, initiator, created_at)"
-               " VALUES('req-ap-0001', 'AS-AP-001', 5000, 'executed', ?,"
+               " VALUES('req-ap-0001', 'AS-AP-001', 5000, 'disputed', ?,"
                " '2026-11-14T12:00:00')", (initiator,))
     db.commit()
     return db
@@ -67,7 +68,7 @@ def test_self_approval_denied(tmp_path):
     try:
         with pytest.raises(ApprovalError):
             approve_refund(db, "req-ap-0001", _user("U-admin-1"), T0)
-        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "disputed"  # SEC1 状态守卫
     finally:
         db.close()
 
@@ -92,7 +93,7 @@ def test_non_admin_approver_denied(tmp_path):
             approve_refund(db, "req-ap-0001", _user("U-agent-1", "agent"), T0)
         with pytest.raises(ApprovalError):
             approve_refund(db, "req-ap-0001", _user("U-viewer-1", "viewer"), T0)
-        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "disputed"  # SEC1 状态守卫
     finally:
         db.close()
 
@@ -109,7 +110,7 @@ def test_service_principal_approval_denied(tmp_path):
         with pytest.raises(ApprovalError):  # 用户发起 + svc 审批（白名单误配也拒）
             approve_refund(db, "req-ap-0001", _svc("SA-X", actions=["admin:approve"]),
                            T0)
-        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "executed"
+        assert db.execute("SELECT status FROM refunds").fetchone()[0] == "disputed"  # SEC1 状态守卫
     finally:
         db.close()
 
