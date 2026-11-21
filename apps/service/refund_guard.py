@@ -1,4 +1,4 @@
-"""退款执行前置守卫+订单号解析（SEC1 T01，specs/sec1-safety-hardening specs.md
+r"""退款执行前置守卫+订单号解析（SEC1 T01，specs/sec1-safety-hardening specs.md
 S1/S2/design §1；审计 ROUND1/ROUND2 Must 1/Must 2）。
 
 **判定主干零触碰**（0003 铁律/变更单 SEC1 零授权判定层）：本模块=执行器/编排层

@@ -20,8 +20,10 @@
 | T07a/b | eea882d / 3a395d4 | tests/test_pack_schema_strict.py 5 测红→绿：schema 加严（fallback_answer 必填/fallback_status 枚举 resolved 禁用/keywords 非空）+四包合规核实=零补包 | strict 5 passed+schema/loader/contract 全绿 |
 | T08a/b | 86c9b5d / 5523ff0 | tests/test_sec1_t08.py 9 测红→绿：A RAG 出口 mask_pii+FTS 清洗单源三处 422+statement exists 守卫+退款/SLA 审计 tenant_id+导出多包解析+verify 通用化 | test_sec1_t08 9 passed |
 | T09a/b | df4615b / 3181309 | tests/test_sec1_t09.py 14 测红→绿：golden 部分预测+seed FIXED_TS+签名覆盖 qty/part_no（两实现同改+语料重生成）+latest_published 自然排序+溯源单位边界+损坏 PDF+端点类型校验四类+审批状态守卫（D3） | test_sec1_t09 14 passed |
-| T10 | （T10） | ci.yml 重写三步（venv/lock diff/gate；python 3.12）+check_ci_same_gate 升级（结构断言+--simulate 环境断言） | 结构断言 PASS+--simulate 全量（见 §5） |
-| T11 | （T11） | 终态回归 ×2+审计探针 ×2+verify_traces+grep 判据+RETURN 定稿 | 见 §3/§5 |
+| T10 | aea7207 | ci.yml 重写三步（venv/lock diff/gate；python 3.12）+check_ci_same_gate 升级（结构断言+--simulate 环境断言）+accept_a4_2 检查 9 随批同步（v1.4.0+judge.py 基线=派发基线判据） | 结构断言 PASS+simulate ①② PASS（完整 simulate=T11 轮 rc=0） |
+| T11-fix | 0dee426 | gate round1 六处 accept 迁移缺口补齐（observability/billing/dashboard/dialogue/route_eval 覆盖+cpq 基线） | accept 五件复跑全 PASS |
+| T11-fix2 | f1cf7c6 | accept_gateway 检查 4 订单冲突修复（SO-1-002=S3 连带正确行为） | accept_gateway 8/8 PASS |
+| T11 | （本次提交） | 终态回归 ×2+探针 22/22×2+verify_traces OK×2+grep 判据+simulate rc=0+RETURN 定稿 | 见 §5 |
 
 ## 2. 对抗测试逐 ID 清单（S12 义务：每修一条 ≥1 反题；测试/检查只增不减）
 
@@ -70,15 +72,32 @@
 - D9：**环境伪影登记（非本批代码）**：T03b 起用户侧 Clash Verge 代理（127.0.0.1:7897 系统代理）运行使模型轨 5 测+mock 启动 1 error 超时（故障注入端口 127.0.0.1:9 黑洞化+litellm 默认重试 ≈33s>客户端 12s；gateway/chat/team/dialogue 零 diff、T01b/T01c/T02b 三轮全绿=代理未运行基线态）；处置=交用户切换代理状态，T11 终态净态复跑定性（T11 实测见 §5）。
 - D10：guard 拒绝路径审计形状=design.md §1 定稿优先于 specs.md S1"judged→escalated 正常链"措辞（tasks.md T01"审计 3 行 received→judged→responded"为可执行判据；judged 行 resolved(intent=refund) 零触碰=判定语义不重排）。
 
-## 5. T11 终态回归（取证序列：探针→run_eval→verify_traces 紧邻；gate ×2）
+## 5. T11 终态回归（取证序列：探针→run_eval→verify_traces 紧邻 runner=0013 课三；gate ×2）
 
-（T11 执行后回填）
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 审计探针全转绿复跑 ×2 | **22/22 PASS ×2**（①否定/疑问/后退一步零退款+零 refunds 新行/②点名 SO-1-005 退该单/③二次退款 duplicate/④跨产品 knowledge+trace 404/⑤引号三处 422/⑥RAG PII 脱敏/⑦promote 真实 mode=0+促升后 chat 零影子/⑧reopen 归因独立×2/⑨svc quote:approve=False+端点 RBAC/⑩fresh 对账单 200/⑪三反题拒载+四包合规/⑫seed diff=0/⑬单位边界/⑭损坏 PDF 422/⑮golden 部分预测 missing） | /tmp/sec1_t11_run.sh probes（脚本内联=探针命令逐条；两轮 rc=0） |
+| run_eval（B）66/66 ×2 | PASS ×2（含 J1 labels 判据 21=三类事件计数） | /tmp/sec1_t11_evalB_1.log、_2.log |
+| run_eval_factory 60/60 ×2 零回归 | PASS ×2（引用正确率 100% n=30/拒答率 100% n=30/误拒率 0% n=30——与 #19 provisional 基线逐值一致） | /tmp/sec1_t11_evalF_1.log、_2.log |
+| verify_traces ×2（紧邻 runner） | OK ×2（audit 240 行/trace 60 行/request_id 60 个，主 span 投影与审计序列逐元素相等） | /tmp/sec1_t11_verify_1.log、_2.log |
+| gate 全项 ×2 | **29/29 ALL PASS ×2，rc=0 ×2** | /tmp/sec1_t11_gate_1.log、_2.log |
+| 十一验收 accept_skeleton ×2 | 11/11 PASS ×2 | /tmp/sec1_t11_skeleton_1.log、_2.log |
+| accept 家族（gate 内含） | accept_a4_2 9/9+accept_a4_cpq 9/9+accept_dialogue 8/8+accept_gateway 8/8+accept_observability 8/8+accept_billing 9/9+accept_dashboard 6/6+accept_closure/billing/knowledge/scenepack/factory/a3_qa… 全部 PASS（gate 用例 7/16-29） | gate 两轮日志 |
+| grep 判据 | judge.py 对派发基线 a-m4-2-signoff 零 diff（git diff=0 行）；apps/factory 零 datetime.now（0 命中）；apps/factory 零宿主域 import（0 命中——grep 2 处=docstring 文档引用非 import，基线既有：judge_lite.py:5/knowledge.py:8）；base 零 apps import（0 命中） | git diff+grep 实测 |
+| judge_lite 对拍全等 | tests/factory/test_factory_chat.py 对拍测试绿（gate 用例 1 含 939 passed：模型轨 5 测=代理关闭后恢复全绿） | gate 日志 |
+| check_deps 零新增 | pip freeze==lock（79 项一致）+顶层 import 白名单内（含 refund_guard 纯标准库新模块） | check_deps PASS |
+| check_health/check_doc_numbers/check_no_skip | files_over_400=0+doc_numbers 7 文档对账一致（gate 总数 29 命中）+无 skip（939 collected） | gate 用例 2/25+check_health |
+| simulate（T10 验收） | check_ci_same_gate --simulate 全序列 PASS：①venv 在位→②install→②b lock 79 项一致→③gate 全项 rc=0——本地逐步骤模拟 CI 通过 | /tmp/sec1_t11_simulate.log（rc=0） |
+| 十六验收出口判据 | 1-6 全达成（proposal 出口判据逐条） | 本表+§1-§4 |
+
+**环境伪影处置闭环（D9）**：T03b 起 Clash Verge 系统代理使模型轨 5 测+accept_gateway 模型调用超时（loopback 故障注入端口黑洞化+litellm 重试 ≈33s>12s）——用户 2026-11-21 亲答"现在关代理"后净态复跑：pytest 939 passed（5 模型测恢复）+gate 29/29 ×2+simulate rc=0 全绿；gateway/chat/模型轨代码全程零 diff（T01b/T01c/T02b 基线三轮全绿佐证代理未运行=正常态）。D9 关闭。
 
 ## 6. 执行侧自省（总汇 §8 预登记）
 
 1. **跨文件批量补丁的"断言中断=全文件丢失"**：T06b 首个补丁脚本对单文件多 pair 断言失败中断→整文件（B knowledge 七端点守卫）未落盘，被 import 探针抓到——可执行规则=多 pair 补丁逐 pair 提交生效（先写后验），或中断时回滚同文件已应用 pair（本次实际损失=2 轮返工）。
 2. **夹具卫生=下游检查面**：test_shadow_promote 导出夹具残留污染 accept_shadow 检查 3 的 reports[-1] 拾取（字典序 sec1>日期）——可执行规则=写 exports/ 的测试用后即清+夹具名排序前置于日期形态文件。
 3. **SQL 字符串内嵌 Python 注释**：labels 夹具状态替换把 "# 注释" 写进 SQL 字符串→OperationalError/SyntaxError 两连——可执行规则=对 SQL 字符串做文本替换后必跑目标测试（本次靠 pytest 收集错误即抓）。
+4. **T02 行为的跨脚本连带**：订单级守卫使"同订单二次退款"全链路变 duplicate——accept_gateway 检查 1/4 同订单连用即断（T11-fix2）——可执行规则=行为变更类任务的 accept 脚本影响面清单要包含"脚本内多检查共用同一订单/资源"的次序敏感面（0013 课二的资源维度扩展）。
 
 ## 7. 绝对路径清单（0014 课一）
 
