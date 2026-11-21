@@ -47,6 +47,15 @@ from scripts._accept_lib import (  # noqa: E402
     start_server,
     stop_server,
 )
+from scripts.accept_a4_2_lib import (  # noqa: E402
+    _conn,
+    _denied_count,
+    _flogin,
+    _handovers_of,
+    _steps_of,
+    _trace_row,
+    git_diff_empty,
+)
 
 DB_PATH = os.path.join(REPO_ROOT, "data", "tenants", "factory_demo.db")
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
@@ -369,3 +378,5 @@ def main():
     finish()
 
 
+if __name__ == "__main__":
+    main()

@@ -11,7 +11,7 @@
 | 2 | run_eval_factory 60/60 ×2 | `/tmp/am42_t09_runnerA.log`、`_runnerB.log`（rc=0×2；引用正确率 100% n=30/拒答率 100% n=30/误拒率 0% n=30 两轮一致） | ✅ |
 | 3 | run_eval（B）60/60 ×2 零回归 | `/tmp/am42_t09_evalB_A.log`、`_evalB_B.log`（rc=0×2，B 主口径零改动） | ✅ |
 | 4 | verify_traces（runner 清场后末步=0013 课三） | `/tmp/am42_t09_verify_traces.log`：OK（audit 240 行/trace 60 行/request_id 60 个，主 span 投影与审计序列逐元素相等），紧邻 runnerB 执行 | ✅ |
-| 5 | accept_a4_2 连跑两次 rc=0 | `/tmp/am42_t09_accept_r1.log`、`_r2.log`（9/9 检查①–⑨ ×2 一致；T08 期另有两轮 9/9） | ✅ |
+| 5 | accept_a4_2 连跑两次 rc=0 | **证据陈述更正（审计 Critical-1/c1-fix1）**：修复前空跑 rc=0 零输出、无检查①–⑨任何输出（原引 `/tmp/am42_t09_accept_r{1,2}.log` 实测各仅 1 行 rc 记录）；**以 c1-fix1 修复后为准**：`/tmp/am42_c1_accept_1.log`、`_2.log`（检查①–⑨ 9/9 ×2，footer `共 9 项检查，9 项 PASS（期望 9）` ×2，rc=0×2） | ✅ |
 | 6 | 十一验收 11/11 | `/tmp/am42_t09_skeleton.log`（accept_skeleton rc=0） | ✅ |
 | 7 | 全量 pytest | `/tmp/am42_t08_pytest2.log`：877 passed rc=0（T09 期 gate 两轮内含全量 pytest 各一次再绿） | ✅ |
 | 8 | 反向红亲测（择一加强桩） | F-05 结构断言加强桩：向 `station_costing` 注入 gateway 引用 → `test_costing_section_no_gateway_call` 立即红（0.21s 1 failed）；字节级还原后 git diff 空+control_plane manifest 90 文件哈希一致+team 测试复原全绿（本节命令行记录） | ✅ |
@@ -93,3 +93,17 @@
 ## 8. 结论
 
 T00–T09 全部达成（出口判据 16/16 ✅）；判定语义零触碰（judge_lite/chat 主链/B 侧零 diff 零回归）；**停止，交审计**（用户亲自派发 审计指令-a-m4-2-ops-team-roi.md）。
+
+## 9. 修复段——审计 Critical-1（c1-fix1，2026-11-21）
+
+> 授权链=`specs/a-m4-2-ops-team-roi/AUDIT.md` Critical-1 + 用户定向修复指令（修复会话排他窗口）。零检查逻辑改动；M-1（`accept_a4_2_lib.py` 末尾死入口）按 Minor 纪律只登记不修，零触碰。
+
+**C1 三要素**：
+
+1. **diff① 顶层 import**：`scripts/accept_a4_2.py` `_accept_lib` import 块后新增 `from scripts.accept_a4_2_lib import (_conn, _denied_count, _flogin, _handovers_of, _steps_of, _trace_row, git_diff_empty)` 七符号（形态=accept_a4_cpq.py:37 先例；符号实名=accept_a4_2_lib.py:30-70）。
+2. **diff② 文件末尾入口**：`finish()` 后新增 `if __name__ == "__main__": main()`（对照 accept_a4_cpq.py:332；371→382 行，两处共 11 行，检查①–⑨断言/期望值零触碰）。
+3. **复跑证据**（/tmp 全文留档、含检查体）：accept_a4_2 连跑两次 9/9 rc=0×2（`/tmp/am42_c1_accept_1.log`、`_2.log`，footer `共 9 项检查，9 项 PASS（期望 9）` ×2）；gate 29 ALL PASS 且第 29 项含完整检查体非单行假绿（`/tmp/am42_c1_gate.log`）；全量 pytest 877 passed rc=0（`/tmp/am42_c1_pytest.log`）；run_eval_factory 60/60 ×2 三指标两轮逐行一致（`/tmp/am42_c1_factory_1.log`、`_2.log`）；verify_traces OK（audit 240 行/trace 60 行/request_id 60 个，紧邻 runnerB=0013 课三取证序列）（`/tmp/am42_c1_verify_traces.log`）；run_eval(B) 60/60（`/tmp/am42_c1_evalB.log`）；端口 8000/8001/8002 净态；`data/eval/.last_regression_state.json`（runner 步 0 快照副作用）git checkout 还原，终态 git 唯一本修复 commit。
+
+**证据陈述更正**：本报告 §1 第 5 项原写「9/9 检查①–⑨ ×2 一致」为终态证据，与所引日志实貌不符——修复前 accept 空跑（rc=0 零输出）即审计 Critical-1 事实；以修复后 `/tmp/am42_c1_accept_{1,2}.log` 真实 9/9 为准。
+
+**停止，交复审**（用户派复审会话：审计指令-a-m4-2-ops-team-roi.md 复审段 → AUDIT-fix1.md）。
