@@ -8,9 +8,8 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
-| 交接指令-sec1-safety-hardening.md + 审计指令-sec1-safety-hardening.md（SEC1=外部审计两轮安全整固批） | 🔵 **可派发**（前置=A M4-2 签收 ✓ 达成 2026-11-21；变更单①-⑤已亲批） | 修复 Critical 7+Important 12；judge.py 零 diff=修复全在执行器/编排/校验层；探针转绿=验收命令 |
+| 交接指令-sec1-safety-hardening.md + 审计指令-sec1-safety-hardening.md（SEC1=外部审计两轮安全整固批） | 🔵 **执行中**（2026-11-21 派发，前置=A M4-2 签收 ✓ 达成；变更单①-⑤已亲批） | 修复 Critical 7+Important 12；judge.py 零 diff=修复全在执行器/编排/校验层；探针转绿=验收命令 |
 | 交接指令-a-m4-2-ops-team-roi.md / 审计指令-a-m4-2-ops-team-roi.md | 历史件（已签收 2026-11-21，tag a-m4-2-signoff） | 审计轨迹=首轮 Critical-1 假绿灯→c1-fix1 定向修复→复审 PASS；双轨 model 轨真实调用+核算员恒 rule=F-05 结构断言；#20/#21 provisional |
-| 交接指令-sec1-safety-hardening.md + 审计指令-sec1-safety-hardening.md（SEC1=外部审计两轮安全整固批） | ⚪ **等前置**（spec 四件+指令对+变更单①-⑤全批 2026-11-21 亲批；**派发前置=A M4-2 签收 ✓ 后派发**） | 授权链=项目审计两轮+计划会话 2026-11-21 代码亲证（8 条重指控全属实）+用户三拍板（立项/解析订单号/CI 修）；judge.py 零 diff=修复全在执行器/编排/校验层；探针转绿=验收命令 |
 | 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ⚪ **等排期**（spec 四件+指令对已备 2026-11-19；用户拍板=A 主体完成后、总装前派发） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）

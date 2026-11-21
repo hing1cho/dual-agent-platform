@@ -9,7 +9,7 @@
 
 ## 当前阶段
 
-**在办**：无（A M4-2 签收达成 2026-11-21，tag `a-m4-2-signoff`；**SEC1 安全整固批前置达成=可派发**——specs/sec1-safety-hardening/ 四件+指令对+变更单①-⑤已亲批，新执行会话粘贴交接指令-sec1-safety-hardening.md；或 B-S14 派发/用户指令）。⚠️ 演示约束：SEC1 签收前退款/影子切正式环节不可演示。⚠️ **演示约束：SEC1 签收前退款/影子切正式环节不可演示**（退款链路不安全+promote 假动作，审计亲证）。B-S14 窗口开放（A 主体完成后、总装前）。
+**在办**：SEC1 安全整固批执行中（2026-11-21 派发，本 demo 副本 T00 同步；工作区权威源不动=0006 单向）——specs/sec1-safety-hardening/ 四件+指令对+CHANGE-PLAN-SEC1-v1 已入 demo，执行 tasks T00–T11（judge.py 零 diff=全程 grep 判据；期望库变更两类边界=变更单①）。派发基线=A M4-2 签收（tag `a-m4-2-signoff`，锚点 4cc8ca6）。⚠️ 演示约束：SEC1 签收前退款/影子切正式环节不可演示（退款链路不安全+promote 假动作，审计亲证——本批修复中）。B-S14 窗口开放（A 主体完成后、总装前）。
 
 🎉 **A M4-2 批次签收（2026-11-21，tag `a-m4-2-signoff`，A 侧第四条链路=A-S5/S6/S7 全出口）**：设备工单（MW- 状态机纯函数穷举+**双步办结门**[未 confirm 不可 close]+检索处置带引用+零命中拒答转补录 WO- 衔接+回填走治理 draft→publish 飞轮双态+预测性维护显式排除登记）/报价小组（FR-A18 四站确定性编排[解析员→核算员→合规员→**draft 终点待人类审批**]+**双轨**[rule 主轨全验收+model 轨解析员合规员经 base gateway 真实调用成本归因 team_role，**核算员恒 rule=F-05 结构断言 getsource 亲测**，role prompt 版本库化+model 输出经规则校验器才入库+降级三分支全亲测，真端点余额预检 401=挂起登记不阻塞]+team_handover 恰 3 行五键+trace 投影对账+**铁律 7=engineer 调 issue 403**+对拍误差 0）/ROI 看板（四指标全重算+截尾单列+签发率同屏+拒答率 runtime 口径与 #19 并记+**知识命中率恒挂起无 estimate 强断言**+口径文档四键+对账误差 0）+base v1.2.0→v1.3.0 加法演进（workorder:manage 仅 A 两行，B 三角色零 diff）+契约 §6 第 12 例 team_handover+gate 28→29。**审计轨迹=首轮 Critical-1 假绿灯[accept_a4_2.py 空跑缺入口+import，gate 第 29 项从未真执行——T08 拆分遗留]→修复指令-a-m4-2-c1-v1.md 定向修复 c1-fix1（严格两处+11 行零逻辑改动；9 检查 FAIL=停机保险丝未触发）→复审 PASS 三要素逐条解除+零回归**；Minor-1 只登记；#20/#21 provisional（ROI 秒级 n=2 配对/model 轨 mock 200 全链路亲测+真端点 401 挂起）；执行侧自省三条+绝对路径清单节（0014 课一落地）入 RETURN。**下一步**：SEC1 派发（前置达成）→A M5 私有化+POC（**Docker 口径待拍板**）→总装；B-S14 窗口；人力项=标注+D10。
 
