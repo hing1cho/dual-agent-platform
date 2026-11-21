@@ -311,10 +311,13 @@ def main():
                      payload={"part_no": "TK-2026-0001", "qty": 5,
                               "requirements": "y"})
         ok9 = st == 403 and st2 == 403 and st3 == 403 and st4 == 403
+        # A M4-2 T08 严格化同步（specs/a-m4-2-ops-team-roi tasks T08+
+        # CHANGE-PLAN-A4-2-v1 授权：T02 registry.json +maintenance 行=登记表合法
+        # 加行，machining 行字面零 diff 断言保留[pack 本体零回归语义不变]——
+        # 0013 课二方向性=对齐已登记变更，无放宽）
         ok9 = ok9 and git_diff_empty(
             "a-m3-signoff", "apps/factory/judge_lite.py",
-            "apps/factory/packs/machining_query.json",
-            "apps/factory/packs/registry.json")  # judge_lite/pack 零 diff
+            "apps/factory/packs/machining_query.json")  # judge_lite/pack 零 diff
         ok9 = ok9 and git_diff_empty(
             "a-m3-signoff", "apps/service/judge.py",
             "apps/service/routers/chat.py", "base/workflow/closure.py",
