@@ -61,6 +61,7 @@ EXPECTED = {
     ("service", "knowledge:search"): False,
     ("service", "admin:approve"): False,  # B-S8 T04：svc 白名单不含审批动作
     ("service", "shadow:promote"): False,  # M4 T09：svc 机制级硬拒（白名单误配也拒绝，admin:approve 同款）
+    ("service", "quote:approve"): False,  # SEC1 T03：svc 机制级硬拒（铁律 7 扩展=报价签发动作，白名单误配也拒绝）
     ("service", "labels:write"): False,  # REF1 T01：svc 白名单不含（数据驱动 403）
 }
 

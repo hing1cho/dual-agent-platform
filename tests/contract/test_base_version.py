@@ -10,6 +10,9 @@ v1.3.0=A M4-2 追加（CHANGE-PLAN-A4-2-v1 ①，2026-11-21 用户批准：RBAC 
 workorder:manage 入 knowledge_engineer+admin 两行（A 设备工单域动作，域语义独立
 不复用 knowledge:manage；approver/svc/agent/viewer 不持）——加法演进，只加动作
 枚举，无新表无语义变更）；
+v1.4.0=SEC1 追加（specs/sec1-safety-hardening tasks T03+CHANGE-PLAN-SEC1-v1 ②，
+2026-11-21 用户批准：rbac 硬拒元组加值 quote:approve[service 主体结构性禁签发
+=铁律 7 审批分离扩展到报价动作]——加值演进，user 路径矩阵零 diff，无新表）；
 升级=变更单+消费者契约测试（契约 §7）——本测试即"冻结版本被静默改动会红"的
 机器判据。
 """
@@ -23,6 +26,6 @@ import base  # noqa: E402
 
 
 def test_base_version_frozen_semver():
-    assert base.__version__ == "1.3.0"
+    assert base.__version__ == "1.4.0"  # SEC1 T03（CHANGE-PLAN-SEC1-v1 ②）
     assert re.fullmatch(r"\d+\.\d+\.\d+", base.__version__), \
         "semver 形状（major.minor.patch）"

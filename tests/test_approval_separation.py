@@ -52,6 +52,11 @@ def test_admin_approve_admin_only():
     assert authorize(_user("U-viewer", "viewer"), "admin:approve") is False
     # 机制级硬拒：service 白名单即使误配 admin:approve 也拒绝（铁律 7 零例外）
     assert authorize(_svc(actions=["admin:approve"]), "admin:approve") is False
+    # SEC1 T03（S4）：quote:approve 同款机制级硬拒——service 白名单误配也拒绝
+    #（审计 Must 8：svc 持 quote:approve 可签发报价=铁律 7 缺口修复）
+    assert authorize(_svc(actions=["quote:approve"]), "quote:approve") is False
+    assert authorize(_svc(actions=["chat:send", "quote:approve"]),
+                     "quote:approve") is False
 
 
 # ---------- 模块级：自批自签全组合拦截 ----------
