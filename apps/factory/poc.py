@@ -16,7 +16,7 @@ detail，design §3 Demo 尺度口径）：
 ①登录=本租户 admin 行可认证（login_user 直调；凭据=seed.py 同值合成演示值，
   生产禁用；无 admin 行租户=如实 failed+原因）
 ②widget=路由函数直调 200+合成标注在场
-③知识问答=search_factory 冒烟（预置查询"法兰"命中 ≥1）
+③知识问答=search_factory 冒烟（预置查询"车削"命中 ≥1——D-T03-3 chunk 词面）
 ④CPQ 可跑=**只读形态**（D-T03-1 偏差登记：specs S3"草稿创建冒烟"vs design §3
   "接口可达（权限/表存在校验）非真实创建避免污染"——AskUserQuestion 未获回复，
   按 design §3 明文倾向执行：表在场+latest_published 费率卡+approver 持
@@ -26,8 +26,10 @@ detail 恰两键{template,tenant_id}，session_id=null，不写 trace）；check
 只读零审计行。时钟注入（契约 §3）：now 参数全程透传，零系统取时。
 """
 import importlib.util
+import json
 import os
 import sqlite3
+from string import Template
 
 from apps.factory.deps import FACTORY_REGISTRY_PATH, PLATFORM_PATH
 from base.packs.loader import load_pack, resolve_pack_path
@@ -224,3 +226,62 @@ def _criterion_cpq(db, tenant_id: str) -> dict:
             "detail": {"form": "read_only_reachability", "tables": tables_ok,
                        "rate_card_published": rate_ok,
                        "approver_can_approve": perm_ok}}
+
+
+# ============ view 页（T04，S3"POC 页面"；ADR-007 string.Template 薄层先例） ============
+
+_VIEW_HTML = Template("""<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="utf-8">
+<title>POC 工作台（合成演示数据）</title></head>
+<body>
+<h1>POC 工作台——售前开箱演示（租户 $tenant）</h1>
+<p><strong>合成演示数据</strong> · 规则替身（非模型判定）· 只计量不收费</p>
+<h2>一、模板列表（一键装载）</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>template</th><th>说明</th><th>pack</th><th>安装（curl 示例）</th></tr>
+$template_rows
+</table>
+<p>安装响应：<code>{"installed": true, "checklist_url": "/factory/api/poc/checklist"}</code>
+（幂等：重复安装=复用既有数据不重复建；错模板名=422）。</p>
+<h2>二、开箱验收 checklist（机器判据实时结果）</h2>
+<p>all_green=<strong>$all_green</strong>（GET /factory/api/poc/checklist 同源数据）</p>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>判据</th><th>结果</th><th>明细</th></tr>
+$criteria_rows
+</table>
+<p>判据说明：①登录=本租户 admin 凭据可认证 ②widget=GET /factory/api/widget 200+合成标注
+③知识问答=search 冒烟命中 ④CPQ 可跑=只读形态（表/费率卡/权限校验——D-T03-1 形态登记，
+详见 RETURN）。</p>
+<h2>三、演示入口</h2>
+<ul>
+  <li>widget：<code>GET /factory/api/widget</code></li>
+  <li>知识问答：<code>POST /factory/api/chat</code>（工厂租户 token）</li>
+  <li>CPQ：<code>POST /factory/api/inquiries</code> → <code>POST /factory/api/quotes</code></li>
+</ul>
+</body>
+</html>
+""")
+
+
+def build_view_html(tenant_id: str, report: dict) -> str:
+    """POC 页渲染（S3：模板列表/安装按钮说明/checklist 结果渲染；只读零副作用）。"""
+    template_rows = "".join(
+        f"<tr><td><code>{tid}</code></td><td>{spec['label']}</td>"
+        f"<td><code>{spec['pack_id']}</code></td>"
+        f"<td><code>POST /factory/api/poc/install-template"
+        f' {{"template": "{tid}"}}</code></td></tr>'
+        for tid, spec in sorted(TEMPLATES.items()))
+    label_map = {"login": "①登录（admin 凭据可认证）",
+                 "widget": "②widget 可达（200+合成标注）",
+                 "knowledge_search": "③知识问答可跑（search 冒烟命中）",
+                 "cpq": "④CPQ 可跑（只读形态校验）"}
+    criteria_rows = "".join(
+        f"<tr><td>{label_map.get(c['name'], c['name'])}</td>"
+        f"<td>{'✅ 绿' if c['ok'] else '❌ 红'}</td>"
+        f"<td><code>{json.dumps(c['detail'], ensure_ascii=False)}</code></td></tr>"
+        for c in report["criteria"])
+    return _VIEW_HTML.substitute(tenant=tenant_id, template_rows=template_rows,
+                                 all_green="全绿（开箱可演示成立）"
+                                           if report["all_green"] else "存在红项（如实展示）",
+                                 criteria_rows=criteria_rows)

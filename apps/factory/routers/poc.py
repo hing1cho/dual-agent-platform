@@ -11,6 +11,7 @@ trace，不入 chat 不变式）；错模板名 422 零审计行（422 非安全
 只读零审计行。时钟注入：base.clock.now() 全程（契约 §3）。
 """
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse
 
 from apps.factory.deps import (
     AUDIT_PATH,
@@ -19,7 +20,13 @@ from apps.factory.deps import (
     require_auth,
     require_platform,
 )
-from apps.factory.poc import CHECKLIST_URL, install_template, run_checklist, finalize_checklist
+from apps.factory.poc import (
+    CHECKLIST_URL,
+    build_view_html,
+    finalize_checklist,
+    install_template,
+    run_checklist,
+)
 from base import clock
 from base.audit.log import log_step
 from base.packs.loader import LoadError
@@ -81,3 +88,24 @@ def poc_checklist(request: Request,
         db.close()
     report["request_id"] = request_id
     return report
+
+
+@router.get("/api/poc/view")
+def poc_view(request: Request,
+             principal: dict = Depends(require_auth("knowledge:manage")),
+             _pg: None = Depends(require_platform("factory"))):
+    """POC 页面（T04，S3"POC 页面"）：模板列表/安装说明/checklist 结果渲染
+    （string.Template 薄层=ADR-007/cpq_views 先例；页首合成标注，铁律 1；
+    只读零审计行零写库；标注校验=tests/factory pytest 承载，不入 check_labels
+    TARGETS——A M1 widget 先例 D-T01-2 同款）。"""
+    request_id = _request_id(request)
+    tenant_id = principal["tenant_id"]
+    try:
+        db = open_tenant_db(tenant_id)
+    except ScopeError:
+        return _error_response("E_TENANT_UNKNOWN", request_id)
+    try:
+        report = finalize_checklist(run_checklist(db, tenant_id, clock.now()))
+    finally:
+        db.close()
+    return HTMLResponse(build_view_html(tenant_id, report))

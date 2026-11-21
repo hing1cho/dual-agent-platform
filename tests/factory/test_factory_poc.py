@@ -224,3 +224,24 @@ def test_poc_installed_audit_shape(server, clean):
     assert row["request_id"].startswith("req-")
     assert row["tenant_id"] == FACTORY_TENANT
     assert _trace_poc_rows() == []  # 旁路操作行不写 trace
+
+
+def test_poc_view_renders(server, clean):
+    """T04 view 页（验证步骤+pytest 承载标注校验=A M1 widget D-T01-2 先例）：
+    200+页首合成标注+模板列表+checklist 四行渲染；只读零审计行。"""
+    token = _flogin(*KE)
+    st, _ = post(BASE, "/factory/api/poc/install-template", token=token,
+                 body={"template": "machining"})
+    assert st == 200
+    before_denied = _denied_count()
+    st, raw = get(BASE, "/factory/api/poc/view", token=token)
+    assert st == 200
+    html = raw.decode("utf-8")
+    assert "合成演示数据" in html.splitlines()[3]  # 页首标注（铁律 1）
+    assert "非模型判定" in html  # 界面全覆盖两短语
+    assert "machining" in html and "maintenance" in html  # 模板列表
+    assert "all_green" in html and "全绿" in html  # checklist 结果渲染
+    for name in ("①登录", "②widget", "③知识问答", "④CPQ"):
+        assert name in html
+    assert _denied_count() == before_denied  # 只读零 denied
+    assert len(_poc_rows()) == 1  # 安装 1 行，view 零新增审计行
