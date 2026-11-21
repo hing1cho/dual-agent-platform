@@ -155,7 +155,10 @@ def workorder_suggest(workorder_id: str, request: Request,
         if err:
             return err
         query = f"{row['equipment_id']} {row['fault_desc']}"
-        hits = search_factory(db, query, tenant_id, clock.now(), k=SUGGEST_K)
+        # D-T04-2：处置建议=AND 精确匹配 fail closed（零命中即拒答，弱 OR 匹配
+        # 不构成处置依据——拒答不编造）；OR 兜底仅 RAG chat 路径（rag.py 不变）
+        hits = search_factory(db, query, tenant_id, clock.now(), k=SUGGEST_K,
+                              allow_or_fallback=False)
         if row["status"] == "closed":
             # 只读咨询态（D-T04-1）：办结工单不再触发状态迁移/补录建单——建议
             # 仅供参考（回访后复核形态），零状态变更零补录
