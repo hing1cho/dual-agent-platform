@@ -12,7 +12,7 @@
 .venv/bin/python data/synthetic/seed.py
 # 2) 起服务（单服务双域，端口 8000；B=/api/*，A=/factory/api/*）
 .venv/bin/python -m uvicorn apps.service.main:app --port 8000
-# 3) 一键回归门禁（gate 29 项 ALL PASS）
+# 3) 一键回归门禁（gate 30 项 ALL PASS）
 bash scripts/gate.sh
 # 4) 全量测试
 .venv/bin/python -m pytest tests/ -q

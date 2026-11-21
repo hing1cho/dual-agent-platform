@@ -132,3 +132,6 @@ echo "   启动：cd $REPO_ROOT && $VENV_PY -m uvicorn apps.service.main:app --h
 echo "   服务说明：$TARGET/launchd.factoryagent.demo.plist + $TARGET/factoryagent-demo.service（模板，装载命令见 deploy/README.md）"
 echo "   数据边界：合成演示数据（seed.py 幂等重建）；回滚=删 venv/服务文件/重建种子（deploy/README.md）"
 [ "$DRY_RUN" -eq 1 ] && echo "   （--dry-run：以上为零写演练，未创建任何文件）"
+# 显式 exit 0：末行 [ ] && echo 复合命令在完整安装分支返回 1=脚本 rc=1
+# （0005 课"领域工具验证生效"——管道验收遮蔽 rc 的自纠，T05 抓出）
+exit 0

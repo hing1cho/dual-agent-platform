@@ -120,7 +120,7 @@ export MODEL_API_KEY=$(security find-generic-password -s MODEL_API_KEY -w)
 | docs/process/切片审计指令-模板.md | 各切片审计指令的派生母版（派生件才是唯一来源） | 派新切片审计前 |
 | docs/eval/标注指南-v0.1.md | G-B100/A60 标注操作手册（协议执行层） | B M3 标注前 |
 | docs/plan/阈值基线表-v0.1.md | 全部阈值 provisional/frozen 状态权威登记处 | 引用任何阈值数字前 |
-| docs/process/G1-gate用例清单.md | G1 起步用例清单（13 条起步；gate.sh 现行 29 项，史=M3 后 21、M4 后 24、A M2 后 26、A M3 后 27、A M4-1 后 28、A M4-2 后 29——计数由 demo/scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
+| docs/process/G1-gate用例清单.md | G1 起步用例清单（13 条起步；gate.sh 现行 30 项，史=M3 后 21、M4 后 24、A M2 后 26、A M3 后 27、A M4-1 后 28、A M4-2 后 29、A M5 后 30——计数由 demo/scripts/check_doc_numbers.py 机器对账） | 落地门禁批次 G1 前 |
 | docs/product/方向确认书.md / docs/research/竞品对标-2026-11-14.md | 985 统计证据与对标 | 需要市场论据时 |
 
 ## 会话卫生（摘要）

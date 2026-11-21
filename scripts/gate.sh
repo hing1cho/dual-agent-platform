@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（29 项用例） ====="
+echo "===== gate.sh 开始（30 项用例） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -119,9 +119,12 @@ run 28 "factory cpq acceptance" $PY scripts/accept_a4_cpq.py
 # 用例 29：A 设备工单+报价小组+ROI 验收（A M4-2，specs/a-m4-2-ops-team-roi tasks T08 授权+CHANGE-PLAN-A4-2-v1；accept_a4_2 9 检查——maintenance pack 加载+E6 错装+控制面哈希/工单穷举+双步门/回填治理双态/检索处置+拒答转补录/团队交接投影对账/不可绕过签发/对拍误差 0+难档/ROI 对账+截尾+挂起/RBAC+零 diff+base v1.3.0）
 run 29 "factory ops team roi acceptance" $PY scripts/accept_a4_2.py
 
+# 用例 30：A 私有化+POC 验收（A M5，specs/a-m5-privatization-poc tasks T05 授权+CHANGE-PLAN-A5-PRIV-v1 ③；accept_a5 8 检查——install.sh 干跑+--dry-run 零写/wheelhouse --verify diff=0 快照/出厂报表 diff=0+checksum/模板安装→开箱 checklist 全绿/出网白名单/POC RBAC/部署包文档边界[Compose=生产参考]/合成标注）
+run 30 "factory poc acceptance" $PY scripts/accept_a5.py
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（29 项用例）"
+  echo "ALL PASS（30 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
