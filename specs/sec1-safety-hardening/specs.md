@@ -42,7 +42,7 @@
 - WHEN 售后单 reopen
   THEN 回滚范围=**该 after_sales 单归因的计费事件**（refunds/billable_events 按 request↔after_sales 关联，非整 session 全删）；对账重算（recompute exclude）同口径改；误差 0 判据保持；穷举测试同步（同 session 两单独立重开=只回滚对应单——审计反题转正测）。
 - WHEN 诚实矩阵
-  THEN F-08/B05 行"request_id 粒度"措辞更正为"after_sales 归因粒度"（变更单③；M3 补充包 SIGNOFF 不改写历史件，更正登记于本批 SIGNOFF 附录）。
+  THEN "request_id 粒度"措辞所在行更正为"after_sales 归因粒度"（变更单③；审计亲证唯一出现处=IMPLEMENTATION_STATUS.md F-07 行——本行引用经 Minor-2 对齐；M3 补充包 SIGNOFF 不改写历史件，更正登记于本批 SIGNOFF 附录）。
 
 ## S7 域守卫（Must 4 + ROUND1 Should 14；铁律 5 邻域）
 
