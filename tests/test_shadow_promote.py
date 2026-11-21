@@ -42,6 +42,14 @@ def _write_good_report():
     return path
 
 
+def _remove_good_report():
+    """用后即清（夹具卫生）：exports 残留会被 accept_shadow 检查 3 的
+    reports[-1] 拾取污染端到端报告选择（sec1 > 2026 字典序）。"""
+    p = os.path.join(REPO_ROOT, "exports", GOOD_REPORT)
+    if os.path.exists(p):
+        os.remove(p)
+
+
 def _platform_mode(tenant):
     conn = sqlite3.connect(PLATFORM_DB)
     try:
@@ -81,44 +89,50 @@ def fresh(base):
 def test_promote_flips_real_shadow_mode_zero(fresh):
     """探针 ⑦：promote 200 → tenant_config.shadow_mode=0 真实生效（非只写审计）。"""
     _write_good_report()
-    _set_shadow("retail_demo_1", 1)
-    assert _platform_mode("retail_demo_1") == 1  # 前置=影子态
-    admin = login(fresh, "admin_1", "Admin-Demo-2026")
-    st, raw = post(fresh, "/api/shadow/promote", token=admin,
-                   body={"report": GOOD_REPORT})
-    assert st == 200 and jbody(raw)["ok"] is True
-    assert _platform_mode("retail_demo_1") == 0  # 真实库态翻转
-    promoted = [r for r in audit_rows() if r.get("step") == "shadow_promoted"]
-    assert len(promoted) == 1  # 审计形状不变（1 行旁路事件）
+    try:
+        _set_shadow("retail_demo_1", 1)
+        assert _platform_mode("retail_demo_1") == 1  # 前置=影子态
+        admin = login(fresh, "admin_1", "Admin-Demo-2026")
+        st, raw = post(fresh, "/api/shadow/promote", token=admin,
+                       body={"report": GOOD_REPORT})
+        assert st == 200 and jbody(raw)["ok"] is True
+        assert _platform_mode("retail_demo_1") == 0  # 真实库态翻转
+        promoted = [r for r in audit_rows() if r.get("step") == "shadow_promoted"]
+        assert len(promoted) == 1  # 审计形状不变（1 行旁路事件）
+    finally:
+        _remove_good_report()
 
 
 def test_promoted_chat_is_really_out_of_shadow(fresh):
     """promote 后 chat 链路真实脱离影子：零 shadow 键/零前缀+正常计量。"""
     _write_good_report()
-    _set_shadow("retail_demo_1", 1)
-    admin = login(fresh, "admin_1", "Admin-Demo-2026")
-    st, raw = post(fresh, "/api/chat", token=admin,
-                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
-    body = jbody(raw)
-    assert body.get("shadow") is True  # 促升前=影子
-    assert body["billable"] is False
-    st, raw = post(fresh, "/api/shadow/promote", token=admin,
-                   body={"report": GOOD_REPORT})
-    assert st == 200
-    st, raw = post(fresh, "/api/chat", token=admin,
-                   body={"session_id": None, "text": "我要退款 订单 SO-1-002"})
-    body = jbody(raw)
-    assert st == 200
-    assert "shadow" not in body  # 促升后=真实脱离影子（响应形状零影子标注）
-    assert not body["answer"].startswith("影子建议")
-    assert body["billable"] is True  # 正常计量恢复
-    db = sqlite3.connect(TENANT1_DB)
     try:
-        n = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
+        _set_shadow("retail_demo_1", 1)
+        admin = login(fresh, "admin_1", "Admin-Demo-2026")
+        st, raw = post(fresh, "/api/chat", token=admin,
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
+        body = jbody(raw)
+        assert body.get("shadow") is True  # 促升前=影子
+        assert body["billable"] is False
+        st, raw = post(fresh, "/api/shadow/promote", token=admin,
+                       body={"report": GOOD_REPORT})
+        assert st == 200
+        st, raw = post(fresh, "/api/chat", token=admin,
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-002"})
+        body = jbody(raw)
+        assert st == 200
+        assert "shadow" not in body  # 促升后=真实脱离影子（响应形状零影子标注）
+        assert not body["answer"].startswith("影子建议")
+        assert body["billable"] is True  # 正常计量恢复
+        db = sqlite3.connect(TENANT1_DB)
+        try:
+            n = db.execute("SELECT COUNT(*) FROM billable_events").fetchone()[0]
+        finally:
+            db.close()
+        assert n == 1  # 促升后计量真实落表（促升前零计量）
+        assert _platform_mode("retail_demo_1") == 0
     finally:
-        db.close()
-    assert n == 1  # 促升后计量真实落表（促升前零计量）
-    assert _platform_mode("retail_demo_1") == 0
+        _remove_good_report()
 
 
 def test_promote_hold_report_still_rejected(fresh):

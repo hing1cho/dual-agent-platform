@@ -58,6 +58,14 @@ async def shadow_promote(req: Request,
     conn = _platform_conn()
     try:
         threshold = shadow_config(conn, tenant_id)["threshold"]
+        # S5（SEC1 T04）：切正式=真实库态翻转——同连接同事务 UPDATE
+        # tenant_config SET shadow_mode=0（审计 shadow_promoted 行紧随其后，
+        # 形状逐字不变；审计 Must/Should 20：promote 只写审计不改库态=假动作修复；
+        # accept_shadow 检查随之严格化=先写库态后断言真实 mode，去手工 UPDATE
+        # 验证手段）
+        conn.execute("UPDATE tenant_config SET shadow_mode=0 WHERE tenant_id=?",
+                     (tenant_id,))
+        conn.commit()
     finally:
         conn.close()
     log_step(None, tenant_id, None, "shadow_promoted",

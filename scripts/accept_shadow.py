@@ -155,12 +155,54 @@ def main():
             n_refunds = db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0]
         finally:
             db.close()
-        check(4, "影子期零计量零副作用：响应 shadow=true+答案前缀+billable=false+"
-                 "表零写入（零外发=demo 无真实外发通道+响应标注）",
-              st == 200 and body.get("shadow") is True
-              and body["billable"] is False
-              and body["answer"].startswith("影子建议（不对外发送，合成演示数据）")
-              and n_events == 0 and n_refunds == 0)
+        ok4 = (st == 200 and body.get("shadow") is True
+               and body["billable"] is False
+               and body["answer"].startswith("影子建议（不对外发送，合成演示数据）")
+               and n_events == 0 and n_refunds == 0)
+        # S5 促升真实化段（SEC1 T04，授权=tasks T04/specs S5）：达标报告→promote
+        # →断言真实库态 shadow_mode=0（去手工 UPDATE 验证手段=检查严格化）→
+        # 促升后 chat 零影子标注+正常计量。finally 复原=安全网（非验证手段）。
+        from tests.helpers import jbody as _jbody
+        good = os.path.join(REPO_ROOT, "exports",
+                            "shadow_report_0sec1-accept4.md")  # "0"<日期=排序防污染检查 3 reports[-1]
+        with open(good, "w", encoding="utf-8") as f:
+            f.write("# 影子模式反事实报告（retail_demo_1）｜合成演示数据\n\n"
+                    "- tenant_id=retail_demo_1\n- shadow_threshold=0.8\n"
+                    "- 自动解决率=resolved 120/136=auto_resolve_rate=88.2%\n"
+                    "- 误判率=判定≠期望 0/136=mismatch_rate=0.0%\n"
+                    "- recommendation=promote\n")
+        admin_token = login(BASE, "admin_1", "Admin-Demo-2026")
+        st_p, raw_p = post(BASE, "/api/shadow/promote", token=admin_token,
+                           body={"report": "shadow_report_0sec1-accept4.md"})
+        conn2 = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                             "platform.db"))
+        try:
+            real_mode = conn2.execute(
+                "SELECT shadow_mode FROM tenant_config WHERE tenant_id=?",
+                ("retail_demo_1",)).fetchone()[0]
+        finally:
+            conn2.close()
+        st_c2, raw_c2 = post(BASE, "/api/chat", token=admin_token,
+                             body={"session_id": None,
+                                   "text": "我要退款 订单 SO-1-002"})
+        body2 = _jbody(raw_c2)
+        audit_p = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+        promoted_rows = []
+        if os.path.exists(audit_p):
+            with open(audit_p, encoding="utf-8") as _af:
+                promoted_rows = [json.loads(_ln) for _ln in _af
+                                 if _ln.strip()
+                                 and json.loads(_ln).get("step")
+                                 == "shadow_promoted"]
+        ok4 = ok4 and st_p == 200 and real_mode == 0 \
+            and "shadow" not in body2 and body2["billable"] is True \
+            and len(promoted_rows) >= 1
+        os.remove(good)
+        check(4, "影子期零计量零副作用+促升真实化：shadow=true+前缀+billable="
+                 "false+表零写入（零外发=响应标注）→promote 后真实库态 "
+                 "shadow_mode=0（去手工 UPDATE 验证=检查严格化）→促升后 chat "
+                 "零影子标注+计量恢复",
+              ok4)
     finally:
         stop_server(proc)
         conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
