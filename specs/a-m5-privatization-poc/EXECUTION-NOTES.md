@@ -1,0 +1,65 @@
+# EXECUTION-NOTES — A M5 私有化+POC（执行侧工作记录）
+
+> 合成演示数据 · 规则替身（非模型判定）· 只计量不收费。
+> 授权链=specs/a-m5-privatization-poc/ 四件（proposal/specs/design/tasks）+CHANGE-PLAN-A5-PRIV-v1（①-④：F-12 降级口径/第 13 例 poc_installed/gate 30/wheelhouse 豁免）+交接指令-a-m5-privatization-poc.md。
+> 本文件=T00 前置核验与影响面 grep 复核的落盘（tasks.md T00 要求；0013 课二"断言影响面显式盘点"）。
+
+## 0. 前置核验（T00，2026-11-22）
+
+| 项 | 结果 |
+|---|---|
+| 派发基线=SEC1 签收 tag | ✓ `sec1-signoff`（demo git tag 在位；HEAD=1ff365b 镜像同步 commit；judge.py 对 sec1-signoff `git diff` = 0 行） |
+| git 干净 | ✓ T00 前工作区零未提交改动 |
+| 端口净态 | ✓ lsof :8000/:8001/:8002 零占用 |
+| .venv 在位 | ✓ demo/.venv/bin/python（3.15.2） |
+| spec 四件+指令对+变更单入 demo | ✓ demo/specs/a-m5-privatization-poc/{proposal,specs,design,tasks}.md + demo/handoffs/{交接,审计}指令-a-m5-privatization-poc.md + demo/docs/process/CHANGE-PLAN-A5-PRIV-v1.md |
+| 变更单登记簿镜像 | ✓ demo/docs/process/CHANGE-INDEX.md 以工作区权威源整份覆盖（0006 单向=工作区→demo；工作区行含 SEC1/A5/FINAL/I1-EXT 最新登记） |
+| AGENTS 副本阶段段 | ✓ demo/AGENTS.md 在办=A M5 执行中（工作区权威源不动，0006 单向） |
+| handoffs README | ✓ demo/handoffs/README.md A M5 行=执行中+两行 stale 重复行移除（A M5"等前置"重复行+SEC1"等前置"重复行[后者 SEC1 EXECUTION-NOTES 已有同款去重先例]；工作区权威源此两行仍为重复态，签收批回写合并时按内容不丢原则处置） |
+
+## 1. 影响面 grep 复核（T00 要求四项）
+
+### 1.1 wheelhouse 文档字面量豁免面（变更单④）
+
+- check_network.py MARKERS=[requests. / httpx. / socket. / urllib.request / http.client]，扫描域=apps/**、base/**、tests/**、scripts/** 的 .py。
+- 计划的 `scripts/build_wheelhouse.py` 经 `subprocess` 调 `pip download`——**五个 MARKERS 零命中**（基线 grep `pip download|wheelhouse` 现值=0 命中），**check_network.py 白名单无需登记**（受保护文件零触碰=最小足迹）。
+- `pip download` 命令字面量将出现在 `deploy/OFFLINE.md`（.md 非扫描域）与 build_wheelhouse.py 注释（"pip download"非 MARKER）；**变更单④"check_network 白名单登记"落地形态=本节+OFFLINE.md 诚实注记+RETURN 登记**，不改动 check_network.py。
+- **网络一次豁免范围登记**：全批唯一需网络操作=build_wheelhouse.py 执行期（pip download）；install.sh 离线安装（--no-index）与全量 gate 零出站。
+
+### 1.2 POC 端点 RBAC 面
+
+- specs S3 授权动作=knowledge:manage；矩阵现值（base/tenants/rbac.py ROLE_MATRIX）：admin ✓ / knowledge_engineer ✓ 持有；approver ✗ / agent ✗ / viewer ✗ / svc（机制白名单）✗——**零矩阵改动**（specs proposal"knowledge:manage 零矩阵改动"兑现）。
+- base/tenants/rbac.py 零触碰（base 零变更红线）。
+
+### 1.3 控制面/protected 重算面（T05 时点执行）
+
+- apps/factory/main.py（挂载 routers/poc.py）→ control_plane_manifest.txt 该行哈希重算+新增 apps/factory/poc.py、apps/factory/routers/poc.py 两行登记（tasks T05 授权=变更单③随批）。
+- scripts/gate.sh（run 30 行）+docs/process/G1-gate用例清单.md（30 行）→ protected_baseline.txt 两行重算；新增 tests/factory/test_factory_poc.py、tests/factory/test_factory_manifest.py 按 tests/**/*.py 模式登记基线（覆盖校验强制）。更新 commit 信息含任务号/变更单号（E8 规则）。
+
+### 1.4 check_labels 面（deploy 文档+POC HTML）
+
+- **零触碰 check_labels.py**（受保护文件；TARGETS 扩展=CHANGE-PLAN-FINAL-v1 ④ 总装批授权，本批不动）。
+- deploy/README.md、deploy/OFFLINE.md 的合成标注校验=tests（T02 起承载）+accept_a5 检查⑧（T05）；POC view HTML 合成标注=A M1 widget 先例（EXECUTION-NOTES D-T01-2：不入 TARGETS，pytest 承载），本批同款登记。
+
+### 1.5 reports/ gitignore 核对（出厂报表落点）
+
+- 现状：reports/learning_curve.{json,md} 为 tracked 交付物；.gitignore 无 reports/ 行。
+- 处置：factory_manifest JSON=**生成物**（accept 生成+断言内容），落 `reports/factory_manifest_*.json` 并**入 .gitignore**（proposal"导出物不入 git 或入 git?"裁决=按导出物先例 exports/ 同类处理；learning_curve 两件既有 tracked 交付物零改动）。T02 测试与 accept 每次现生成，FIXED_TS 注入保证 diff=0。
+
+## 2. 基线 grep 取证（T00 现值，T06 终态对拍基线）
+
+| grep | 现值 |
+|---|---|
+| `datetime.now` in apps/factory/*.py | 0 命中 |
+| `apps.service` in apps/factory/*.py | 2 命中（judge_lite.py:5 / routers/knowledge.py:8——**均为 docstring 引用非 import**，SEC1 grep 判据基线既有） |
+| base/ `from apps|import apps` | 0 命中 |
+| `git diff sec1-signoff -- apps/service/judge.py` | 0 行 |
+| `pip download|wheelhouse` in scripts/apps/base | 0 命中 |
+
+## 3. checklist ④ 形态歧义登记（停止条件④预备，T03 时点停机问）
+
+specs.md S3 写"④CPQ 可跑（草稿创建冒烟）"，design §3 写"create_quote 会写库——checklist ④改为'CPQ 草稿接口可达（权限/表存在校验）'非真实创建，避免污染——执行期定，歧义停机问"。**T03 到达该点即 AskUserQuestion 停机问计划会话，不许自行选择写库方案**（交接指令关键边界④）。
+
+## 4. 偏差登记
+
+（T00 时点无偏差；后续任务偏差逐条续登。）
