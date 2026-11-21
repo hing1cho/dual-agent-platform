@@ -18,6 +18,8 @@ def recompute(audit_path: str, tenant_id: str, exclude_requests=None) -> int:
     """
     excluded = set(exclude_requests or ())
     count = 0
+    if not os.path.exists(audit_path):  # SEC1 S10：fresh 部署缺文件=零计数（不抛）
+        return 0
     with open(audit_path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -63,6 +65,8 @@ def billable_count(audit_path: str, tenant_id: str, now: datetime.datetime,
     deadline = now - BILLABLE_MATURITY
     metered_ts = {}   # request_id → metered 行 ts（audit）
     resolved = []     # judged resolved 且 tenant 匹配的 request_id（保序）
+    if not os.path.exists(audit_path):  # SEC1 S10：fresh 部署缺文件=零计数（不抛）
+        return 0
     with open(audit_path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -113,6 +117,8 @@ def statement_rows(audit_path: str, tenant_id: str, month: str,
     """
     judged_ts = {}
     metered_ts = {}
+    if not os.path.exists(audit_path):  # SEC1 S10：fresh 部署缺文件=空报表（不抛）
+        return []
     with open(audit_path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()

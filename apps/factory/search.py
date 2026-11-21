@@ -18,6 +18,9 @@ valid_to=NULL=不设效期。
 """
 import datetime
 
+import sqlite3
+
+from base.knowledge.search import clean_fts_token
 from base.knowledge.store import tokenize
 
 FACTORY_EXT_DDL = """
@@ -103,18 +106,23 @@ def search_factory(conn, query: str, tenant_id: str, now, k: int = DEFAULT_K,
     if len(query) > MAX_QUERY_LEN:
         raise ValueError("查询超长")
     now_str = _norm_now(now)
-    tokens = tokenize(query).split()
+    tokens = [clean_fts_token(t) for t in tokenize(query).split() if clean_fts_token(t)]
     if not tokens:
-        return []
+        # 纯语法字符查询（清洗后无有效 token）→ 无效查询（调用层既有 422 映射）
+        raise ValueError("查询包含无效字符（FTS5 语法字符已被剔除）")
     # MATCH 串短语化（双引号包裹）：jieba 分词可能产生含 FTS5 语法字符的 token
     # （如零件号 TK-2026-3001 分出"-"）——裸 token 会触发 fts5 syntax error；
-    # 引号短语对常规查询语义等价（单 token 无空格=词匹配）。
+    # 引号短语对常规查询语义等价（单 token 无空格=词匹配）。SEC1 S10：短语化前
+    # 先过 clean_fts_token 单源清洗（引号 token 自身剔除，防短语化被注入破坏）。
     quoted = [f'"{t}"' for t in tokens]
-    rows = conn.execute(_SEARCH_SQL, (" ".join(quoted), tenant_id, now_str, k)
-                        ).fetchall()
-    if not rows and allow_or_fallback and len(tokens) > 1:
-        rows = conn.execute(_SEARCH_SQL,
-                            (" OR ".join(quoted), tenant_id, now_str, k)).fetchall()
+    try:
+        rows = conn.execute(_SEARCH_SQL, (" ".join(quoted), tenant_id, now_str, k)
+                            ).fetchall()
+        if not rows and allow_or_fallback and len(tokens) > 1:
+            rows = conn.execute(_SEARCH_SQL,
+                                (" OR ".join(quoted), tenant_id, now_str, k)).fetchall()
+    except sqlite3.OperationalError as e:
+        raise ValueError("查询触发检索语法错误") from e
     return [
         {"doc_id": r[0], "doc_title": r[1], "version": r[2], "seq": r[3],
          "process": r[4], "score": r[5]}

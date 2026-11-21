@@ -39,11 +39,13 @@ def create_handoff(db, session_id: str, now: datetime.datetime, *,
 
 
 def check_handoff_sla(db, session_id: str, now: datetime.datetime,
+                      tenant_id: str = None,
                       audit_path: str = DEFAULT_AUDIT_PATH):
     """SLA 检查（注入 now）：该会话最早交接单存在时长 > 24h → 超时。
 
     返回 (breached, hours_overdue)；超时写 1 行 sla_breach 审计（detail 形状
-    design §4 逐字）；未超时不写。会话无交接单 → (False, None)。
+    design §4 逐字；SEC1 S10：tenant_id 行级在场=按租户导出可过滤——调用点
+    补传）；未超时不写。会话无交接单 → (False, None)。
     """
     row = db.execute(
         "SELECT created_at FROM handoffs WHERE session_id=? ORDER BY created_at"
@@ -56,7 +58,7 @@ def check_handoff_sla(db, session_id: str, now: datetime.datetime,
         return False, None
     hours_overdue = round(elapsed.total_seconds() / 3600.0
                           - HANDOFF_SLA_HOURS, 4)
-    log_step(None, None, session_id, "sla_breach",
+    log_step(None, tenant_id, session_id, "sla_breach",
              {"session_id": session_id, "hours_overdue": hours_overdue},
              path=audit_path)
     return True, hours_overdue

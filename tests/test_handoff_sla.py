@@ -70,7 +70,7 @@ def test_sla_not_overdue_no_audit(tmp_path):
     db = _db(tmp_path)
     create_handoff(db, "sess-hd-02", T0 - datetime.timedelta(hours=23),
                    chat_text="客服在哪", hits=[])
-    breached, _ = check_handoff_sla(db, "sess-hd-02", T0, audit_path=audit)
+    breached, _ = check_handoff_sla(db, "sess-hd-02", T0, tenant_id="retail_demo_1", audit_path=audit)
     assert breached is False
     assert _audit_rows(audit) == []
     db.close()
@@ -82,7 +82,7 @@ def test_sla_overdue_writes_breach_audit(tmp_path):
     db = _db(tmp_path)
     create_handoff(db, "sess-hd-03", T0 - datetime.timedelta(hours=25),
                    chat_text="投诉", hits=[])
-    breached, overdue = check_handoff_sla(db, "sess-hd-03", T0, audit_path=audit)
+    breached, overdue = check_handoff_sla(db, "sess-hd-03", T0, tenant_id="retail_demo_1", audit_path=audit)
     assert breached is True and overdue > 0
     rows = [r for r in _audit_rows(audit) if r["step"] == "sla_breach"]
     assert len(rows) == 1
@@ -97,7 +97,7 @@ def test_sla_boundary_exactly_24h_not_overdue(tmp_path):
     db = _db(tmp_path)
     create_handoff(db, "sess-hd-04", T0 - datetime.timedelta(hours=24),
                    chat_text="查询", hits=[])
-    breached, _ = check_handoff_sla(db, "sess-hd-04", T0, audit_path=audit)
+    breached, _ = check_handoff_sla(db, "sess-hd-04", T0, tenant_id="retail_demo_1", audit_path=audit)
     assert breached is False
     db.close()
 
@@ -110,6 +110,6 @@ def test_sla_breach_idempotent_per_check_call(tmp_path):
                    chat_text="早单", hits=[])
     create_handoff(db, "sess-hd-05", T0 - datetime.timedelta(hours=1),
                    chat_text="新单", hits=[])
-    breached, overdue = check_handoff_sla(db, "sess-hd-05", T0, audit_path=audit)
+    breached, overdue = check_handoff_sla(db, "sess-hd-05", T0, tenant_id="retail_demo_1", audit_path=audit)
     assert breached is True and overdue > 0  # 取最早一条（最严口径）
     db.close()

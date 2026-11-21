@@ -133,7 +133,8 @@ def test_resolved_trace_one_row_projection_equal_audit(fresh):
     # refund 主 span detail 同审计 refund 行（D9 接线，契约 §6 例外一）
     refund_span = [sp for sp in main_spans(row) if sp["step"] == "refund"][0]
     assert refund_span["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,
-                                     "status": "executed"}
+                                     "status": "executed",
+                                     "after_sales_id": refund_span["detail"]["after_sales_id"]}
     # metered 主 span detail 同审计
     assert main_spans(row)[3]["detail"] == {"event_type": "resolution"}
 

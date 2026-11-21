@@ -62,9 +62,12 @@ def test_road1_success_within_limit(tmp_path):
     assert row == ("req-rf-0001", "AS-RF-001", 5000, "executed")
     refund_rows = [x for x in _audit_rows(audit) if x["step"] == "refund"]
     assert len(refund_rows) == 1
+    # SEC1 S10/变更单④：detail 加 after_sales_id（与 S3 绑定同源）+tenant_id 行级
     assert refund_rows[0]["detail"] == {"order_id": ORDER_ID,
                                         "amount_cents": 5000,
-                                        "status": "executed"}
+                                        "status": "executed",
+                                        "after_sales_id": "AS-RF-001"}
+    assert refund_rows[0]["tenant_id"] is None  # 直调缺省=不可证（调用点补传另测）
     db.close()
 
 

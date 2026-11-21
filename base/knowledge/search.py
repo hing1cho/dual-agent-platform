@@ -10,11 +10,22 @@ score=bm25(knowledge_fts)（FTS5 语义：越小越相关）；排序确定性�
 查询侧：jieba 预分词后拼 MATCH 串（仍单语句）；空/超长（>200 字符）→ ValueError
 （调用层映射 422）；无命中 → []。
 """
+import sqlite3
+
 from base.knowledge.store import tokenize
 
 RETRIEVAL_IMPL = "jieba"
 MAX_QUERY_LEN = 200
 DEFAULT_K = 5
+
+# FTS5 语法字符集（SEC1 T08/S10，CHANGE-PLAN-SEC1-v1）：引号/括号/星号等裸 token
+# 会触发 fts5 syntax error（审计 Must 9：q=" 500）——清洗单源函数，A 侧同源引用
+FTS_SYNTAX_CHARS = str.maketrans("", "", '"()*:^{}')
+
+
+def clean_fts_token(token: str) -> str:
+    """去 FTS5 语法字符（单源；清洗后空 token 由调用方剔除）。"""
+    return (token or "").translate(FTS_SYNTAX_CHARS)
 
 _SEARCH_SQL = (
     "SELECT d.id AS doc_id, d.title AS doc_title, c.version AS version, c.seq AS seq,"
@@ -45,12 +56,17 @@ def search(db, query: str, k: int = DEFAULT_K, allow_or_fallback: bool = True) -
         raise ValueError("查询不能为空")
     if len(query) > MAX_QUERY_LEN:
         raise ValueError("查询超长")
-    tokens = tokenize(query).split()
+    tokens = [clean_fts_token(t) for t in tokenize(query).split() if clean_fts_token(t)]
     if not tokens:
-        return []
-    rows = db.execute(_SEARCH_SQL, (" ".join(tokens), k)).fetchall()
-    if not rows and allow_or_fallback and len(tokens) > 1:
-        rows = db.execute(_SEARCH_SQL, (" OR ".join(tokens), k)).fetchall()
+        # 纯语法字符查询（清洗后无有效 token）→ 无效查询（调用层既有 422 映射）
+        raise ValueError("查询包含无效字符（FTS5 语法字符已被剔除）")
+    try:
+        rows = db.execute(_SEARCH_SQL, (" ".join(tokens), k)).fetchall()
+        if not rows and allow_or_fallback and len(tokens) > 1:
+            rows = db.execute(_SEARCH_SQL, (" OR ".join(tokens), k)).fetchall()
+    except sqlite3.OperationalError as e:
+        # FTS 语法错误兜底（清洗漏网形态）→ ValueError=调用层既有 422 映射
+        raise ValueError("查询触发检索语法错误") from e
     return [
         {"doc_id": r[0], "doc_title": r[1], "version": r[2], "seq": r[3],
          "text": r[4], "injection_flag": r[5], "pii_flag": r[6], "score": r[7]}

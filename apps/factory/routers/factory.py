@@ -226,7 +226,12 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         rag = None
         ticket = None
         if status == "unresolved":
-            rag = rag_answer(db, text, tenant_id, clock.now(), pack)
+            try:
+                rag = rag_answer(db, text, tenant_id, clock.now(), pack)
+            except ValueError:
+                # S10（SEC1 T08）：FTS 语法字符查询 → 422 包络（三处同修之一；
+                # received/judged 已落盘=如实，后续段不写；422 本身不写审计）
+                return _error_response("E_VALIDATION", request_id)
             retrieved_detail = {"k": rag["k"], "refused": rag["refused"]}
             trace.span("retrieved", "retrieve:fts", retrieved_detail)  # 子 span
             log_step(request_id, tenant_id, session_id, "retrieved",

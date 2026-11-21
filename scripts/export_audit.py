@@ -33,7 +33,6 @@ from apps.service.judge import judge, load_pack  # noqa: E402
 from apps.service.recompute import recompute  # noqa: E402
 
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
-PACK_PATH = os.path.join("apps", "service", "packs", "retail_aftersales.json")
 CP_MANIFEST = os.path.join(REPO_ROOT, "scripts", "control_plane_manifest.txt")
 CONTRACT_VERSION = "横切技术契约 v0.1 + CHANGE-PLAN-S2-ADJ-v1"
 COVERAGE = ["input", "output", "judgment_basis", "config_version"]
@@ -63,6 +62,35 @@ def load_audit(tenant, session=None):
                 continue
             rows.append(row)
     return rows
+
+
+def resolve_tenant_pack(tenant):
+    """按 tenant_config.pack_id 解析租户场景包（SEC1 T08/Should 12：消
+    retail_aftersales 硬编码——digital3c/factory 租户导出不再拿错包）。
+    返回 (pack_path_rel, pack_platform)；未注册=FAIL 退出（fail closed）。"""
+    import sqlite3
+
+    conn = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                        "platform.db"))
+    try:
+        row = conn.execute("SELECT pack_id FROM tenant_config WHERE tenant_id=?",
+                           (tenant,)).fetchone()
+    finally:
+        conn.close()
+    pack_id = row[0] if row and row[0] else "retail_aftersales"
+    from base.packs.loader import LoadError, resolve_pack_path
+    try:
+        rel = resolve_pack_path(pack_id)  # B 注册表
+        return rel, "service"
+    except LoadError:
+        try:
+            rel = resolve_pack_path(
+                pack_id, registry_path=os.path.join(
+                    REPO_ROOT, "apps", "factory", "packs", "registry.json"))
+            return rel, "factory"
+        except LoadError:
+            print(f"FAIL pack_id 未注册于双侧注册表: {pack_id}")
+            sys.exit(1)
 
 
 def load_messages(db_path, tenant, session=None):
@@ -106,7 +134,9 @@ def main():
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    # pack_snapshot：场景包副本 + SHA256SUMS.txt
+    # pack_snapshot：场景包副本 + SHA256SUMS.txt（SEC1 S10：按租户解析的包）
+    pack_rel, pack_platform = resolve_tenant_pack(tenant)
+    PACK_PATH = pack_rel  # 导出快照=租户实际配置包（消硬编码）
     snap_pack = os.path.join(out_dir, "pack_snapshot", os.path.basename(PACK_PATH))
     shutil.copyfile(os.path.join(REPO_ROOT, PACK_PATH), snap_pack)
     with open(os.path.join(out_dir, "pack_snapshot", "SHA256SUMS.txt"), "w",
@@ -114,7 +144,8 @@ def main():
         f.write(f"{sha256_file(snap_pack)}  {os.path.basename(PACK_PATH)}\n")
 
     # 输入/输出文本：输入=messages 表；输出=按包快照+当前种子库重算（Demo 未持久化答案文本）
-    pack = load_pack(snap_pack)
+    from base.packs.loader import load_pack as _loader_load_pack
+    pack = _loader_load_pack(snap_pack, expect_platform=pack_platform)
     conn = sqlite3.connect(db_path)
     msg_entries = []
     try:
@@ -122,7 +153,13 @@ def main():
             judged = [r for r in rows if r.get("request_id") == rid
                       and r.get("step") == "judged"]
             if judged:
-                result = judge(text, pack, conn)
+                if pack_platform == "factory":
+                    from apps.factory.judge_lite import judge as factory_judge
+                    r = factory_judge(text, pack)
+                    result = {"status": r["status"], "intent": r["intent"],
+                              "answer": r["answer"]}
+                else:
+                    result = judge(text, pack, conn)
                 response = {"status": result["status"], "intent": result["intent"],
                             "answer": result["answer"],
                             "answer_source": "recomputed_at_export_from_pack_snapshot"}
@@ -167,13 +204,16 @@ def main():
         "audit.jsonl": sha256_file(os.path.join(out_dir, "audit.jsonl")),
         "messages.json": sha256_file(os.path.join(out_dir, "messages.json")),
         "recompute.json": sha256_file(os.path.join(out_dir, "recompute.json")),
-        "pack_snapshot/retail_aftersales.json": sha256_file(snap_pack),
+        # SEC1 T08/Should 12：快照键=租户实际包文件名（消硬编码，多包解析配套）
+        f"pack_snapshot/{os.path.basename(PACK_PATH)}": sha256_file(snap_pack),
     }
     manifest = {
         "tenant_id": tenant,
         "session_filter": args.session,
         "exported_at": datetime.datetime.now().isoformat(timespec="seconds"),
         "contract_version": CONTRACT_VERSION,
+        "pack_id": tenant and json.load(open(snap_pack, encoding="utf-8")).get("scenario"),
+        "pack_platform": pack_platform,
         "pack_version": pack_doc.get("version", "not_present_in_demo"),
         "control_plane_hashes": control_plane,
         "coverage": COVERAGE,

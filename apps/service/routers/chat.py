@@ -72,8 +72,8 @@ def _judged_audit_detail(status, intent, result, forced_reason=None):
     return detail
 
 
-def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
-                        answer, now, pack):
+def _chat_refund_wiring(db, request_id, tenant_id, order_id, amount_cents,
+                        initiator, answer, now, pack):
     """D9 退款执行器接线（specs/m3-supplement specs.md S1；授权链=CHANGE-PLAN-M3-ADJ-v1
     C04 + proposal D1 用户拍板=A）：resolved+intent=refund → execute_refund →
     话术/状态按结果分支（契约 §6 例外一：成功→metered、失败→responded，恰 4 行审计；
@@ -85,14 +85,18 @@ def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
     if amount_cents > REFUND_AUTO_LIMIT_CENTS:
         return "escalated", pack["refund_over_limit_answer"], None
     result = execute_refund(db, request_id, None, order_id, amount_cents, now,
-                            audit_path=AUDIT_PATH, initiator=initiator)
+                            audit_path=AUDIT_PATH, initiator=initiator,
+                            tenant_id=tenant_id)
     st = result["status"]
     if st == "executed":
         # 成功=登记完成口径（judge/model 渲染答案保留；S2 点名订单的模板改写由
-        # 调用方在 rule 替身模式执行——模型模式答案不重写，见 _refund_execute）
+        # 调用方在 rule 替身模式执行——模型模式答案不重写，见 _refund_execute）；
+        # refund_detail 与审计 refund 行同形状同序（契约 §6 例外一）——SEC1 S10/
+        # 变更单④ 加字段 after_sales_id 双写（审计行=trace span 形状一致）
         return "resolved", answer, {"order_id": order_id,
                                     "amount_cents": amount_cents,
-                                    "status": "executed"}
+                                    "status": "executed",
+                                    "after_sales_id": result["after_sales_id"]}
     if st == "duplicate":
         return "escalated", pack["refund_duplicate_answer"], None
     # failed：refunds=rolled_back（回滚记账）+disputes 入队 → 已转人工核对口径
@@ -315,7 +319,8 @@ def _refund_execute(db, trace, request_id, principal, status, answer, refund_ord
     if refund_order is not None:
         if not shadow_on:
             status, answer, refund_detail = _chat_refund_wiring(
-                db, request_id, refund_order[0], refund_order[1],
+                db, request_id, principal.get("tenant_id"), refund_order[0],
+                refund_order[1],
                 initiator=principal.get("principal_id"), answer=answer,
                 now=clock.now(), pack=PACK)
             if refund_detail is not None:

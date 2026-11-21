@@ -94,8 +94,9 @@ def test_refund_success_runtime(fresh):
     assert [r["step"] for r in arows] == ["received", "judged", "refund", "metered"]
     assert len(audit_rows()) == 4  # 全文件恰 4 行（login 不写审计）
     refund_rows = [r for r in arows if r["step"] == "refund"]
-    assert refund_rows[0]["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,
-                                        "status": "executed"}
+    assert refund_rows[0]["detail"] == {
+        "order_id": "SO-1-001", "amount_cents": 2400, "status": "executed",
+        "after_sales_id": rows[0][1]}  # SEC1 S10/变更单④ 加字段（与 S3 绑定同源）
 
     # trace 恰 1 行；主 span 投影与审计序列逐元素相等；refund 主 span 同 detail
     trows = trace_rows()
@@ -162,7 +163,8 @@ def test_refund_failure_disputed_direct_wiring(fresh):
     now = datetime.datetime(2026, 11, 15, 12, 0, 0)
     pack = chat_mod._tenant_pack("retail_demo_1")[0]
     status, answer, detail = chat_mod._chat_refund_wiring(
-        sqlite3.connect(TENANT1_DB), "req-wiringfail001", "SO-1-999", 2400,
+        sqlite3.connect(TENANT1_DB), "req-wiringfail001", "retail_demo_1",
+        "SO-1-999", 2400,
         initiator="agent_1", answer="占位答案", now=now, pack=pack)
     assert status == "escalated"
     assert "转人工" in answer and "合成演示数据" in answer
@@ -192,11 +194,11 @@ def test_refund_duplicate_direct_wiring(fresh):
     db = sqlite3.connect(TENANT1_DB)
     try:
         status1, answer1, detail1 = chat_mod._chat_refund_wiring(
-            db, "req-wiringdup0001", "SO-1-001", 2400, initiator="agent_1",
-            answer="占位答案", now=now, pack=pack)
+            db, "req-wiringdup0001", "retail_demo_1", "SO-1-001", 2400,
+            initiator="agent_1", answer="占位答案", now=now, pack=pack)
         status2, answer2, detail2 = chat_mod._chat_refund_wiring(
-            db, "req-wiringdup0001", "SO-1-001", 2400, initiator="agent_1",
-            answer="占位答案", now=now, pack=pack)
+            db, "req-wiringdup0001", "retail_demo_1", "SO-1-001", 2400,
+            initiator="agent_1", answer="占位答案", now=now, pack=pack)
     finally:
         db.close()
     assert status1 == "resolved" and detail1["status"] == "executed"

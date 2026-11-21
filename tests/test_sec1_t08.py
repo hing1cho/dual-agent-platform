@@ -48,25 +48,19 @@ def rag_env():
         conn = sqlite3.connect(seed_mod.seed_factory_tenant())
         kb_ensure_schema(conn)
         ensure_factory_schema(conn)
-        # 高置信可答 chunk（含手机号）：查询词全覆盖+bm25 强命中
-        title = "TK-2026-SEC1 演示轴套工艺卡（合成演示数据）"
-        content = ("零件号：TK-2026-SEC1\n名称：演示轴套\n工序路线：下料→车削→检验\n"
-                   "联系人电话 13800138000（合成演示数据）。")
-        chunks = [("演示轴套 下料", "下料工序：下料（合成演示数据）。联系人电话 "
-                   "13800138000（合成演示数据）。"),
-                  ("演示轴套 车削", "车削工序：车削（合成演示数据）。联系人电话 "
-                   "13800138000（合成演示数据）。"),
-                  ("演示轴套 检验", "检验工序：检验（合成演示数据）。联系人电话 "
-                   "13800138000（合成演示数据）。")]
-        from apps.factory.chunking import chunk_process_card
-        doc = create_document(conn, "factory_demo", "process_card", title,
-                              content,
-                              chunk_process_card({"title": title,
-                                                  "content": content,
-                                                  "fields": {"工序路线":
-                                                             "下料→车削→检验"}}),
-                              now=FIXED_TS)
-        publish(conn, doc["id"], now=FIXED_TS)
+        # 高置信可答 chunk（含手机号）：faq 分块=全文本入 FTS（audit 2.7 同形态：
+        # 两条 published chunk 含手机号+查询过 CONF_FLOOR）；factory 检索谓词
+        # 不滤 doc_type（status/tenant/效期）——文档可命中
+        # 双文档（hits≥2=命中信号 1.0）+查询 token 重复（bm25 强命中）→ conf=0.55
+        # 恰过 CONF_FLOOR（实测标定，单文档=0.35 不过门——夹具对齐评测语料答出形态）
+        for i, tail in enumerate(("下料 车削 检验。", "车削 装配 出厂检验。")):
+            title = f"TK-2026-SEC{i+1} 演示轴套工艺卡（合成演示数据）"
+            content = (f"演示轴套 工序 {tail}演示轴套 工序 记录。演示轴套 工序 记录。"
+                       "联系人电话 13800138000（合成演示数据）。")
+            doc = create_document(conn, "factory_demo", "faq", title, content,
+                                  chunk_content("faq", title, content),
+                                  now=FIXED_TS)
+            publish(conn, doc["id"], now=FIXED_TS)
         with open(PACK_RAG, encoding="utf-8") as f:
             pack = json.load(f)
         yield {"conn": conn, "pack": pack}
@@ -126,7 +120,7 @@ def test_fts_legit_query_still_works(api):
     """对照：合法查询（含引号外常规字符）不受清洗影响（反题误伤=0）。"""
     reset_state()
     admin = login(api, "admin_1", "Admin-Demo-2026")
-    st, raw = get(api, "/api/knowledge/search?q=退款", token=admin)
+    st, raw = get(api, "/api/knowledge/search?q=%E9%80%80%E6%AC%BE", token=admin)
     assert st == 200 and isinstance(jbody(raw)["results"], list)
 
 

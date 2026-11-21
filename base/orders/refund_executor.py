@@ -33,18 +33,21 @@ DEFAULT_AUDIT_PATH = "logs/audit.jsonl"
 REASON_ORDER_MISSING = "order_not_found"  # 约束冲突短原因（不含堆栈/密钥）
 
 
-def _audit(request_id, order_id, amount_cents, status, now,
-           audit_path=DEFAULT_AUDIT_PATH):
-    """step=refund 审计行（design §2 detail 形状逐字）。"""
-    log_step(request_id, None, None, "refund",
+def _audit(request_id, tenant_id, after_sales_id, order_id, amount_cents,
+           status, now, audit_path=DEFAULT_AUDIT_PATH):
+    """step=refund 审计行（design §2 detail 形状逐字；SEC1 S10/变更单④ 加字段：
+    tenant_id 行级在场=按租户导出可过滤[审计 Should 11]；detail 增
+    after_sales_id=S3 绑定可归因——加字段合规）。"""
+    log_step(request_id, tenant_id, None, "refund",
              {"order_id": order_id, "amount_cents": amount_cents,
-              "status": status}, path=audit_path)
+              "status": status, "after_sales_id": after_sales_id},
+             path=audit_path)
 
 
 def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
                    amount_cents: int, now: datetime.datetime,
                    audit_path: str = DEFAULT_AUDIT_PATH,
-                   initiator: str = None) -> dict:
+                   initiator: str = None, tenant_id: str = None) -> dict:
     """执行自动退款：返回 {"status": executed|failed|duplicate|over_limit, ...}。
 
     幂等检查先于金额检查（同 request 重复请求无论金额一律拒绝；S3 订单级守卫
@@ -83,7 +86,8 @@ def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
                    " VALUES(?,?,?,?)",
                    (dispute_id, request_id, REASON_ORDER_MISSING, ts))
         db.commit()
-        _audit(request_id, order_id, amount_cents, "rolled_back", now, audit_path)
+        _audit(request_id, tenant_id, None, order_id, amount_cents,
+               "rolled_back", now, audit_path)
         return {"status": "failed", "dispute_id": dispute_id}
     # ①成功（S3）：after_sales 绑定——缺省=executor 内建售后单行（未受理初始
     # 态 state NULL，复用 B-S8 after_sales 表）；orders.status 回写 refunded
@@ -101,7 +105,8 @@ def execute_refund(db, request_id: str, after_sales_id: str, order_id: str,
                (request_id, after_sales_id, order_id, amount_cents, "executed",
                 initiator, ts))
     db.commit()
-    _audit(request_id, order_id, amount_cents, "executed", now, audit_path)
+    _audit(request_id, tenant_id, after_sales_id, order_id, amount_cents,
+           "executed", now, audit_path)
     return {"status": "executed", "after_sales_id": after_sales_id}
 
 

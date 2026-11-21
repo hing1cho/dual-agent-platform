@@ -23,6 +23,7 @@ citations=[]、refused=True、不编造不猜答。零网络调用/零模型调�
 字段——编排层审计 retrieved 行 detail={"k","refused"} 与 trace 承载（S4）。
 """
 from base.knowledge.store import tokenize
+from base.security.mask import mask_pii
 from base.security.validate import validate_numbers
 from apps.factory.search import search_factory
 
@@ -111,5 +112,8 @@ def rag_answer(conn, query: str, tenant_id: str, now, pack: dict) -> dict:
     verdict = validate_numbers(answer, sources)
     if not verdict["ok"]:  # S1：数字溯源校验失败=降级拒答（不静默放行）
         return _refusal(pack, n, conf)
+    # S9（SEC1 T08）：出口脱敏（B finalize 同款语义）——溯源校验在前、脱敏在后
+    #（校验针对原文数值，脱敏替换不改变已通过的数值判定）
+    answer, _hits = mask_pii(answer)
     return {"answer": answer, "citations": citations, "status": "resolved",
             "refused": False, "k": n, "conf": conf}

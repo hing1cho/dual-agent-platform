@@ -233,7 +233,9 @@ def test_named_order_refunds_that_order(fresh):
     refund_row = [r for r in _rows_for(rid) if r["step"] == "refund"][0]
     assert refund_row["detail"] == {"order_id": "SO-1-005",
                                     "amount_cents": 7500,
-                                    "status": "executed"}
+                                    "status": "executed",
+                                    "after_sales_id": refund_row["detail"]["after_sales_id"]}
+    assert refund_row["tenant_id"] == "retail_demo_1"  # SEC1 S10 行级租户在场
     db = sqlite3.connect(TENANT1_DB)
     try:
         rows = db.execute("SELECT amount_cents, status FROM refunds"

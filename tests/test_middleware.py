@@ -124,7 +124,9 @@ def test_refund_success_audit_4_lines_with_refund_step(fresh):
     assert len(audit_rows()) == 4  # 全文件恰 4 行（login 不写审计）
     refund_row = [r for r in rows if r["step"] == "refund"][0]
     assert refund_row["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,
-                                    "status": "executed"}
+                                    "status": "executed",
+                                    "after_sales_id": refund_row["detail"]["after_sales_id"]}
+    assert refund_row["tenant_id"] == "retail_demo_1"  # SEC1 S10 行级租户在场
 
 
 def test_empty_text_422_validation_no_audit(fresh):

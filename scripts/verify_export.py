@@ -67,9 +67,15 @@ def main():
             bad_files.append(f"{rel} 缺失")
         elif sha256_file(path) != expected:
             bad_files.append(f"{rel} 哈希不符")
-    for rel in FILES_TO_VERIFY + ["pack_snapshot/retail_aftersales.json"]:
+    for rel in FILES_TO_VERIFY:
         if rel not in (manifest.get("files") or {}):
             bad_files.append(f"{rel} 未登记")
+    # SEC1 T08/Should 12：pack 快照校验=通用（manifest.files 中恰一
+    # pack_snapshot/<文件>——消 retail_aftersales 硬编码，多包解析配套）
+    snap_keys = [k for k in (manifest.get("files") or {})
+                 if k.startswith("pack_snapshot/") and k != "pack_snapshot/SHA256SUMS.txt"]
+    if len(snap_keys) != 1:
+        bad_files.append(f"pack_snapshot 快照应恰 1 项，实为 {snap_keys}")
     results.append(check("1 manifest 哈希与文件一致", not bad_files,
                          "；".join(bad_files)))
 
