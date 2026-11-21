@@ -46,6 +46,7 @@ from apps.factory.routers import cpq as cpq_router  # noqa: E402  # A M4-1 T07
 from apps.factory.routers import workorder as workorder_router  # noqa: E402  # A M4-2 T04
 from apps.factory.routers import team as team_router  # noqa: E402  # A M4-2 T05
 from apps.factory.routers import roi as roi_router  # noqa: E402  # A M4-2 T07
+from apps.factory.routers import poc as poc_router  # noqa: E402  # A M5 T03
 
 factory_app.include_router(factory_router.router)
 factory_app.include_router(knowledge_router.router)
@@ -54,3 +55,4 @@ factory_app.include_router(cpq_router.router)
 factory_app.include_router(workorder_router.router)
 factory_app.include_router(team_router.router)
 factory_app.include_router(roi_router.router)
+factory_app.include_router(poc_router.router)

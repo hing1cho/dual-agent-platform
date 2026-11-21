@@ -56,13 +56,22 @@
 | `git diff sec1-signoff -- apps/service/judge.py` | 0 行 |
 | `pip download|wheelhouse` in scripts/apps/base | 0 命中 |
 
-## 3. checklist ④ 形态歧义登记（停止条件④预备，T03 时点停机问）
+## 3. checklist ④ 形态歧义处置实录（停止条件④，T03）
 
-specs.md S3 写"④CPQ 可跑（草稿创建冒烟）"，design §3 写"create_quote 会写库——checklist ④改为'CPQ 草稿接口可达（权限/表存在校验）'非真实创建，避免污染——执行期定，歧义停机问"。**T03 到达该点即 AskUserQuestion 停机问计划会话，不许自行选择写库方案**（交接指令关键边界④）。
+specs.md S3 写"④CPQ 可跑（草稿创建冒烟）"，design §3 写"create_quote 会写库——checklist ④改为'CPQ 草稿接口可达（权限/表存在校验）'非真实创建，避免污染——执行期定，歧义停机问"。
+
+**处置**：T03 到达该点已按指令 AskUserQuestion 停机问计划会话（选项=A 真实创建写库/B 只读校验/C 事务回滚）——**未获回复**。按 0013 课一"超时≠批准"：不视为批准、不追认为默认；**未选择写库方案**（指令明确禁区），按 design §3 明文倾向（"改为'CPQ 草稿接口可达（权限/表存在校验）'非真实创建，避免污染"）执行只读形态，偏差交审计定性（0007 判定式：design 明文倾向∧零写库零污染∧一行可回滚∧本节+RETURN 申报）。checklist ④ detail.form="read_only_reachability" 自曝形态，测试断言固化。
 
 ## 4. 偏差登记
 
-（T00 时点无偏差；后续任务偏差逐条续登。）
+| ID | 内容 | 定性 |
+|---|---|---|
+| D-T03-1 | checklist ④=只读形态（表在场+latest_published 费率卡+approver 持 quote:approve 权限层校验），偏离 specs.md S3"草稿创建冒烟"字面——specs/design 冲突，AskUserQuestion 未获回复后按 design §3 明文倾向执行 | 交审计定性（§3 实录） |
+| D-T03-2 | 模板安装语义=装载+**发布 draft 工艺卡**（specs S3"样本数据装载（复用 seed 对应 section）"未提发布；但 FR-A11 判据"安装后 S1/S2 开箱可演示"要求 published 态检索命中——种子口径 draft 检索零命中，不发布则 checklist ③ 必红）。仅发布 draft 行，published/deprecated 不触碰；与"发布走 API"既有路径并存=售前快速通道并行语义 | 交审计定性（FR-A11 判据蕴含） |
+| D-T03-3 | checklist ③ 冒烟查询="车削"（种子工艺卡 chunk=工序段分块，块文本仅含工序词；"法兰"仅在标题不在 chunk=零命中）——design §3"预置查询"未指定词面，按 chunk 词面选定 | 实现细节（无口径冲突） |
+| D-T03-4 | 环境伪影（SEC1 T11 D9 复演）：本会话 macOS 系统代理在位（scutil --proxy），模型轨 5F+1E 为 loopback 代理伪影；NO_PROXY='*' 净态复跑 39/39+全量 952 passed 全绿，gateway/模型轨代码零 diff | 环境伪影（先例同款） |
+
+T03 过程缺陷自纠（修实现非修检查）：①poc._maintenance_reuse 误引 workorder_seed.ensure_workorder_schema（函数实位=workorder.py）→改表存在性自检；②发布步误嵌新建分支（种子既有 draft 卡时跳过发布→③必红）→独立为常开步骤；③冒烟查询词面修正（D-T03-3）；测试侧两处笔误自纠（_count 绑定参数/查询 URL 编码）——检查面零削弱，红绿证据链完整（红=7 failed 路由缺位/绿=7 passed+全量 952 passed）。
 
 ## 5. D-T01-1 wheelhouse 设计演进三轮（T01；0005"表面存在≠语义生效"同族，先探针再落形）
 
