@@ -23,6 +23,7 @@ from apps.service.deps import (
     require_auth,
 )
 from apps.service.judge import judge, safety_check
+from apps.service.refund_guard import parse_order_id, refund_guard
 from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
@@ -87,7 +88,8 @@ def _chat_refund_wiring(db, request_id, order_id, amount_cents, initiator,
                             audit_path=AUDIT_PATH, initiator=initiator)
     st = result["status"]
     if st == "executed":
-        # 成功=登记完成口径（judge/model 渲染答案保留；模板已去桩句，C04 ④）
+        # 成功=登记完成口径（judge/model 渲染答案保留；S2 点名订单的模板改写由
+        # 调用方在 rule 替身模式执行——模型模式答案不重写，见 _refund_execute）
         return "resolved", answer, {"order_id": order_id,
                                     "amount_cents": amount_cents,
                                     "status": "executed"}
@@ -194,24 +196,66 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
     return result, route_result, fragments
 
 
-def _refund_over_limit_precheck(db, status: str, intent, answer: str, PACK: dict):
-    """D9 超限预判（judged 落盘前；specs/m3-supplement design §2"权限上限→
-    超权限"）：金额>自动上限=权限上限转人工，judged 行即如实记 escalated+
-    escalation_reason=超权限；超限不进执行器（契约 §6：零 refund 事件）。
-    退款对象=judge 渲染所指首行订单（话术与执行对象一致；首行必存在——judge
-    渲染 refund 模板已查同一行，理论不可达 None）。
-    返回 (status, answer, refund_order, forced_reason)。"""
+def _refund_answer_for_order(db, PACK: dict, order_id: str):
+    """S2 点名订单答案渲染（编排层；judge.py 零 diff）：refund 模板字段=解析
+    订单行（查库，不编造）。模板缺失（包无 refund intent，理论不可达）=None。"""
+    template = next((i["answer_template"] for i in PACK["intents"]
+                     if i["name"] == "refund"), None)
+    if template is None:
+        return None
+    row = db.execute("SELECT id, status FROM orders WHERE id=?",
+                     (order_id,)).fetchone()
+    if row is None:
+        return None
+    return (template.replace("{order_id}", row[0])
+            .replace("{order_status}", row[1]))
+
+
+# 状态可退校验 denylist（S2"状态可退"种子态语义；"refunded"态由 S3 执行器
+# 订单级守卫承载=分层：guard 管种子态、执行器管退款历史——EXECUTION-NOTES §3.2）
+REFUND_BLOCKED_ORDER_STATUSES = ("退款中",)
+
+
+def _refund_over_limit_precheck(db, status: str, intent, answer: str, PACK: dict,
+                                text: str = ""):
+    """D9 超限预判+S2 订单解析（judged 落盘前；specs/m3-supplement design §2
+    "权限上限→超权限"+SEC1 specs.md S2 口径=解析订单号，用户 2026-11-21 拍板）：
+
+    - 未点名订单（文本无 SO-\\d+-\\d+）→ guard_reason=order_not_specified
+      （恒首单语义退役——不执行不编造，转人工）；
+    - 点名订单不存在（per-tenant 库结构隔离=归属语义；存在性不泄漏包络）→
+      guard_reason=order_unresolvable；
+    - 点名订单状态不可退（refundng 种子态）→ guard_reason=order_status_not_refundable；
+    - 点名订单金额>自动上限=权限上限转人工，judged 行即如实记 escalated+
+      escalation_reason=超权限；超限不进执行器（契约 §6：零 refund 事件）；
+    - 通过 → refund_order=(order_id, amount_cents) 进执行器。
+
+    guard_reason 非 None 时 refund_order 恒 None（拒绝路径零执行器零计量——
+    拒绝裁决在 judged 落盘后由 refund_guard 复核定稿，本预判=解析+超限）。
+    返回 (status, answer, refund_order, forced_reason, guard_reason)。"""
     refund_order = None
     forced_reason = None
+    guard_reason = None
     if status == "resolved" and intent == "refund":
-        refund_order = db.execute(
-            "SELECT id, amount_cents FROM orders ORDER BY id LIMIT 1").fetchone()
-        if refund_order[1] > REFUND_AUTO_LIMIT_CENTS:
+        order_id = parse_order_id(text)
+        if order_id is None:
+            # S2：未点名订单=转人工（宁可转人工；不执行不编造）
+            return status, answer, None, None, "order_not_specified"
+        row = db.execute("SELECT amount_cents, status FROM orders WHERE id=?",
+                         (order_id,)).fetchone()
+        if row is None:
+            # S2：不存在/跨租户（per-tenant 库结构隔离=归属语义）→ 转人工，
+            # 存在性不泄漏包络（不编造不区分）
+            return status, answer, None, None, "order_unresolvable"
+        if row[0] > REFUND_AUTO_LIMIT_CENTS:
             status = "escalated"
             forced_reason = "超权限"
             answer = PACK["refund_over_limit_answer"]
-            refund_order = None  # 不进执行器（零 refund 事件）
-    return status, answer, refund_order, forced_reason
+        elif row[1] in REFUND_BLOCKED_ORDER_STATUSES:
+            guard_reason = "order_status_not_refundable"
+        else:
+            refund_order = (order_id, row[0])
+    return status, answer, refund_order, forced_reason, guard_reason
 
 
 def _emit_judged(trace, request_id, tenant_id, session_id, status, intent, result,
@@ -251,39 +295,56 @@ def _emit_judged(trace, request_id, tenant_id, session_id, status, intent, resul
 
 
 def _refund_execute(db, trace, request_id, principal, status, answer, refund_order,
-                    shadow_on: bool, PACK: dict):
+                    guard_reason, shadow_on: bool, PACK: dict,
+                    answer_from_rule: bool = True):
     """D9 执行段（judged 落盘后——契约 §6 judged→refund 顺序）：影子模式跳过
     执行器（dry-run 只建议不执行=零副作用，specs.md S3 零对外发送口径；判定
     超限预判仍执行——judged 行忠实反映判定链）。判定链路（judge/安全层/路由）
-    零改动——本段只消费判定结果。refund 主 span 与审计 refund 行同形状同序
+    零改动——本段只消费判定结果。S1 守卫拒绝（guard_reason 非 None）→不调执行器
+    +话术改写 refund_guard_answer（诚实：判定认了意图，执行被守卫拦下，账面零
+    计费零退款——design §1 定稿）。refund 主 span 与审计 refund 行同形状同序
     （契约 §6 例外一，verify_traces 投影对账）；幂等无 refund 事件（执行器零写）；
     超限已在预判拦截，不会进本段。返回 (status, answer, refund_detail)。"""
     refund_detail = None
-    if refund_order is not None and not shadow_on:
-        status, answer, refund_detail = _chat_refund_wiring(
-            db, request_id, refund_order[0], refund_order[1],
-            initiator=principal.get("principal_id"), answer=answer,
-            now=clock.now(), pack=PACK)
-        if refund_detail is not None:
-            trace.span("refund", "refund", refund_detail)
+    if refund_order is not None:
+        if not shadow_on:
+            status, answer, refund_detail = _chat_refund_wiring(
+                db, request_id, refund_order[0], refund_order[1],
+                initiator=principal.get("principal_id"), answer=answer,
+                now=clock.now(), pack=PACK)
+            if refund_detail is not None:
+                trace.span("refund", "refund", refund_detail)
+        # S2 点名订单答案（仅 rule 替身模式改写——judge._render 的 {order_id}
+        # 恒首行，编排层以解析订单重渲染；模型模式答案不重写=模型轨语义不变；
+        # 影子 dry-run 同罩——影子答案与正式目标一致）
+        if answer_from_rule and status == "resolved":
+            answer = _refund_answer_for_order(db, PACK, refund_order[0]) or answer
+    elif guard_reason is not None and status == "resolved":
+        answer = PACK["refund_guard_answer"]
     return status, answer, refund_detail
 
 
 def _meter_or_respond(db, trace, request_id, tenant_id, session_id, status: str,
-                      shadow_on: bool) -> bool:
-    """计量段（specs.md S3；契约 §6 不新增 step）：仅 resolved 且非影子=metered
-    （登记+审计+span）；escalated/unresolved/影子=responded 不计量——影子期免费
-    =零计量。返回 billable。"""
-    if status == "resolved" and not shadow_on:
+                      shadow_on: bool, guard_reason=None) -> bool:
+    """计量段（specs.md S3；契约 §6 不新增 step）：仅 resolved 且非影子且非守卫
+    拒绝=metered（登记+审计+span）；escalated/unresolved/影子/守卫拒绝=responded
+    不计量——影子期免费=零计量；守卫拒绝=执行未发生不构成办结（S1 零计费口径，
+    design §1 定稿）。守卫拒绝 responded detail 增 executed=false+
+    refund_guard_reason（加字段合规，诚实=执行未发生+拒绝可归因）。返回 billable。"""
+    if status == "resolved" and not shadow_on and guard_reason is None:
         record_event(db, request_id, session_id, "resolution",
                      now=clock.now())  # 装配层注入（T11 收拢）
         log_step(request_id, tenant_id, session_id, "metered",
                  {"event_type": "resolution"}, path=AUDIT_PATH)
         trace.span("metered", "metered", {"event_type": "resolution"})
         return True
+    detail = {"status": status}
+    if guard_reason is not None:
+        detail["executed"] = False
+        detail["refund_guard_reason"] = guard_reason
     log_step(request_id, tenant_id, session_id, "responded",
-             {"status": status}, path=AUDIT_PATH)
-    trace.span("responded", "responded", {"status": status})
+             detail, path=AUDIT_PATH)
+    trace.span("responded", "responded", detail)
     return False
 
 
@@ -365,14 +426,24 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                                                  mode, text, PACK, db, trace)
         status, answer, intent = (result["status"], result["answer"],
                                   result["intent"])
-        status, answer, refund_order, forced_reason = _refund_over_limit_precheck(
-            db, status, intent, answer, PACK)
+        status, answer, refund_order, forced_reason, guard_reason = \
+            _refund_over_limit_precheck(db, status, intent, answer, PACK, text)
         segment_value = _emit_judged(trace, request_id, tenant_id, session_id,
                                      status, intent, result, forced_reason,
                                      PACK_VERSION, route_result)
-        status, answer, _rd = _refund_execute(db, trace, request_id, principal,
-                                              status, answer, refund_order,
-                                              shadow_on, PACK)
+        # S1 守卫复核（judged 落盘后、执行器前——design §1 定稿）：否定/疑问词表
+        # 命中=拒绝执行（判定主干零触碰：judged 行已如实记录判定结果，本段只改
+        # 道执行）；未点名/不存在/不可退已在预判记 guard_reason
+        if status == "resolved" and intent == "refund":
+            guard = refund_guard(text, PACK)
+            if not guard["ok"]:
+                guard_reason = guard["reason"]  # 词表命中优先于解析类原因
+            if guard_reason is not None:
+                refund_order = None  # 零退款写路径（refunds/orders 零新写）
+        status, answer, _rd = _refund_execute(
+            db, trace, request_id, principal, status, answer, refund_order,
+            guard_reason, shadow_on, PACK,
+            answer_from_rule=(result["mode"] != "model"))
         # F-05 输出校验+脱敏（渲染后、返回前；B-S6：检索片段文本并入溯源来源）
         answer = finalize_answer(answer,
                                  collect_sources(db, PACK) | set(fragments),
@@ -381,7 +452,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         if shadow_on:  # 影子标注（前缀无数字；validate 已在 finalize_answer 内执行）
             answer = SHADOW_ANSWER_PREFIX + answer
         billable = _meter_or_respond(db, trace, request_id, tenant_id,
-                                     session_id, status, shadow_on)
+                                     session_id, status, shadow_on,
+                                     guard_reason=guard_reason)
         trace.flush()  # 成功路径 flush 点：恰 1 行（design §1）
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",

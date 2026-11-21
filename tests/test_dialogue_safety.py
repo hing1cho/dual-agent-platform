@@ -175,10 +175,10 @@ def test_task_and_fallback_paths_byte_identical():
     try:
         token = login(BASE, "agent_1", "Agent-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = jbody(raw)
         assert body["status"] == "resolved" and body["segment"] == "task"
-        assert body["answer"].startswith("已为您登记退款诉求")
+        assert body["answer"].startswith("已为您登记退款诉求")  # SEC1 S2=点名订单渲染
         assert "SO-1-001" in body["answer"] and body["billable"] is True
         rid_task = body["request_id"]
         st, raw = post(BASE, "/api/chat", token=token,

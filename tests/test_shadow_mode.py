@@ -133,7 +133,7 @@ def test_default_shadow_off_zero_change():
     try:
         token = login(BASE, "admin_1", "Admin-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = jbody(raw)
         assert st == 200 and body["status"] == "resolved"
         assert "shadow" not in body  # 响应形状零改动（无 shadow 键）

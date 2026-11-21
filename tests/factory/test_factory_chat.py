@@ -306,8 +306,9 @@ def test_chat_lite_b_side_pack_untouched(fresh):
     """对照冒烟：B 域 chat 行为零回归（同 reset 下 retail 包判定/计量语义不变）。"""
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     body = jbody(raw)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
-    # B refund 路径=契约 §6 例外一恰 4 行（D9 接线；一般 resolved=3 行不含 refund 步）
+    # B refund 路径=契约 §6 例外一恰 4 行（D9 接线；一般 resolved=3 行不含 refund 步；
+    # SEC1 T01=S2 口径：退款执行语义用点名订单，未点名=守卫转人工）
     assert _steps_of(body["request_id"]) == ["received", "judged", "refund", "metered"]

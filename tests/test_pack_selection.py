@@ -233,8 +233,9 @@ def test_f13_acceptance_add_pack_and_data_control_plane_unchanged(fresh):
         assert "转人工客服" in body["answer"]  # escalation_answer 来自新包
         # 5) 租户隔离：租户 1 不受影响，仍按 retail 包语义判定
         token1 = login(fresh, "agent_1", "Agent-Demo-2026")
+        # SEC1 S2 口径：retail refund 执行语义用点名订单（未点名=守卫转人工）
         st, raw = post(fresh, "/api/chat", token=token1,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = jbody(raw)
         assert body["status"] == "resolved"
         assert "已为您登记退款诉求" in body["answer"]  # retail refund 模板

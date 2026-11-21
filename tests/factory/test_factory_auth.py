@@ -209,7 +209,8 @@ def test_factory_creds_b_session_404_byte_identical(fresh):
 def test_b_domain_unaffected_smoke(fresh):
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st1, raw1 = post(fresh, "/api/chat", token=token,
-                     body={"session_id": None, "text": "我要退款"})
+                     body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     assert st1 == 200 and jbody(raw1)["status"] == "resolved"
-    assert jbody(raw1)["billable"] is True  # B 侧计量语义零改动（A 零计量另测）
+    # B 侧计量语义零改动（A 零计量另测）；SEC1 T01=S2 口径：退款执行语义用点名订单
+    assert jbody(raw1)["billable"] is True
     assert _denied_count() == 0

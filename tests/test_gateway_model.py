@@ -223,10 +223,10 @@ def test_degrade_all_down_falls_back_to_stand_in(monkeypatch):
         _set_mode("retail_demo_1", "model", fast=DEAD_URL, quality=DEAD_URL)
         token = login(BASE, "agent_1", "Agent-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = json.loads(raw.decode())
         assert st == 200 and body["status"] == "resolved"
-        assert body["mode"] == "rule_stand_in"  # 全败 → 替身
+        assert body["mode"] == "rule_stand_in"  # 全败 → 替身（SEC1 S2=点名订单）
         assert "已为您登记退款诉求" in body["answer"]  # 规则替身答案（查库渲染）
         assert _calls_rows() == []  # 无成功调用无成本行
         tr = _trace_row(body["request_id"])
@@ -254,7 +254,7 @@ def test_degrade_quality_reachable_answer_from_quality(monkeypatch):
         _set_mode("retail_demo_1", "model", fast=DEAD_URL, quality=MOCK_URL)
         token = login(BASE, "agent_1", "Agent-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = json.loads(raw.decode())
         assert st == 200 and body["status"] == "resolved"
         assert body["mode"] == "model"
@@ -282,7 +282,7 @@ def test_key_unset_goes_straight_to_stand_in(monkeypatch):
         _set_mode("retail_demo_1", "model")  # mock 可达但 key 未设
         token = login(BASE, "agent_1", "Agent-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
         body = json.loads(raw.decode())
         assert st == 200 and body["status"] == "resolved"
         assert body["mode"] == "rule_stand_in"
@@ -311,9 +311,12 @@ def test_rate_limit_429_and_tenant_independence(monkeypatch):
         t2 = login(BASE, "agent_2", "Agent-Demo-2026")
         audit_before = len(audit_rows())
         statuses = []
-        for _ in range(3):  # rps=2：第 3 条同窗内触发
+        # rps=2：第 3 条同窗内触发；SEC1 T02 订单级守卫→两条成功用不同订单
+        t1_texts = ("我要退款 订单 SO-1-001", "我要退款 订单 SO-1-002",
+                    "我要退款 订单 SO-1-003")
+        for i in range(3):
             st, raw = post(BASE, "/api/chat", token=t1,
-                           body={"session_id": None, "text": "我要退款"})
+                           body={"session_id": None, "text": t1_texts[i]})
             statuses.append(st)
         assert statuses == [200, 200, 429]
         err = json.loads(raw.decode())["error"]
@@ -322,9 +325,9 @@ def test_rate_limit_429_and_tenant_independence(monkeypatch):
         # 429 不写审计/trace（S6 口径）
         assert all(r["request_id"] != rid for r in audit_rows())
         assert _trace_row(rid) is None
-        # 另一租户不受影响
+        # 另一租户不受影响（独立租户库，SO-2-001 同形态合法）
         st2, raw2 = post(BASE, "/api/chat", token=t2,
-                         body={"session_id": None, "text": "我要退款"})
+                         body={"session_id": None, "text": "我要退款 订单 SO-2-001"})
         assert st2 == 200 and json.loads(raw2.decode())["status"] == "resolved"
         # D9 接线（契约 §6 例外一，CHANGE-PLAN-M3-ADJ-v1 C03 登记）：退款成功路径 4 行
         assert len(audit_rows()) == audit_before + 8 + 4  # tenant1 2 成功×4 行 + tenant2 4 行（429 无行）

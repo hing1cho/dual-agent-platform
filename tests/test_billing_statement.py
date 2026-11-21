@@ -192,7 +192,7 @@ def test_statement_endpoint_csv_summary_tiers_disputed_shadow_note():
     try:
         token = login(BASE, "admin_1", "Admin-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None, "text": "物流到哪了"})
         assert st == 200 and jbody(raw)["status"] == "resolved"
         rid_chat = jbody(raw)["request_id"]
         _matured_seed(db_path, audit_path, "req-bill-mat-1", "BE-mat000001")

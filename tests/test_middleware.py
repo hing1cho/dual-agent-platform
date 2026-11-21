@@ -114,8 +114,9 @@ def test_refund_success_audit_4_lines_with_refund_step(fresh):
     received→judged→refund→metered，refund detail 形状 {"order_id","amount_cents",
     "status"}（M3 批次 design §2 逐字）。"""
     token = login(fresh, "agent_1", "Agent-Demo-2026")
+    # SEC1 S2 口径：退款执行语义用点名订单（未点名=守卫转人工 3 行）
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     body = jbody(raw)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
     rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]

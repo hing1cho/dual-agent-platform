@@ -174,8 +174,9 @@ def test_runtime_refund_over_limit_over_permission(fresh):
     finally:
         db.close()
     token = login(fresh, "agent_1", "Agent-Demo-2026")
+    # SEC1 S2 口径：超权限预判走点名订单（未点名=守卫 order_not_specified 路径）
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     assert st == 200 and jbody(raw)["status"] == "escalated"
     body = jbody(raw)
     row = judged_row(body["request_id"])

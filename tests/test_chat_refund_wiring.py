@@ -61,12 +61,12 @@ def test_refund_success_runtime(fresh):
     话术=登记完成口径（桩话术移除，D1=A 期望口径）。"""
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     assert st == 200
     body = jbody(raw)
     rid = body["request_id"]
     assert body["status"] == "resolved" and body["billable"] is True
-    # 话术=登记完成口径（模板去桩句；不含桩话术提示）
+    # 话术=登记完成口径（模板去桩句；不含桩话术提示；SEC1 S2=点名订单渲染）
     assert body["answer"] == ("已为您登记退款诉求（合成演示）。"
                               "订单 SO-1-001 当前状态：已发货。")
     assert "演示桩" not in body["answer"]
@@ -115,7 +115,7 @@ def test_refund_over_limit_runtime(fresh):
         db.close()
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     assert st == 200
     body = jbody(raw)
     rid = body["request_id"]

@@ -61,7 +61,7 @@ def test_svc_chat_send_allowed_same_audit_chain(fresh):
     _, raw = _svc_login(fresh)
     token = jbody(raw)["token"]
     st, raw2 = post(fresh, "/api/chat", token=token,
-                    body={"session_id": None, "text": "我要退款"})
+                    body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     body = jbody(raw2)
     assert st == 200 and body["status"] == "resolved" and body["billable"] is True
     rows = [r for r in audit_rows() if r["request_id"] == body["request_id"]]

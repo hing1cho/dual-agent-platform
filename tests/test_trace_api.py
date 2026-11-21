@@ -72,8 +72,9 @@ def fresh(base):
 def test_resolved_trace_one_row_projection_equal_audit(fresh):
     """S1：resolved 成功路径→恰 1 行 trace；主 span 投影=审计 step 序列；S3 gateway 骨架。"""
     token = login(fresh, "agent_1", "Agent-Demo-2026")
+    # SEC1 S2 口径：退款路径投影用点名订单（未点名=守卫转人工 3 行）
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款"})
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     assert st == 200
     body = jbody(raw)
     rid = body["request_id"]
@@ -128,7 +129,7 @@ def test_resolved_trace_one_row_projection_equal_audit(fresh):
     assert judged_main["detail"]["pack_version"] == PACK_VERSION
 
     # received 主 span detail 同审计（text_len）
-    assert main_spans(row)[0]["detail"] == {"text_len": len("我要退款")}
+    assert main_spans(row)[0]["detail"] == {"text_len": len("我要退款 订单 SO-1-001")}
     # refund 主 span detail 同审计 refund 行（D9 接线，契约 §6 例外一）
     refund_span = [sp for sp in main_spans(row) if sp["step"] == "refund"][0]
     assert refund_span["detail"] == {"order_id": "SO-1-001", "amount_cents": 2400,

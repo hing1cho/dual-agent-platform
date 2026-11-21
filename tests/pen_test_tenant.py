@@ -106,8 +106,10 @@ def test_dashboard_no_cross_tenant_leak(fresh):
     # 0013 课二执行中发现的同族断言，严格化无放宽）
     rows = re.findall(r"<tr><td>retail_demo_1</td>.*?</tr>", html)
     assert len(rows) == 1
+    # SEC1 T01：未点名"我要退款"=守卫拒绝 responded 不计量→events 列 1→0
+    # （judged resolved 不变=办结率分母/分子不变；0013 课二严格化同步）
     assert rows[0] == ("<tr><td>retail_demo_1</td><td>1</td><td>1</td>"
-                       "<td>1</td><td>0</td><td>0</td><td>1</td>"
+                       "<td>1</td><td>0</td><td>0</td><td>0</td>"
                        "<td>100.0%（1/1）</td><td>0.0%（0/1）</td>"
                        "<td>0</td><td>0</td><td>0</td><td>0</td></tr>")
     assert _denied_count() == 0  # admin_1 全程合法
@@ -229,10 +231,11 @@ def test_traversal_tenant_id_never_honored_via_api(fresh):
     # token 租户身份唯一来源：body/参数携带任何 tenant 形态都不被采信
     token = login(fresh, "agent_1", "Agent-Demo-2026")
     st, raw = post(fresh, "/api/chat", token=token,
-                   body={"session_id": None, "text": "我要退款",
+                   body={"session_id": None, "text": "我要退款 订单 SO-1-001",
                          "tenant_id": "../platform"})
     body = jbody(raw)
-    assert st == 200 and body["answer"].find("SO-1-001") >= 0  # 仍写租户 1 库
+    # 仍写租户 1 库（SEC1 S2=点名订单执行；body tenant_id 形态不被采信）
+    assert st == 200 and body["answer"].find("SO-1-001") >= 0
     assert _denied_count() == 0
 
 
@@ -248,6 +251,7 @@ def test_tenant2_order_number_text_no_leak(fresh):
     # 判定/取数仅命中租户 1 库：answer 不含租户 2 独有数据
     for s in T2_ONLY:
         assert s not in body["answer"]
-    # 且不泄漏租户 2 库文件内容（回答里的订单是租户 1 的）
-    assert "SO-1-001" in body["answer"]
-    assert _denied_count() == 0  # 业务正常完成，非安全拒绝
+    # SEC1 S2：SO-2-001 不在租户 1 库→转人工包络；存在性不泄漏加严=
+    # 租户 1 真实订单号也不出现在答案（不编造不回退首单）
+    assert "SO-1-001" not in body["answer"]
+    assert _denied_count() == 0  # 业务正常完成（守卫转人工），非安全拒绝
