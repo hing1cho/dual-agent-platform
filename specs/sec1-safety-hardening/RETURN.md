@@ -107,3 +107,13 @@
 - 变更单：/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/docs/process/CHANGE-PLAN-SEC1-v1.md
 - 审计探针源：/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/docs/process/项目审计-2026-11-20/{ROUND2,EVIDENCE}.md
 - simulate 日志：/tmp/sec1_t10_simulate.log（T10）；T11 终态日志=/tmp/sec1_t11_*.log
+
+## 8. Important-1 修复段（i1-fix1，2026-11-21；授权链=specs/sec1-safety-hardening/AUDIT.md §3 Important-1+用户修复指令）
+
+**三要素**：
+
+1. **移动方案（自洽段外移=剪切粘贴+import，零断言删除/零行为变更）**：`routers/cpq.py` 头部自洽段外移既有 `cpq_views.py`（A M4-1 T11 拆分先例形态）——① `_QUICK_REFUSED` 快估响应常量（specs S4/design §5 逐字值）剪切粘贴至 cpq_views.py，cpq.py 改为 import；② `SEASON_MONTHS`（S3 冻结值 frozenset({11,12})）删本地重复定义改 import cpq_views 既有同值定义；③ 移除本地 `cpq_event` 定义（原 :64-66）——M4-1 T11 拆分遗留的遮蔽重复：cpq.py import 列表本已含 `cpq_views.cpq_event` 且两函数体逐字相同（`log_step(request_id, tenant_id, None, "cpq_event", detail, path=AUDIT_PATH)`），移除后端点走 cpq_views 版=零行为变更（`cpq_event.__module__`=apps.factory.cpq_views 直调取证）。**T09 两组类型校验断言完整保留**：现 cpq.py:123-124（requirements 非串写库前 422）/ :373-374（actual_minutes 非整数或 bool 422），grep 在场取证。
+2. **行数账**：`apps/factory/routers/cpq.py` **405→396**（+2 import 行 −11 外移段；400 硬判据内余量 4）；`apps/factory/cpq_views.py` 194→199。连带重算（修复指令预授权"manifest/protected 相应重算"；先例 T01b/T02b/T11-fix2 同款）：`scripts/control_plane_manifest.txt` :18/:23 两文件哈希行 + `scripts/protected_baseline.txt` :15 manifest 哈希行；复跑 check_control_plane 90 项 PASS + check_protected 119 项 PASS。
+3. **复跑证据**：pytest **939 passed rc=0**（首跑 4 failed=control_plane 哈希连带，清单重算后全量复跑全绿）；gate.sh **ALL PASS（29 项，rc=0）**（/tmp/i1fix1_gate.log，含用例 29 检查 9 judge.py 对 a-m4-2-signoff 零 diff）；探针快检 **⑨⑪ 7/7 ALL PASS**（/tmp/sec1_i1fix1_probes.py rc=0：⑨ svc 直调/混合白名单误配 quote:approve 双 False+approver 对照 True；⑪ 缺 fallback_answer/fallback_status=resolved/空 keywords 三反题拒载+四包合规）；run_eval **66/66**；run_eval_factory **60/60**（三指标 100%/100%/0% 与基线逐值一致）；端口净态；`data/eval/.last_regression_state.json` 已复原，git 干净（除本 commit）。
+
+**⚠ 停机登记（停止条件③触发，交用户决断）**：修复后 `check_health` 仍 rc=1——残留 `FAIL health files_over_400: 478 行 apps/service/routers/chat.py`（cpq.py FAIL 行已消失）。**事实**：chat.py 在派发基线 4cc8ca6=394 行（<400），SEC1 T01b/T02b/T08b 接线共加 84 行→478；审计当期原始日志 `/tmp/sec1_audit_health.log`（2026-11-21 19:19）同含该 FAIL 行，但 AUDIT.md §3 引用块未列（引用不完整）——chat.py 与 cpq.py 同为 files_over_400 越限，然不在 Important-1 登记范围；本指令修复目标（唯一）=cpq.py，chat.py（S1 守卫所在最敏感编排面）未获拆分授权，未动。**cpq.py 的 Important-1 目标已达成（405→396）**；files_over_400=0 与 check_health rc=0 全仓达标须用户决断：扩范围走变更单拆 chat.py，或另行派单。复审会话派发前须先处置此项。

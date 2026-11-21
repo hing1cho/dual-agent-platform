@@ -26,6 +26,11 @@ from base.tenants.db import ScopeError, open_tenant_db
 
 SEASON_MONTHS = frozenset({11, 12})  # 询盘月份旺季集（S3 冻结；costing 同值）
 
+# 快估响应常量（specs S4/design §5 逐字；SEC1 i1-fix1 自 routers/cpq.py 移入）
+_QUICK_REFUSED = {"refused": True,
+                  "reason": "difficult_tier_quick_track_disabled",
+                  "synthetic": True}
+
 
 def open_cpq_db(tenant_id: str, request_id: str):
     """域守卫+开库（D-A1 同款）：错平台租户触库前 404+denied（B 租户库无 CPQ 表，

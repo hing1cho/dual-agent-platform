@@ -19,6 +19,8 @@ from apps.factory.deps import (
     require_auth,
 )
 from apps.factory.cpq_views import (
+    SEASON_MONTHS,
+    _QUICK_REFUSED,
     build_explanation,
     build_explanation_html,
     cpq_event,
@@ -53,17 +55,6 @@ from base.packs.loader import LoadError
 from base.tenants.db import ScopeError, open_tenant_db
 
 router = APIRouter()
-
-# 快估响应/标注常量（specs S4/design §5 逐字）
-_QUICK_REFUSED = {"refused": True,
-                  "reason": "difficult_tier_quick_track_disabled",
-                  "synthetic": True}
-SEASON_MONTHS = frozenset({11, 12})  # 询盘月份旺季集（S3 冻结；costing/cpq_views 同值）
-
-
-def cpq_event(request_id: str, tenant_id: str, detail: dict) -> None:
-    """cpq_event 审计 1 行（契约 §6 第 11 例；session_id=null；不写 trace）。"""
-    log_step(request_id, tenant_id, None, "cpq_event", detail, path=AUDIT_PATH)
 
 
 @router.get("/api/rate-cards")
