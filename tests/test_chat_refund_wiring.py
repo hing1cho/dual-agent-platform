@@ -74,14 +74,20 @@ def test_refund_success_runtime(fresh):
     # 退款记账：refunds 1 行 executed（SO-1-001 / 2400 分 / initiator=发起主体）
     db = sqlite3.connect(TENANT1_DB)
     try:
-        rows = db.execute("SELECT request_id, after_sales_id, amount_cents, status,"
-                          " initiator FROM refunds").fetchall()
+        rows = db.execute("SELECT request_id, after_sales_id, order_id,"
+                          " amount_cents, status, initiator FROM refunds"
+                          ).fetchall()
+        # SEC1 S3：after_sales_id 绑定 executor 内建售后单行（消 None=审计证据面）
+        assert len(rows) == 1
+        assert rows[0][0] == rid and rows[0][1]
+        assert rows[0][2] == "SO-1-001"  # order_id 列承载（订单级守卫/归因键）
+        assert rows[0][3] == 2400 and rows[0][4] == "executed"
+        assert rows[0][5] == "U-1-002"  # initiator=principal_id（审批分离绑定校验主体口径）
+        as_row = db.execute("SELECT id, order_id FROM after_sales WHERE id=?",
+                            (rows[0][1],)).fetchone()
+        assert as_row is not None and as_row[1] == "SO-1-001"
     finally:
         db.close()
-    assert len(rows) == 1
-    assert rows[0][0] == rid and rows[0][1] is None
-    assert rows[0][2] == 2400 and rows[0][3] == "executed"
-    assert rows[0][4] == "U-1-002"  # initiator=principal_id（审批分离绑定校验主体口径）
 
     # 审计恰 4 行（契约 §6 例外一）：received→judged→refund→metered
     arows = [r for r in audit_rows() if r["request_id"] == rid]

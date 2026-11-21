@@ -154,6 +154,9 @@ def test_recompute_consistency_zero_drift(tmp_path):
                 ' "session_id": "s1", "step": "judged",'
                 ' "detail": {"status": "resolved", "intent": "refund"}}\n')
     db = _db(tmp_path)
+    db.execute("CREATE TABLE billable_events("
+               " id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT,"
+               " session_id TEXT, event_type TEXT, created_at TEXT)")
     db.execute("INSERT INTO billable_events(request_id, session_id,"
                " event_type, created_at) VALUES('req-ord-0012', 's1',"
                " 'resolution', '2026-11-14T12:00:00')")

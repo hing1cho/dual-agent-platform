@@ -35,13 +35,15 @@ TRANSITIONS = {
 }
 
 # design §1 DDL 逐字 + refunds.initiator 加列（T04 审批绑定，见模块 docstring）
+# + refunds.order_id 加列（SEC1 T02/S3 订单级守卫承载列——只加列=加法演进，
+# CHANGE-PLAN-SEC1-v1 ②③ 授权；存量库迁移=ensure_schema 防御式 ALTER）
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS after_sales(
   id TEXT PRIMARY KEY, session_id TEXT, order_id TEXT, state TEXT,
   opened_at TEXT, closed_at TEXT, refund_cents INTEGER, synthetic INTEGER);
 CREATE TABLE IF NOT EXISTS refunds(
-  request_id TEXT PRIMARY KEY, after_sales_id TEXT, amount_cents INTEGER,
-  status TEXT, initiator TEXT, created_at TEXT);
+  request_id TEXT PRIMARY KEY, after_sales_id TEXT, order_id TEXT,
+  amount_cents INTEGER, status TEXT, initiator TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS disputes(
   id TEXT PRIMARY KEY, request_id TEXT, reason TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS handoffs(
@@ -78,8 +80,16 @@ def transition(state, event: str, now: datetime.datetime,
 
 
 def ensure_schema(db) -> None:
-    """design §1 四表（IF NOT EXISTS，幂等；种子脚本不动——运行期建表）。"""
+    """design §1 四表（IF NOT EXISTS，幂等；种子脚本不动——运行期建表）。
+
+    refunds.order_id 加列迁移（SEC1 T02，幂等防御式：存量库缺列即 ALTER——
+    shadow.ensure_shadow_columns 先例；列语义=订单级守卫承载列，S3）。
+    """
     db.executescript(SCHEMA)
+    cols = {r[1] for r in db.execute("PRAGMA table_info(refunds)")}
+    if cols and "order_id" not in cols:
+        db.execute("ALTER TABLE refunds ADD COLUMN order_id TEXT")
+        db.commit()
 
 
 def create_after_sales(db, after_sales_id: str, session_id: str, order_id: str,

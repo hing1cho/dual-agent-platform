@@ -196,19 +196,23 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
     return result, route_result, fragments
 
 
-def _refund_answer_for_order(db, PACK: dict, order_id: str):
+def _refund_answer_for_order(db, PACK: dict, order_id: str,
+                             order_status: str = None):
     """S2 点名订单答案渲染（编排层；judge.py 零 diff）：refund 模板字段=解析
-    订单行（查库，不编造）。模板缺失（包无 refund intent，理论不可达）=None。"""
+    订单行。order_status 缺省查库（T02 执行后回写 refunded——渲染时序=请求时点
+    状态由调用方透传，与 judge._render judged 时点语义一致）。模板缺失=None。"""
     template = next((i["answer_template"] for i in PACK["intents"]
                      if i["name"] == "refund"), None)
     if template is None:
         return None
-    row = db.execute("SELECT id, status FROM orders WHERE id=?",
-                     (order_id,)).fetchone()
-    if row is None:
-        return None
-    return (template.replace("{order_id}", row[0])
-            .replace("{order_status}", row[1]))
+    if order_status is None:
+        row = db.execute("SELECT status FROM orders WHERE id=?",
+                         (order_id,)).fetchone()
+        if row is None:
+            return None
+        order_status = row[0]
+    return (template.replace("{order_id}", order_id)
+            .replace("{order_status}", order_status))
 
 
 # 状态可退校验 denylist（S2"状态可退"种子态语义；"refunded"态由 S3 执行器
@@ -254,7 +258,9 @@ def _refund_over_limit_precheck(db, status: str, intent, answer: str, PACK: dict
         elif row[1] in REFUND_BLOCKED_ORDER_STATUSES:
             guard_reason = "order_status_not_refundable"
         else:
-            refund_order = (order_id, row[0])
+            # (order_id, amount_cents, order_status@请求时点)——答案渲染与超限
+            # 预判同源同时点（judge._render judged 时点语义保持）
+            refund_order = (order_id, row[0], row[1])
     return status, answer, refund_order, forced_reason, guard_reason
 
 
@@ -316,9 +322,10 @@ def _refund_execute(db, trace, request_id, principal, status, answer, refund_ord
                 trace.span("refund", "refund", refund_detail)
         # S2 点名订单答案（仅 rule 替身模式改写——judge._render 的 {order_id}
         # 恒首行，编排层以解析订单重渲染；模型模式答案不重写=模型轨语义不变；
-        # 影子 dry-run 同罩——影子答案与正式目标一致）
+        # 影子 dry-run 同罩——影子答案与正式目标一致；状态=请求时点透传）
         if answer_from_rule and status == "resolved":
-            answer = _refund_answer_for_order(db, PACK, refund_order[0]) or answer
+            answer = (_refund_answer_for_order(db, PACK, refund_order[0],
+                                               refund_order[2]) or answer)
     elif guard_reason is not None and status == "resolved":
         answer = PACK["refund_guard_answer"]
     return status, answer, refund_detail
