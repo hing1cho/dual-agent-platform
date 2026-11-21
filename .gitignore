@@ -18,3 +18,6 @@ data/factory/external/raw/
 
 # A M5 T01（specs/a-m5-privatization-poc specs S1/design §1）：wheelhouse 构建产物不入库（构建脚本与清单快照入 git）
 wheelhouse/
+
+# A M5 T02（specs/a-m5-privatization-poc specs S2）：出厂报表=生成物不入 git（learning_curve 既有 tracked 交付物零改动，EXECUTION-NOTES §1.5）
+reports/factory_manifest_*.json
