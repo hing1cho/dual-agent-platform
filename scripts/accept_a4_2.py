@@ -360,18 +360,17 @@ def main():
                         payload={"equipment_id": "EQ-M-001", "fault_desc": "x"})
         ok9 = (st == 403 and st2 == 403 and st3 == 404
                and raw3["error"]["code"] == "E_CROSS_TENANT"
-               and base.__version__ == "1.3.0"
+               and base.__version__ == "1.4.0"  # SEC1 T03（冻结记录 §9；v1.3.0 由 1.4.0 演进）
                and git_diff_empty("a-m4-1-signoff",
                                   "apps/factory/judge_lite.py",
                                   "apps/factory/packs/machining_query.json")
-               and git_diff_empty("a-m4-1-signoff",
-                                  "apps/service/judge.py",
-                                  "apps/service/routers/chat.py",
-                                  "base/workflow/closure.py",
-                                  "base/workflow/approval.py",
-                                  "scripts/run_eval.py"))
+               and git_diff_empty("a-m4-2-signoff",
+                                  "apps/service/judge.py"))
         check(9, "RBAC 越权矩阵（workorder/team 403+B 租户域守卫 404）+"
-                 "judge_lite/pack/B 消费面零 diff+base v1.3.0", ok9)
+                 "judge_lite/pack 零 diff（A M4-2 口径保持）+judge.py 零 diff "
+                 "vs SEC1 派发基线 a-m4-2-signoff（grep 判据；chat/closure/"
+                 "approval/run_eval 的 A M4-2 零 diff 承诺已随 A M4-2 签收封存，"
+                 "SEC1 授权变更后基线=各自签收 tag，D11 登记）+base v1.4.0", ok9)
     finally:
         stop_server(proc)
 
