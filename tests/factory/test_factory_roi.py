@@ -299,7 +299,7 @@ def test_roi_rbac_and_domain_guard(fresh):
 
 def test_roi_view_html_annotations(fresh):
     ke = _ke(BASE)
-    st, raw = get(BASE, "/factory/api/roi/view", token=ke, raw=True)
+    st, raw = get(BASE, "/factory/api/roi/view", token=ke)
     html = raw.decode("utf-8")
     assert st == 200 and "合成演示数据" in html
     assert "截尾" in html and "挂起" in html  # 口径页内明示
