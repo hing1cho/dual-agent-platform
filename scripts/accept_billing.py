@@ -108,7 +108,9 @@ def main():
     try:
         token = login(BASE, "admin_1", "Admin-Demo-2026")
         st, raw = post(BASE, "/api/chat", token=token,
-                       body={"session_id": None, "text": "我要退款"})
+                       body={"session_id": None,
+                             "text": "我要退款 订单 SO-1-001"})
+        # SEC1 S2=点名订单（未点名=守卫拒绝无计量，pending 条目不存在）
         rid_chat = jbody(raw)["request_id"]
         assert st == 200 and jbody(raw)["status"] == "resolved"
         # 注入一条 matured+disputes 关联

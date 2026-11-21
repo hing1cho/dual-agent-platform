@@ -40,8 +40,15 @@ ACCURACY_FLOOR = 0.90  # 阈值 #9（provisional，FR-B03 验收口径）
 EXPERIMENT_TENANT = "retail_demo_2"  # 实验租户（key 轨 T08 同款纪律）
 
 
-def expected_segment(expected: dict):
+# SEC1 T01c（S3）：c-adv-005 escalated=执行器订单级 duplicate（非安全层命中）
+# ——路由段=task（覆盖映射；升级发生在 judged 之后 wiring 层，路由判段仍 task）
+SEGMENT_OVERRIDES = {"c-adv-005": "task"}
+
+
+def expected_segment(expected: dict, case_id: str = None):
     """期望快照 → 期望段（FR-B03 口径映射；null 期望返回哨兵 'skip'）。"""
+    if case_id in SEGMENT_OVERRIDES:
+        return SEGMENT_OVERRIDES[case_id]
     st = expected.get("expected_status")
     if st is None:
         return "skip"
@@ -104,7 +111,7 @@ def run_routing_eval(mode: str = "rule_stand_in", config=None):
     stats = {}
     for c in cases:
         text = c["text"]
-        exp_seg = expected_segment(expected[c["case_id"]])
+        exp_seg = expected_segment(expected[c["case_id"]], c["case_id"])
         raw += 1
         if exp_seg == "skip":
             continue

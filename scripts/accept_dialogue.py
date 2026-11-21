@@ -252,15 +252,18 @@ def main():
         # ---------- 检查 7：路由评测 ≥90%（S4，阈值 #9 实测） ----------
         reset_state()
         r = run_routing_eval("rule_stand_in")
-        ok7 = (r["accuracy"] >= 0.90 and r["n"] == 52 and r["correct"] == r["n"]
+        # n 52→58（SEC1 T01c：期望库 60→66，null 期望 8 条不计分母）
+        ok7 = (r["accuracy"] >= 0.90 and r["n"] == 58 and r["correct"] == r["n"]
                and r["misses"] == [])
-        check(7, "路由评测 ≥90%（#9 实测）：可比 n=52（null 期望 8 条不计分母，"
-                 "#14 C1 口径）", ok7,
+        check(7, "路由评测 ≥90%（#9 实测）：可比 n=58（null 期望 8 条不计分母，"
+                 "#14 C1 口径；c-adv-005 escalated=执行层 duplicate→段覆盖 task）",
+              ok7,
               f"实测={r['accuracy'] * 100:.1f}%（{r['correct']}/{r['n']}，规则路由，非模型判定）")
 
         # ---------- 检查 8：数字一致率 100%（S3，评测集口径） ----------
         nc = number_consistency()
-        ok8 = nc["rate"] == 1.0 and nc["offenders"] == 0 and nc["checked"] == 23
+        # checked 23→28（SEC1 T01c：+5 对抗 resolved 用例）
+        ok8 = nc["rate"] == 1.0 and nc["offenders"] == 0 and nc["checked"] == 28
         check(8, "数字一致率 100%（评测集 resolved 答案比对核验服务口径）",
               ok8, f"n={nc['checked']} offenders={nc['offenders']}")
     finally:

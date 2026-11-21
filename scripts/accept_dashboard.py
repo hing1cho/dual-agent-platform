@@ -48,6 +48,7 @@ def main():
     proc = start_server()
     try:
         token = login(BASE, "admin_1", "Admin-Demo-2026")
+        # SEC1 T01：未点名"我要退款"=守卫拒绝（judged resolved 不变/零计量）
         for text in ("我要退款", "快递到哪了", "我要投诉", "我要退这个已拆封的商品",
                      "今天天气如何"):
             st, raw = post(BASE, "/api/chat", token=token,
@@ -66,8 +67,9 @@ def main():
                      else f"{erate['value']:.1f}%（{erate['num']}/{erate['den']}）")
         rsn = m["reasons"]
         rows = [ln for ln in dash.split("\n") if "<tr><td>retail_demo_1</td>" in ln]
+        # events 2→1：退款 chat=guard 拒绝 responded 不计量（严格化同步）
         exp_row = ("<tr><td>retail_demo_1</td><td>5</td><td>5</td>"
-                   "<td>2</td><td>2</td><td>1</td><td>2</td>"
+                   "<td>2</td><td>2</td><td>1</td><td>1</td>"
                    f"<td>{exp_rate}</td><td>{exp_erate}</td>"
                    f"<td>{rsn['拦截词']}</td><td>{rsn['超权限']}</td>"
                    f"<td>{rsn['低置信']}</td><td>{rsn['客户主动']}</td></tr>")

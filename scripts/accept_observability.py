@@ -131,7 +131,9 @@ def main():
 
         # 检查 1：resolved 成功路径——该 request_id 恰 1 行 trace；主 span 投影=审计序列
         # （refund 路径=契约 §6 例外一恰 4 行，D9 接线；授权链=C04+proposal D1）
-        st, r1 = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=token)
+        st, r1 = api("/api/chat", {"session_id": None,
+                                   "text": "我要退款 订单 SO-1-001"},
+                     token=token)  # SEC1 S2=点名订单（退款 4 行投影）
         rid1 = r1["request_id"]
         a1 = audit_rows(rid1)
         t1 = trace_rows(rid1)
