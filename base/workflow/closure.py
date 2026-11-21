@@ -144,23 +144,34 @@ def apply_event(db, after_sales_id: str, event: str,
 
 
 def reopen_after_sales(db, after_sales_id: str, now: datetime.datetime) -> dict:
-    """办结后 24h 内重开（T02，specs.md S2）：状态回滚（reopened）+ 办结计数回滚。
+    """办结后 24h 内重开（T02，specs.md S2；SEC1 T05/S6 归因粒度）：状态回滚
+    （reopened）+ 办结计数回滚。
 
     - reducer 迁移非法（超窗/非 closed/未知工单）→ 原样抛 IllegalTransition，
       零写操作（先迁移后回滚：迁移成功才动 billable_events）；
-    - 计费回滚=删除该会话 resolution 计费事件（demo 口径=行删除，事件 ID 留于
-      返回值供重算排除）；排除粒度=request_id——同会话重放后的新办结仍计入；
+    - 计费回滚=**after_sales 归因粒度**（SEC1 specs.md S6/变更单③）：回滚集合=
+      该售后单关联 refunds 行（refunds.after_sales_id=本单）的 request_id 所指
+      resolution 计费事件——非整 session 全删（审计 live 探针：重开一张售后单
+      删掉整个会话计量事件=误删他单，修复）；无 refunds 关联 → rolled_back=[]
+      （无归因证据不回滚，诚实边界）；
     - 返回 {after_sales_id, state, session_id, rolled_back:[request_id]}；
-      调用方以 recompute(audit, tenant, exclude_requests=rolled_back) 对账（误差 0）。
+      调用方以 recompute(audit, tenant, exclude_requests=rolled_back) 对账（误差 0，
+      排除口径=同款归因 request 集合）。
     """
     row = get_after_sales(db, after_sales_id)
     if row is None:
         raise IllegalTransition(f"工单不存在: {after_sales_id!r}")
     session_id = row[1]
     new_state = apply_event(db, after_sales_id, "reopen", now)
-    rolled = [r[0] for r in db.execute(
-        "SELECT request_id FROM billable_events WHERE session_id=? AND event_type=?",
-        (session_id, BILLABLE_EVENT_TYPE)).fetchall()]
+    attributed = [r[0] for r in db.execute(
+        "SELECT request_id FROM refunds WHERE after_sales_id=?",
+        (after_sales_id,)).fetchall()]
+    rolled = []
+    for rid in attributed:
+        if db.execute("SELECT 1 FROM billable_events WHERE request_id=?"
+                      " AND event_type=?",
+                      (rid, BILLABLE_EVENT_TYPE)).fetchone():
+            rolled.append(rid)
     db.executemany("DELETE FROM billable_events WHERE request_id=?",
                    [(r,) for r in rolled])
     db.commit()

@@ -101,6 +101,8 @@ def test_unattributed_ticket_reopens_without_rollback(tmp_path):
     create_after_sales(db, "AS-ATTR-C", SESSION, "SO-1-002",
                        opened_at=closed - datetime.timedelta(hours=4))
     for ev, ts in (("accept", closed - datetime.timedelta(hours=4)),
+                   ("verify", closed - datetime.timedelta(hours=3)),
+                   ("process", closed - datetime.timedelta(hours=1)),
                    ("close", closed)):
         apply_event(db, "AS-ATTR-C", ev, ts)
     db.execute("INSERT INTO billable_events(request_id, session_id, event_type,"

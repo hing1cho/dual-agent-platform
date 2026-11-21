@@ -3,9 +3,11 @@
 口径：specs/m3-batch-bs8s9 specs.md S2 + design §1（重开回滚=reducer 事件重放，
 recompute 扩展）+ FR-B05（办结口径=处理完成且 24h 未重开）。
 - 办结后 24h 内重开：状态回滚（reopened=处理中口径）+ billable_events 对应
-  resolution 事件回滚；办结计数（billable_events 行数）= 重算计数
+  resolution 事件回滚（SEC1 S6=after_sales 归因粒度：回滚集合=refunds.
+  after_sales_id 关联 request——夹具补 refunds 绑定行）；办结计数
+  （billable_events 行数）= 重算计数
   （recompute(audit, tenant, exclude_requests={回滚 request_id})），误差 0；
-  排除粒度=request_id（回滚只回滚对应那次办结判定；同会话重放后的新办结仍计入）；
+  排除粒度=request_id（归因 request 集合；同会话重放后的新办结仍计入）；
 - 边界：now-办结=23h59m59s → 回滚；24h00m00s+1s → 不回滚（转人工通道，
   IllegalTransition，计数不变）。
 """
@@ -58,7 +60,8 @@ def _judged_row(req_id, status="resolved"):
 
 
 def _drive_to_closed(db, closed_at):
-    """建单并驱动到 closed（注入时钟逐步推进），并落 1 条 resolution 计费事件
+    """建单并驱动到 closed（注入时钟逐步推进）+refunds 归因行（SEC1 S6：回滚
+    集合=refunds.after_sales_id 关联 request）+落 1 条 resolution 计费事件
     （模拟该会话办结判定时的 metered 记录）。"""
     create_after_sales(db, "AS-RB-001", SESSION, "SO-1-001",
                        opened_at=closed_at - datetime.timedelta(hours=4))
@@ -66,6 +69,10 @@ def _drive_to_closed(db, closed_at):
     apply_event(db, "AS-RB-001", "verify", closed_at - datetime.timedelta(hours=3))
     apply_event(db, "AS-RB-001", "process", closed_at - datetime.timedelta(hours=1))
     apply_event(db, "AS-RB-001", "close", closed_at)
+    db.execute("INSERT INTO refunds(request_id, after_sales_id, amount_cents,"
+               " status, initiator, created_at) VALUES('req-rb-0001', 'AS-RB-001',"
+               " 2400, 'executed', 'U-1-002', ?)",
+               (closed_at.isoformat(timespec="seconds"),))
     db.execute("INSERT INTO billable_events(request_id, session_id, event_type,"
                " created_at) VALUES('req-rb-0001', ?, 'resolution', ?)",
                (SESSION, closed_at.isoformat(timespec="seconds")))
@@ -177,6 +184,10 @@ def test_reopen_endpoint_window_overwindow_and_unknown():
                            ("process", closed_at - datetime.timedelta(minutes=40)),
                            ("close", closed_at)):
                 apply_event(db, as_id, ev, ts)
+            db.execute("INSERT INTO refunds(request_id, after_sales_id,"
+                       " amount_cents, status, initiator, created_at)"
+                       " VALUES(?, ?, 2400, 'executed', 'U-1-002', ?)",
+                       (req, as_id, closed_at.isoformat(timespec="seconds")))
             db.execute("INSERT INTO billable_events(request_id, session_id,"
                        " event_type, created_at) VALUES(?, ?, 'resolution', ?)",
                        (req, f"sess-{as_id.lower()}",
