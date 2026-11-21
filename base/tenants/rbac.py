@@ -26,6 +26,11 @@ knowledge:manage——0003"行业词进包机制进控制面"域隔离精神）�
 knowledge_engineer+admin（D-T01-1 用户拍板 2026-11-21：admin=A/B 共用角色行
 加值，B 行为义务=run_eval 零回归+agent/viewer 字面零 diff）；approver/svc
 不持。
+SEC1（specs/sec1-safety-hardening tasks T03+CHANGE-PLAN-SEC1-v1 ② 授权，
+2026-11-21 用户批准）：机制级硬拒元组加值 quote:approve——service 主体
+结构性禁签发报价（铁律 7 审批分离扩展到报价动作；审计 Must 8：svc 白名单
+误配 quote:approve 可签发=缺口修复）。user 路径矩阵零 diff（approver 仍
+持 quote:approve=既有 A M4-1 口径逐字）。
 """
 
 ROLE_MATRIX = {  # role → set(actions)
@@ -57,9 +62,10 @@ def authorize(principal, action: str) -> bool:
     if ptype == "user":
         return action in ROLE_MATRIX.get(principal.get("role"), set())
     if ptype == "service":
-        if action in ("admin:approve", "shadow:promote"):
-            return False  # 审批/切正式动作仅 admin 用户（铁律 7，机制级 fail
-            # closed，svc 白名单误配也拒绝——M4 T09 shadow:promote 同款先例）
+        if action in ("admin:approve", "shadow:promote", "quote:approve"):
+            return False  # 审批/切正式/报价签发动作仅 user 角色行（铁律 7，机制级
+            # fail closed，svc 白名单误配也拒绝——M4 T09 shadow:promote 同款先例；
+            # SEC1 T03 quote:approve 加值=审计 Must 8 修复，CHANGE-PLAN-SEC1-v1 ②）
         actions = principal.get("actions") or []
         return action in actions
     return False

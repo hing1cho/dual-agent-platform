@@ -12,6 +12,10 @@ quote:write/quote:approve（A M1 预留位兑现，B 三角色行零 diff）+met
 （specs/a-m4-2-ops-team-roi tasks T01，CHANGE-PLAN-A4-2-v1 ① 授权，2026-11-21
 用户批准——加法演进：RBAC 加行 workorder:manage 入 knowledge_engineer+admin
 （D-T01-1 用户拍板两行加；approver/svc/agent/viewer 不持），只加动作枚举，
-无新表无语义变更）。
+无新表无语义变更）；v1.4.0=SEC1 追加（specs/sec1-safety-hardening tasks T03，
+CHANGE-PLAN-SEC1-v1 ② 授权，2026-11-21 用户批准——加值演进：rbac 机制级硬拒
+元组加值 quote:approve（service 主体结构性禁签发=铁律 7 审批分离扩展到报价
+动作，svc 白名单误配也拒绝；user 路径矩阵零 diff），无新表无 user 语义变更，
+冻结记录=docs/plan/底座v1.0冻结记录.md §9）。
 """
-__version__ = "1.3.0"
+__version__ = "1.4.0"
