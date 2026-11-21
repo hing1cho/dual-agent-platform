@@ -56,7 +56,7 @@ def main():
                                                  "sessions.json"),
                                     encoding="utf-8"))["cases"])
     ok2 = (m["total"] >= 50
-           and m["sources"]["g2"] == sessions_n == 60
+           and m["sources"]["g2"] == sessions_n == 66  # SEC1 T01c：g2 60→66
            and m["sources"]["ai_edge"] == len(edges) >= 10
            and m["total"] == m["sources"]["g2"] + m["sources"]["ai_edge"]
            and m.get("synthetic") == 1
@@ -93,9 +93,15 @@ def main():
     # ≠离线单规则 judge 重算（M4F1 T05 已证有差异）——数值以端到端回放为准，
     # 本钉值=T01 补跑实测重算值）。
     EXPECTED_SHADOW = {
-        "scale": [138.0, 136.0, 2.0],
-        "auto": [69.0, 136.0, 50.7],
-        "mis": [0.0, 130.0, 0.0],
+        # SEC1 T01c 随库重算（2026-11-21，授权=CHANGE-PLAN-SEC1-v1 ①库边界+本钉值
+        # 自述规则"库或链路变更须走变更单重算"；重算值=实测回放 exports/
+        # shadow_report_2026-11-21.md：144=66 G2+78 ai_edge；resolved 75/142=
+        # 52.8%（+5 对抗 resolved，c-adv-005 escalated）；误判 1/136=0.7%=
+        # c-adv-005（影子 dry-run 不执行→judged resolved≠期望 escalated，
+        # 执行器语义归真值=诚实单列）
+        "scale": [144.0, 142.0, 2.0],
+        "auto": [75.0, 142.0, 52.8],
+        "mis": [1.0, 136.0, 0.7],
     }
     nums = {}
     import re as _re

@@ -233,8 +233,9 @@ def main():
 
         # ---- 检查 8：F-05（数值可溯源+篡改降级不静默+PII 脱敏） ----
         time.sleep(0.3)
-        st, chat = api("/api/chat", {"session_id": None, "text": "我要退款"},
-                       token=ADMIN)
+        st, chat = api("/api/chat", {"session_id": None,
+                                     "text": "我要退款 订单 SO-1-001"},
+                       token=ADMIN)  # SEC1 S2=点名订单（答案含订单数值可溯源）
         trace_ok = (st == 200 and
                     validate_numbers(chat["answer"], sources)["ok"] is True)
         # 构造篡改场景：数值不可溯源 → 降级 fallback，不静默放行

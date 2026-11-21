@@ -129,7 +129,7 @@ def main():
             if os.path.exists(p):
                 os.remove(p)
         t1 = login(BASE, "agent_1", "Agent-Demo-2026")
-        st, b = chat(t1, "我要退款")
+        st, b = chat(t1, "我要退款 订单 SO-1-001")  # SEC1 S2=点名订单（退款 4 行审计）
         rid1 = b["request_id"]
         tr = trace_row(rid1)
         d = gateway_span(tr)
@@ -178,7 +178,7 @@ def main():
 
         # ---------- 检查 4：降级链（S5） ----------
         set_config("retail_demo_1", "model", fast=DEAD_URL, quality=DEAD_URL)
-        st, b = chat(t1, "我要退款")
+        st, b = chat(t1, "我要退款 订单 SO-1-001")  # SEC1 S2=点名订单（降级替身渲染）
         tr = trace_row(b["request_id"])
         d = gateway_span(tr)
         ok4 = (st == 200 and b["status"] == "resolved" and b["mode"] == "rule_stand_in"

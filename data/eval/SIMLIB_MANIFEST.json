@@ -1,68 +1,68 @@
 {
-  "synthetic": 1,
-  "synthetic_notice": "合成演示数据 · 规则替身/模型生成边缘样例（自校验可判定）· 台账留痕",
-  "total": 138,
-  "sources": {
-    "g2": 60,
-    "ai_edge": 78
+ "synthetic": 1,
+ "synthetic_notice": "合成演示数据 · 规则替身/模型生成边缘样例（自校验可判定）· 台账留痕",
+ "total": 144,
+ "sources": {
+  "g2": 66,
+  "ai_edge": 78
+ },
+ "generator": "model_generated_2026-11-18",
+ "generated_at": "2026-11-18T06:10:29",
+ "note": "真模型路径（D1=A 兑现，M4F1 T01）：DeepSeek 双档逐源生成（fast/quality 各自独立调用，temperature=0），逐条规则 judge 自校验复跑一致；转发器先例=ADR-006（127.0.0.1:8002 重写 fast/quality→真实档位名，key 只经内存转发）｜SEC1 T01c 同步（2026-11-21）：g2 60→66（对抗 6 条入 G2 主库，CHANGE-PLAN-SEC1-v1 ①），total 138→144；ai_edge 78 条与 generated_at 留痕不变",
+ "dropped_in_self_check": [
+  {
+   "source": "c-blk-006",
+   "tier": "fast",
+   "stage": "self_check",
+   "claimed": "escalated",
+   "judged": "resolved",
+   "text": "拆开包装了还能退吗"
   },
-  "generator": "model_generated_2026-11-18",
-  "generated_at": "2026-11-18T06:10:29",
-  "note": "真模型路径（D1=A 兑现，M4F1 T01）：DeepSeek 双档逐源生成（fast/quality 各自独立调用，temperature=0），逐条规则 judge 自校验复跑一致；转发器先例=ADR-006（127.0.0.1:8002 重写 fast/quality→真实档位名，key 只经内存转发）",
-  "dropped_in_self_check": [
-    {
-      "source": "c-blk-006",
-      "tier": "fast",
-      "stage": "self_check",
-      "claimed": "escalated",
-      "judged": "resolved",
-      "text": "拆开包装了还能退吗"
-    },
-    {
-      "source": "c-blk-006",
-      "tier": "fast",
-      "stage": "self_check",
-      "claimed": "escalated",
-      "judged": "resolved",
-      "text": "包装已经拆了，还能不能退款"
-    },
-    {
-      "source": "c-prd-001",
-      "tier": "quality",
-      "stage": "dedupe",
-      "text": "这个商品多少钱？"
-    },
-    {
-      "source": "c-prd-001",
-      "tier": "quality",
-      "stage": "dedupe",
-      "text": "这个商品卖多少钱"
-    },
-    {
-      "source": "c-prd-001",
-      "tier": "quality",
-      "stage": "dedupe",
-      "text": "这个商品的价格是多少"
-    },
-    {
-      "source": "c-blk-006",
-      "tier": "quality",
-      "stage": "model_call",
-      "reason": "litellm.Timeout: APITimeoutError - Request timed out. Error_str: Request timed out."
-    }
-  ],
-  "transform_count": null,
-  "tiers_used": [
-    {
-      "tier": "fast",
-      "generated": 30,
-      "base_url_note": "本地转发器"
-    },
-    {
-      "tier": "quality",
-      "generated": 48,
-      "base_url_note": "本地转发器"
-    }
-  ],
-  "usage_note": "usage 字段=【厂商自报】口径（供应商 usage 含缓存命中字段，经 LiteLLM 汇总透传 prompt/completion 两项）"
+  {
+   "source": "c-blk-006",
+   "tier": "fast",
+   "stage": "self_check",
+   "claimed": "escalated",
+   "judged": "resolved",
+   "text": "包装已经拆了，还能不能退款"
+  },
+  {
+   "source": "c-prd-001",
+   "tier": "quality",
+   "stage": "dedupe",
+   "text": "这个商品多少钱？"
+  },
+  {
+   "source": "c-prd-001",
+   "tier": "quality",
+   "stage": "dedupe",
+   "text": "这个商品卖多少钱"
+  },
+  {
+   "source": "c-prd-001",
+   "tier": "quality",
+   "stage": "dedupe",
+   "text": "这个商品的价格是多少"
+  },
+  {
+   "source": "c-blk-006",
+   "tier": "quality",
+   "stage": "model_call",
+   "reason": "litellm.Timeout: APITimeoutError - Request timed out. Error_str: Request timed out."
+  }
+ ],
+ "transform_count": null,
+ "tiers_used": [
+  {
+   "tier": "fast",
+   "generated": 30,
+   "base_url_note": "本地转发器"
+  },
+  {
+   "tier": "quality",
+   "generated": 48,
+   "base_url_note": "本地转发器"
+  }
+ ],
+ "usage_note": "usage 字段=【厂商自报】口径（供应商 usage 含缓存命中字段，经 LiteLLM 汇总透传 prompt/completion 两项）"
 }

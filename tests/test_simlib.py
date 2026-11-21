@@ -9,7 +9,7 @@ tasks T06；C04 强制消费项=F-04 仿真库 ≥50 条+变更触发前置）�
   全部合成标注+逐条留痕（rationale 指源用例+变换规则）；
 - 自校验可判定性：每条 AI 边缘用例经规则 judge 复跑，判定 status==expected_status
   （D1=A 真模型输出同口径自校验；无 key=规则兜底如实登记——generator 字段载明）；
-- run_eval 60 条主库零改动：sessions.json/expected.json 条数与内容不变。
+- run_eval 主库形状守护：条数=EXPECTED_CASES（SEC1 T01c=66；60 既有+6 对抗，CHANGE-PLAN-SEC1-v1 ①）。
 """
 import json
 import os
@@ -50,12 +50,12 @@ def _generated():
 
 
 def test_simlib_manifest_exists_and_counts():
-    """台账存在：total≥50、g2=60、ai_edge≥10、synthetic=1、留痕字段齐全。"""
+    """台账存在：total≥50、g2=66（SEC1 T01c）、ai_edge≥10、synthetic=1、留痕字段齐全。"""
     assert os.path.exists(SIMLIB), "SIMLIB_MANIFEST 缺失"
     m = json.load(open(SIMLIB, encoding="utf-8"))
     assert m.get("synthetic") == 1
     assert m["total"] >= 50
-    assert m["sources"]["g2"] == 60
+    assert m["sources"]["g2"] == 66  # SEC1 T01c：g2 主库 60→66（对抗 6 条）
     assert m["sources"]["ai_edge"] >= 10
     assert m["total"] == m["sources"]["g2"] + m["sources"]["ai_edge"]
     assert m.get("generator"), "generator 留痕缺失（真模型/规则兜底须载明）"
@@ -120,13 +120,13 @@ def judge_status(text, pack, db):
 
 
 def test_sessions_and_expected_untouched():
-    """主库零改动：sessions.json/expected.json 各 60 条（run_eval 主口径不变）。"""
+    """主库条数守护：sessions.json/expected.json 各 66 条（SEC1 T01c 期望库边界）。"""
     sessions = json.load(open(SESSIONS, encoding="utf-8"))
     expected = json.load(open(os.path.join(REPO, "data", "eval", "expected.json"),
                               encoding="utf-8"))
-    assert len(sessions["cases"]) == 60
-    assert len(expected["cases"]) == 60
-    assert sessions["total"] == 60
+    assert len(sessions["cases"]) == 66
+    assert len(expected["cases"]) == 66
+    assert sessions["total"] == 66
 
 
 def test_generator_deterministic_rule_path():

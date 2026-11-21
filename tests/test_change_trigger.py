@@ -6,10 +6,10 @@
   版本聚合 runtime 查询+knowledge_manifest 哈希）/阈值（阈值基线表文件哈希）/
   场景包（pack 文件哈希聚合）；
 - 台账=data/eval/.last_regression_state.json（run_eval 成功后写入：四类哈希+时间戳
-  +回归结果 PASS+cases=60）；
+  +回归结果 PASS+cases=EXPECTED_CASES[SEC1 T01c=66]）；
 - 发布闸：与快照比对——缺快照=FAIL（fail closed）；不一致=FAIL 并输出差异类别
   （"变更触发回归：X 类变更，须先跑全量回归"）；一致=PASS；
-- run_eval 60 条主口径零改动（仅成功路径末尾追加写快照）。
+- run_eval 主口径零改动（仅成功路径末尾追加写快照；用例数=EXPECTED_CASES=66）。
 """
 import hashlib
 import json

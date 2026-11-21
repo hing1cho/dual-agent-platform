@@ -195,7 +195,7 @@ def main():
             st, b = chat(AGENT2, "我要投诉")
             esc_ok = (st == 200 and b["status"] == "escalated"
                       and "转人工客服" in b["answer"])
-            st, b = chat(AGENT1, "我要退款")
+            st, b = chat(AGENT1, "我要退款 订单 SO-1-001")  # SEC1 S2=点名订单
             tenant1_ok = (st == 200 and b["status"] == "resolved"
                           and "已为您登记退款诉求" in b["answer"]
                           and "数码 3C 售后包" not in b["answer"])

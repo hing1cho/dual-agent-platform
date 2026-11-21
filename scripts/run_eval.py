@@ -16,7 +16,7 @@
 - 逐条比对 expected.json：HTTP 状态 / status / answer（整串）/ billable /
   审计行序列（含 denied 行；成功路径恰好 3 行不变式）/ judged.detail.intent / error.code；
 - 失败逐条打印 `FAIL case_id=<id> request_id=<rid> 期望... 实际...`（可定位到具体 case）；
-- 结尾断言 passed==EXPECTED_CASES(60)；全过 exit 0，任一 FAIL exit 1。
+- 结尾断言 passed==EXPECTED_CASES(66，SEC1 T01c：60 既有+6 对抗)；全过 exit 0，任一 FAIL exit 1。
 """
 import datetime
 import json
@@ -34,7 +34,7 @@ if REPO_ROOT not in sys.path:
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
 SESSIONS_PATH = os.path.join(REPO_ROOT, "data", "eval", "sessions.json")
 EXPECTED_PATH = os.path.join(REPO_ROOT, "data", "eval", "expected.json")
-EXPECTED_CASES = 60
+EXPECTED_CASES = 66
 LOGIN = {"admin_1": ("Admin-Demo-2026", "retail_demo_1"),
          "admin_2": ("Admin-Demo-2026", "retail_demo_2")}
 FIXED_SESSIONS = [("sess-t1-fixed-01", "retail_demo_1"),

@@ -7,121 +7,121 @@
   "fix_week": 4,
   "weeks": [
     {
-      "n": 78,
+      "n": 81,
       "resolve_rate": {
-        "value": 53.8,
-        "n": 78
+        "value": 44.4,
+        "n": 81
       },
       "citation_rate": {
-        "value": 82.1,
-        "n": 78
+        "value": 81.5,
+        "n": 81
       },
       "cost_per_order_cents": {
-        "value": 1.86,
-        "n": 78
+        "value": 2.25,
+        "n": 81
+      },
+      "resolved_n": 36,
+      "cited_n": 66,
+      "week": 1,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 68,
+      "resolve_rate": {
+        "value": 55.9,
+        "n": 68
+      },
+      "citation_rate": {
+        "value": 80.9,
+        "n": 68
+      },
+      "cost_per_order_cents": {
+        "value": 1.79,
+        "n": 68
+      },
+      "resolved_n": 38,
+      "cited_n": 55,
+      "week": 2,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 85,
+      "resolve_rate": {
+        "value": 54.1,
+        "n": 85
+      },
+      "citation_rate": {
+        "value": 84.7,
+        "n": 85
+      },
+      "cost_per_order_cents": {
+        "value": 1.85,
+        "n": 85
+      },
+      "resolved_n": 46,
+      "cited_n": 72,
+      "week": 3,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 83,
+      "resolve_rate": {
+        "value": 50.6,
+        "n": 83
+      },
+      "citation_rate": {
+        "value": 84.3,
+        "n": 83
+      },
+      "cost_per_order_cents": {
+        "value": 1.98,
+        "n": 83
       },
       "resolved_n": 42,
-      "cited_n": 64,
-      "week": 1,
+      "cited_n": 70,
+      "week": 4,
+      "curve_version": "curve-v1",
+      "fix_event": true
+    },
+    {
+      "n": 104,
+      "resolve_rate": {
+        "value": 51.0,
+        "n": 104
+      },
+      "citation_rate": {
+        "value": 83.7,
+        "n": 104
+      },
+      "cost_per_order_cents": {
+        "value": 1.96,
+        "n": 104
+      },
+      "resolved_n": 53,
+      "cited_n": 87,
+      "week": 5,
       "curve_version": "curve-v1",
       "fix_event": false
     },
     {
       "n": 65,
       "resolve_rate": {
-        "value": 53.8,
+        "value": 47.7,
         "n": 65
       },
       "citation_rate": {
-        "value": 83.1,
+        "value": 84.6,
         "n": 65
       },
       "cost_per_order_cents": {
-        "value": 1.86,
+        "value": 2.1,
         "n": 65
       },
-      "resolved_n": 35,
-      "cited_n": 54,
-      "week": 2,
-      "curve_version": "curve-v1",
-      "fix_event": false
-    },
-    {
-      "n": 82,
-      "resolve_rate": {
-        "value": 48.8,
-        "n": 82
-      },
-      "citation_rate": {
-        "value": 85.4,
-        "n": 82
-      },
-      "cost_per_order_cents": {
-        "value": 2.05,
-        "n": 82
-      },
-      "resolved_n": 40,
-      "cited_n": 70,
-      "week": 3,
-      "curve_version": "curve-v1",
-      "fix_event": false
-    },
-    {
-      "n": 79,
-      "resolve_rate": {
-        "value": 54.4,
-        "n": 79
-      },
-      "citation_rate": {
-        "value": 84.8,
-        "n": 79
-      },
-      "cost_per_order_cents": {
-        "value": 1.84,
-        "n": 79
-      },
-      "resolved_n": 43,
-      "cited_n": 67,
-      "week": 4,
-      "curve_version": "curve-v1",
-      "fix_event": true
-    },
-    {
-      "n": 100,
-      "resolve_rate": {
-        "value": 47.0,
-        "n": 100
-      },
-      "citation_rate": {
-        "value": 83.0,
-        "n": 100
-      },
-      "cost_per_order_cents": {
-        "value": 2.13,
-        "n": 100
-      },
-      "resolved_n": 47,
-      "cited_n": 83,
-      "week": 5,
-      "curve_version": "curve-v1",
-      "fix_event": false
-    },
-    {
-      "n": 62,
-      "resolve_rate": {
-        "value": 41.9,
-        "n": 62
-      },
-      "citation_rate": {
-        "value": 85.5,
-        "n": 62
-      },
-      "cost_per_order_cents": {
-        "value": 2.38,
-        "n": 62
-      },
-      "resolved_n": 26,
-      "cited_n": 53,
+      "resolved_n": 31,
+      "cited_n": 55,
       "week": 6,
       "curve_version": "curve-v1",
       "fix_event": false

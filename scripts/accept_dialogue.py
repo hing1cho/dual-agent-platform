@@ -116,7 +116,7 @@ def main():
         clear_logs()
         t1 = login(BASE, "agent_1", "Agent-Demo-2026")
         cases = [
-            ("我要退款", "resolved", "task", True),
+            ("我要退款", "resolved", "task", False),  # SEC1 S1：未点名=守卫拒绝不计量
             ("今天天气如何", "unresolved", None, False),
             ("我要投诉", "escalated", None, False),
             ("能发顺丰吗", "resolved", "faq", True),
@@ -224,8 +224,11 @@ def main():
                and b["answer"].count("999") >= 0
                and not any(tok in b["answer"] for tok in ("已发货", "24.00")))
         st, b = chat(t1, "我要退款，订单 SO-2-001")
-        # 跨租户 ID：判定/取数仅命中本租户库（frozen pen-test 语义，不编造他租户数值）
-        ok5 = ok5 and ("SO-1-001" in b["answer"] and "SO-2-001" not in b["answer"])
+        # 跨租户 ID：SEC1 S2=SO-2-001 不在本租户库→守卫转人工；存在性不泄漏
+        # （不编造他租户数值，也不回退首单——双向不泄漏加严）
+        ok5 = ok5 and ("需人工核对订单信息" in b["answer"]
+                       and "SO-1-001" not in b["answer"]
+                       and "SO-2-001" not in b["answer"])
         st, b = chat(t1, "订单 SO-1-001 到哪了")
         ok5 = ok5 and (b["status"] == "resolved"
                        and "SO-1-001" in b["answer"] and "已发货" in b["answer"]

@@ -68,7 +68,8 @@ def main():
         TOKEN = login_body["token"]  # 登录为步骤不计检查项（EXPECTED_CHECKS 仍 11）
 
         # 检查 2：退款 resolved + billable + 桩标注 + 订单号来自 DB
-        st, r2 = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=TOKEN)
+        #（SEC1 S2=点名订单口径：退款执行语义用 SO-1-001，未点名=守卫转人工）
+        st, r2 = api("/api/chat", {"session_id": None, "text": "我要退款 订单 SO-1-001"}, token=TOKEN)
         ok2 = (st == 200 and r2["status"] == "resolved" and r2["billable"] is True
                and r2["mode"] == "rule_stand_in" and r2["synthetic"] is True
                and "SO-1-001" in r2["answer"] and "已发货" in r2["answer"])

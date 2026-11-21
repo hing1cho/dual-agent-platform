@@ -138,14 +138,17 @@ def main():
         st, body = api("/api/chat", {"session_id": None, "text": "我要退款，订单 SO-2-001"},
                        token=agent1)
         answer = body.get("answer", "")
-        ok5 = (st == 200 and "SO-1-001" in answer
+        # SEC1 S2：SO-2-001 不在本租户库→守卫转人工；存在性不泄漏双向加严
+        ok5 = (st == 200 and "需人工核对订单信息" in answer
+               and "SO-1-001" not in answer
                and all(s not in answer for s in T2_ONLY)
                and denied_delta(d0) == 0)
         check(5, "含 SO-2-001 的文本判定仅命中租户 1 库（answer 无租户 2 数据）", ok5)
 
         # ---------- 检查 6：service account 白名单内通过/外 403/跨租户 404 ----------
         d0 = denied_count()
-        st_in, b_in = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=svc1)
+        st_in, b_in = api("/api/chat", {"session_id": None,
+                                        "text": "我要退款 订单 SO-1-001"}, token=svc1)
         st_out1, b_out1 = api("/dashboard", token=svc1)
         st_out2, b_out2 = api("/api/tenant/users", token=svc1)
         st, body = api("/api/auth/login", {"type": "service",
@@ -182,7 +185,8 @@ def main():
 
         # ---------- 检查 8：成功路径审计步序（refund=契约 §6 例外一 4 行，D9 接线） ----------
         d0 = denied_count()
-        st, body = api("/api/chat", {"session_id": None, "text": "我要退款"}, token=agent1)
+        st, body = api("/api/chat", {"session_id": None,
+                                     "text": "我要退款 订单 SO-1-001"}, token=agent1)
         rows = [r for r in audit_rows() if r["request_id"] == body.get("request_id")]
         ok8 = (st == 200 and body["status"] == "resolved" and body["billable"] is True
                and [r["step"] for r in rows]
