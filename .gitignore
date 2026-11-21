@@ -15,3 +15,6 @@ exports/
 
 # A M3 T06（specs/a-m3-qa-eval S8）：CWRU 原始信号数据文件不入库（demo 运行零出站；转录件=人工录入官方公开参数表）
 data/factory/external/raw/
+
+# A M5 T01（specs/a-m5-privatization-poc specs S1/design §1）：wheelhouse 构建产物不入库（构建脚本与清单快照入 git）
+wheelhouse/

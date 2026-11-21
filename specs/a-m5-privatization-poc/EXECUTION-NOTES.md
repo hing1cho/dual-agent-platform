@@ -63,3 +63,14 @@ specs.md S3 写"④CPQ 可跑（草稿创建冒烟）"，design §3 写"create_q
 ## 4. 偏差登记
 
 （T00 时点无偏差；后续任务偏差逐条续登。）
+
+## 5. D-T01-1 wheelhouse 设计演进三轮（T01；0005"表面存在≠语义生效"同族，先探针再落形）
+
+| 轮 | 设计 | 实测 | 根因 |
+|---|---|---|---|
+| 1 | specs 字面命令 `pip download -r requirements.txt -d wheelhouse/`（75 件，含 jieba/PyYAML 两个 sdist） | 离线安装 FAIL：jieba 构建依赖 `No matching distribution found for setuptools>=40.8.0`（--no-index 下隔离构建环境仅 --find-links 可达） | sdist 在部署机安装须构建使能件 |
+| 2 | 追加使能件 setuptools/wheel 入 wheelhouse | jieba 过、PyYAML FAIL：pyproject 硬需 `Cython>=3.0; python_version >= '3.13'`（3.15 命中）→ 部署机装 PyYAML sdist 须 C 编译器 | PyYAML 无当前平台 wheel，py≥3.13 sdist 装载=编译器 fragility |
+| 3（定稿） | **sdist 构建期转 wheel**（构建会话内 `pip wheel --no-deps` 后移除 sdist；wheelhouse=纯 wheel 闭包，离线安装零构建零编译器） | 首跑又 FAIL：**两次构建 diff≠0（停止条件② 对账）**——本地构建 wheel zip 成员时间戳取文件 mtime；bdist_wheel 尊重 SOURCE_DATE_EPOCH，钉常量 1700000000 后两跑字节一致（亲测 sha256 全等）→ **diff=0 PASS（75 件）** | 本地构建 wheel 可复现性=zip 时间戳钉值 |
+
+- 网络会话登记（诚实注记）：构建执行 4 轮 pip download/wheel 会话（轮 1/2/3+轮 3 定稿重跑；每轮含 download+转换）；"网络一次"=构建操作本身一次性（离线部署前构建一次），非项目生命周期字面单次。deploy/OFFLINE.md/RETURN 同口径。
+- specs 字面命令→实现演进偏差性质：S1 括注"（版本锁定于 lock）"与"两次构建 diff=0"为行为判据（机器判据双绿达成），pip download 命令行形态为示例非判据本体——偏差=实现满足判据的必要演进，逐轮亲测取证于上表；交审计定性。
