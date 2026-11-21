@@ -186,16 +186,22 @@ def test_cost_cents_always_integer():
 def test_gateway_check8_allowlist_single_source_equivalence():
     """单源读取集合 == 冻结字面集（行为等价；节缺失→None 由检查 8 显式 FAIL）。
     REF1 T10/T11 等价迁移：test_gateway 纯文件切分派生 test_gateway_model.py
-    （同字面量随代码走）→ 冻结集 7→8 项（specs/refactor1-batch tasks T10/T11 授权）。"""
+    （同字面量随代码走）→ 冻结集 7→8 项（specs/refactor1-batch tasks T10/T11 授权）。
+    A M4-2 T09：团队双轨测试三文件（fixture env 契约演示值随代码走）→ 冻结集
+    8→11 项（specs/a-m4-2-ops-team-roi tasks T09+CHANGE-PLAN-A4-2-v1 授权；
+    0007 判定式=REF1 先例∧只增不减∧一行可回滚∧RETURN 申报）。"""
     from scripts.accept_gateway import load_gateway_check8_allowlist
     frozen = {"scripts/accept_gateway.py", "tests/test_gateway.py",
               "tests/test_gateway_model.py",
               "docs/adr/ADR-006-模型网关.md",
               "specs/b-m4-gateway/tasks.md", "specs/b-m4-gateway/design.md",
-              "specs/b-m4-gateway/RETURN.md", "specs/b-m4-gateway/RETURN-fix1.md"}
+              "specs/b-m4-gateway/RETURN.md", "specs/b-m4-gateway/RETURN-fix1.md",
+              "tests/factory/test_factory_team.py",
+              "tests/factory/test_factory_team_guard.py",
+              "tests/factory/test_factory_team_model.py"}
     loaded = load_gateway_check8_allowlist()
     assert loaded == frozen
-    assert len(frozen) == 8
+    assert len(frozen) == 11
 
 
 # ============ REF1 T04：judge_fn 注入消环（specs/refactor1-batch specs.md S4，tasks T04） ============
