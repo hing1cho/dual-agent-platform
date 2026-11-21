@@ -259,3 +259,66 @@ def test_b_dashboard_zero_regression_no_factory_leak(fresh):
     assert st == 200
     assert "retail_demo_1" in html and "factory_demo" not in html
     assert "DWG-M01" not in html and "法兰盘" not in html  # A 域内容零泄漏
+
+
+# ---------- 5. SEC1 T06 域守卫（S7）：同租户跨产品不可达（A knowledge/trace） ----------
+
+
+def test_b_creds_a_knowledge_404_domain_guard(fresh):
+    """B 凭据×A knowledge 端点=404 E_CROSS_TENANT（同租户跨产品不可达）：
+    域守卫先于写路径——B admin（retail_demo_1）不能在 retail_demo_1.db 建
+    process_card（审计 live 探针 2.3 反题转正测）。"""
+    admin1 = login(fresh, "admin_1", "Admin-Demo-2026")  # B admin 持 knowledge:manage
+    st1, raw1 = post(fresh, "/factory/api/knowledge/documents", token=admin1,
+                     body={"title": "越权工艺卡", "content": "工序路线：下料",
+                           "fields": {"工序路线": "下料"}})
+    st2, raw2 = post(fresh, "/factory/api/knowledge/documents", token=admin1,
+                     body={"title": "不存在租户", "content": "工序路线：下料",
+                           "fields": {"工序路线": "下料"}})
+    assert st1 == st2 == 404, (st1, st2)
+    assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
+    assert _norm(raw1) == _norm(raw2)  # 存在性不泄漏
+    st3, raw3 = get(fresh, "/factory/api/knowledge/search?q=法兰", token=admin1)
+    assert st3 == 404 and jbody(raw3)["error"]["code"] == "E_CROSS_TENANT"
+    db = _factory_db()
+    try:
+        assert db.execute("SELECT COUNT(*) FROM knowledge_docs").fetchone()[0] == 0
+    finally:
+        db.close()
+    retail = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                          "retail_demo_1.db"))
+    try:
+        assert retail.execute("SELECT COUNT(*) FROM knowledge_docs"
+                              ).fetchone()[0] == 0  # B 库零写入
+    finally:
+        retail.close()
+    assert _denied_count() == 3  # 三次拒绝各 1 行
+
+
+def test_a_creds_own_domain_knowledge_still_200(fresh):
+    """域内对照：A 凭据×A knowledge 端点照常可用（守卫=精确拒绝非全拒）。"""
+    ke = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
+    st, raw = post(fresh, "/factory/api/knowledge/documents", token=ke,
+                   body={"title": "域内工艺卡（合成演示数据）",
+                         "content": "零件号：TK-SEC1-0001\n工序路线：下料",
+                         "fields": {"零件号": "TK-SEC1-0001", "名称": "域内卡",
+                                    "工序路线": "下料"}})
+    assert st == 200 and jbody(raw)["status"] == "draft"
+    st2, raw2 = get(fresh, "/factory/api/knowledge/search?q=域内卡", token=ke)
+    assert st2 == 200 and jbody(raw2)["results"] == []  # draft 零召回
+    assert _denied_count() == 0
+
+
+def test_b_creds_a_trace_404_domain_guard(fresh):
+    """B 凭据×A trace 端点=404（同租户跨产品；审计 live 探针 2.5：B token 读
+    /factory/api/trace/<B rid>=200 反题转正测）。svc 仍 403（RBAC 先于域守卫）。"""
+    agent1 = login(fresh, "agent_1", "Agent-Demo-2026")
+    _, raw0 = post(fresh, "/api/chat", token=agent1,
+                   body={"session_id": None, "text": "物流到哪了"})
+    b_rid = jbody(raw0)["request_id"]
+    st1, raw1 = get(fresh, f"/factory/api/trace/{b_rid}", token=agent1)
+    st2, raw2 = get(fresh, "/factory/api/trace/sess-000000000000", token=agent1)
+    assert st1 == st2 == 404, (st1, st2)
+    assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
+    assert _norm(raw1) == _norm(raw2)
+    assert _denied_count() == 2

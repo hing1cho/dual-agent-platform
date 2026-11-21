@@ -255,3 +255,44 @@ def test_tenant2_order_number_text_no_leak(fresh):
     # 租户 1 真实订单号也不出现在答案（不编造不回退首单）
     assert "SO-1-001" not in body["answer"]
     assert _denied_count() == 0  # 业务正常完成（守卫转人工），非安全拒绝
+
+
+# ---------- 8. SEC1 T06 域守卫（S7）：A 凭据×B knowledge/trace 端点 404 ----------
+
+
+def test_a_creds_b_knowledge_404_domain_guard(fresh):
+    """A 凭据×B knowledge 端点=404 E_CROSS_TENANT（同租户跨产品不可达）：
+    域守卫先于写路径——A KE 不能在 factory_demo.db 建 FAQ（审计 live 探针 2.3
+    反向反题转正测）。svc 白名单不含 knowledge:manage=403（RBAC 先于域守卫）。"""
+    ke = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
+    st1, raw1 = post(fresh, "/api/knowledge/documents", token=ke,
+                     body={"doc_type": "faq", "title": "越权 FAQ", "content": "内容"})
+    st2, raw2 = post(fresh, "/api/knowledge/documents", token=ke,
+                     body={"doc_type": "faq", "title": "不存在", "content": "内容"})
+    assert st1 == st2 == 404, (st1, st2)
+    assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
+    assert _norm(raw1) == _norm(raw2)
+    st3, raw3 = get(fresh, "/api/knowledge/search?q=退款", token=ke)
+    assert st3 == 404 and jbody(raw3)["error"]["code"] == "E_CROSS_TENANT"
+    fdb = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                       "factory_demo.db"))
+    try:
+        assert fdb.execute("SELECT COUNT(*) FROM knowledge_docs"
+                           ).fetchone()[0] == 0  # A 库零写入
+    finally:
+        fdb.close()
+    assert _denied_count() == 3  # 三次拒绝各 1 行
+
+
+def test_a_creds_b_trace_404_domain_guard(fresh):
+    """A 凭据×B trace 端点=404（同租户跨产品反向；审计 ROUND1 Should 14 反题）。"""
+    ke = login(fresh, "knowledge_engineer_1", "KE-Demo-2026")
+    _, raw0 = post(fresh, "/factory/api/chat", token=ke,
+                   body={"session_id": None, "text": "图纸查询"})
+    a_rid = jbody(raw0)["request_id"]
+    st1, raw1 = get(fresh, f"/api/trace/{a_rid}", token=ke)
+    st2, raw2 = get(fresh, "/api/trace/sess-000000000000", token=ke)
+    assert st1 == st2 == 404, (st1, st2)
+    assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
+    assert _norm(raw1) == _norm(raw2)
+    assert _denied_count() == 2
