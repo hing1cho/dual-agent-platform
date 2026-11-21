@@ -3,7 +3,7 @@
   "knowledge": "c836a89e4cf394e100230e4f5f6309738f081294ca5dfdbdd95f6558738aa589",
   "thresholds": "dded1b79c145b8e2c6dcd05dee35df1c044f22901c7e58bda332fb9d73e4bb49",
   "packs": "95062be64f95d130cc2e63953bca55b6845319423e36a651b03faf74e710bf3d",
-  "generated_at": "2026-11-21T16:52:37",
+  "generated_at": "2026-11-21T17:29:56",
   "result": "PASS",
   "cases": 66,
   "note": "变更触发台账快照（run_eval 全量回归成功后写入；合成演示数据）"

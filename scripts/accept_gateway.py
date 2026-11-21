@@ -178,7 +178,9 @@ def main():
 
         # ---------- 检查 4：降级链（S5） ----------
         set_config("retail_demo_1", "model", fast=DEAD_URL, quality=DEAD_URL)
-        st, b = chat(t1, "我要退款 订单 SO-1-001")  # SEC1 S2=点名订单（降级替身渲染）
+        # SEC1 S2=点名订单（降级替身渲染）；SO-1-002=与检查 1 不同单（S3 订单级
+        # 守卫：同单二次=duplicate→escalated，检查 4 断言 resolved 执行语义）
+        st, b = chat(t1, "我要退款 订单 SO-1-002")
         tr = trace_row(b["request_id"])
         d = gateway_span(tr)
         ok4 = (st == 200 and b["status"] == "resolved" and b["mode"] == "rule_stand_in"
