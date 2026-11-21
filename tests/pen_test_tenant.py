@@ -272,16 +272,25 @@ def test_a_creds_b_knowledge_404_domain_guard(fresh):
     assert st1 == st2 == 404, (st1, st2)
     assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
     assert _norm(raw1) == _norm(raw2)
-    st3, raw3 = get(fresh, "/api/knowledge/search?q=退款", token=ke)
+    st3, raw3 = get(fresh, "/api/knowledge/search?q=SO-1", token=ke)
     assert st3 == 404 and jbody(raw3)["error"]["code"] == "E_CROSS_TENANT"
+    # 零写入断言=delta（种子工艺卡在库）：越权 POST 前后 factory_demo.db 计数不变
+    fdb = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                       "factory_demo.db"))
+    try:
+        n_before = fdb.execute("SELECT COUNT(*) FROM knowledge_docs").fetchone()[0]
+    finally:
+        fdb.close()
+    post(fresh, "/api/knowledge/documents", token=ke,
+         body={"doc_type": "faq", "title": "越权 FAQ 2", "content": "内容"})
     fdb = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
                                        "factory_demo.db"))
     try:
         assert fdb.execute("SELECT COUNT(*) FROM knowledge_docs"
-                           ).fetchone()[0] == 0  # A 库零写入
+                           ).fetchone()[0] == n_before  # A 库零新增
     finally:
         fdb.close()
-    assert _denied_count() == 3  # 三次拒绝各 1 行
+    assert _denied_count() == 4  # 四次拒绝各 1 行（3 初始+1 delta 探针）
 
 
 def test_a_creds_b_trace_404_domain_guard(fresh):

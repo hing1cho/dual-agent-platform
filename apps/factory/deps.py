@@ -13,13 +13,13 @@ import os
 import sqlite3
 import uuid
 
-from fastapi import Request
+from fastapi import Depends, Request
 from fastapi.responses import JSONResponse
 
 from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
-from base.packs.loader import load_pack, resolve_pack_path
+from base.packs.loader import LoadError, load_pack, resolve_pack_path
 from base.tenants.auth import resolve_token
 from base.tenants.rbac import authorize
 
@@ -94,30 +94,56 @@ def _platform_conn() -> sqlite3.Connection:
     return sqlite3.connect(PLATFORM_PATH)
 
 
+def _resolve_principal(request: Request) -> dict:
+    """token→principal（require_auth 与域守卫共享解析；失败路径同 require_auth
+    语义：invalid/missing token → denied 1 行 → 401 E_AUTH）。"""
+    request_id = _request_id(request)
+    header = request.headers.get("authorization") or ""
+    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+    principal = None
+    if token:
+        conn = _platform_conn()
+        try:
+            principal = resolve_token(conn, token)
+        finally:
+            conn.close()
+    if principal is None:
+        _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
+        raise APIError("E_AUTH", request_id)
+    return principal
+
+
 def require_auth(action: str):
     """鉴权依赖（与 B 侧同构独立实现）：Bearer→auth_tokens→authorize。
 
     失败路径：写 1 行 denied → 抛 APIError → 统一包络。返回 principal
     （含 tenant_id/role/actions），端点不得从 body 读租户。
     """
-    def dependency(request: Request):
+    def dependency(request: Request, principal: dict = Depends(_resolve_principal)):
         request_id = _request_id(request)
-        header = request.headers.get("authorization") or ""
-        token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
-        principal = None
-        if token:
-            conn = _platform_conn()
-            try:
-                principal = resolve_token(conn, token)
-            finally:
-                conn.close()
-        if principal is None:
-            _log_denied(request_id, None, "E_AUTH", "missing_or_invalid_token")
-            raise APIError("E_AUTH", request_id)
         if not authorize(principal, action):
             _log_denied(request_id, principal["tenant_id"], "E_FORBIDDEN",
                         f"action_not_allowed:{action}")
             raise APIError("E_FORBIDDEN", request_id)
+        return principal
+    return dependency
+
+
+def require_platform(platform: str):
+    """域归属守卫（SEC1 T06/S7；D-A1 chat 前置守卫语义推广）：principal 租户
+    pack 平台与端点域不符 → 404 E_CROSS_TENANT+denied 1 行（存在性不泄漏）——
+    同租户跨产品不可达（铁律 5 邻域：A 端点只服务 factory 平台租户）。挂载点=
+    knowledge/trace 端点（chat 域守卫=既有 _factory_pack 前置逐字）。"""
+
+    def dependency(request: Request, principal: dict = Depends(_resolve_principal)):
+        request_id = _request_id(request)
+        tenant_id = principal["tenant_id"]
+        try:
+            _factory_pack(tenant_id)  # expect_platform="factory"（LoadError=错域）
+        except LoadError:
+            _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
+                        "cross_platform_domain")
+            raise APIError("E_CROSS_TENANT", request_id)
         return principal
     return dependency
 

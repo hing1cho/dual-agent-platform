@@ -9,7 +9,12 @@ import json
 
 from fastapi import APIRouter, Depends, Request
 
-from apps.service.deps import _error_response, _request_id, require_auth
+from apps.service.deps import (
+    _error_response,
+    _request_id,
+    require_auth,
+    require_platform,
+)
 from base.knowledge.chunk import chunk_content
 from base.knowledge.search import MAX_QUERY_LEN, search as knowledge_search
 from base.knowledge.store import (
@@ -27,7 +32,8 @@ router = APIRouter()
 
 @router.post("/api/knowledge/documents")
 async def kb_create(req: Request,
-                    principal: dict = Depends(require_auth("knowledge:manage"))):
+                    principal: dict = Depends(require_auth("knowledge:manage")),
+                    _pg: None = Depends(require_platform("service"))):
     request_id = _request_id(req)
     try:
         body = await req.json()
@@ -60,7 +66,8 @@ async def kb_create(req: Request,
 
 @router.put("/api/knowledge/documents/{doc_id}")
 async def kb_update(doc_id: str, req: Request,
-                    principal: dict = Depends(require_auth("knowledge:manage"))):
+                    principal: dict = Depends(require_auth("knowledge:manage")),
+                    _pg: None = Depends(require_platform("service"))):
     request_id = _request_id(req)
     try:
         body = await req.json()
@@ -125,18 +132,21 @@ def _kb_transition(doc_id: str, op: str, req: Request, principal: dict):
 
 @router.post("/api/knowledge/documents/{doc_id}/publish")
 def kb_publish_endpoint(doc_id: str, req: Request,
-                        principal: dict = Depends(require_auth("knowledge:manage"))):
+                        principal: dict = Depends(require_auth("knowledge:manage")),
+                        _pg: None = Depends(require_platform("service"))):
     return _kb_transition(doc_id, "publish", req, principal)
 
 
 @router.post("/api/knowledge/documents/{doc_id}/deprecate")
 def kb_deprecate_endpoint(doc_id: str, req: Request,
-                          principal: dict = Depends(require_auth("knowledge:manage"))):
+                          principal: dict = Depends(require_auth("knowledge:manage")),
+                          _pg: None = Depends(require_platform("service"))):
     return _kb_transition(doc_id, "deprecate", req, principal)
 
 
 @router.get("/api/knowledge/documents")
-def kb_list(principal: dict = Depends(require_auth("knowledge:search"))):
+def kb_list(principal: dict = Depends(require_auth("knowledge:search")),
+            _pg: None = Depends(require_platform("service"))):
     """本租户文档列表（含 draft/deprecated 元数据——管理可见≠检索可见）。"""
     db = open_tenant_db(principal["tenant_id"])
     try:
@@ -156,7 +166,8 @@ def kb_list(principal: dict = Depends(require_auth("knowledge:search"))):
 
 @router.get("/api/knowledge/search")
 def kb_search(request: Request, q: str = "",
-              principal: dict = Depends(require_auth("knowledge:search"))):
+              principal: dict = Depends(require_auth("knowledge:search")),
+              _pg: None = Depends(require_platform("service"))):
     """检索（S3）：status/租户过滤与 FTS MATCH 同语句；无命中=200 空列表。"""
     request_id = _request_id(request)
     if not q.strip():
@@ -177,7 +188,8 @@ def kb_search(request: Request, q: str = "",
 
 @router.post("/api/knowledge/import-csv")
 async def kb_import_csv(req: Request,
-                        principal: dict = Depends(require_auth("knowledge:manage"))):
+                        principal: dict = Depends(require_auth("knowledge:manage")),
+                        _pg: None = Depends(require_platform("service"))):
     """CSV 批量导入（S5，design §3）：表头 title,type,content；每行=1 文档；
     行级错误逐行报明细，合法行不受非法行牵连（部分成功语义）。全脏行=422。"""
     request_id = _request_id(req)

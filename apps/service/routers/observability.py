@@ -18,6 +18,7 @@ from apps.service.deps import (
     _platform_conn,
     _request_id,
     require_auth,
+    require_platform,
 )
 from base.tenants.db import open_tenant_db
 
@@ -31,7 +32,8 @@ def health():
 
 @router.get("/api/trace/{request_id}")
 def trace_detail(request_id: str, request: Request,
-                 principal: dict = Depends(require_auth("dashboard:view"))):
+                 principal: dict = Depends(require_auth("dashboard:view")),
+                 _pg: None = Depends(require_platform("service"))):
     """trace 查询端点（B-S3 design §4）：dashboard:view 鉴权、本租户限定。
 
     logs/trace.jsonl 线性查找该 request_id（Demo 尺度可接受，文件索引不做）；

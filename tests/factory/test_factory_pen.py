@@ -278,21 +278,34 @@ def test_b_creds_a_knowledge_404_domain_guard(fresh):
     assert st1 == st2 == 404, (st1, st2)
     assert jbody(raw1)["error"]["code"] == "E_CROSS_TENANT"
     assert _norm(raw1) == _norm(raw2)  # 存在性不泄漏
-    st3, raw3 = get(fresh, "/factory/api/knowledge/search?q=法兰", token=admin1)
+    st3, raw3 = get(fresh, "/factory/api/knowledge/search?q=TK", token=admin1)
     assert st3 == 404 and jbody(raw3)["error"]["code"] == "E_CROSS_TENANT"
-    db = _factory_db()
+    # 零写入断言=delta（种子知识文档在库）：越权 POST 前后两库计数不变
+    fdb = _factory_db()
+    rdb = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                       "retail_demo_1.db"))
     try:
-        assert db.execute("SELECT COUNT(*) FROM knowledge_docs").fetchone()[0] == 0
+        f_before = fdb.execute("SELECT COUNT(*) FROM knowledge_docs").fetchone()[0]
+        r_before = rdb.execute("SELECT COUNT(*) FROM knowledge_docs").fetchone()[0]
     finally:
-        db.close()
-    retail = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
-                                          "retail_demo_1.db"))
+        fdb.close()
+        rdb.close()
+    admin1b = login(fresh, "admin_1", "Admin-Demo-2026")
+    post(fresh, "/factory/api/knowledge/documents", token=admin1b,
+         body={"title": "越权工艺卡 2", "content": "工序路线：下料",
+               "fields": {"工序路线": "下料"}})
+    fdb = _factory_db()
+    rdb = sqlite3.connect(os.path.join(REPO_ROOT, "data", "tenants",
+                                       "retail_demo_1.db"))
     try:
-        assert retail.execute("SELECT COUNT(*) FROM knowledge_docs"
-                              ).fetchone()[0] == 0  # B 库零写入
+        assert fdb.execute("SELECT COUNT(*) FROM knowledge_docs"
+                           ).fetchone()[0] == f_before  # A 库零新增
+        assert rdb.execute("SELECT COUNT(*) FROM knowledge_docs"
+                           ).fetchone()[0] == r_before  # B 库零写入
     finally:
-        retail.close()
-    assert _denied_count() == 3  # 三次拒绝各 1 行
+        fdb.close()
+        rdb.close()
+    assert _denied_count() == 4  # 四次拒绝各 1 行（3 初始+1 delta 探针）
 
 
 def test_a_creds_own_domain_knowledge_still_200(fresh):
@@ -304,7 +317,7 @@ def test_a_creds_own_domain_knowledge_still_200(fresh):
                          "fields": {"零件号": "TK-SEC1-0001", "名称": "域内卡",
                                     "工序路线": "下料"}})
     assert st == 200 and jbody(raw)["status"] == "draft"
-    st2, raw2 = get(fresh, "/factory/api/knowledge/search?q=域内卡", token=ke)
+    st2, raw2 = get(fresh, "/factory/api/knowledge/search?q=TK-SEC1", token=ke)
     assert st2 == 200 and jbody(raw2)["results"] == []  # draft 零召回
     assert _denied_count() == 0
 

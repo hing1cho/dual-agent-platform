@@ -29,7 +29,12 @@ import tempfile
 from fastapi import APIRouter, Depends, Request
 
 from apps.factory.chunking import chunk_process_card
-from apps.factory.deps import _error_response, _request_id, require_auth
+from apps.factory.deps import (
+    _error_response,
+    _request_id,
+    require_auth,
+    require_platform,
+)
 from apps.factory.importers import import_rows
 from apps.factory.parse import FIELDS as PARSE_FIELDS, parse_pdf
 from apps.factory.search import (
@@ -110,7 +115,8 @@ def _create_from_upload(db, tenant_id: str, body: dict, request_id: str):
 
 @router.post("/api/knowledge/documents")
 async def kb_create(req: Request,
-                    principal: dict = Depends(require_auth("knowledge:manage"))):
+                    principal: dict = Depends(require_auth("knowledge:manage")),
+                    _pg: None = Depends(require_platform("factory"))):
     request_id = _request_id(req)
     try:
         body = await req.json()
@@ -162,7 +168,8 @@ async def kb_create(req: Request,
 
 @router.put("/api/knowledge/documents/{doc_id}")
 async def kb_update(doc_id: str, req: Request,
-                    principal: dict = Depends(require_auth("knowledge:manage"))):
+                    principal: dict = Depends(require_auth("knowledge:manage")),
+                    _pg: None = Depends(require_platform("factory"))):
     request_id = _request_id(req)
     try:
         body = await req.json()
@@ -225,7 +232,8 @@ def _transition(doc_id: str, op: str, req: Request, principal: dict,
 @router.post("/api/knowledge/documents/{doc_id}/publish")
 async def kb_publish_endpoint(doc_id: str, req: Request,
                               principal: dict = Depends(
-                                  require_auth("knowledge:manage"))):
+                                  require_auth("knowledge:manage")),
+                              _pg: None = Depends(require_platform("factory"))):
     """发布（S7：body 可选 published_processes，缺省=全部工序；持久化于 ext 表）。"""
     published_processes = None
     try:
@@ -244,13 +252,15 @@ async def kb_publish_endpoint(doc_id: str, req: Request,
 @router.post("/api/knowledge/documents/{doc_id}/deprecate")
 def kb_deprecate_endpoint(doc_id: str, req: Request,
                           principal: dict = Depends(
-                              require_auth("knowledge:manage"))):
+                              require_auth("knowledge:manage")),
+                          _pg: None = Depends(require_platform("factory"))):
     return _transition(doc_id, "deprecate", req, principal)
 
 
 @router.get("/api/knowledge/search")
 def kb_search(request: Request, q: str = "",
-              principal: dict = Depends(require_auth("knowledge:search"))):
+              principal: dict = Depends(require_auth("knowledge:search")),
+              _pg: None = Depends(require_platform("factory"))):
     """S6 谓词下推检索（MATCH+published+tenant+效期+工序白名单同语句）；
     now=base.clock（时钟注入，apps/factory 零本地钟直调）；无命中=200 空列表。"""
     request_id = _request_id(request)
@@ -270,7 +280,8 @@ def kb_search(request: Request, q: str = "",
 @router.post("/api/knowledge/import-batch")
 async def kb_import_batch(req: Request,
                           principal: dict = Depends(
-                              require_auth("knowledge:manage"))):
+                              require_auth("knowledge:manage")),
+                          _pg: None = Depends(require_platform("factory"))):
     """ERP/MES 批量导入（S8）：rows 逐行校验（apps.factory.importers 单口径，
     与 CLI 同源）；invalid 行零入库+per-row 报告；dry_run=true 零入库；
     报告落 logs/imports/<ts>_report.json（可被外部调度器经 CLI 调用——
