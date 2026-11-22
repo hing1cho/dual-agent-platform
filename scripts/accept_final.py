@@ -18,8 +18,9 @@ tasks T01；授权链=CHANGE-PLAN-FINAL-v1 ①③；EXPECTED_CHECKS=6，_accept_
   行级引用核对（design §3 内嵌：IMPLEMENTATION_STATUS 反引号路径 token 全在场）；
 ③ run_eval（B）连跑 ×2+run_eval_factory 连跑 ×2 各两次输出 normalize 逐行一致
   （accept_a3_qa 检查② 同款范式 rc=0×2+输出一致；B 先 A 后=A step0 清 audit+trace）；
-④ verify_traces OK；⑤ seed 重建两次→data/tenants/*.db sha256 逐件 diff=0
-  （data/ gitignore 侧用 checksum 比对，design §1）；⑥ 两次全量捕获 diff=0
+④ verify_traces OK；⑤ seed 重建两次→租户库 sha256 逐件 diff=0（比对域=
+  test_sec1_t09 租户库合同；platform.db 排除=salt 随机 by design，D-T01-5）；
+⑥ 两次全量捕获 diff=0
   （除时间戳行：accept_final @ 头行剥离+req-/BE-/TR- 12hex 归一+pytest 时长归一）。
 
 --root 供 hermetic 测试注入 stub 树（test_doc_numbers 先例；真管线时间盒亲测=
@@ -142,8 +143,13 @@ def sha256_file(path):
 
 
 def seed_checksums(root, timeout):
+    """种子确定性比对域=租户库（test_sec1_t09 探针⑫ 合同：租户库两次 diff=0）。
+    platform.db 排除（D-T01-5：seed.py 以 secrets.token_hex(8) 生成
+    password_salt/client_secret_salt[seed.py:343/355]=身份库每跑必异 by design，
+    salt 随机性是安全属性；SEC1 确定性合同从未含 platform.db 字节级）。"""
     rc, out = run_cmd(root, [sys.executable, SEED_REL], timeout)
-    files = sorted(glob.glob(os.path.join(root, "data", "tenants", "*.db")))
+    files = sorted(p for p in glob.glob(os.path.join(root, "data", "tenants", "*.db"))
+                   if os.path.basename(p) != "platform.db")
     digests = {os.path.basename(p): sha256_file(p) for p in files}
     return rc, digests, out
 
@@ -290,7 +296,8 @@ def main():
     # ⑤ seed 重建两次 checksum diff=0
     ok5 = (p1["seed_diff"] == "" and p2["seed_diff"] == ""
            and p1["seed_rc1"] == 0 and p2["seed_rc1"] == 0)
-    check(5, "seed 重建两次 data/tenants/*.db sha256 diff=0（checksum 比对）×2",
+    check(5, "seed 重建两次租户库 sha256 diff=0（checksum 比对，比对域=test_sec1_t09 "
+             "租户库合同；platform.db 排除=salt 随机 by design[D-T01-5]）×2",
           ok5, p1["seed_diff"] or p2["seed_diff"])
     # ⑥ 两次全量连跑结果一致
     d6 = first_diff(render_capture(p1), render_capture(p2))
