@@ -58,6 +58,7 @@ specs S2 清单=全部界面/报告/导出物（9 项）→ 文件落位（grep 
 **断言口径裁定**：specs S2 明文"逐文件'合成演示数据'在场断言"+design §2"断言='合成演示数据'子串在场"——新增目标断言=仅"合成演示数据"；既有 TARGETS/MD_TARGETS 保持双短语（REQUIRED 既有口径，只增不减零放宽）。cpq_views/roi/learning_curve 三文件现无"非模型判定"字样：非界面判定输出（报价算式/指标/曲线=规则与 SQL 产物），S2 断言文本未要求该短语，零文件改动=总装只验不修边界内。
 **MD_TARGETS 四件不变**（README/IMPLEMENTATION_STATUS/data/eval README/retention-policy）。**范围外登记（建议区）**：scripts/cost_report.py、scripts/shadow_report.py 亦含标注且属报告类，但 S2 清单未枚举——不入本批 TARGETS（spec 白名单纪律），下批走变更单候选。
 **反向红**：CLI 级亲测（真仓库删一处标注→红→git 还原→绿）+pytest 级（tmp 树副本去标注→checker 报 FAIL）。
+**CLI 反向红实录（T02b，2026-11-22）**：`apps/factory/roi.py` 剥"合成演示数据"3 处→checker rc=1（`FAIL check_labels apps/factory/roi.py 缺少标注: ['合成演示数据']`，其余 12 目标 PASS 逐行打印）→`git checkout -- apps/factory/roi.py` 还原→rc=0 全 14 目标 PASS（MD_TARGETS 5+TARGETS 2+NEW_TARGETS 7）。MD_TARGETS 扩展：reports/rehearsal.md（T04 交付物前置登记，checker docstring 自有规则）。
 
 ## 3. T01 accept_final 设计裁定（specs S1/design §1 语义落位）
 
@@ -75,4 +76,7 @@ specs S2 清单=全部界面/报告/导出物（9 项）→ 文件落位（grep 
 
 ## 5. 实测时间盒（T01 落盘）
 
-（T01 执行后填写：基线 pytest/gate 计时+accept_final 单调用两次全量实测）
+- 矩阵行级引用扫描器（design §3 机器核对段，accept_final 检查②内嵌）过滤规则三条款：a) 仅收带扩展名的路径形 token（端点/表名/事件名 prose 不收）；b) 存在性=相对路径在场 ∨ basename 全仓命中 ≥1（矩阵 prose 以 basename 指代文件为既有惯例：`stub.py`/`deps.py`/`search.py` 等 9 例）；c) `logs/` 前缀排除（运行期产物非仓库交付物）。真仓库实测：反引号路径引用 67 个，缺失=0（凡 basename 指代全部命中真实文件）。
+- 基线证据：T00 提交时 HEAD=6c62de6≡a-m5-signoff 签收内容（A M5 T06：gate 30 ×2 ALL PASS+pytest 953 passed）+本机净态 pytest 全量复跑 966 passed 462.89s（T01b 提交注记，含 13 新测试）。
+- **D-T01-4 normalize 规则补遗（2026-11-22 真管线取证前静态审查发现）**：run_eval/家族脚本输出含 jieba 加载行 "Loading model cost 0.XXX seconds"（实测 0.478–0.534 波动）→ normalize 规则补 `cost [0-9]+\.[0-9]+ seconds`；发现方式=对当日一次性取证日志（/tmp/fa_timing_*.log）做十进制易变字段静态扫描（非 ⑥ 红后修——第一对取证对在规则补齐前主动废弃重启，防脏证据）。同扫描确认 pytest "in X.XXs"/时长行已被既有规则覆盖、其余小数均为确定性值（指标百分比/版本号）。
+- （真管线两次全量实测值=本节 T01d 后落盘）

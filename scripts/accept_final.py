@@ -68,6 +68,7 @@ NORM_RULES = [
     (re.compile(r"in [0-9]{1,5}(?:\.[0-9]+)?s\b"), "in <t>s"),
     (re.compile(r"\(\d+:\d{2}:\d{2}\)"), "(<t>)"),
     (re.compile(r"用时 [0-9]+s"), "用时 <t>s"),
+    (re.compile(r"cost [0-9]+\.[0-9]+ seconds"), "cost <t> seconds"),  # D-T01-4：jieba 加载时长行（0.478-0.534 实测波动）
 ]
 
 
