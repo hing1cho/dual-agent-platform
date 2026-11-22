@@ -122,6 +122,14 @@ run 29 "factory ops team roi acceptance" $PY scripts/accept_a4_2.py
 # 用例 30：A 私有化+POC 验收（A M5，specs/a-m5-privatization-poc tasks T05 授权+CHANGE-PLAN-A5-PRIV-v1 ③；accept_a5 8 检查——install.sh 干跑+--dry-run 零写/wheelhouse --verify diff=0 快照/出厂报表 diff=0+checksum/模板安装→开箱 checklist 全绿/出网白名单/POC RBAC/部署包文档边界[Compose=生产参考]/合成标注）
 run 30 "factory poc acceptance" $PY scripts/accept_a5.py
 
+# 用例 31：总装一条命令验收（T05 入列：run 31 "final acceptance" $PY scripts/accept_final.py）。
+# 防递归（specs/final-assembly design §1+EXECUTION-NOTES §3）：accept_final 调用本脚本时
+# 注入 ACCEPT_FINAL_INNER=1——内层态跳过用例 31（调用方=检查 31 自身，零检查信息损失；
+# 外层 gate 31 照常执行）。T01 先行落条件壳（惰性），T05 填充 run 行。
+if [ -z "${ACCEPT_FINAL_INNER:-}" ]; then
+  : # T05 落地点：run 31 "final acceptance" $PY scripts/accept_final.py
+fi
+
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
   echo "ALL PASS（30 项用例）"
