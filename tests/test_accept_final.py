@@ -87,8 +87,10 @@ def make_tree(gate_body="echo 'PASS 1 stub'\nexit 0\n",
 def run_accept_final(root, env_extra=None):
     env = dict(os.environ)
     env.update(env_extra or {})
+    # --log-dir 注入 tmp 树内（D-T01-2：桩留档与真实证目录隔离，防覆写 /tmp/accept_final）
     return subprocess.run(
-        [sys.executable, ACCEPT_FINAL, "--root", root],
+        [sys.executable, ACCEPT_FINAL, "--root", root,
+         "--log-dir", os.path.join(root, "accept_final_logs")],
         cwd=REPO, capture_output=True, text=True, env=env, timeout=600)
 
 
@@ -117,7 +119,8 @@ def test_all_green_and_two_run_identical():
     # 随机 req- id 与 pytest 时长两次值不同 → 归一后两跑输出必须一致
     assert strip_ts(r1.stdout) == strip_ts(r2.stdout), "两次连跑输出不一致"
     # 归一化确实在做功：子调日志留档原样含随机 req-（raw），stdout 却两跑全等
-    raw_log = open("/tmp/accept_final/family_accept_a3_qa.py_pass1.log",
+    raw_log = open(os.path.join(root, "accept_final_logs",
+                                "family_accept_a3_qa.py_pass1.log"),
                    encoding="utf-8").read()
     assert "req-" in raw_log
 

@@ -41,7 +41,8 @@ sys.path.insert(0, DEMO_ROOT)
 
 from scripts._accept_lib import check, finish, set_expected  # noqa: E402
 
-LOG_DIR = "/tmp/accept_final"
+LOG_DIR = "/tmp/accept_final"  # 默认留档目录（--log-dir 可覆盖：D-T01-2 测试桩注入 tmp 防覆写真取证）
+_LOG_DIR = LOG_DIR
 GATE_REL = os.path.join("scripts", "gate.sh")
 SEED_REL = os.path.join("data", "synthetic", "seed.py")
 RUN_B_REL = os.path.join("scripts", "run_eval.py")
@@ -170,8 +171,8 @@ def first_diff(a, b):
 
 
 def _log_write(name, text):
-    os.makedirs(LOG_DIR, exist_ok=True)
-    with open(os.path.join(LOG_DIR, name), "w", encoding="utf-8") as f:
+    os.makedirs(_LOG_DIR, exist_ok=True)
+    with open(os.path.join(_LOG_DIR, name), "w", encoding="utf-8") as f:
         f.write(text)
 
 
@@ -225,14 +226,18 @@ def gate_fail_lines(gate_out, max_lines=3):
 
 def main():
     set_expected(6)
+    global _LOG_DIR
     ap = argparse.ArgumentParser(description="一条命令全量验收（总装）")
     ap.add_argument("--root", default=DEMO_ROOT,
                     help="仓库根（hermetic 测试注入 stub 树用）")
+    ap.add_argument("--log-dir", default=LOG_DIR,
+                    help="子调输出留档目录（D-T01-2：测试桩注入 tmp 防覆写真取证）")
     ap.add_argument("--gate-timeout", type=int, default=2400)
     ap.add_argument("--step-timeout", type=int, default=1800)
     args = ap.parse_args()
     root = os.path.abspath(args.root)
-    os.makedirs(LOG_DIR, exist_ok=True)
+    _LOG_DIR = os.path.abspath(args.log_dir)
+    os.makedirs(_LOG_DIR, exist_ok=True)
     print(f"accept_final @ {time.strftime('%Y-%m-%dT%H:%M:%S')}"
           f"（一条命令全量验收；合成演示数据；root={root}）")
 
@@ -244,8 +249,8 @@ def main():
 
     # ① gate 全项 rc=0 ×2
     ok1 = p1["gate"][0] == 0 and p2["gate"][0] == 0
-    check(1, "gate.sh 全项 rc=0 ×2（内层防递归排除 31=自身；日志"
-             "/tmp/accept_final/gate_pass{1,2}.log）", ok1,
+    check(1, f"gate.sh 全项 rc=0 ×2（内层防递归排除 31=自身；日志"
+             f"{_LOG_DIR}/gate_pass{{1,2}}.log）", ok1,
           "" if ok1 else f"rc={p1['gate'][0]}/{p2['gate'][0]}；"
                          f"FAIL 行={gate_fail_lines(p1['gate'][1])}")
     # ② 家族 ×2+矩阵行级引用
