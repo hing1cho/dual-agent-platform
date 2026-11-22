@@ -47,6 +47,14 @@ cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && python3
 
 # 解析基线（120/120；依赖 .venv）
 cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/spike-m0" && .venv/bin/python parse_baseline.py
+
+# 统一门禁（31 项 ALL PASS；总装 T05 起；本机系统代理在跑时模型轨测试会假红，净态注记见下）
+cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && NO_PROXY='*' bash scripts/gate.sh
+
+# 一条命令全量验收（6/6+两次全量连跑结果一致；总装 T01 起，开工承诺兑现——单调用约 30 分钟，内含两次全量管线）
+cd "/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo" && NO_PROXY='*' .venv/bin/python scripts/accept_final.py
+
+# 断网演示口径：全部检查零出站（check_network 白名单=127.0.0.1 自起自停；模型轨=rule_stand_in 规则替身，标"非模型判定"）
 ```
 
 （命令用绝对路径：本文件被复制进 demo/ 仓库后依然可直接执行，无需改路径。）
@@ -57,6 +65,7 @@ export MODEL_API_KEY=$(security find-generic-password -s MODEL_API_KEY -w)
 # security add-generic-password -s MODEL_API_KEY -a deepseek -w
 
 开工后在此补充：测试 / 构建 / 一条命令验收 / 断网演示。命令变更必须同步本文件。
+（⟦2026-11-22 总装 T04 兑现登记⟧：测试=pytest/gate.sh、一条命令验收=accept_final.py、断网演示=零出站口径注记已补入上节；构建=无独立构建产物（纯 Python 标准库+lock 依赖；部署形态=deploy/install.sh 离线四步，A M5 交付）。承诺行就此兑现。）
 
 ## 文档地图
 
