@@ -8,10 +8,13 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
-| 交接指令-a-m5-privatization-poc.md + 审计指令-a-m5-privatization-poc.md（A M5=私有化+POC，Docker 降级口径） | 🔵 **执行中**（2026-11-22 执行会话 T00 起，排他窗口=执行会话；前置=SEC1 签收 ✓+spec/变更单已入 demo） | 非容器四件举证+出厂审计报表+POC 工作台开箱 checklist；零 base 变更零新依赖；wheelhouse 网络一次豁免 |
+| 交接指令-final-assembly.md + 审计指令-final-assembly.md（总装=一条命令验收+彩排+Demo 出口） | 🔵 **可派发**（前置=SEC1+A M5 双签收 ✓ 达成 2026-11-22；变更单①②待批=决策点已含于 spec） | **总装只验不修**；accept_final 6 检查串联+标注扫描+矩阵核对+彩排 12 幕[影子/退款幕已解锁]；复审 PASS+签收=**tag demo-exit=Demo 范围完整出口** |
+| 交接指令-a-m5-privatization-poc.md / 审计指令-a-m5-privatization-poc.md | 历史件（已签收 2026-11-22，tag a-m5-signoff） | Docker 降级口径成立（零容器交付物亲证）+D-T03-1 教科书动作（停机问→超时≠批准→design 倾向自曝申报→审计 Minor 定性）+出厂报表 FIXED_TS 字节全等+wheelhouse 75 件 --verify；pytest 953 |
 | 交接指令-sec1-safety-hardening.md / 审计指令-sec1-safety-hardening.md / 修复指令-sec1-important1-v1+v2 | 历史件（已签收 2026-11-21，tag sec1-signoff） | 审计轨迹=FAIL[Important-1]→i1-fix1 停机申报 chat.py 同类越限→扩范围批准→i1-fix2→复审 PASS；探针 22/22 转绿+检查面净增 186+judge.py 零 diff；**演示约束解除**（退款/影子两幕解锁） |
+| 交接指令-a-m5-privatization-poc.md + 审计指令-a-m5-privatization-poc.md（A M5=私有化+POC，Docker 降级口径） | ⚪ **等前置**（spec 四件+指令对+CHANGE-PLAN-A5-PRIV-v1 已备 2026-11-21；前置=SEC1 签收；Docker 降级=用户拍板） | 非容器四件举证+出厂审计报表+POC 工作台开箱 checklist；零 base 变更零新依赖；wheelhouse 网络一次豁免 |
 | 交接指令-final-assembly.md + 审计指令-final-assembly.md（总装=一条命令验收+彩排+Demo 出口） | ⚪ **等前置**（spec 四件+指令对+CHANGE-PLAN-FINAL-v1 已备 2026-11-21；前置=SEC1+A M5 均签收） | **总装只验不修**；accept_final 6 检查串联+标注扫描+矩阵核对+彩排 12 幕；复审 PASS+签收=tag demo-exit=Demo 范围完整出口 |
 | 交接指令-a-m4-2-ops-team-roi.md / 审计指令-a-m4-2-ops-team-roi.md | 历史件（已签收 2026-11-21，tag a-m4-2-signoff） | 审计轨迹=首轮 Critical-1 假绿灯→c1-fix1 定向修复→复审 PASS；双轨 model 轨真实调用+核算员恒 rule=F-05 结构断言；#20/#21 provisional |
+| 交接指令-sec1-safety-hardening.md + 审计指令-sec1-safety-hardening.md（SEC1=外部审计两轮安全整固批） | ⚪ **等前置**（spec 四件+指令对+变更单①-⑤全批 2026-11-21 亲批；**派发前置=A M4-2 签收 ✓ 后派发**） | 授权链=项目审计两轮+计划会话 2026-11-21 代码亲证（8 条重指控全属实）+用户三拍板（立项/解析订单号/CI 修）；judge.py 零 diff=修复全在执行器/编排/校验层；探针转绿=验收命令 |
 | 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ⚪ **等排期**（spec 四件+指令对已备 2026-11-19；用户拍板=A 主体完成后、总装前派发） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）

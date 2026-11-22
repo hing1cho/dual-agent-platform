@@ -21,9 +21,9 @@
 ## S3 POC 工作台（FR-A11/F-09）
 
 - WHEN POST /factory/api/poc/install-template {template: machining|maintenance}（knowledge:manage）
-  THEN 一键装载：pack 注册确认（loader 加载校验）+样本数据装载（复用 seed 对应 section，幂等）→响应 {installed, checklist_url}；错模板名=422；重复安装=幂等复用（不重复建数据）。
+  THEN 一键装载：pack 注册确认（loader 加载校验）+样本数据装载（复用 seed 对应 section，幂等；**含将 draft 工艺卡发布为 published 以满足开箱检索命中**——审计建议 3 文本澄清）→响应 {installed, checklist_url}；错模板名=422；重复安装=幂等复用（不重复建数据）。
 - WHEN GET /factory/api/poc/checklist
-  THEN 开箱验收四项**机器判据**逐项跑并返回：①登录（admin 凭据可认证）②widget 可达（GET /factory/api/widget 200+合成标注）③知识问答可跑（search 冒烟命中）④CPQ 可跑（草稿创建冒烟）——全绿=FR-A11"模板安装后 S1/S2 开箱可演示"成立；任一红=如实 failed+原因。
+  THEN 开箱验收四项**机器判据**逐项跑并返回：①登录（admin 凭据可认证）②widget 可达（GET /factory/api/widget 200+合成标注）③知识问答可跑（search 冒烟命中）④CPQ 可跑（草稿创建冒烟，或接口可达只读校验以避免演示数据污染——以 design §3 为准，A M5 执行=只读形态 form=read_only_reachability 自曝，审计 Minor-2 定性=登记+文本对齐）——全绿=FR-A11"模板安装后 S1/S2 开箱可演示"成立；任一红=如实 failed+原因。
 - WHEN POC 页面
   THEN GET /factory/api/poc/view（HTML，string.Template+页首"合成演示数据"）：模板列表/安装按钮说明/checklist 结果渲染。
 - WHEN 越权
