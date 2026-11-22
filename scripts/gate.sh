@@ -24,7 +24,7 @@ run() {
   fi
 }
 
-echo "===== gate.sh 开始（30 项用例） ====="
+echo "===== gate.sh 开始（31 项用例；内层防递归态=自动排除 31[accept_final 自身]实跑 30 项） ====="
 
 # 用例 1：pytest 全量绿（T00 rc=5 例外已废止，A-2②）；用例 2：无 skip/空收集（共用一次 pytest 运行）
 pytest_out=$($PY -m pytest tests/ -q 2>&1)
@@ -122,17 +122,17 @@ run 29 "factory ops team roi acceptance" $PY scripts/accept_a4_2.py
 # 用例 30：A 私有化+POC 验收（A M5，specs/a-m5-privatization-poc tasks T05 授权+CHANGE-PLAN-A5-PRIV-v1 ③；accept_a5 8 检查——install.sh 干跑+--dry-run 零写/wheelhouse --verify diff=0 快照/出厂报表 diff=0+checksum/模板安装→开箱 checklist 全绿/出网白名单/POC RBAC/部署包文档边界[Compose=生产参考]/合成标注）
 run 30 "factory poc acceptance" $PY scripts/accept_a5.py
 
-# 用例 31：总装一条命令验收（T05 入列：run 31 "final acceptance" $PY scripts/accept_final.py）。
-# 防递归（specs/final-assembly design §1+EXECUTION-NOTES §3）：accept_final 调用本脚本时
-# 注入 ACCEPT_FINAL_INNER=1——内层态跳过用例 31（调用方=检查 31 自身，零检查信息损失；
-# 外层 gate 31 照常执行）。T01 先行落条件壳（惰性），T05 填充 run 行。
+# 用例 31：一条命令全量验收（总装，specs/final-assembly specs.md S5/design §1/tasks T05 授权+CHANGE-PLAN-FINAL-v1 ①；
+# accept_final 6 检查=一条命令串联：①gate 双跑②家族 16+矩阵引用③runner 连跑×2 两次一致④verify_traces⑤seed 租户库 checksum⑥两次全量 diff=0）。
+# 防递归（design §1+EXECUTION-NOTES §3）：accept_final 调用本脚本时注入 ACCEPT_FINAL_INNER=1——
+# 内层态跳过用例 31（调用方=检查 31 自身，零检查信息损失；外层 gate 31 照常执行）。
 if [ -z "${ACCEPT_FINAL_INNER:-}" ]; then
-  : # T05 落地点：run 31 "final acceptance" $PY scripts/accept_final.py
+  run 31 "final acceptance" $PY scripts/accept_final.py
 fi
 
 echo "===== gate.sh 汇总 ====="
 if [ $FAILS -eq 0 ]; then
-  echo "ALL PASS（30 项用例）"
+  echo "ALL PASS（31 项用例）"
   exit 0
 else
   echo "存在 FAIL → exit 1"
