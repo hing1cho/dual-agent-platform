@@ -8,17 +8,16 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
-| 交接指令-final-assembly.md + 审计指令-final-assembly.md（总装=一条命令验收+彩排+Demo 出口） | ▶️ **执行中**（2026-11-22 执行会话；前置=SEC1+A M5 双签收 ✓；spec 四件+变更单=派发指令粘贴批准） | **总装只验不修**；accept_final 6 检查串联+标注扫描+矩阵核对+彩排 12 幕[影子/退款幕已解锁]；复审 PASS+签收=**tag demo-exit=Demo 范围完整出口** |
-| 交接指令-a-m5-privatization-poc.md / 审计指令-a-m5-privatization-poc.md | 历史件（已签收 2026-11-22，tag a-m5-signoff） | Docker 降级口径成立（零容器交付物亲证）+D-T03-1 教科书动作（停机问→超时≠批准→design 倾向自曝申报→审计 Minor 定性）+出厂报表 FIXED_TS 字节全等+wheelhouse 75 件 --verify；pytest 953 |
-| 交接指令-sec1-safety-hardening.md / 审计指令-sec1-safety-hardening.md / 修复指令-sec1-important1-v1+v2 | 历史件（已签收 2026-11-21，tag sec1-signoff） | 审计轨迹=FAIL[Important-1]→i1-fix1 停机申报 chat.py 同类越限→扩范围批准→i1-fix2→复审 PASS；探针 22/22 转绿+检查面净增 186+judge.py 零 diff；**演示约束解除**（退款/影子两幕解锁） |
-| 交接指令-a-m4-2-ops-team-roi.md / 审计指令-a-m4-2-ops-team-roi.md | 历史件（已签收 2026-11-21，tag a-m4-2-signoff） | 审计轨迹=首轮 Critical-1 假绿灯→c1-fix1 定向修复→复审 PASS；双轨 model 轨真实调用+核算员恒 rule=F-05 结构断言；#20/#21 provisional |
-| 交接指令-sec1-safety-hardening.md + 审计指令-sec1-safety-hardening.md（SEC1=外部审计两轮安全整固批） | ⚪ **等前置**（spec 四件+指令对+变更单①-⑤全批 2026-11-21 亲批；**派发前置=A M4-2 签收 ✓ 后派发**） | 授权链=项目审计两轮+计划会话 2026-11-21 代码亲证（8 条重指控全属实）+用户三拍板（立项/解析订单号/CI 修）；judge.py 零 diff=修复全在执行器/编排/校验层；探针转绿=验收命令 |
-| 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ⚪ **等排期**（spec 四件+指令对已备 2026-11-19；用户拍板=A 主体完成后、总装前派发） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
+| 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | 🔵 **可派发**（spec 四件+指令对已备 2026-11-19；窗口=demo-exit 已达成，随时可派） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）
 
 | 文件 | 所属 | 备注 |
 |---|---|---|
+| 交接指令-final-assembly.md / 审计指令-final-assembly.md / 修复指令-f1-accept-tenant-v1.md | 总装批次+F-1 修复批（**已签收 2026-11-24，tag demo-exit=Demo 范围完整出口**） | 执行链 T00–T06+f1-fix1；审计 PASS（Critical=0/Important=0/Minor=4 一行登记）；F-1=全家族循环抓出 accept_tenant 假红→组合断言修复（CHANGE-PLAN-F1-TENANT-v1 用户亲批）；accept_final 6/6 ×2 两次一致+gate 31；彩排 12 幕+约束解除核对在场 |
+| 交接指令-a-m5-privatization-poc.md / 审计指令-a-m5-privatization-poc.md | A M5 批次（已签收 2026-11-22，tag a-m5-signoff） | Docker 降级口径成立（零容器交付物亲证）+D-T03-1 教科书动作（停机问→超时≠批准→design 倾向自曝申报→审计 Minor 定性）+出厂报表 FIXED_TS 字节全等+wheelhouse 75 件 --verify；pytest 953 |
+| 交接指令-sec1-safety-hardening.md / 审计指令-sec1-safety-hardening.md / 修复指令-sec1-important1-v1+v2 | SEC1 批次（已签收 2026-11-21，tag sec1-signoff） | 审计轨迹=FAIL[Important-1]→i1-fix1 停机申报 chat.py 同类越限→扩范围批准→i1-fix2→复审 PASS；探针 22/22 转绿+检查面净增 186+judge.py 零 diff；**演示约束解除**（退款/影子两幕解锁） |
+| 交接指令-a-m4-2-ops-team-roi.md / 审计指令-a-m4-2-ops-team-roi.md | A M4-2 批次（已签收 2026-11-21，tag a-m4-2-signoff） | 审计轨迹=首轮 Critical-1 假绿灯→c1-fix1 定向修复→复审 PASS；双轨 model 轨真实调用+核算员恒 rule=F-05 结构断言；#20/#21 provisional |
 | 交接指令-a-m4-1-cpq.md / 审计指令-a-m4-1-cpq.md | A M4-1 批次（已签收 2026-11-20，tag a-m4-1-signoff） | 审计 PASS（Critical=0/Important=0，Minor 2 条=工作区回写义务签收批兑现）；方案 B 双事件计量+五层成本误差 0（40 报价对拍）+base v1.2.0+gate 28；verify_traces 取证序列伪影定性范本（建议区 1=模板已加紧邻注记） |
 | 交接指令-a-m3-qa-eval.md / 审计指令-a-m3-qa-eval.md | A M3 切片（已签收 2026-11-20，tag a-m3-signoff） | 审计 PASS（Critical=0/Important=0，Minor-1 挂起分支措辞一行登记=用户拍板"只登记不修"）；飞轮机器判据+gate 27+三指标 #19 provisional；A M1 先例一次性派发件只读化（861861c） |
 | 交接指令-m4f1-batch.md / 审计指令-m4f1-batch.md | M4F1=M4 签收后首批（已签收 2026-11-18 晨，tag m4f1-signoff） | 审计两轮：Important=2（影子过时注记/阈值表游离行）修复后复审可签字；D1=A 真模型 78 条兑现 |

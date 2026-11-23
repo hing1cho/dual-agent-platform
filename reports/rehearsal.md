@@ -8,7 +8,7 @@
 ## 幕 1 开场定位
 
 - 演示动作：两产品一句话定位+985 统计三张牌+复用普查结论（框架白菜价/自研 26 项=口径层护城河）+反"全托管"定位句。
-- 机器证据：方向确认书三张牌在场=Agent 53.4%/工作流 35.4%/平台化 18.0%（grep docs/research/方向确认书.md 命中）；开源复用清单修订记录总账 2/20/26（grep docs/research/开源复用清单.md）；IMPLEMENTATION_STATUS.md 诚实矩阵首部标注行（演示前置第 1 项）。
+- 机器证据：方向确认书三张牌在场=Agent 53.4%/工作流 35.4%/平台化 18.0%（grep docs/product/方向确认书.md 命中）；开源复用清单修订记录总账 2/20/26（grep docs/research/开源复用清单.md）；IMPLEMENTATION_STATUS.md 诚实矩阵首部标注行（演示前置第 1 项）。
 - 合成标注：IMPLEMENTATION_STATUS.md/README.md 首部"合成演示数据 · 规则替身（非模型判定）"（check_labels PASS 14 目标）。
 - 反向指标：本幕无（文档幕）。
 
