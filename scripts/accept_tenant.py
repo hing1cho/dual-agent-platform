@@ -6,7 +6,7 @@
   1 登录/登出/错误密码；2 无 token 401+denied 1 行；3 权限矩阵关键 6 组合现场复验；
   4 会话越权 404+存在性不泄漏（两响应归一 request_id 后逐字节一致）；
   5 租户 2 订单号文本不泄漏租户 2 数据；6 service account 白名单内通过/外 403/跨租户 404；
-  7 席位耗尽与释放；8 成功路径审计 3 行不变式。
+  7 席位耗尽与释放；8 退款审计组合断言（守卫反题 escalated 恰 3 行+成功链路换单恰 4 行）。
 - 仅标准库。逐项 PASS/FAIL；全过 exit 0，任一 FAIL exit 1。
 - 连跑两次：检查项集合/计数/退出码一致（不比 token/request_id/ts/session_id）。
 
@@ -183,16 +183,30 @@ def main():
                and denied_delta(d0) == 1)
         check(7, "席位 2/2 满后第 3 登录 403 seat_limit_exceeded/登出释放后可登录", ok7)
 
-        # ---------- 检查 8：成功路径审计步序（refund=契约 §6 例外一 4 行，D9 接线） ----------
+        # ---------- 检查 8：退款审计组合断言（F-1 修复，CHANGE-PLAN-F1-TENANT-v1 §2.1：
+        # ①守卫反题 SO-1-001（检查6 已由 svc1 executed=SEC1 订单级唯一守卫必拒）+
+        # ②成功链路换单 SO-1-002（种子：已签收 8500 分≤上限 10000 分，原 4 行覆盖保留）） ----------
         d0 = denied_count()
-        st, body = api("/api/chat", {"session_id": None,
-                                     "text": "我要退款 订单 SO-1-001"}, token=agent1)
-        rows = [r for r in audit_rows() if r["request_id"] == body.get("request_id")]
-        ok8 = (st == 200 and body["status"] == "resolved" and body["billable"] is True
-               and [r["step"] for r in rows]
+        st_g, body_g = api("/api/chat", {"session_id": None,
+                                         "text": "我要退款 订单 SO-1-001"}, token=agent1)
+        rows_g = [r for r in audit_rows()
+                  if r["request_id"] == body_g.get("request_id")]
+        st_s, body_s = api("/api/chat", {"session_id": None,
+                                         "text": "我要退款 订单 SO-1-002"}, token=agent1)
+        rows_s = [r for r in audit_rows()
+                  if r["request_id"] == body_s.get("request_id")]
+        ok8 = (st_g == 200 and body_g["status"] == "escalated"
+               and body_g["billable"] is False
+               and [r["step"] for r in rows_g]
+               == ["received", "judged", "responded"]
+               and "已登记" in body_g["answer"]
+               and st_s == 200 and body_s["status"] == "resolved"
+               and body_s["billable"] is True
+               and [r["step"] for r in rows_s]
                == ["received", "judged", "refund", "metered"]
                and denied_delta(d0) == 0)
-        check(8, "成功路径审计 received→judged→refund→metered（恰 4 行）", ok8)
+        check(8, "退款审计组合：守卫反题 SO-1-001 escalated 恰 3 行零 refund/metered"
+                 "+成功链路 SO-1-002 resolved 恰 4 行", ok8)
 
     finally:
         proc.terminate()
