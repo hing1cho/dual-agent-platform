@@ -68,7 +68,9 @@ def main():
         rsn = m["reasons"]
         rows = [ln for ln in dash.split("\n") if "<tr><td>retail_demo_1</td>" in ln]
         # events 2→1：退款 chat=guard 拒绝 responded 不计量（严格化同步）
-        exp_row = ("<tr><td>retail_demo_1</td><td>5</td><td>5</td>"
+        # B-S14 T01：messages 列 5→10（5 user+5 assistant 落库；sessions=5 不变，
+        # 判定/比率列不变，严格化同步，授权=specs/b-s14-multiturn proposal 断言影响面盘点）
+        exp_row = ("<tr><td>retail_demo_1</td><td>5</td><td>10</td>"
                    "<td>2</td><td>2</td><td>1</td><td>1</td>"
                    f"<td>{exp_rate}</td><td>{exp_erate}</td>"
                    f"<td>{rsn['拦截词']}</td><td>{rsn['超权限']}</td>"
