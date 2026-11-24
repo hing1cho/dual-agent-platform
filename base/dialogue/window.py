@@ -18,6 +18,8 @@ L1 的纯函数装配层。
 """
 from __future__ import annotations
 
+from base.security.mask import mask_pii
+
 
 def assemble_window(history: list, session_id: str, budget_chars: int = 4000,
                     max_turns: int = 6) -> list:
@@ -56,9 +58,13 @@ def assemble_window(history: list, session_id: str, budget_chars: int = 4000,
     if not kept_ids:
         return []
 
+    # F-1 隐私护栏 4（b14-audit-fix T1 / AUDIT Important-1）：历史轮 text 复用
+    # F-05 mask_pii 出口脱敏后再进窗口（原文不进模型 messages）；预算 total/while
+    # 两处仍按原文长度计算（脱敏后变短=更保守，不重算窗口/不改轮次语义）。
     out = []
     for s in kept_ids:
         for h in by_turn[s]:
+            masked, _hits = mask_pii(h.get("text") or "")
             out.append({"turn_seq": s, "role": h.get("role"),
-                        "text": h.get("text") or ""})
+                        "text": masked})
     return out

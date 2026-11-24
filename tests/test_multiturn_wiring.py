@@ -281,3 +281,43 @@ def test_rule_mode_multiturn_zero_change(main_server):
     st, l0 = _chat(token, "那另一件呢")
     assert r2["status"] == l0["status"] and r2["answer"] == l0["answer"]
     assert r2["mode"] == "rule_stand_in" and l0["mode"] == "rule_stand_in"
+
+
+# ============ F-1 隐私护栏 4（b14-audit-fix T1 / AUDIT Important-1） ============
+
+def test_history_pii_not_in_model_messages(monkeypatch):
+    """上一轮含手机号 → gateway messages 不含 13812345678 原文（原文不进模型请求）。
+
+    照抄 AUDIT §四 Important-1 复现结构：fake 替换 gw._model_call 捕获 messages，
+    调 gw.model_generate(..., history=w)，断言 messages 中无原文 PII。
+    """
+    import base.gateway.gateway as gw
+    from base.dialogue.window import assemble_window
+
+    hist = [
+        {"id": 1, "session_id": "s1", "role": "user",
+         "text": "我的手机号 13812345678，订单号 SO-1-001 怎么退",
+         "created_at": "2026-01-01T00:00:01"},
+        {"id": 2, "session_id": "s1", "role": "assistant",
+         "text": "订单 SO-1-001 已发货（合成演示数据）",
+         "created_at": "2026-01-01T00:00:02"},
+    ]
+    w = assemble_window(hist, "s1")
+    captured = {}
+
+    def fake(tier, base_url, prompt, tenant_id, request_id, api_key=None,
+             system=None, temperature=None, function="chat", messages=None):
+        captured["messages"] = messages
+        return "答", {"prompt_tokens": 1, "completion_tokens": 1}, 1
+
+    monkeypatch.setattr(gw, "_model_call", fake)
+    monkeypatch.setenv("MODEL_API_KEY", "DUMMY")
+    cfg = {"gateway_mode": "model", "api_key_ref": "MODEL_API_KEY",
+           "fast_base_url": "http://127.0.0.1:1"}
+    gw.model_generate("r", "t", cfg, system="SYS", user_prompt="问题：那价格呢",
+                      function="router_rag", history=w)
+    msgs = captured["messages"]
+    blob = json.dumps(msgs, ensure_ascii=False)
+    assert "13812345678" not in blob, "手机号原文不得进入模型 messages"
+    assert "***" in blob, "手机号应被替换为 ***"
+    assert "SO-1-001" in blob, "订单号非 PII 不得被误脱敏"

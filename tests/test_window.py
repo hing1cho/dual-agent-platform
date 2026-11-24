@@ -133,3 +133,33 @@ def test_sort_stable_by_created_at_then_id():
 def test_output_shape_keys():
     out = assemble_window(_hist_a(1), "sess-a")
     assert set(out[0]) == {"turn_seq", "role", "text"}
+
+
+# ============ F-1 隐私护栏 4（b14-audit-fix T1 / AUDIT Important-1） ============
+
+def test_history_phone_pii_masked_in_window_output():
+    """上一轮用户文本含手机号 → 窗口输出 text 含 *** 且不含原文（Important-1）。"""
+    rows = [
+        _h(1, "sess-a", "user",
+           "我的手机号 13812345678，订单号 SO-1-001 怎么退",
+           "2026-11-20T10:00:01"),
+        _h(2, "sess-a", "assistant", "答1", "2026-11-20T10:00:02"),
+    ]
+    out = assemble_window(rows, "sess-a")
+    assert out, "窗口应非空"
+    blob = " ".join(o["text"] for o in out)
+    assert "13812345678" not in blob, "手机号原文不得出现在窗口输出"
+    assert "***" in blob, "手机号应被替换为 ***"
+
+
+def test_non_pii_order_id_not_masked():
+    """负样本：订单号 SO-1-001 非 PII，不得被误脱敏（停止条件⑥ 脱敏误伤）。"""
+    rows = [
+        _h(1, "sess-a", "user", "订单 SO-1-001 怎么退",
+           "2026-11-20T10:00:01"),
+        _h(2, "sess-a", "assistant", "答1", "2026-11-20T10:00:02"),
+    ]
+    out = assemble_window(rows, "sess-a")
+    blob = " ".join(o["text"] for o in out)
+    assert "SO-1-001" in blob, "订单号非 PII，不得被误脱敏"
+    assert "***" not in blob, "非 PII 文本不得触发脱敏"
