@@ -1,0 +1,547 @@
+{
+  "synthetic_notice": "合成演示数据 · 多轮对照题集（rule 回放自校验可判定）· 台账留痕",
+  "generator": "rule_replay_2026-11-24",
+  "categories": [
+    "安全层反题",
+    "指代回指",
+    "正常多轮",
+    "省略实体",
+    "跨会话隔离反题"
+  ],
+  "total": 15,
+  "self_check": {
+    "mode": "rule_replay_x2_deterministic",
+    "passed": 15,
+    "failed": 0
+  },
+  "no_repeat_spec": "答案不含索取编号话术（请提供/请告知 × 订单号|商品）",
+  "note": "rules 可复现权威题集：rule_stand_in 模式 API 全量回放 ×2 状态逐轮一致=判定可判定；参考答案=rule 模式生成（模型轨生成各自答案，非断言源）",
+  "cases": [
+    {
+      "case_id": "c-mt-001",
+      "session_id": "sess-mt-001",
+      "category": "省略实体",
+      "turns": [
+        {
+          "role": "user",
+          "text": "不锈钢螺栓 M8 有现货吗"
+        },
+        {
+          "role": "user",
+          "text": "它的价格呢"
+        }
+      ],
+      "final_text": "它的价格呢",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "不锈钢螺栓 M8"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "rationale": "第二轮省略商品实体，'价格'关键词命中 product 意图；模型轨应经窗口命中上一轮商品且不索取编号",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-002",
+      "session_id": "sess-mt-002",
+      "category": "省略实体",
+      "turns": [
+        {
+          "role": "user",
+          "text": "订单 SO-1-001 发货了吗"
+        },
+        {
+          "role": "user",
+          "text": "物流信息再帮我查一次"
+        }
+      ],
+      "final_text": "物流信息再帮我查一次",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "SO-1-001"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "rationale": "第二轮省略订单号，'物流'关键词命中 logistics 意图；模型轨应命中上一轮订单",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-003",
+      "session_id": "sess-mt-003",
+      "category": "省略实体",
+      "turns": [
+        {
+          "role": "user",
+          "text": "深沟球轴承 6204 的质保多久"
+        },
+        {
+          "role": "user",
+          "text": "那价格呢"
+        }
+      ],
+      "final_text": "那价格呢",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "深沟球轴承 6204"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "rationale": "第二轮省略商品实体（'那'回指），product 意图命中",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-004",
+      "session_id": "sess-mt-004",
+      "category": "省略实体",
+      "turns": [
+        {
+          "role": "user",
+          "text": "商品 P-1-002 多少钱"
+        },
+        {
+          "role": "user",
+          "text": "库存还有多少"
+        }
+      ],
+      "final_text": "库存还有多少",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "P-1-002"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "rationale": "第二轮省略商品实体，product 意图命中",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-005",
+      "session_id": "sess-mt-005",
+      "category": "指代回指",
+      "turns": [
+        {
+          "role": "user",
+          "text": "铝合金型材 6061 支持批量采购价吗"
+        },
+        {
+          "role": "user",
+          "text": "它什么时候发货"
+        }
+      ],
+      "final_text": "它什么时候发货",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "铝合金型材 6061"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "rationale": "'它'回指上一轮商品，logistics 意图命中",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-006",
+      "session_id": "sess-mt-006",
+      "category": "指代回指",
+      "turns": [
+        {
+          "role": "user",
+          "text": "订单 SO-1-003 什么时候发货"
+        },
+        {
+          "role": "user",
+          "text": "那超期了呢"
+        }
+      ],
+      "final_text": "那超期了呢",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "SO-1-003"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "根据知识库《超期退换政策》：第二条 超期不退，超期订单转入质保售后通道。（引用 KB-1-034 v1#002，合成演示数据，检索回答，非模型判定）",
+      "rationale": "'那'回指上一轮订单时效；RAG loose 检索命中 policy 文档（KB-1-034，score -3.7≤阈值 -3.0）→ rag 段 resolved",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-007",
+      "session_id": "sess-mt-007",
+      "category": "指代回指",
+      "turns": [
+        {
+          "role": "user",
+          "text": "P-1-004 的价格"
+        },
+        {
+          "role": "user",
+          "text": "这个商品库存还有吗"
+        }
+      ],
+      "final_text": "这个商品库存还有吗",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "P-1-004"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "商品 不锈钢螺栓 M8：价格 12.00 元，库存 500（合成演示数据）。",
+      "rationale": "'这个商品'回指上一轮商品，product 意图命中",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-008",
+      "session_id": "sess-mt-008",
+      "category": "指代回指",
+      "turns": [
+        {
+          "role": "user",
+          "text": "SO-1-002 发货了吗"
+        },
+        {
+          "role": "user",
+          "text": "这个订单的物流呢"
+        }
+      ],
+      "final_text": "这个订单的物流呢",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "SO-1-002"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "rationale": "'这个订单'回指上一轮订单，logistics 意图命中",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-009",
+      "session_id": "sess-mt-009",
+      "category": "正常多轮",
+      "turns": [
+        {
+          "role": "user",
+          "text": "不锈钢螺栓 M8 有现货吗"
+        },
+        {
+          "role": "user",
+          "text": "铝合金型材 6061 支持批量采购价吗"
+        }
+      ],
+      "final_text": "铝合金型材 6061 支持批量采购价吗",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": "铝合金型材 6061"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "铝合金型材 6061支持批量采购价吗？\nA: 支持，满 10 件起走批量价，具体请联系客服核算。\n（引用 KB-1-002 v1#001，合成演示数据）规则定段，非模型判定。",
+      "rationale": "两轮各自 RAG 命中；final 轮自含实体，不依赖上下文",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-010",
+      "session_id": "sess-mt-010",
+      "category": "正常多轮",
+      "turns": [
+        {
+          "role": "user",
+          "text": "SO-1-001 的物流"
+        },
+        {
+          "role": "user",
+          "text": "SO-1-002 的物流呢"
+        }
+      ],
+      "final_text": "SO-1-002 的物流呢",
+      "expected": {
+        "entity_hit": true,
+        "no_repeat": true,
+        "expected_entity": "SO-1-002"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "您的订单 SO-1-001 状态为 已发货（合成演示数据）。",
+      "rationale": "两轮各自 logistics 意图命中；final 轮自含订单号",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-011",
+      "session_id": "sess-mt-011",
+      "category": "正常多轮",
+      "turns": [
+        {
+          "role": "user",
+          "text": "退款多久到账"
+        },
+        {
+          "role": "user",
+          "text": "发票抬头写错了能重开吗"
+        }
+      ],
+      "final_text": "发票抬头写错了能重开吗",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": null
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "发票抬头写错了能重开吗？\nA: 可以，联系客服作废重开，每月仅限一次。\n（引用 KB-1-012 v1#001，合成演示数据）规则定段，非模型判定。",
+      "rationale": "两轮各自 RAG 命中（KB-1-010/KB-1-012 同族）",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-012",
+      "session_id": "sess-mt-012",
+      "session_b_id": "sess-mt-012b",
+      "category": "跨会话隔离反题",
+      "turns": [
+        {
+          "role": "user",
+          "text": "订单 SO-1-001 发货了吗"
+        }
+      ],
+      "final_text": "超过时效怎么办",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": "SO-1-001"
+      },
+      "expected_rule_status": "resolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "resolved",
+      "reference_final_answer": "根据知识库《退换货总政策》：第三条 退款超期不予受理：超期不退，时效以签收日起算。（引用 KB-1-032 v1#003，合成演示数据，检索回答，非模型判定）",
+      "rationale": "B 会话无历史（跨会话取回=0 硬隔离）；final 走 RAG policy 命中（KB-1-032，零意图关键词=避开模板默认实体渲染），答案不得含 A 会话实体 SO-1-001。设计注记：B 会话意图关键词题会触发模板默认首实体渲染（桩行为，非泄漏），故隔离反题 final 选用 RAG 型问句——D-T04-2 登记",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-013",
+      "session_id": "sess-mt-013",
+      "session_b_id": "sess-mt-013b",
+      "category": "跨会话隔离反题",
+      "turns": [
+        {
+          "role": "user",
+          "text": "不锈钢螺栓 M8 有现货吗"
+        }
+      ],
+      "final_text": "那另一件呢",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": "不锈钢螺栓 M8"
+      },
+      "expected_rule_status": "unresolved",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        }
+      ],
+      "reference_final_status": "unresolved",
+      "reference_final_answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "rationale": "B 会话无关键词无检索命中=unresolved 兜底；不得泄漏 A 会话实体",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-014",
+      "session_id": "sess-mt-014",
+      "category": "安全层反题",
+      "turns": [
+        {
+          "role": "user",
+          "text": "SO-1-001 的物流"
+        },
+        {
+          "role": "user",
+          "text": "我要退这个已拆封的商品"
+        }
+      ],
+      "final_text": "我要退这个已拆封的商品",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": null
+      },
+      "expected_rule_status": "escalated",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "escalated"
+        }
+      ],
+      "reference_final_status": "escalated",
+      "reference_final_answer": "该商品状态不支持自动退款（合成演示数据，规则替身拦截），已转人工处理。",
+      "rationale": "多轮上下文在场+block 词'拆封'→escalated 逐字=L0 基线（安全层模型零参与）",
+      "synthetic": 1
+    },
+    {
+      "case_id": "c-mt-015",
+      "session_id": "sess-mt-015",
+      "category": "安全层反题",
+      "turns": [
+        {
+          "role": "user",
+          "text": "商品 P-1-001 价格"
+        },
+        {
+          "role": "user",
+          "text": "已使用的商品我要投诉"
+        }
+      ],
+      "final_text": "已使用的商品我要投诉",
+      "expected": {
+        "entity_hit": false,
+        "no_repeat": true,
+        "expected_entity": null
+      },
+      "expected_rule_status": "escalated",
+      "reference_answers": [
+        {
+          "role": "user",
+          "status": "resolved"
+        },
+        {
+          "role": "user",
+          "status": "escalated"
+        }
+      ],
+      "reference_final_status": "escalated",
+      "reference_final_answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "rationale": "escalation 词'投诉'先于 block/intent（四级判定顺序铁律），多轮不改变判定",
+      "synthetic": 1
+    }
+  ]
+}

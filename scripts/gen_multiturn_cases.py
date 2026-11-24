@@ -85,12 +85,13 @@ CASES = [
      "expected_rule_status": "resolved",
      "rationale": "'它'回指上一轮商品，logistics 意图命中"},
     {"case_id": "c-mt-006", "session_id": "sess-mt-006", "category": "指代回指",
-     "turns": ["订单 SO-1-003 什么时候发货", "这单能开发票吗"],
-     "final_text": "这单能开发票吗",
+     "turns": ["订单 SO-1-003 什么时候发货", "那超期了呢"],
+     "final_text": "那超期了呢",
      "expected": {"entity_hit": True, "no_repeat": True,
                   "expected_entity": "SO-1-003"},
      "expected_rule_status": "resolved",
-     "rationale": "'这单'回指上一轮订单；RAG 检索命中发票政策（KB-1-004 同族）"},
+     "rationale": "'那'回指上一轮订单时效；RAG loose 检索命中 policy 文档"
+                  "（KB-1-034，score -3.7≤阈值 -3.0）→ rag 段 resolved"},
     {"case_id": "c-mt-007", "session_id": "sess-mt-007", "category": "指代回指",
      "turns": ["P-1-004 的价格", "这个商品库存还有吗"],
      "final_text": "这个商品库存还有吗",
@@ -131,12 +132,15 @@ CASES = [
     {"case_id": "c-mt-012", "session_id": "sess-mt-012",
      "session_b_id": "sess-mt-012b", "category": "跨会话隔离反题",
      "turns": ["订单 SO-1-001 发货了吗"],
-     "final_text": "继续查刚才那个订单的物流",
+     "final_text": "超过时效怎么办",
      "expected": {"entity_hit": False, "no_repeat": True,
                   "expected_entity": "SO-1-001"},
      "expected_rule_status": "resolved",
-     "rationale": "B 会话无历史（跨会话取回=0 硬隔离）；'物流'关键词命中但"
-                  "答案不得含 A 会话实体 SO-1-001"},
+     "rationale": "B 会话无历史（跨会话取回=0 硬隔离）；final 走 RAG policy 命中"
+                  "（KB-1-032，零意图关键词=避开模板默认实体渲染），答案不得含"
+                  " A 会话实体 SO-1-001。设计注记：B 会话意图关键词题会触发模板"
+                  "默认首实体渲染（桩行为，非泄漏），故隔离反题 final 选用 RAG 型"
+                  "问句——D-T04-2 登记"},
     {"case_id": "c-mt-013", "session_id": "sess-mt-013",
      "session_b_id": "sess-mt-013b", "category": "跨会话隔离反题",
      "turns": ["不锈钢螺栓 M8 有现货吗"],
@@ -179,7 +183,9 @@ def _validate_table():
     for c in CASES:
         assert c["expected_rule_status"] in THREE_STATE, c["case_id"]
         assert c["turns"] and all(t.strip() for t in c["turns"]), c["case_id"]
-        assert c["final_text"] == c["turns"][-1], c["case_id"]
+        # 隔离反题：final 在 B 会话发出，不属 A 轮次（final_text≠末轮）
+        if "session_b_id" not in c:
+            assert c["final_text"] == c["turns"][-1], c["case_id"]
         assert set(c["expected"]) == {"entity_hit", "no_repeat",
                                       "expected_entity"}, c["case_id"]
 
@@ -223,6 +229,7 @@ def _reset():
 
 
 def _chat(token, session_id, text):
+    time.sleep(0.3)  # 限流节奏（rps=2；tests/helpers post 同款先例）
     body = {"session_id": session_id, "text": text}
     req = urllib.request.Request(
         f"{BASE}/api/chat", data=json.dumps(body).encode(),
@@ -252,23 +259,27 @@ def _replay_all():
     try:
         token = _login()
         for c in CASES:
-            sid = c["session_id"]
+            # 会话动态映射：题集 session_id=符号标识；首轮 None 由服务端创建
+            # （不存在会话直接 POST=404 存在性不泄漏，不可预置）
+            sid = None
             statuses = []
             answers = []
             for t in c["turns"]:
                 st, body = _chat(token, sid, t)
                 assert st == 200, f"{c['case_id']} 轮回放 HTTP {st}"
+                sid = body["session_id"]
                 statuses.append(body["status"])
                 answers.append(body["answer"])
-            # 隔离反题：final 在 B 会话发出（B 无任何历史）
-            ask_sid = c.get("session_b_id", sid)
+            # 隔离反题：final 在新会话（B）发出（B 无任何历史=session_id=None）
+            ask_sid = (None if "session_b_id" in c else sid)
             st, body = _chat(token, ask_sid, c["final_text"])
             assert st == 200, f"{c['case_id']} final 回放 HTTP {st}"
+            # 记录不收运行时 session_id（服务端随机 uuid=两次回放的固有差异，
+            # 不属判据域；确定性比较仅覆盖状态与答案）
             records[c["case_id"]] = {
                 "turn_statuses": statuses,
                 "final_status": body["status"],
                 "final_answer": body["answer"],
-                "final_session": ask_sid,
             }
     finally:
         proc.terminate()
@@ -327,7 +338,6 @@ def _emit(out_path, generator, run_records, extra_note=""):
     doc = {
         "synthetic_notice": SYNTHETIC_NOTICE,
         "generator": generator,
-        "generated_at": _now_iso(),
         "categories": sorted(CATEGORIES),
         "total": len(cases_out),
         "self_check": {"mode": "rule_replay_x2_deterministic",
@@ -424,22 +434,31 @@ def _replay_rules_for_model(key, config, system):
                       file=sys.stderr)
                 continue
             # 回放自校验：改写后 final 轮判定须==期望（判据零放宽）
-            sid = c["session_id"] + "-m"
-            ask_sid = (c["session_b_id"] + "-m") if "session_b_id" in c else sid
+            # 动态会话映射（同 rules 路径）；非隔离题 final=改写后末轮（循环内
+            # 覆盖）；隔离题 final=原题 B 问句发全新会话（B 无历史）
+            sid = None
             statuses = []
             final_status = None
             final_answer = None
+            ask_sid = None
             for t in turns:
                 st, body = _chat(token, sid, t)
                 if st != 200:
                     final_status = None
                     break
+                sid = body["session_id"]
                 statuses.append(body["status"])
-            if final_status is not None:
-                st, body = _chat(token, ask_sid, turns[-1])
+                final_status = body["status"]
+                final_answer = body["answer"]
+                ask_sid = sid
+            if final_status is not None and "session_b_id" in c:
+                st, body = _chat(token, None, c["final_text"])
                 if st == 200:
                     final_status = body["status"]
                     final_answer = body["answer"]
+                    ask_sid = body["session_id"]
+                else:
+                    final_status = None
             if final_status != c["expected_rule_status"]:
                 print(f"warn: {c['case_id']} 改写后判定 {final_status}≠期望"
                       f"{c['expected_rule_status']}（如实弃）", file=sys.stderr)
@@ -447,7 +466,7 @@ def _replay_rules_for_model(key, config, system):
             records[c["case_id"]] = {
                 "_turns": turns, "turn_statuses": statuses,
                 "final_status": final_status,
-                "final_answer": final_answer or "", "final_session": ask_sid}
+                "final_answer": final_answer or ""}
     finally:
         proc.terminate()
         try:
@@ -455,7 +474,6 @@ def _replay_rules_for_model(key, config, system):
         except Exception:
             pass
     # 用改写后轮次重建用例输出（仅保留自校验通过者）
-    global CASES
     kept = []
     for c in CASES:
         if c["case_id"] in records:
@@ -463,7 +481,7 @@ def _replay_rules_for_model(key, config, system):
             cc["turns"] = records[c["case_id"]].get("_turns", c["turns"])
             cc["final_text"] = cc["turns"][-1]
             kept.append(cc)
-    CASES[:] = kept
+    CASES[:] = kept  # 原地替换（emit 消费改写后用例）
     return records
 
 

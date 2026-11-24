@@ -178,7 +178,9 @@ def test_multiturn_cases_file_shape():
         assert c["turns"], f"{c['case_id']} turns 空"
         assert all(t["role"] == "user" and t["text"].strip()
                    for t in c["turns"]), f"{c['case_id']} 轮次形状"
-        assert c["final_text"] == c["turns"][-1]["text"]
+        if c["category"] != "跨会话隔离反题":
+            # 隔离反题：final 在 B 会话发出，不属 A 轮次（final_text≠末轮）
+            assert c["final_text"] == c["turns"][-1]["text"]
         assert c["rationale"].strip(), f"{c['case_id']} 缺留痕"
         if c["category"] == "跨会话隔离反题":
             assert c.get("session_b_id"), f"{c['case_id']} 缺 session_b_id"
