@@ -149,3 +149,70 @@ def test_generator_deterministic_rule_path():
     assert r2.returncode == 0
     snap2 = open(AI_EDGE, "rb").read()
     assert snap1 == snap2, "规则路径两次生成不一致（可复现性破坏）"
+
+
+# ============ B-S14 T04：多轮对照题集（specs/b-s14-multiturn specs.md S4/design §4） ============
+
+MULTITURN = os.path.join(REPO, "data", "eval", "multiturn_cases.json")
+MT_CATEGORIES = ["省略实体", "指代回指", "正常多轮", "跨会话隔离反题", "安全层反题"]
+MT_THREE_STATE = {"resolved", "escalated", "unresolved"}
+
+
+def test_multiturn_cases_file_shape():
+    """多轮题集：≥15 条、五类反题齐全、id 唯一 c-mt- 前缀、synthetic=1、
+    expected 三键、轮次非空且 final_text=末轮、expected_rule_status 三态、
+    隔离反题带 session_b_id、self_check 100%、generator 留痕。"""
+    assert os.path.exists(MULTITURN), "multiturn_cases.json 缺失"
+    data = json.load(open(MULTITURN, encoding="utf-8"))
+    cases = data["cases"]
+    assert len(cases) >= 15
+    ids = [c["case_id"] for c in cases]
+    assert len(set(ids)) == len(ids) and all(i.startswith("c-mt-") for i in ids)
+    assert set(data["categories"]) == set(MT_CATEGORIES)
+    cats = [c["category"] for c in cases]
+    assert set(cats) == set(MT_CATEGORIES), "五类反题缺类"
+    for c in cases:
+        assert c["synthetic"] == 1
+        assert set(c["expected"]) == {"entity_hit", "no_repeat", "expected_entity"}
+        assert c["expected_rule_status"] in MT_THREE_STATE
+        assert c["turns"], f"{c['case_id']} turns 空"
+        assert all(t["role"] == "user" and t["text"].strip()
+                   for t in c["turns"]), f"{c['case_id']} 轮次形状"
+        assert c["final_text"] == c["turns"][-1]["text"]
+        assert c["rationale"].strip(), f"{c['case_id']} 缺留痕"
+        if c["category"] == "跨会话隔离反题":
+            assert c.get("session_b_id"), f"{c['case_id']} 缺 session_b_id"
+        else:
+            assert "session_b_id" not in c
+    sc = data["self_check"]
+    assert sc["mode"] == "rule_replay_x2_deterministic"
+    assert sc["passed"] == len(cases) and sc["failed"] == 0
+    assert data.get("generator"), "generator 留痕缺失"
+    assert data.get("no_repeat_spec"), "no_repeat 口径声明缺失"
+
+
+def test_multiturn_cases_reference_answers_match_rule_status():
+    """参考答案与 rule 判定一致（回放留痕自洽）；隔离反题参考答案不含 A 会话实体。"""
+    data = json.load(open(MULTITURN, encoding="utf-8"))
+    for c in data["cases"]:
+        assert c["reference_final_status"] == c["expected_rule_status"]
+        assert c["reference_final_answer"], f"{c['case_id']} 参考答案缺失"
+        if c["category"] == "跨会话隔离反题":
+            ent = c["expected"]["expected_entity"]
+            if ent:
+                assert ent not in c["reference_final_answer"], \
+                    f"{c['case_id']} 跨会话实体泄漏"
+
+
+def test_multiturn_generator_reproducible():
+    """rules 路径可复现：重跑生成器产物逐字节一致（回放含起服，确定性口径）。"""
+    gen = str(json.load(open(MULTITURN, encoding="utf-8")).get("generator", ""))
+    if gen.startswith("model_generated_"):
+        return  # 真模型集为一次性产物（M4F1 T01 口径；不 skip=分支断言仍在）
+    snap1 = open(MULTITURN, "rb").read()
+    r = subprocess.run([sys.executable, os.path.join(REPO, "scripts",
+                                                     "gen_multiturn_cases.py")],
+                       cwd=REPO, capture_output=True, text=True)
+    assert r.returncode == 0, f"生成器失败: {r.stderr[-400:]}"
+    snap2 = open(MULTITURN, "rb").read()
+    assert snap1 == snap2, "多轮题集两次生成不一致（可复现性破坏）"
