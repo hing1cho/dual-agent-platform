@@ -50,7 +50,7 @@
 ## 四、断言影响面执行记录（0013 课二）
 
 - messages 落库后计数断言族逐处严格化（按"行为变化"扫不按字面）：scripts/accept_skeleton.py 检查 2b n_msgs 2→4、检查 5 看板 messages 5→10；tests/pen_test_tenant.py 看板 messages 1→2；tests/test_multiturn.py 审计期望 refund 4 行。
-- scripts/control_plane_manifest.txt：+base/dialogue/window.py、+apps/service/routers/chat.py 等随任务重算（T01/T03）；判定链 judge.py/router.py 零 diff（护栏 3）。
+- scripts/control_plane_manifest.txt：本批（b14-audit-fix）补登记 base/dialogue/window.py，终态 sha256=6660fcf020b8111cf00a95109aeccf15b39c7598eccbe6ed1234c066692b64c9，check_control_plane PASS（登记行覆盖，93 行清单）；apps/service/routers/chat.py 等原 B-S14 批次已随任务重算；判定链 judge.py/router.py 零 diff（护栏 3）。（原「+base/dialogue/window.py …随任务重算」表述不实——T03 新增 window.py 未入控制面清单，AUDIT Important-2 指出后本批如实补登。）
 - scripts/protected_baseline.txt：+tests/test_window.py、+tests/test_multiturn.py、+tests/test_multiturn_wiring.py 登记；T04b test_simlib.py 哈希 T05 补重算（D-T05-3）。
 - tests/contract/base_schema.py：JUDGED_CONDITIONAL_FIELDS 增 context_turns（契约 §6 加字段合规）。
 - 阈值表 #16 行：demo+工作区权威源双写 provisional 首值（0006 反向漂移纪律）；key 恢复补跑后双写回填真模型轨 33.33%（3/9，n=9 实体题；总 n=15）。
