@@ -18,14 +18,14 @@
 | T04b | `18b5b2d` | data/eval/multiturn_cases.json 15 条×五类反题（省略实体 4/指代回指 4/正常多轮 3/跨会话隔离反题 2/安全层反题 2），generator=rule_replay 可复现（回放×2 逐轮一致，时间戳不入产物）；自校验=rule_stand_in API 全量回放；D-T04-2=隔离反题 final 选 RAG 型问句 | test_simlib 8/8（含新增 3 测） |
 | T05 | `cd4e897` | scripts/run_multiturn_eval.py 双开关 runner（--endpoint/--mechanism）+终态机制轨报告 multiturn_eval_20261124_160025.json；#16 provisional 首值登记（demo+工作区双写）；D-T05-1/2/3 | 机制轨 15/15 PASS failed=0（状态/隔离=0/安全逐字/context_turns）；真模型轨 key 401 invalid 停止条件①挂起；lint 三绿 |
 | T06a | `6770e11` | 文本同步：诚实矩阵 FR-B04"多轮未做"→短期多轮 L1 已实现 Demo 口径（护栏 6 不写长期记忆能力）+AGENTS 在办段=执行完毕待审计+总汇 §8 B-S14 段（demo+工作区双写）；doc_numbers 7 文档对账 PASS | check_doc_numbers PASS |
-| T06b | （本次提交） | 两轮全量回归+本 RETURN | 见 §二 |
+| T06b | （本次提交） | 两轮全量回归（gate 31×2）+本 RETURN；期间抓出 D-T06-1/D-T06-2 两处 T01b/T04/T05 遗留并修复（fix1=4e84e51/fix2=fa3bda4） | gate 31 ALL PASS ×2（rc=0，顶层 FAIL=0），两轮 PASS 行归一 diff=0；见 §二 |
 
 ## 二、终态取证数字
 
-- **pytest 全量**：独立 1 轮 **999 passed**（/tmp/b14_t06_pytest_pre.log，517s）+gate 内 ×2（/tmp/b14_t06/round{1,2}.log）——0 failed 0 skip（966 基线 +T01 6 +T02 13 +T03 接线 11 +T04 题集 3=999）。
-- **gate.sh 31 项 ALL PASS ×2**（rc=0；/tmp/b14_t06/round1.log、round2.log）——外层 31 项含第 31 项 accept_final 六检查（gate 内层 30×2 + accept 家族 16×2 + 诚实矩阵引用核对 + run_eval 60/60 ×2 + run_eval_factory 60/60 ×2 + verify_traces ×2 + seed checksum ×2 + 两次全量 diff=0）。
-- **run_eval 零回归 ×2**（gate 内 accept_final 检查 3：run_eval 60/60 连跑 ×2 两次一致 + run_eval_factory 60/60 连跑 ×2 两次一致，主口径 60 条零改动=L0 逐位一致佐证）。
-- **十一验收 accept_skeleton 11/11 rc=0**（accept_final 家族第 16 脚本内，每轮 gate ×2）。
+- **pytest 全量**：独立 1 轮 **999 passed**（/tmp/b14_t06_pytest_pre.log，517s）+gate 内 ×4（两轮 gate 各跑 accept_final 内含 gate 内层 30×2，每次含 pytest 全量）——0 failed 0 skip（966 基线 +T01 6 +T02 13 +T03 接线 11 +T04 题集 3=999）。
+- **gate.sh 31 项 ALL PASS ×2**（ROUND1 rc=0 @17:35:37 / ROUND2 rc=0 @18:23:43；/tmp/b14_t06/round1.log、round2.log；顶层 FAIL 数 R1=0/R2=0；两轮 PASS 行归一时间戳/ID 后 diff=0）——外层 31 项含第 31 项 `PASS 31 final acceptance`。
+- **accept_final 六检查全过 ×2**（两轮 gate 内第 31 项）：①gate.sh 全项 rc=0 ×2（内层防递归排除 31）②accept 家族 16 脚本 rc=0 ×2+诚实矩阵行级引用核对 ③**run_eval 60/60 连跑 ×2 两次一致 + run_eval_factory 60/60 连跑 ×2 两次一致**（主口径 60 条零改动=L0 逐位一致佐证）④verify_traces OK ×2 ⑤seed 重建两次租户库 sha256 diff=0 ×2（platform.db salt 随机排除）⑥两次全量连跑结果一致（确定性总验证）。
+- **十一验收 accept_skeleton 11/11 rc=0**（accept_final 家族第 16 脚本内，每轮 gate ×2，两轮共 4 次）。
 - **专项取证**（T01–T04 已验，回归再证）：窗口跨会话隔离=0（test_window 13/13）/四结局全落（test_multiturn 6/6）/安全层反题逐字一致（test_multiturn_wiring 11/11）/context_turns 条件字段仅多轮 model resolved 生效。
 - **时钟注入 grep**：新增脚本 run_multiturn_eval.py 用 datetime 仅生成报告时间戳（非业务判定），业务代码零新增 datetime.now（既有许可口径不变）。
 - **提交前 lint 三绿**：protected 126 文件哈希一致 / control_plane 92 一致 / doc_numbers 7 文档对账一致。
@@ -36,6 +36,8 @@
 1. **D-T05-1 真模型轨挂起（停止条件①）**：真模型轨 preflight——DeepSeek key 余额预检返回 `401 invalid`（key=****ad56 失效，非 402 余额不足）。处置=按交接指令停止条件①"key 失效/402（真模型轨停，机制轨可继续，如实登记）"挂起真模型轨，**不静默兜底、不冒充真模型效果（铁律 9）**；机制轨继续全交付。**用户行动项：更换有效 key 后执行 `.venv/bin/python scripts/run_multiturn_eval.py`（经转发器 8002，ADR-006 先例）补跑省略实体命中率，回填阈值表 #16 provisional 首值**。
 2. **D-T05-2 #16 首值登记口径**：proposal/design 写"#16 首值=真模型轨 run 命中率"，但真模型轨挂起——按铁律 9 + 停止条件①如实登记机制轨结构判据首值（15/15，n=15）+真模型轨挂起说明，**不填真模型命中率估计值**；终值冻结仍待 G-B100 多轮子集标注后复冻（阈值表总纪律不变）。
 3. **D-T05-3 T04b 受保护基线漏重算**：T05 提交前 lint 抓出 check_protected FAIL=tests/test_simlib.py 基线 `86fb83f4` vs 实际 `b150558f`——根因 T04b 为隔离反题豁免合法改动了 test_simlib.py（commit stat 载 `4 +-`）但随批未重算 protected 哈希行。处置=补单行 sha256 重算（0013 课二最小插入纪律），非 T05 引入=T04b 遗留，借 T05 lint 闭环。
+3a. **D-T06-1 T01b 断言影响面漏项（accept_dashboard 钉值）**：T06 终态回归 round1 检查 23 FAIL——accept_dashboard.py 检查 2 看板行钉值 `<td>5</td><td>5</td>`（sessions/messages）未随 T01b 助手落库同步（messages 5→10），T00 盘点清单第 13 项误判为"无钉值断言"。处置=单行 messages 列 5→10（sessions 列不变，严格化同步，授权=proposal 断言影响面盘点），独立复跑 6/6 PASS。T01b 遗留，借 T06 回归抓出闭环。
+3b. **D-T06-2 T04/T05 网络白名单漏登记**：T06 终态回归 round1 检查 9（无网络出站）FAIL——gen_multiturn_cases.py + run_multiturn_eval.py 的 127.0.0.1 自起自停回放出站点未登记 check_network.py ALLOWLIST_FILES。处置=按 0007 判定式（同类先例 run_eval.py ∧ 只增不减 ∧ 可一行回滚 ∧ RETURN 申报）登记两脚本+头注同步，check_network.py 属 protected 模式随批重算 sha256 `de3fbbed`；登记≠豁免语义变更。T04/T05 遗留，借 T06 回归抓出闭环。
 4. **D-T00-1 计数边界漂移**：spec/tasks/指令对四处写"gate 25 项"——起草于 2026-11-19（当时 gate=25），现行 gate=31（总装 accept_final 入列）。处置=按事实集合执行（gate 31⊃25 只增不减=更严口径），不改指令对原文（计划会话产物），交审计定性。
 5. **D-T00-2 既有基线文本位漂移修复**：demo README"现 14 篇"漂移于磁盘真值 15 篇（签收 commit 落第 15 篇后未跑 gate）。处置=计数一行 14→15（0012 课二，非本切片引入）。
 6. **D-T00-3 既有时间戳 flake**：tests/factory/test_factory_roi.py 入库跨真实秒边界 median 0.5 vs 0.0；净态单测复跑 13 passed=时序竞态非回归，不修如实登记（A M2 Minor-3 同族）。
