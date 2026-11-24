@@ -30,7 +30,7 @@ bash scripts/gate.sh
 |---|---|
 | 功能实况（每行带边界，桩不冒充实现） | `IMPLEMENTATION_STATUS.md`（诚实矩阵） |
 | 每切片口径与执行/审计/签收记录 | `specs/<切片>/`（spec 四件+RETURN+AUDIT/SIGNOFF 镜像） |
-| 踩坑复利笔记 | `docs/solutions/`（每课一文件，现 14 篇 0001-0014，持续追加；计数由 scripts/check_doc_numbers.py 机器对账） |
+| 踩坑复利笔记 | `docs/solutions/`（每课一文件，现 15 篇 0001-0015，持续追加；计数由 scripts/check_doc_numbers.py 机器对账） |
 | 派发件索引 | `handoffs/README.md` |
 | 底座/产品口径权威源 | 论证工作区 `docs/product/`+`docs/plan/`（横切契约/路线图/阈值表，不在本仓） |
 
