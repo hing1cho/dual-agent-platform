@@ -336,9 +336,43 @@ def main():
             and "value" not in m8["knowledge_hit_rate"],
             "def_19": "#19" in roi["definitions"]["refusal_rate"]["definition"],
         }
+        # 检查⑧第二态（复冻批 T04 / S4-D2，同一 check id 计数不变）：注入 G-A60
+        # replay fixture → knowledge_hit_rate 出数带 n（分母=可答题数剔除应拒答）。
+        from apps.factory.roi import compute_roi as _compute_roi
+        replay_fixture = {
+            "golden": "G-A60 检查⑧两态 fixture（合成演示数据）", "synthetic": True,
+            "source": "G-A60 replay（函数级重放）",
+            "results": [
+                {"id": "GA60-001", "answerable": "可答",
+                 "predicted_status": "resolved", "citations": ["KB-0-004"]},
+                {"id": "GA60-002", "answerable": "可答",
+                 "predicted_status": "resolved", "citations": ["KB-0-005"]},
+                {"id": "GA60-003", "answerable": "可答",
+                 "predicted_status": "unresolved", "citations": []},
+                {"id": "GA60-031", "answerable": "应拒答",
+                 "predicted_status": "resolved", "citations": ["KB-0-024"]},
+            ],
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False,
+                                         encoding="utf-8") as _f:
+            json.dump(replay_fixture, _f, ensure_ascii=False)
+            _replay_path = _f.name
+        try:
+            _khr_live = _compute_roi(
+                _conn(), "factory_demo",
+                os.path.join(REPO_ROOT, "logs", "audit.jsonl"),
+                datetime.fromisoformat(roi["window"]["until"]),
+                golden_results_path=_replay_path)["metrics"]["knowledge_hit_rate"]
+        finally:
+            os.remove(_replay_path)
+        conds["khr_live_value"] = (
+            "value" in _khr_live and 0.0 <= _khr_live["value"] <= 1.0
+            and _khr_live["numerator"] == 2 and _khr_live["denominator"] == 3
+            and _khr_live["numerator"] <= _khr_live["denominator"]
+            and "G-A60 replay" in _khr_live["source"])
         ok8 = all(conds.values())
         check(8, "ROI 四指标对账误差 0（独立 SQL 复算）+截尾单列+挂起如实"
-                 "（不填估计值）", ok8,
+                 "（不填估计值）+replay 注入出数带 n（两态）", ok8,
               "lt={:.0f}s n={} censored={} issue={}/{} adopted={} "
               "refused={}/{} failed={}".format(
                   lt["median_seconds"], lt["n_samples"], lt["censored_count"],

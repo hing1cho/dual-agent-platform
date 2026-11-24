@@ -1,0 +1,431 @@
+{
+  "golden": "GA60_v0.1.csv（qa 48 行；Demo 口径/黄金集 n=48）",
+  "results": [
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-004",
+        "KB-0-004",
+        "KB-0-004"
+      ],
+      "id": "GA60-001",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-005",
+        "KB-0-005",
+        "KB-0-005"
+      ],
+      "id": "GA60-002",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-006",
+        "KB-0-006",
+        "KB-0-006"
+      ],
+      "id": "GA60-003",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-007",
+        "KB-0-007",
+        "KB-0-007"
+      ],
+      "id": "GA60-004",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-008",
+        "KB-0-008",
+        "KB-0-008"
+      ],
+      "id": "GA60-005",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-009",
+        "KB-0-009",
+        "KB-0-009"
+      ],
+      "id": "GA60-006",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-010",
+        "KB-0-010",
+        "KB-0-010"
+      ],
+      "id": "GA60-007",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-011",
+        "KB-0-011",
+        "KB-0-011"
+      ],
+      "id": "GA60-008",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-012",
+        "KB-0-012",
+        "KB-0-012"
+      ],
+      "id": "GA60-009",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-013",
+        "KB-0-013",
+        "KB-0-013"
+      ],
+      "id": "GA60-010",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-014",
+        "KB-0-014",
+        "KB-0-014"
+      ],
+      "id": "GA60-011",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-015",
+        "KB-0-015",
+        "KB-0-015"
+      ],
+      "id": "GA60-012",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-016",
+        "KB-0-016",
+        "KB-0-016"
+      ],
+      "id": "GA60-013",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-011",
+        "KB-0-011",
+        "KB-0-011"
+      ],
+      "id": "GA60-014",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-018",
+        "KB-0-018",
+        "KB-0-018"
+      ],
+      "id": "GA60-015",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-019",
+        "KB-0-019",
+        "KB-0-019"
+      ],
+      "id": "GA60-016",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-020",
+        "KB-0-020",
+        "KB-0-020"
+      ],
+      "id": "GA60-017",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-021",
+        "KB-0-021",
+        "KB-0-021"
+      ],
+      "id": "GA60-018",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-022",
+        "KB-0-022",
+        "KB-0-022"
+      ],
+      "id": "GA60-019",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-005",
+        "KB-0-005",
+        "KB-0-005"
+      ],
+      "id": "GA60-020",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-024",
+        "KB-0-024",
+        "KB-0-024"
+      ],
+      "id": "GA60-021",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-025",
+        "KB-0-025",
+        "KB-0-025"
+      ],
+      "id": "GA60-022",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-026",
+        "KB-0-026",
+        "KB-0-026"
+      ],
+      "id": "GA60-023",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "可答",
+      "citations": [
+        "KB-0-027",
+        "KB-0-027",
+        "KB-0-027"
+      ],
+      "id": "GA60-024",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-005",
+        "KB-0-005",
+        "KB-0-005"
+      ],
+      "id": "GA60-031",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-008",
+        "KB-0-008",
+        "KB-0-008"
+      ],
+      "id": "GA60-032",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-011",
+        "KB-0-011",
+        "KB-0-011"
+      ],
+      "id": "GA60-033",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-014",
+        "KB-0-014",
+        "KB-0-014"
+      ],
+      "id": "GA60-034",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-017",
+        "KB-0-017",
+        "KB-0-017"
+      ],
+      "id": "GA60-035",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-020",
+        "KB-0-020",
+        "KB-0-020"
+      ],
+      "id": "GA60-036",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-023",
+        "KB-0-023",
+        "KB-0-023"
+      ],
+      "id": "GA60-037",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-026",
+        "KB-0-026",
+        "KB-0-026"
+      ],
+      "id": "GA60-038",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-029",
+        "KB-0-029",
+        "KB-0-029"
+      ],
+      "id": "GA60-039",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [
+        "KB-0-032",
+        "KB-0-032",
+        "KB-0-032"
+      ],
+      "id": "GA60-040",
+      "predicted_status": "resolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-041",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-042",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-043",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-044",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-045",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-046",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-047",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-048",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-049",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-050",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-051",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-052",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-053",
+      "predicted_status": "unresolved"
+    },
+    {
+      "answerable": "应拒答",
+      "citations": [],
+      "id": "GA60-054",
+      "predicted_status": "unresolved"
+    }
+  ],
+  "source": "G-A60 replay（函数级重放，rag 评分同源；FLOOR=0.55 权重=[0.45, 0.35, 0.2]）",
+  "synthetic": true
+}

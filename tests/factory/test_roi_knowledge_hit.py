@@ -88,7 +88,7 @@ def test_no_input_stays_suspended(db):
 def test_golden_input_emits_value_with_n(db):
     with tempfile.TemporaryDirectory() as td:
         khr = _roi(db, _write(_replay_payload(), td))["metrics"]["knowledge_hit_rate"]
-    assert khr["status"] != "suspended"
+    assert "value" in khr and "status" not in khr  # 出数态=value/numerator/denominator/source 同构
     assert khr["numerator"] == 3 and khr["denominator"] == 4  # 分母=可答题数，剔除 2 应拒答
     assert abs(khr["value"] - 0.75) < 1e-9
     assert "G-A60 replay" in khr["source"]

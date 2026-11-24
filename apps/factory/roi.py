@@ -15,8 +15,12 @@ design §4）；unpaired 历史报价（inquiry_id=NULL 的种子历史行）不
 ④拒答率（refusal_rate）：**runtime 口径**=audit 行重算（responded.detail.
 refused=true ÷ received 总数，本租户窗口）——**与评测口径 #19 两口径并记不互算**
 （0011 课一跨指标纪律，definition 字段注明）。
-⑤知识命中率（knowledge_hit_rate）：**恒挂起不填估计值**——分母=剔除应拒答题，
-依赖 G-A60 标注（#8/#19 先例；{"status":"suspended","reason":...}，无 value 键）。
+⑤知识命中率（knowledge_hit_rate）：加法演进（复冻批 T04，S4/D2）——compute_roi
+新增 keyword-only `golden_results_path=None`（既有调用零 diff）：无输入/形态错/
+qa 未标注→维持 {"status":"suspended","reason":...}（不抛异常不假绿，不填估计值）；
+有输入且 qa 已标注→出数 value/numerator/denominator/source（分子=可答题中 chat
+答出且 citations 非空，分母=可答题数剔除应拒答，source=G-A60 replay）。评测口径
+与 refusal_rate 的 runtime 口径并记不互算（0011 课一）。
 
 分母 0=值 None+denominator 如实 0（不假装，B-S11 先例）；时钟注入：until=注入
 now（契约 §3，零系统取时）；HTML=string.Template 薄层（ADR-007，cpq_views 先例，
@@ -29,6 +33,8 @@ from string import Template
 
 SUSPENDED_REASON = ("分母=剔除应拒答题，待 G-A60 黄金集标注（挂起机制 #8/#19 "
                     "先例——机制就绪不出数，不填估计值）")
+_INVALID_REASON = ("golden_results 形态不合法或 qa 行未标注（predicted_status/"
+                   "answerable 缺失）——如实回落挂起，不填估计值")
 
 DEFINITIONS = {
     "quote_lead_time": {
@@ -64,11 +70,14 @@ DEFINITIONS = {
         "source": "logs/audit.jsonl 重算（received/responded 行）",
     },
     "knowledge_hit_rate": {
-        "definition": "知识命中率：**挂起**（分母=剔除应拒答题，依赖 G-A60 黄金集"
-                      "标注；机制就绪不出数，不填估计值）。",
-        "denominator": "挂起（待 G-A60 标注后定义）",
-        "window": "挂起",
-        "source": "挂起（#8/#19 先例）",
+        "definition": "知识命中率（评测口径）：可答题中 chat 答出（predicted_status="
+                      "resolved）且 citations 非空 ÷ 可答题数（剔除应拒答）。注入 "
+                      "golden_results_path（G-A60 replay）后出数；无输入/形态错/qa "
+                      "未标注→挂起不填估计值。与 refusal_rate 的 runtime 口径并记"
+                      "不互算（0011 课一）。",
+        "denominator": "可答题数（剔除应拒答题；注入 G-A60 replay 后生效）",
+        "window": "G-A60 冻结集（qa 行；Demo 口径/黄金集 n=48）",
+        "source": "G-A60 replay（函数级重放，rag 评分同源；frozen≠生产达标）",
     },
 }
 
@@ -101,9 +110,55 @@ def quote_lead_times(pairs: list, until_iso: str) -> dict:
             "unpaired_excluded": None}  # 由 compute_roi 填充
 
 
+def _knowledge_hit_rate(golden_results_path) -> dict:
+    """⑤知识命中率出数（S4/D2）：有合法 G-A60 replay 输入→出数带 n；否则挂起。
+
+    判据：文件存在 + JSON dict + results 为非空 list + 每题 qa 已标注 answerable
+    （可答/应拒答）+ 可答题有 predicted_status。缺一→suspended（不抛异常不假绿）。
+    分子=可答题中 predicted_status=resolved 且 citations 非空；分母=可答题数。
+    """
+    suspended = lambda reason: {"status": "suspended", "reason": reason}
+    if not golden_results_path:
+        return suspended(SUSPENDED_REASON)
+    try:
+        with open(golden_results_path, encoding="utf-8") as f:
+            payload = json.load(f)
+    except (OSError, ValueError):
+        return suspended(_INVALID_REASON)
+    if not isinstance(payload, dict):
+        return suspended(_INVALID_REASON)
+    rows = payload.get("results")
+    if not isinstance(rows, list) or not rows:
+        return suspended(_INVALID_REASON)
+    qa = []
+    for r in rows:
+        if not isinstance(r, dict):
+            return suspended(_INVALID_REASON)
+        ans = r.get("answerable")
+        if ans not in ("可答", "应拒答"):  # qa 未标注 → 挂起
+            return suspended(_INVALID_REASON)
+        if ans == "可答":
+            qa.append(r)
+    if not qa:
+        return suspended(_INVALID_REASON)
+    for r in qa:
+        if not isinstance(r.get("predicted_status"), str):
+            return suspended(_INVALID_REASON)
+    numerator = sum(1 for r in qa
+                    if r["predicted_status"] == "resolved" and r.get("citations"))
+    denominator = len(qa)
+    return {"value": numerator / denominator, "numerator": numerator,
+            "denominator": denominator,
+            "source": payload.get("source") or "G-A60 replay（函数级重放）"}
+
+
 def compute_roi(db, tenant_id: str, audit_path: str, now, since=None,
-                until=None) -> dict:
-    """四指标全重算（纯推导，写零）：返回 metrics+definitions+window。"""
+                until=None, *, golden_results_path=None) -> dict:
+    """五指标全重算（纯推导，写零）：返回 metrics+definitions+window。
+
+    golden_results_path=keyword-only（加法演进，既有调用零 diff）：G-A60 replay
+    结果 JSON → knowledge_hit_rate 出数；缺省/非法→挂起（见 _knowledge_hit_rate）。
+    """
     until_iso = until or (now.isoformat(timespec="seconds")
                           if hasattr(now, "isoformat") else str(now))
     quotes = db.execute(
@@ -161,7 +216,7 @@ def compute_roi(db, tenant_id: str, audit_path: str, now, since=None,
         "issue_rate": issue_rate,
         "adoption_rate": adoption_rate,
         "refusal_rate": refusal_rate,
-        "knowledge_hit_rate": {"status": "suspended", "reason": SUSPENDED_REASON},
+        "knowledge_hit_rate": _knowledge_hit_rate(golden_results_path),
     }
     return {"tenant_id": tenant_id, "metrics": metrics,
             "definitions": DEFINITIONS,
@@ -234,8 +289,7 @@ ROI_VIEW_TEMPLATE = Template("""<!DOCTYPE html>
 <tr><td>报价采纳率（未修改=引擎重算零 diff）</td><td>$ar_value</td><td>$ar_n</td><td>$ar_def</td></tr>
 <tr><td>拒答率（runtime 口径）</td><td>$rr_value</td><td>$rr_n</td>
 <td>$rr_def</td></tr>
-<tr><td>知识命中率</td><td><strong>挂起（不出数，不填估计值）</strong></td>
-<td>—</td><td>$khr_reason</td></tr>
+$khr_row
 </table>
 <p>口径明示：截尾=draft 按观察窗上限计入中位样本并单列计数；挂起=分母待 G-A60
 标注（不填估计值）；拒答率=runtime 口径，与评测口径 #19 两口径并记不互算；
@@ -253,6 +307,17 @@ def render_roi_view(payload: dict) -> str:
     def _rate(r):
         return "—" if r["value"] is None else f"{r['value'] * 100:.1f}%"
 
+    # 知识命中率两态条件段（string.Template 薄层，零 JS 零新依赖）
+    khr = m["knowledge_hit_rate"]
+    if khr.get("status") == "suspended":
+        khr_row = ("<tr><td>知识命中率</td><td><strong>挂起（不出数，不填估计值）</strong>"
+                   "</td><td>—</td><td>{}</td></tr>".format(khr["reason"]))
+    else:
+        khr_row = ("<tr><td>知识命中率</td><td><strong>{}</strong></td>"
+                   "<td>n={}/{}</td><td>来源={}</td></tr>".format(
+                       _rate(khr), khr["numerator"], khr["denominator"],
+                       khr["source"]))
+
     return ROI_VIEW_TEMPLATE.substitute(
         tenant=payload["tenant_id"], since=w["since"] or "（全库）",
         until=w["until"],
@@ -269,7 +334,7 @@ def render_roi_view(payload: dict) -> str:
         ar_def=DEFINITIONS["adoption_rate"]["definition"],
         rr_value=_rate(m["refusal_rate"]), rr_n=_n(m["refusal_rate"]),
         rr_def=DEFINITIONS["refusal_rate"]["definition"],
-        khr_reason=m["knowledge_hit_rate"]["reason"])
+        khr_row=khr_row)
 
 
 def _n(r: dict) -> str:
