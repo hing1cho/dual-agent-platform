@@ -40,7 +40,7 @@ if REPO not in sys.path:
 
 from apps.factory.rag import (  # noqa: E402 —— 逐字复用 rag 评分常量与辅助
     BM25_NORM, CONF_FLOOR as BASE_FLOOR, CONF_WEIGHTS as BASE_WEIGHTS,
-    _chunk_text,
+    _coverage_text as _chunk_text,  # P1 治本：覆盖度证据文本单一真源（含 title+metadata）
 )
 from apps.factory.search import search_factory  # noqa: E402
 from base.knowledge.store import tokenize  # noqa: E402
@@ -69,7 +69,11 @@ def all_combinations() -> list:
 
 
 def _three_components(conn, query: str, hits: list) -> tuple:
-    """三分量逐字复用 rag._confidence（检索分/覆盖度/命中数信号）。"""
+    """三分量逐字复用 rag._confidence（检索分/覆盖度/命中数信号）。
+
+    覆盖度经 _chunk_text（=rag._coverage_text 单一真源，P1 治本含 title+metadata），
+    与运行时评分同源——不自造第二套口径（D1）。
+    """
     if not hits:
         return 0.0, 0.0, 0.0
     retrieval = min(1.0, max(0.0, -hits[0]["score"]) / BM25_NORM)
