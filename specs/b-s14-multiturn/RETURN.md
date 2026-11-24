@@ -1,7 +1,7 @@
 # RETURN — B-S14 切片（短期多轮上下文 L1，T00–T06）
 
 > 日期：2026-11-24 ｜ 执行 agent 会话（单会话排他窗口全程）｜ 授权链=CHANGE-PLAN-B14-L1-v1（D12=A 立项裁定，权威源=记忆策略 ADR ③ §3 做 L1 不做 L2/§4 七护栏/§5.5 窗口）+specs/b-s14-multiturn/ 四件+handoffs/交接指令-b-s14-multiturn.md。
-> ⚠️ 合成演示数据 —— 本文件属 Demo 交付物，全部数字为合成演示口径；**停止条件①已触发一次（T05 真模型轨 key 失效挂起，如实登记不静默兜底——0013 课一）**。
+> ⚠️ 合成演示数据 —— 本文件属 Demo 交付物，全部数字为合成演示口径；**停止条件①曾触发一次（T05 真模型轨 key 失效挂起，如实登记不静默兜底——0013 课一），2026-11-24 key 恢复后已补跑解除挂起（真模型轨命中率 33.33% 实测回填 #16）**。
 > 形态=specs/m4f1-batch/RETURN.md 同构；逐任务证据+终态取证数字+偏差清单+断言影响面+铁律自查+停止交审计。
 
 ## 一、逐任务红绿与交付
@@ -16,7 +16,7 @@
 | T03 | `0e2d0b0` | model_generate/_model_call/reply 各增可选形参（history/messages，缺省 None=既有逐字）+_rag_segment window 注入（mode=model）+chat() 窗口装配（仅 mode=model+resolved）+judged 条件字段 context_turns+base_schema 同步+护栏 3 结构断言钉死+安全层反题/rule 模式零改动 e2e+manifest/protected 重算 | pytest 996 passed+accept_dialogue/accept_gateway PASS+protected 126/control_plane 92 双 PASS |
 | T04a | `3972cc9` | tests/test_simlib.py 形状断言族扩展 3 测+gen_multiturn_cases.py 用例表 15 条×五类（D-T04-1 扩展字段） | multiturn_cases.json 未生成=红 |
 | T04b | `18b5b2d` | data/eval/multiturn_cases.json 15 条×五类反题（省略实体 4/指代回指 4/正常多轮 3/跨会话隔离反题 2/安全层反题 2），generator=rule_replay 可复现（回放×2 逐轮一致，时间戳不入产物）；自校验=rule_stand_in API 全量回放；D-T04-2=隔离反题 final 选 RAG 型问句 | test_simlib 8/8（含新增 3 测） |
-| T05 | `cd4e897` | scripts/run_multiturn_eval.py 双开关 runner（--endpoint/--mechanism）+终态机制轨报告 multiturn_eval_20261124_160025.json；#16 provisional 首值登记（demo+工作区双写）；D-T05-1/2/3 | 机制轨 15/15 PASS failed=0（状态/隔离=0/安全逐字/context_turns）；真模型轨 key 401 invalid 停止条件①挂起；lint 三绿 |
+| T05 | `cd4e897` +（补跑 commit 本次） | scripts/run_multiturn_eval.py 双开关 runner（--endpoint/--mechanism）+机制轨报告 multiturn_eval_20261124_160025.json +**真模型轨补跑报告 multiturn_eval_20261124_185526.json**；#16 provisional 首值登记（demo+工作区双写，双轨齐）；D-T05-1/2/3 | 机制轨 15/15 PASS failed=0（状态/隔离=0/安全逐字/context_turns）；**真模型轨 key 恢复后补跑 9/15 PASS、实体命中 3/9=33.33%（n=9，总 n=15；29 calls usage 厂商自报）**，failed=6 全在 entity_hit（模型多轮消歧真实效果）；lint 三绿 |
 | T06a | `6770e11` | 文本同步：诚实矩阵 FR-B04"多轮未做"→短期多轮 L1 已实现 Demo 口径（护栏 6 不写长期记忆能力）+AGENTS 在办段=执行完毕待审计+总汇 §8 B-S14 段（demo+工作区双写）；doc_numbers 7 文档对账 PASS | check_doc_numbers PASS |
 | T06b | （本次提交） | 两轮全量回归（gate 31×2）+本 RETURN；期间抓出 D-T06-1/D-T06-2 两处 T01b/T04/T05 遗留并修复（fix1=4e84e51/fix2=fa3bda4） | gate 31 ALL PASS ×2（rc=0，顶层 FAIL=0），两轮 PASS 行归一 diff=0；见 §二 |
 
@@ -27,14 +27,15 @@
 - **accept_final 六检查全过 ×2**（两轮 gate 内第 31 项）：①gate.sh 全项 rc=0 ×2（内层防递归排除 31）②accept 家族 16 脚本 rc=0 ×2+诚实矩阵行级引用核对 ③**run_eval 60/60 连跑 ×2 两次一致 + run_eval_factory 60/60 连跑 ×2 两次一致**（主口径 60 条零改动=L0 逐位一致佐证）④verify_traces OK ×2 ⑤seed 重建两次租户库 sha256 diff=0 ×2（platform.db salt 随机排除）⑥两次全量连跑结果一致（确定性总验证）。
 - **十一验收 accept_skeleton 11/11 rc=0**（accept_final 家族第 16 脚本内，每轮 gate ×2，两轮共 4 次）。
 - **专项取证**（T01–T04 已验，回归再证）：窗口跨会话隔离=0（test_window 13/13）/四结局全落（test_multiturn 6/6）/安全层反题逐字一致（test_multiturn_wiring 11/11）/context_turns 条件字段仅多轮 model resolved 生效。
+- **真模型轨补跑**（2026-11-24 key 恢复，/tmp/b14_t05_rerun.log + reports/multiturn_eval_20261124_185526.json）：track=model，DeepSeek 真调 29 calls（2902 prompt+2092 completion tokens，usage【厂商自报】），**9/15 PASS、实体命中 3/9=33.33%（n=9 实体题，总 n=15）**；failed=6 全部落在 entity_hit，status/隔离/安全逐字/context_turns 判据全过；失败题答案串入他题实体=模型多轮消歧真实效果，非工具缺陷（诊断见 D-T05-1）。
 - **时钟注入 grep**：新增脚本 run_multiturn_eval.py 用 datetime 仅生成报告时间戳（非业务判定），业务代码零新增 datetime.now（既有许可口径不变）。
 - **提交前 lint 三绿**：protected 126 文件哈希一致 / control_plane 92 一致 / doc_numbers 7 文档对账一致。
 - **端口净态**（8000/8001/8002 lsof 空）+git 两仓库干净（本 commit 后）。
 
 ## 三、偏差清单（如实，逐条带处置）
 
-1. **D-T05-1 真模型轨挂起（停止条件①）**：真模型轨 preflight——DeepSeek key 余额预检返回 `401 invalid`（key=****ad56 失效，非 402 余额不足）。处置=按交接指令停止条件①"key 失效/402（真模型轨停，机制轨可继续，如实登记）"挂起真模型轨，**不静默兜底、不冒充真模型效果（铁律 9）**；机制轨继续全交付。**用户行动项：更换有效 key 后执行 `.venv/bin/python scripts/run_multiturn_eval.py`（经转发器 8002，ADR-006 先例）补跑省略实体命中率，回填阈值表 #16 provisional 首值**。
-2. **D-T05-2 #16 首值登记口径**：proposal/design 写"#16 首值=真模型轨 run 命中率"，但真模型轨挂起——按铁律 9 + 停止条件①如实登记机制轨结构判据首值（15/15，n=15）+真模型轨挂起说明，**不填真模型命中率估计值**；终值冻结仍待 G-B100 多轮子集标注后复冻（阈值表总纪律不变）。
+1. **D-T05-1 真模型轨挂起（停止条件①）→ 2026-11-24 已闭环**：初次 preflight——DeepSeek key 余额预检返回 `401 invalid`（key=****ad56 失效，非 402 余额不足），按停止条件①挂起真模型轨、机制轨继续全交付，**不静默兜底、不冒充真模型效果（铁律 9）**。**补跑处置**：用户恢复有效 key（key=****c4e7，从 keychain `MODEL_API_KEY` 带 account 条目直取入 env，零落盘零打印；排查发现 keychain 存在同名双条目，不带 `-a` 默认命中旧失效条目=此前误读根因）→ 起 8002 转发器（ADR-006 先例，档位名重写 fast→deepseek-chat/quality→deepseek-reasoner，key 内存透传）→ `.venv/bin/python scripts/run_multiturn_eval.py` 真模型轨补跑成功，留痕 `reports/multiturn_eval_20261124_185526.json`（track=model，29 calls）。结果 **9/15 PASS、实体命中 3/9=33.33%**，failed=6 全在 entity_hit——诊断确证为模型多轮消歧真实效果（6 题答案串入他题实体，但 status 全 resolved/resolved、context_turns 判据到位证明历史注入生效、判定链零 diff），非工具缺陷，如实回填不粉饰。
+2. **D-T05-2 #16 首值登记口径 → 双轨齐**：proposal/design 写"#16 首值=真模型轨 run 命中率"；挂起期按铁律 9 先登记机制轨结构判据 15/15（n=15），**不填真模型命中率估计值**；key 恢复补跑后回填真模型轨实测 **33.33%（3/9，n=9 实体题；总 n=15）**，demo+工作区权威源双写（0006 反向漂移纪律）。终值冻结仍待 G-B100 多轮子集标注后复冻（阈值表总纪律不变）。
 3. **D-T05-3 T04b 受保护基线漏重算**：T05 提交前 lint 抓出 check_protected FAIL=tests/test_simlib.py 基线 `86fb83f4` vs 实际 `b150558f`——根因 T04b 为隔离反题豁免合法改动了 test_simlib.py（commit stat 载 `4 +-`）但随批未重算 protected 哈希行。处置=补单行 sha256 重算（0013 课二最小插入纪律），非 T05 引入=T04b 遗留，借 T05 lint 闭环。
 3a. **D-T06-1 T01b 断言影响面漏项（accept_dashboard 钉值）**：T06 终态回归 round1 检查 23 FAIL——accept_dashboard.py 检查 2 看板行钉值 `<td>5</td><td>5</td>`（sessions/messages）未随 T01b 助手落库同步（messages 5→10），T00 盘点清单第 13 项误判为"无钉值断言"。处置=单行 messages 列 5→10（sessions 列不变，严格化同步，授权=proposal 断言影响面盘点），独立复跑 6/6 PASS。T01b 遗留，借 T06 回归抓出闭环。
 3b. **D-T06-2 T04/T05 网络白名单漏登记**：T06 终态回归 round1 检查 9（无网络出站）FAIL——gen_multiturn_cases.py + run_multiturn_eval.py 的 127.0.0.1 自起自停回放出站点未登记 check_network.py ALLOWLIST_FILES。处置=按 0007 判定式（同类先例 run_eval.py ∧ 只增不减 ∧ 可一行回滚 ∧ RETURN 申报）登记两脚本+头注同步，check_network.py 属 protected 模式随批重算 sha256 `de3fbbed`；登记≠豁免语义变更。T04/T05 遗留，借 T06 回归抓出闭环。
@@ -52,7 +53,7 @@
 - scripts/control_plane_manifest.txt：+base/dialogue/window.py、+apps/service/routers/chat.py 等随任务重算（T01/T03）；判定链 judge.py/router.py 零 diff（护栏 3）。
 - scripts/protected_baseline.txt：+tests/test_window.py、+tests/test_multiturn.py、+tests/test_multiturn_wiring.py 登记；T04b test_simlib.py 哈希 T05 补重算（D-T05-3）。
 - tests/contract/base_schema.py：JUDGED_CONDITIONAL_FIELDS 增 context_turns（契约 §6 加字段合规）。
-- 阈值表 #16 行：demo+工作区权威源双写 provisional 首值（0006 反向漂移纪律）。
+- 阈值表 #16 行：demo+工作区权威源双写 provisional 首值（0006 反向漂移纪律）；key 恢复补跑后双写回填真模型轨 33.33%（3/9，n=9 实体题；总 n=15）。
 - 时钟注入 grep 维持：业务代码零新增 datetime.now；runner 仅报告时间戳。
 
 ## 五、铁律自查（七护栏逐条）
@@ -62,10 +63,10 @@
 - **护栏 3 判定零触碰**：route/judge/safety 签名语义零 diff（结构断言 getsource 钉死），安全层 escalation/block 逐位一致 e2e，记忆只参与已 resolved 后答复生成 ✓
 - **护栏 4 无隐藏状态**：窗口纯函数同输入同输出（确定性重放测试）✓
 - **护栏 5 可重放**：题集 generator rule_replay 回放×2 逐轮一致、时间戳不入产物 ✓
-- **护栏 6 不冒充**：#16 只登记首值（机制轨 15/15 + 真模型轨挂起不填估计值）；文档只写"短期多轮 L1"不写"长期记忆能力"；usage【厂商自报】✓
+- **护栏 6 不冒充**：#16 双轨首值均登记实测（机制轨 15/15 + 真模型轨 33.33% 3/9，挂起期不填估计值、key 恢复补跑后如实回填，失败即记 failed=6 不粉饰）；文档只写"短期多轮 L1"不写"长期记忆能力"；usage【厂商自报】✓
 - **护栏 7 审计不变量**：四结局全落但审计步序恰 3/4 行不变（messages 业务库非审计）✓
-- 合成标注全覆盖（题集 synthetic=1+报告 synthetic_notice）｜key 只走环境变量（值未打印/未落盘/未入 git）｜黄金集/私藏未入仓（golden_deny 0 命中）｜检查未削弱（只增不减，所有严格化带授权链）｜无编造（真模型轨挂起如实/机制轨实体判据标 n/a 不冒充）｜规则替身标注维持。
+- 合成标注全覆盖（题集 synthetic=1+报告 synthetic_notice）｜key 只走环境变量（值未打印/未落盘/未入 git；补跑从 keychain 带 account 条目直取入 env）｜黄金集/私藏未入仓（golden_deny 0 命中）｜检查未削弱（只增不减，所有严格化带授权链）｜无编造（真模型轨命中率含 failed=6 如实回填、挂起期不填估计值/机制轨实体判据标 n/a 不冒充）｜规则替身标注维持。
 
 ## 六、停止，交审计
 
-审计派发=**用户亲自**（审计指令-b-s14-multiturn.md，主会话不代派——口径已登记）。审计重点建议：①停止条件①触发定性复核（401 key 失效 vs 402 余额不足，均无静默兜底）；②#16 首值口径（机制轨判据分轨 vs 铁律 9）；③护栏 3 判定链零 diff 亲证（git diff m4f1-signoff..HEAD -- judge.py router.py）；④T04b protected 漏重算缺陷定性；⑤计数断言影响面对账（4 处严格化）。
+审计派发=**用户亲自**（审计指令-b-s14-multiturn.md，主会话不代派——口径已登记）。审计重点建议：①停止条件①触发+解除定性复核（首次 401 key 失效 vs 402 余额不足无静默兜底；key 恢复后补跑解除挂起、keychain 双条目误读根因如实登记）；②#16 首值口径（机制轨判据分轨 + 真模型轨 33.33% 3/9 实测回填，含 failed=6 不粉饰 vs 铁律 9）；③护栏 3 判定链零 diff 亲证（git diff m4f1-signoff..HEAD -- judge.py router.py）；④T04b protected 漏重算缺陷定性；⑤计数断言影响面对账（4 处严格化）。
