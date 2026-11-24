@@ -94,7 +94,7 @@ def _append_call_log(row: dict) -> None:
 
 def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_id: str,
                 api_key: str, system: str = None, temperature: float = None,
-                function: str = "chat"):
+                function: str = "chat", messages: list = None):
     """经 LiteLLM 调用租户配置端点；返回 (answer, usage, model_name)。
 
     失败抛异常（由降级链捕获留痕）。model 名=openai/<tier>（OpenAI 兼容端点）。
@@ -102,14 +102,17 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
     不用 litellm 模型价格表（真端点单价属 B-S6/待 key 范围）。
     B-S6 加参数（只增不减）：system/temperature=0（#14 C1 judge 口径，路由分类用）、
     function（成本归因功能维度：chat | router_classify | router_rag）。
+    B-S14 T03 加参数 messages（只增不减，缺省 None=既有 prompt→messages 构造
+    逐字零改动）：非 None 时直接用作请求 messages（多轮装配由调用方完成）。
     """
     for k, v in _LITELLM_ENV.items():  # 先设 env 再 import（cost map 走本地备份，断网可用）
         os.environ.setdefault(k, v)
     import litellm  # 懒加载（design §2）
     from scripts.mock_model_server import cost_cents
-    messages = [{"role": "user", "content": prompt}]
-    if system:
-        messages = [{"role": "system", "content": system}] + messages
+    if messages is None:
+        messages = [{"role": "user", "content": prompt}]
+        if system:
+            messages = [{"role": "system", "content": system}] + messages
     kwargs = dict(
         model=f"openai/{tier}",
         messages=messages,
@@ -138,7 +141,7 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
 
 def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
                    user_prompt: str, function: str = "chat", validator=None,
-                   judge_fn=None) -> dict:
+                   judge_fn=None, history=None) -> dict:
     """模型生成统一入口（B-S6 design §1：路由分类与 RAG 回答共用；fast→quality 链）。
 
     validator：可选 (answer)->parsed 回调；抛异常=该档输出不可用 → 视同调用失败
@@ -149,6 +152,10 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
     REF1 T04（specs/refactor1-batch specs.md S4 逐字）：judge_fn 形参统一注入口径
     ——本链路当前不消费 judge（判定由 reply 层承担，行为零改动），形参保留=
     消环后 base/gateway 全入口签名一致；不触发 fail-closed 路径（无 judge 消费点）。
+    B-S14 T03（specs/b-s14-multiturn design §3/tasks T03）：history 可选加参
+    （只增不减，缺省 None=既有单条 user 行为逐字）——非 None 时 messages=
+    [...窗口轮, 当前 user]（role 交替；窗口轮形状=window.assemble_window 输出
+    [{turn_seq, role, text}]）。判定链路零消费本形参（护栏 3：判定只看当前 text）。
     """
     fail = {"ok": False, "answer": None, "parsed": None, "tier": None, "model": None,
             "degraded": True, "degrade_reason": None,
@@ -159,12 +166,21 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
         fail["degrade_reason"] = "key_ref_unset"
         return fail
     degraded = False
+    # B-S14 T03：history 非 None 时装配多轮 messages（[system?]+窗口轮+当前 user）；
+    # None=既有单条 user 行为逐字（_model_call 内部构造，零改动）
+    api_messages = None
+    if history:
+        api_messages = [{"role": h["role"], "content": h["text"]} for h in history]
+        api_messages.append({"role": "user", "content": user_prompt})
+        if system:
+            api_messages = [{"role": "system", "content": system}] + api_messages
     for tier in ("fast", "quality"):
         base_url = config.get(f"{tier}_base_url") or MOCK_URL
         try:
             answer, usage, cost = _model_call(
                 tier, base_url, user_prompt, tenant_id, request_id, api_key=key,
-                system=system, temperature=0.0, function=function)
+                system=system, temperature=0.0, function=function,
+                messages=api_messages)
             parsed = validator(answer) if validator is not None else None
         except Exception:
             degraded = True
@@ -178,7 +194,7 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
 
 
 def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, db,
-          trace=None, judge_fn=None) -> dict:
+          trace=None, judge_fn=None, history=None) -> dict:
     """网关统一入口（design §2 签名）。
 
     判定先由规则 judge 完成（零改动）；仅 resolved 且 mode=model 时经模型生成答案。
@@ -190,6 +206,10 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
     （judge_fn 形参，缺省 None=首次判定调用即 TypeError fail closed）——消
     base→apps 环（base/ 全目录零 apps.service import 判据）；判定语义
     零改动（judge 本体 apps/service/judge.py 零 diff，装配层传 judge）。
+    B-S14 T03（specs/b-s14-multiturn design §3/tasks T03+D-T03-1）：history 可选
+    加参（只增不减，缺省 None=既有行为逐字）——task/兜底段 resolved-model 分支
+    传入窗口轮（messages=[...窗口轮, 当前 prompt]）；判定只看当前 text（护栏 3），
+    history 仅参与已 resolved 后的答复生成。
     """
     from base.gateway.stub import stand_in_reply
 
@@ -226,6 +246,12 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
     cost = None
     answer = None
     prompt = result["answer"]  # prompt=意图 answer_template 渲染原文（design §2）
+    # B-S14 T03：history 非 None 时多轮 messages=[...窗口轮, 当前 prompt]（无 system，
+    # 与既有 reply 通路一致）；None=既有单条 user 逐字（D-T03-1 task 段注入面）
+    call_messages = None
+    if history:
+        call_messages = [{"role": h["role"], "content": h["text"]} for h in history]
+        call_messages.append({"role": "user", "content": prompt})
 
     for tier in chain:
         if tier == "rule_stand_in":
@@ -235,7 +261,8 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
         base_url = config.get(f"{tier}_base_url") or MOCK_URL
         try:
             answer, usage, cost = _model_call(tier, base_url, prompt,
-                                              tenant_id, request_id, api_key=key)
+                                              tenant_id, request_id, api_key=key,
+                                              messages=call_messages)
             model_name = tier
             break
         except Exception:

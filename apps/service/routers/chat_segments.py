@@ -54,15 +54,19 @@ def _faq_segment(db, route_result: dict, mode: str):
 
 
 def _rag_segment(request_id, tenant_id, config, mode: str, text: str,
-                 route_result: dict):
+                 route_result: dict, window=None):
     """段2 RAG 回答（design §2）：mode=model 经模型基于片段生成（禁止新增数字），
-    失败降级规则版（degraded 留痕不静默，S5）；片段文本入溯源来源。"""
+    失败降级规则版（degraded 留痕不静默，S5）；片段文本入溯源来源。
+    B-S14 T03（specs/b-s14-multiturn design §3）：window=窗口装配器输出（可 None）
+    ——mode=model 分支经 model_generate(history=window) 传入多轮上下文；判定零触碰
+    （护栏 3），None=既有单条 user 行为逐字。"""
     hits = route_result["retrieval_hits"]
     gen = None
     if mode == "model":
         system, user = rag_model_prompt(text, hits)
         gen = model_generate(request_id, tenant_id, config, system=system,
-                             user_prompt=user, function="router_rag")
+                             user_prompt=user, function="router_rag",
+                             history=window)
     if gen is not None and gen["ok"]:
         result = _stand_in_result("resolved", gen["answer"] + "（合成演示数据）",
                                   "rag", mode)

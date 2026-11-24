@@ -26,8 +26,11 @@ DENIED_ERROR_CODES = {"E_AUTH", "E_FORBIDDEN", "E_CROSS_TENANT"}
 
 # judged 行条件字段（specs/m3-supplement design §2，T2：status=escalated 时 detail
 # 增 escalation_reason ∈ {拦截词, 超权限, 低置信, 客户主动}；无法归类=客户主动缺省+warn；
-# resolved/unresolved 不携带——契约 §6 加字段=条件字段，schema 演进合规）
-JUDGED_CONDITIONAL_FIELDS = {"escalation_reason"}
+# resolved/unresolved 不携带——契约 §6 加字段=条件字段，schema 演进合规）。
+# B-S14 T03（specs/b-s14-multiturn design §3）：context_turns=trace judged 主 span
+# detail 条件字段（仅 mode=model+resolved+窗口非空+answer_source=model 时携带
+# =[轮序号列表]，F-06"本轮引用了哪几轮"；审计 judged 行零改动=不带此字段）。
+JUDGED_CONDITIONAL_FIELDS = {"escalation_reason", "context_turns"}
 
 # 统一错误包络：{"error": {code, message, request_id}}；message 不含堆栈/SQL/密钥
 ERROR_ENVELOPE = {

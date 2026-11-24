@@ -37,6 +37,7 @@ from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
 from base.dialogue.router import escalation_reason, route
+from base.dialogue.window import assemble_window  # B-S14 T03：窗口装配器（纯函数）
 from base.gateway.gateway import (
     RateLimitError,
     check_rate_limit,
@@ -143,10 +144,15 @@ def _resolve_session(db, session_id, tenant_id: str, request_id: str):
     return session_id, None
 
 
-def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, trace):
+def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, trace,
+           window=None):
     """判定段（B-S6 design §4 新流程）：安全层（规则，模型零参与）→ 三段式路由
     （FR-B03）→ 段1/段2/段3 → task 段与低置信兜底走既有判定链路（gateway_reply，
-    语义零改动）。返回 (result, route_result, fragments)。"""
+    语义零改动）。返回 (result, route_result, fragments)。
+    B-S14 T03（specs/b-s14-multiturn design §3）：window=窗口装配器输出（可 None）
+    ——注入面=RAG 段（_rag_segment model 分支）+task/兜底段（gateway_reply
+    history 加参，D-T03-1）；判定只看当前 text（护栏 3），记忆只参与已 resolved
+    后的答复生成。"""
     route_result = None
     fragments = ()  # 本答案引用的检索片段文本（faq/rag 段；数字溯源来源）
     if safety_check(text, PACK) is not None:
@@ -163,23 +169,27 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
             result, fragments = _faq_segment(db, route_result, mode)
         elif seg == "rag":
             result, fragments = _rag_segment(request_id, tenant_id, config, mode,
-                                             text, route_result)
+                                             text, route_result, window=window)
         elif seg == "task" and route_result["task_signal"] == "id":
             result, fragments = _verify_segment(text, db, mode)
         else:
             # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
             result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
-                                   trace, judge_fn=judge)
+                                   trace, judge_fn=judge, history=window)
     return result, route_result, fragments
 
 
 def _emit_judged(trace, request_id, tenant_id, session_id, status, intent, result,
-                 forced_reason, pack_version, route_result):
+                 forced_reason, pack_version, route_result, context_turns=None):
     """judged 落盘段：审计行（specs/m3-supplement design §2：escalated 增
     escalation_reason，组装点唯一）+judge 子 spans（判定依据回溯，design §3：
     由 result["hits"] 逐条映射；route 层附路由元数据——安全层/网关路径形状零
     改动）+gateway 子 span（C02 detail 形状）+judged 主 span（detail 镜像审计
-    judged 行；含 pack_version/segment 判定依据）。返回 segment_value（响应用）。"""
+    judged 行；含 pack_version/segment 判定依据）。返回 segment_value（响应用）。
+    B-S14 T03（specs/b-s14-multiturn design §3）：context_turns=trace judged 主
+    span detail 条件字段（仅 mode=model+resolved+窗口非空+answer_source=model
+    时携带=[轮序号]；契约 §6 judged 加字段合规；审计 judged 行零改动=键集不受
+    影响，base_schema JUDGED_CONDITIONAL_FIELDS 同步登记）。"""
     segment_value = route_result["segment"] if route_result is not None else None
     judged_detail = _judged_audit_detail(status, intent, result,
                                          forced_reason=forced_reason)
@@ -203,9 +213,11 @@ def _emit_judged(trace, request_id, tenant_id, session_id, status, intent, resul
                 "cost_cents": result.get("cost_cents")},
                status="degraded" if result.get("degraded") else "ok")
     trace.set_answer_source(result.get("answer_source", "rule_stand_in"))
-    trace.span("judged", "judged",
-               {**judged_detail, "pack_version": pack_version,
-                "segment": segment_value})
+    judged_main_detail = {**judged_detail, "pack_version": pack_version,
+                          "segment": segment_value}
+    if context_turns:  # B-S14 T03：条件字段（仅多轮生效时携带，缺省路径零改动）
+        judged_main_detail["context_turns"] = context_turns
+    trace.span("judged", "judged", judged_main_detail)
     return segment_value
 
 
@@ -307,15 +319,38 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             return err
         trace = _emit_received(request_id, tenant_id, session_id, text)
         mode = config.get("gateway_mode") or "rule_stand_in"
+        # B-S14 T03（specs/b-s14-multiturn design §3）：窗口装配（仅 mode=model；
+        # rule_stand_in 路径零改动）。当前 user 行尚未落库（落库在响应组装后），
+        # messages 表=此前各轮（user+assistant 交替）——装配器过滤同 session
+        # （硬隔离）+轮序号可审计（F-06"引用了哪几轮"）。
+        window = None
+        if mode == "model":
+            hist_rows = db.execute(
+                "SELECT id, session_id, role, text, created_at FROM messages"
+                " WHERE session_id=? ORDER BY created_at, id",
+                (session_id,)).fetchall()
+            window = assemble_window(
+                [{"id": r[0], "session_id": r[1], "role": r[2], "text": r[3],
+                  "created_at": r[4]} for r in hist_rows],
+                session_id)
         result, route_result, fragments = _judge(request_id, tenant_id, config,
-                                                 mode, text, PACK, db, trace)
+                                                 mode, text, PACK, db, trace,
+                                                 window=window)
+        # B-S14 T03：context_turns 条件值（仅 mode=model+resolved+窗口非空+
+        # 答案来源=model——degraded 降级规则版不携带，诚实=上下文未实际参与生成）
+        context_turns = None
+        if (mode == "model" and window
+                and result["status"] == "resolved"
+                and result.get("answer_source") == "model"):
+            context_turns = sorted({o["turn_seq"] for o in window})
         status, answer, intent = (result["status"], result["answer"],
                                   result["intent"])
         status, answer, refund_order, forced_reason, guard_reason = \
             _refund_over_limit_precheck(db, status, intent, answer, PACK, text)
         segment_value = _emit_judged(trace, request_id, tenant_id, session_id,
                                      status, intent, result, forced_reason,
-                                     PACK_VERSION, route_result)
+                                     PACK_VERSION, route_result,
+                                     context_turns=context_turns)
         # S1 守卫复核（judged 落盘后、执行器前——design §1 定稿）：否定/疑问词表
         # 命中=拒绝执行（判定主干零触碰：judged 行已如实记录判定结果，本段只改
         # 道执行）；未点名/不存在/不可退已在预判记 guard_reason
