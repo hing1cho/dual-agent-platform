@@ -44,15 +44,15 @@ def test_pick_best_p1_p2_p3_priority():
     """P1 误拒=0 优先 → P2 拒答率最高 → P3 引用正确率最高。"""
     from scripts import grid_search_conf as g
     rows = _grid([
-        {"floor": 0.50, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.02,
+        {"floor": 0.50, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.02,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},  # P1 淘汰（误拒>0）
-        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.0,
+        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.0,
          "refusal_rate": 0.90, "citation_accuracy": 1.0},
-        {"floor": 0.60, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.0,
+        {"floor": 0.60, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.0,
          "refusal_rate": 0.95, "citation_accuracy": 0.98},
-        {"floor": 0.65, "weights": (0.40, 0.40, 0.20), "false_refusal": 0.0,
+        {"floor": 0.65, "weights": (0.40, 0.40, 0.20), "false_refusal_rate": 0.0,
          "refusal_rate": 0.95, "citation_accuracy": 1.0},  # P2 并列 P3 胜
-        {"floor": 0.70, "weights": (0.50, 0.30, 0.20), "false_refusal": 0.01,
+        {"floor": 0.70, "weights": (0.50, 0.30, 0.20), "false_refusal_rate": 0.01,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},  # P1 淘汰
     ])
     best = g.pick_best(rows)
@@ -63,9 +63,9 @@ def test_pick_best_p4_tie_keeps_baseline():
     """P4：P1/P2/P3 全平手 → 取现基线（保守，不改胜过改）。"""
     from scripts import grid_search_conf as g
     rows = _grid([
-        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.0,
+        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.0,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},  # 基线
-        {"floor": 0.60, "weights": (0.40, 0.40, 0.20), "false_refusal": 0.0,
+        {"floor": 0.60, "weights": (0.40, 0.40, 0.20), "false_refusal_rate": 0.0,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},
     ])
     best = g.pick_best(rows)
@@ -76,9 +76,9 @@ def test_p1_no_solution_raises():
     """P1 无解（全组合误拒>0）→ 抛 P1NoSolution，不填假优。"""
     from scripts import grid_search_conf as g
     rows = _grid([
-        {"floor": 0.50, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.03,
+        {"floor": 0.50, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.03,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},
-        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal": 0.05,
+        {"floor": 0.55, "weights": (0.45, 0.35, 0.20), "false_refusal_rate": 0.05,
          "refusal_rate": 1.0, "citation_accuracy": 1.0},
     ])
     try:

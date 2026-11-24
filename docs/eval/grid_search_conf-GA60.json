@@ -1,0 +1,449 @@
+{
+  "baseline": {
+    "floor": 0.55,
+    "weights": [
+      0.45,
+      0.35,
+      0.2
+    ]
+  },
+  "best": {
+    "floor": null,
+    "is_baseline": null,
+    "note": "全部组合误拒率>0（最小 8.33%）——停机上报，不填假优",
+    "status": "P1_NO_SOLUTION",
+    "weights": null
+  },
+  "criteria": {
+    "P1": "误拒率=0 优先",
+    "P2": "拒答率最高",
+    "P3": "引用正确率最高",
+    "P4": "平手取现基线 0.55/0.45-0.35-0.20"
+  },
+  "golden": "GA60_v0.1.csv（qa 48 行；Demo 口径/黄金集 n=48）",
+  "grid": [
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 0.9090909090909091,
+      "citation_n": 22,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.08333333333333333,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.5,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.35,
+        0.15
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.55,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.35,
+        0.15
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 18,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.25,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 20,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.16666666666666666,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 18,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.25,
+      "floor": 0.6,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.35,
+        0.15
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 18,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.25,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.65,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.35,
+        0.15
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "citation_accuracy": 1.0,
+      "citation_n": 12,
+      "false_refusal_n": 24,
+      "false_refusal_rate": 0.5,
+      "floor": 0.7,
+      "refusal_n": 24,
+      "refusal_rate": 0.5833333333333334,
+      "weights": [
+        0.5,
+        0.35,
+        0.15
+      ]
+    }
+  ],
+  "grid_order_note": "FLOOR 升序×权重先验固定；判据 P1-P4 先验声明不依结果调整",
+  "schema": "grid_search_conf-GA60 v1（复冻批 T02；规则替身非模型判定）",
+  "synthetic": true
+}
