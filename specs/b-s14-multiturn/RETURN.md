@@ -70,3 +70,45 @@
 ## 六、停止，交审计
 
 审计派发=**用户亲自**（审计指令-b-s14-multiturn.md，主会话不代派——口径已登记）。审计重点建议：①停止条件①触发+解除定性复核（首次 401 key 失效 vs 402 余额不足无静默兜底；key 恢复后补跑解除挂起、keychain 双条目误读根因如实登记）；②#16 首值口径（机制轨判据分轨 + 真模型轨 33.33% 3/9 实测回填，含 failed=6 不粉饰 vs 铁律 9）；③护栏 3 判定链零 diff 亲证（git diff m4f1-signoff..HEAD -- judge.py router.py）；④T04b protected 漏重算缺陷定性；⑤计数断言影响面对账（4 处严格化）。
+
+---
+
+## 七、b14-audit-fix 修复记录（2026-11-24，AUDIT 三条 Important 定向修复）
+
+> 授权链=`docs/process/CHANGE-PLAN-B14-AUDIT-FIX-v1.md`（已批准起草）+ 修复指令 `handoffs/修复指令-b14-audit-fix-v1.md`；审计基线=`specs/b-s14-multiturn/AUDIT.md`（FAIL：Critical=0/Important=3/Minor=2）。范围仅 T1–T5，Minor-1/2 与建议区 6 条不修、RETURN §五保持原样。本记录数字全部本会话亲跑亲写，不采信上文旧数字。
+
+### 三条修复与 commit
+
+| 修复 | commit | 内容 | 零触碰核对 |
+|---|---|---|---|
+| F-1（Important-1） | `616c874` | window.py 输出段对用户/assistant 历史 text 调 mask_pii（手机号 13812345678→***）；预算 total/while 两处仍按原文长度（更保守，不重算窗口）；新增 3 测（window 脱敏/订单号负样本/gateway messages 无原文） | judge.py=9111ec…/router.py=8aad27…/gateway.py=13b62b… 三文件哈希逐字对拍基线 unchanged；当前轮 prompt 未改 |
+| F-2（Important-2） | `334b523` | control_plane_manifest.txt 补登记 window.py 终态 sha256=6660fcf0…64c9（93 行）；RETURN §四第 53 行不实表述改为如实补登声明；check_control_plane PASS | check_control_plane.py 零改动；gate 用例 10 计数不漂移；base v1.4.0 零 bump |
+| F-3（Important-3） | `b52dc81`（demo）+ `d474c5e`（工作区权威源回写） | 契约 §6 escalation_reason 段末逐字追加 context_turns 条件字段（仅 trace judged 主 span detail：mode=model+resolved+窗口非空+answer_source=model；审计 judged 行不带）；双写 git diff --no-index 零差异；新增 tests/contract/test_context_turns_contract.py 两条一致性断言 | base_schema.JUDGED_CONDITIONAL_FIELDS 不拆（shasum=0c50c633 基线）、契约既有 12 例形状零改动（行数 96 不变） |
+| T4 回归锚点 | `380667d` | 全量回归证据锚点（空 commit，无代码改动） | 受保护清单按 0013「随任务重算」在 T1/T2/T3 各任务内完成，保证每笔 commit 前 lint 双绿 |
+
+### T1 先红→后绿证据
+
+- **先红**（干净环境，`pytest tests/test_window.py::test_history_phone_pii_masked_in_window_output tests/test_window.py::test_non_pii_order_id_not_masked tests/test_multiturn_wiring.py::test_history_pii_not_in_model_messages -q`）→ **2 failed, 1 passed**：
+  - `test_history_phone_pii_masked_in_window_output` FAILED（窗口输出含 13812345678 原文）；
+  - `test_history_pii_not_in_model_messages` FAILED（`assert '13812345678' not in '[{"role": "system", ...}, {"role": "user", "content": "我的手机号 13812345678, ...'`，原文确已进入模型 messages——证明「原文进模型请求」而非「答案已脱敏」，AUDIT Important-1 复现成立）；
+  - 负样本 `test_non_pii_order_id_not_masked` 绿（订单号 SO-1-001 本就非 PII，防误伤守卫）。
+- **后绿**：只改 window.py 输出段 + 顶部 import，预算两处不动 → `pytest tests/test_window.py tests/test_multiturn_wiring.py -q` = **27 passed**（15+12，含 3 条新增）。
+
+### T4 全量回归数字（亲跑）
+
+- **pytest 全量**：`env -i … .venv/bin/python -m pytest tests/ -q` → **1004 passed / 0 failed / 0 skip / rc=0**（/tmp/b14_fix_pytest_clean.log，497.59s）。999 基线 + T1 三条 + T3 两条=1004，增量对账一致。
+- **gate**：`ACCEPT_FINAL_INNER=1 NO_PROXY='*' PYTHON=… bash scripts/gate.sh`（干净环境）→ **rc=0，用例 1..30 全 PASS**（/tmp/b14_fix_gate30_clean.log）；用例 9 无网络出站/10 控制面哈希/12 检查防削弱/25 doc numbers 均 PASS。第 31 项 `accept_final` 是自递归全量闭包，本轮**未独立复跑**（AUDIT §〇 口径，历史证据 T06 两轮 gate 31×2）；脚本汇总打印「31 项用例」为固有措辞，不冒充本轮亲跑 31 项。
+- **run_eval**：`.venv/bin/python scripts/run_eval.py` → **66/66 PASS**（/tmp/b14_fix_run_eval_clean.log），生成物 data/eval/.last_regression_state.json 已 `git checkout --` 复原。
+- **受保护清单**：`check_protected.py` PASS，**127 条目**（原 126 + 新增 test_context_turns_contract.py 1 条，只增不减；覆盖校验无漏登）。重算分布=T1 改 test_window/test_multiturn_wiring 两行哈希、T2 改 manifest 自身哈希行、T3 新增契约测试条目。
+- **控制面清单**：`check_control_plane.py` PASS，**93 行**（原 92 + window.py 1 行，登记行覆盖）。
+- **专项四项**：窗口跨会话隔离=0（test_window 反题）/ 四结局全落（test_multiturn 6/6）/ 安全层反题逐字一致（test_multiturn_wiring）/ context_turns 条件字段仅 mode=model+resolved+窗口非空且审计行不带（两个 e2e 单独复跑各 1 passed）。
+- **零触碰三文件哈希逐字对拍**：judge.py=9111ec9983c2…/router.py=8aad27bbb830…/gateway.py=13b62b2a3efe…（与 T1 前基线一致）；阈值表=2e692856… 未改；gate 计数 30 不变；契约 12 例零改动；golden/ 私藏区零写入。
+- **环境伪影如实登记（D-env 纪律，均未改期望/未删断言/未放宽阈值）**：①首轮 pytest 误与 run_eval 并发 → sqlite `readonly database`/`disk I/O error` 1 error，净态串行复跑 1004 全绿；②首轮 gate 未隔离宿主 shim（`CODEBUDDY_SAFE_DELETE_ENABLED=1` 注入）→ safe-delete 批量守卫拦 pytest fixture rmtree，干净环境（env -i + ENABLED=0）复跑 rc=0；③专项 e2e 连续起 mock 遇 8001 瞬时占用，单独复跑各 1 passed。三者均先定位后复跑，非代码缺陷。
+
+### 工作树与绝对路径清单
+
+- demo 仓库：`git status --short` 无输出（净态）；顶层工作区仓库：无输出（净态）；端口 8000/8001/8002 `lsof` 无输出。
+- **修改**：/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/base/dialogue/window.py；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/scripts/control_plane_manifest.txt；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/scripts/protected_baseline.txt（重算）；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/docs/plan/横切技术契约-v0.1.md；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/docs/plan/横切技术契约-v0.1.md；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/specs/b-s14-multiturn/RETURN.md。
+- **新增断言**：/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/tests/test_window.py（2 条）；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/tests/test_multiturn_wiring.py（1 条）；/Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/tests/contract/test_context_turns_contract.py（2 条）。
+- **零 diff 核验**：demo/apps/service/judge.py、demo/base/dialogue/router.py、demo/base/gateway/gateway.py、demo/docs/plan/阈值基线表-v0.1.md。
+- **停止**：全部完成 → 停止，交审计（用户亲自派发 `handoffs/审计指令-b14-audit-fix-v1.md`）。本批不打 tag、不写 SIGNOFF。
