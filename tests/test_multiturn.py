@@ -141,7 +141,9 @@ def test_audit_steps_invariant_unaffected_by_assistant_row(fresh):
     st, raw = post(BASE, "/api/chat", token=token,
                    body={"session_id": None, "text": "我要退款 订单 SO-1-001"})
     r1 = jbody(raw)
-    assert _audit_steps(r1["request_id"]) == ["received", "judged", "metered"]
+    # 退款路径=M3 D9 例外（契约 §6）：judged 后插 1 行 refund → 4 行
+    assert _audit_steps(r1["request_id"]) == ["received", "judged", "refund",
+                                              "metered"]
     st, raw = post(BASE, "/api/chat", token=token,
                    body={"session_id": None, "text": "我要投诉"})
     r2 = jbody(raw)

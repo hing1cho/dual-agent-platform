@@ -86,7 +86,9 @@ def main():
                             (r2["session_id"],)).fetchone()[0]
         db.close()
         check("2b", "同 session 两条消息不新建会话",
-              st == 200 and n_msgs == 2 and n_sess == 1)
+              st == 200 and n_msgs == 4 and n_sess == 1)
+        # B-S14 T01：n_msgs 2→4（2 user+2 assistant，助手回复落库；
+        # 严格化同步，授权=specs/b-s14-multiturn proposal 断言影响面盘点）
 
         # 检查 3：投诉 escalated（escalation 先于 intent）
         st, r3 = api("/api/chat", {"session_id": None, "text": "我要投诉"}, token=TOKEN)
@@ -135,7 +137,9 @@ def main():
         # → sessions=4, messages=5, resolved=2, escalated=2, unresolved=1, events=2；
         # judged 总数=5 → 自动办结率=40.0%（2/5）、转人工率=40.0%（2/5）；
         # 原因分布：检查3=客户主动 1、检查3b block=拦截词 1、其余 0
-        expected_t1_row = ("<tr><td>retail_demo_1</td><td>4</td><td>5</td>"
+        # B-S14 T01：messages 列 5→10（5 user+5 assistant 落库；判定/比率列不变，
+        # 严格化同步，授权=specs/b-s14-multiturn proposal 断言影响面盘点）
+        expected_t1_row = ("<tr><td>retail_demo_1</td><td>4</td><td>10</td>"
                            "<td>2</td><td>2</td><td>1</td><td>2</td>"
                            "<td>40.0%（2/5）</td><td>40.0%（2/5）</td>"
                            "<td>1</td><td>0</td><td>0</td><td>1</td></tr>")

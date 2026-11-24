@@ -340,9 +340,17 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                                      session_id, status, shadow_on,
                                      guard_reason=guard_reason)
         trace.flush()  # 成功路径 flush 点：恰 1 行（design §1）
+        # B-S14 T01（specs/b-s14-multiturn specs.md S1/design §1）：助手回复落库
+        # ——响应组装后写 role=assistant 行（text=最终答案 finalize 后含影子前缀，
+        # request_id/session 同）——四结局全落，历史自此完整；messages=业务库非
+        # 审计，判定/计量/审计步序不变式零影响。
         db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
                    "VALUES(?,?,?,?,?)",
                    (session_id, "user", text, request_id,
+                    clock.now().isoformat(timespec="seconds")))
+        db.execute("INSERT INTO messages(session_id, role, text, request_id, created_at) "
+                   "VALUES(?,?,?,?,?)",
+                   (session_id, "assistant", answer, request_id,
                     clock.now().isoformat(timespec="seconds")))
         db.commit()
     finally:

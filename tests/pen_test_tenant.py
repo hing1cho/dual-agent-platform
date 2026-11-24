@@ -108,7 +108,10 @@ def test_dashboard_no_cross_tenant_leak(fresh):
     assert len(rows) == 1
     # SEC1 T01：未点名"我要退款"=守卫拒绝 responded 不计量→events 列 1→0
     # （judged resolved 不变=办结率分母/分子不变；0013 课二严格化同步）
-    assert rows[0] == ("<tr><td>retail_demo_1</td><td>1</td><td>1</td>"
+    # B-S14 T01：assistant 回复落库→messages 列 1→2（user+assistant 各 1 行；
+    # 严格化同步，授权=specs/b-s14-multiturn proposal 断言影响面盘点
+    # "计数断言随行为更新（严格化）"）
+    assert rows[0] == ("<tr><td>retail_demo_1</td><td>1</td><td>2</td>"
                        "<td>1</td><td>0</td><td>0</td><td>0</td>"
                        "<td>100.0%（1/1）</td><td>0.0%（0/1）</td>"
                        "<td>0</td><td>0</td><td>0</td><td>0</td></tr>")
