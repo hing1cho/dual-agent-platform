@@ -72,7 +72,9 @@ def test_evidence_query_confidence_reaches_floor(env):
 def test_evidence_text_function_exists_and_reads_metadata(env):
     """覆盖度证据文本入口 _coverage_text 存在且含 title + metadata 中文字段语义。"""
     assert hasattr(rag, "_coverage_text"), "治本须提供单一证据文本函数（网格同源复用）"
-    hits = search_factory(env, "壳体 的工艺卡效期止是什么时候？", TENANT, NOW, k=5)
+    # 自造合成 query（非黄金集题目文本，铁律 3）：同域命中 KB-0-005，
+    # 经 _coverage_text 含工艺卡/效期止/壳体三类 token（亲测 conf=0.612）。
+    hits = search_factory(env, "壳体工艺卡的效期止登记信息", TENANT, NOW, k=5)
     h = hits[0]
     text = rag._coverage_text(env, h["doc_id"], h["version"], h["seq"])
     for token in ("工艺卡", "效期止", "壳体"):
