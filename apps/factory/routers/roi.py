@@ -8,6 +8,8 @@ cpq_views 先例，页首合成标注+截尾/挂起/口径页内明示）。
 本租户谓词（token 唯一租户来源）；域守卫=D-A1 同款（错平台租户 404+denied）；
 读零审计；零宿主域 import；时钟注入=base.clock（apps/factory 零本地钟直调）。
 """
+import os
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 
@@ -26,6 +28,15 @@ from base.packs.loader import LoadError
 from base.tenants.db import ScopeError, open_tenant_db
 
 router = APIRouter()
+
+# 可选 G-A60 replay 源指针（I-3 / eval_golden.py:47 GA60_PATH 先例）：环境变量只存
+# 路径、key 不落盘；缺省/文件不可读/形态非法→compute_roi 既有 suspended 回落。
+GOLDEN_RESULTS_PATH_ENV = "ROI_GOLDEN_RESULTS_PATH"
+
+
+def _golden_results_path():
+    """读指针路径（仅路径，不读内容）；缺省返回 None（默认行为逐位不变）。"""
+    return os.environ.get(GOLDEN_RESULTS_PATH_ENV) or None
 
 
 def _open_roi_db(tenant_id: str, request_id: str):
@@ -59,9 +70,15 @@ def roi_metrics(request: Request,
         return err
     try:
         now = clock.now()
+        golden_path = _golden_results_path()
         try:
-            payload = compute_roi(db, tenant_id, AUDIT_PATH, now,
-                                  since=since, until=until)
+            if golden_path:
+                payload = compute_roi(db, tenant_id, AUDIT_PATH, now,
+                                      since=since, until=until,
+                                      golden_results_path=golden_path)
+            else:
+                payload = compute_roi(db, tenant_id, AUDIT_PATH, now,
+                                      since=since, until=until)
         except ValueError as e:
             return _error_response("E_VALIDATION", request_id, str(e))
     finally:
@@ -82,8 +99,14 @@ def roi_view(request: Request,
     if err:
         return err
     try:
-        payload = compute_roi(db, tenant_id, AUDIT_PATH, clock.now(),
-                              since=since, until=until)
+        golden_path = _golden_results_path()
+        if golden_path:
+            payload = compute_roi(db, tenant_id, AUDIT_PATH, clock.now(),
+                                  since=since, until=until,
+                                  golden_results_path=golden_path)
+        else:
+            payload = compute_roi(db, tenant_id, AUDIT_PATH, clock.now(),
+                                  since=since, until=until)
         html = render_roi_view(payload)
     except ValueError as e:
         return _error_response("E_VALIDATION", request_id, str(e))
