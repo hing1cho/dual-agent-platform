@@ -39,8 +39,10 @@ _INVALID_REASON = ("golden_results 形态不合法或 qa 行未标注（predicte
 DEFINITIONS = {
     "quote_lead_time": {
         "definition": "报价端到端时效中位：询盘 created→报价 issued 的秒数中位"
-                      "（INQ→Q 配对样本）；未签发 draft 按观察窗上限截尾计入中位"
-                      "样本，截尾计数单列；unpaired 历史报价不入样本（n 单列）。",
+                      "（INQ→Q 配对样本）；报价时效中位起点=quote.created_at"
+                      "（与 accept_a4_2 检查⑧独立复算同源）；未签发 draft 按观察窗"
+                      "上限截尾计入中位样本，截尾计数单列；unpaired 历史报价不入"
+                      "样本（n 单列）。",
         "denominator": "配对样本数 n=issued 配对+draft 截尾（unpaired 不计）",
         "window": "[since, until]（until=注入 now；since 缺省=全库）",
         "source": "factory_quotes+factory_inquiries 重算（error 0 对账）",

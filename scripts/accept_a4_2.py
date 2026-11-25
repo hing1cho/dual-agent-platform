@@ -305,8 +305,11 @@ def main():
         for q in quotes:
             inq_ts = inq.get(q[1]) if q[1] else None
             if not inq_ts:
-                continue
-            base_ts = datetime.fromisoformat(inq_ts)
+                continue  # 配对存在性判断（inq_ts 不再作起点）
+            # 起点统一 quote.created_at（I-4）：本 SELECT 列序=(id,inquiry_id,
+            # status,created_at,issued_at)，故 q[3]=created_at；与 roi.py:173
+            # pairs=[(q[4],q[3])...] 的 q[4]（其 SELECT 列序不同）同源。
+            base_ts = datetime.fromisoformat(q[3])
             end_ts = datetime.fromisoformat(q[4] if q[2] == "issued"
                                             else until_iso)
             leads.append((end_ts - base_ts).total_seconds())
