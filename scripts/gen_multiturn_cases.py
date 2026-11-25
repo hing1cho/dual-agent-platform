@@ -34,6 +34,12 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
+# 回放戳固定日期（I-1 / CHANGE-PLAN-REFREEZE-AUDIT-FIX-v1）：单一来源=data/synthetic/seed.py
+# 的 FIXED_TS="2026-11-14T00:00:00"（取日期部分），禁用 datetime.date.today()——
+# 跨日 today() 会让 test_multiturn_generator_reproducible 的逐字节重放对比失败。
+from data.synthetic.seed import FIXED_TS  # noqa: E402（单一来源，零新依赖）
+FIXED_DATE = FIXED_TS[:10]
+
 OUT_RULES = os.path.join(REPO_ROOT, "data", "eval", "multiturn_cases.json")
 OUT_MODEL = os.path.join(REPO_ROOT, "data", "eval", "multiturn_cases_model.json")
 TENANT_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_1.db")
@@ -496,8 +502,7 @@ def main():
         _model_path()
     else:
         run = _self_check_rules()
-        import datetime
-        _emit(OUT_RULES, f"rule_replay_{datetime.date.today().isoformat()}", run)
+        _emit(OUT_RULES, f"rule_replay_{FIXED_DATE}", run)  # 固定戳，跨日恒定
 
 
 if __name__ == "__main__":
