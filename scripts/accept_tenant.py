@@ -16,6 +16,7 @@ reset_state/start_server/stop_server）——检查 1-8 断言文本/集合逐�
 """
 import json
 import os
+import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

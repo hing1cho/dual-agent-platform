@@ -15,6 +15,7 @@ hermetic 树+--root 注入 stub 脚本（test_doc_numbers.py 先例：subprocess
 - ⑥ 两次全量捕获 diff=0（除时间戳行：accept_final @ 行剥离）；
   任一处两次不一致（gate 输出含随机 token）→⑥ FAIL。
 """
+import importlib.util
 import os
 import re
 import subprocess
@@ -94,10 +95,24 @@ def run_accept_final(root, env_extra=None):
         cwd=REPO, capture_output=True, text=True, env=env, timeout=600)
 
 
+def _production_normalize():
+    """直接加载生产侧 normalize，杜绝测试侧自造镜像与生产口径漂移。
+
+    原镜像只剥 accept_final @ 行，漏掉生产 NORM_RULES 中的「用时 Xs」等时长归一，
+    导致 accept_final 自身两跑在 2s/3s 抖动时误判 ⑥ FAIL（2026-11-25 双跑实证）。
+    """
+    spec = importlib.util.spec_from_file_location("_accept_final_normalize", ACCEPT_FINAL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.normalize
+
+
+_NORMALIZE = _production_normalize()
+
+
 def strip_ts(text):
-    """除时间戳行（accept_final @ 行）——与脚本 normalize 口径同构的测试侧最小镜像。"""
-    return "\n".join(ln for ln in text.splitlines()
-                     if not ln.startswith("accept_final @"))
+    """与生产 scripts/accept_final.py::normalize 严格同口径（含时长归一）。"""
+    return _NORMALIZE(text)
 
 
 def _checks(out):

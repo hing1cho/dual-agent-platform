@@ -169,9 +169,22 @@ def test_dup_rows_skipped_by_content_hash(tmp_path):
 # ============ CLI 定时入口（S8：可被外部调度器调用，无常驻进程） ============
 
 
-def test_cli_import_end_to_end(tmp_path, capsys):
-    """CLI 全链路：CSV+Excel 目录导入→draft 入库+报告文件；--dry-run 零入库。"""
+def test_cli_import_end_to_end(tmp_path, capsys, monkeypatch):
+    """CLI 全链路：CSV+Excel 目录导入→draft 入库+报告文件；--dry-run 零入库。
+
+    报告文件名由 apps.factory.importers 的秒级 strftime 生成；目录导入含 2 个
+    源文件+1 份聚合报告，同秒写同名=1 份、跨秒边界=2~3 份。冻结该模块时钟消除
+    与被测语义无关的时序伪影；报告数=1、内容、入库等断言全部零改。
+    """
+    import apps.factory.importers as importers
     from scripts.factory_import import import_cli
+
+    class _FrozenClock:
+        @staticmethod
+        def strftime(fmt):
+            return "20260101_000000"
+
+    monkeypatch.setattr(importers, "time", _FrozenClock)
     src = tmp_path / "source"
     src.mkdir()
     (src / "a.csv").write_text(

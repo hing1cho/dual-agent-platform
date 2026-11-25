@@ -18,6 +18,8 @@
 #
 # 前置：wheelhouse/ 已由 scripts/build_wheelhouse.py 构建（一次性网络，见
 # deploy/OFFLINE.md）；构建与部署同机同 Python 次版本（本批验证=3.15.2）。
+# wheelhouse 为 cp315 专属，默认解释器优先探测 python3.15 以匹配 wheelhouse；
+# 显式 PYTHON= 覆盖仍优先（部署机自定义次版本时须自行保证 wheelhouse 同版本）。
 # 错误即退（set -euo pipefail）；REPO_ROOT 自推导不写死绝对路径（design §1）。
 
 set -euo pipefail
@@ -26,7 +28,15 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TARGET="$(pwd)/factoryagent-demo"
 DRY_RUN=0
-PYTHON_BIN="${PYTHON:-python3}"
+# 默认解释器优先匹配 wheelhouse 的 Python 次版本（cp315 → python3.15），
+# 避免 PATH 中 python3 指向其他次版本时触发 litellm fastuuid marker 错配缺件。
+if [ -n "${PYTHON:-}" ]; then
+  PYTHON_BIN="$PYTHON"
+elif command -v python3.15 >/dev/null 2>&1; then
+  PYTHON_BIN=python3.15
+else
+  PYTHON_BIN=python3
+fi
 
 while [ $# -gt 0 ]; do
   case "$1" in

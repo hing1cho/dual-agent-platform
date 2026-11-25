@@ -22,6 +22,7 @@ PATTERNS = [
     "tests/**/*.py",
     "scripts/gate.sh",
     "scripts/check_*.py",
+    "scripts/accept_*.py",
     "scripts/negative_checks.sh",
     "scripts/control_plane_manifest.txt",
     "scripts/secrets_scan_allowlist.txt",

@@ -2,7 +2,7 @@
 授权链=CHANGE-PLAN-FINAL-v1 ④：check_labels TARGETS 扩展只增不减+反向红亲测）。
 
 判据（S2）：
-- 清单=全部界面/报告/导出物（9 项=2 既有+7 新增，EXECUTION-NOTES §2 落位表）；
+- 清单=全部界面/报告/导出物（11 项=2 既有+9 新增，EXECUTION-NOTES §2 落位表；新增两脚本=CHANGE-PLAN-PROTECT-TAIL-v1 C04/C05）；
 - 新增目标逐文件"合成演示数据"在场断言（design §2）；既有 TARGETS/MD_TARGETS
   双短语口径不变（只增不减零放宽）；
 - 漏标注=红：反向红=tmp 树副本剥一处标注→checker FAIL→还原（repo 全绿即还原态）；
@@ -28,6 +28,8 @@ NEW_TARGETS = [
     "scripts/export_factory_manifest.py",  # 出厂报表
     "scripts/learning_curve.py",           # 学习曲线报告
     "scripts/export_weekly_report.py",     # 周报导出
+    "scripts/cost_report.py",              # 成本归因报告（PROTECT-TAIL C04）
+    "scripts/shadow_report.py",            # 影子报告（PROTECT-TAIL C04）
 ]
 LEGACY_TARGETS = [
     "apps/service/static/widget.html",
@@ -41,7 +43,7 @@ def run_checker(*args):
 
 
 def test_repo_all_targets_pass():
-    """真仓库：全部目标（2 既有+7 新增+4 MD）逐文件 PASS=rc 0。"""
+    """真仓库：全部目标（2 既有+9 新增+4 MD）逐文件 PASS=rc 0。"""
     r = run_checker()
     assert r.returncode == 0, r.stdout
     for rel in NEW_TARGETS:

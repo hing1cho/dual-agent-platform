@@ -30,6 +30,8 @@ NEW_TARGETS = [
     "scripts/export_factory_manifest.py",  # 出厂审计报表（A M5）
     "scripts/learning_curve.py",           # 学习曲线报告（M4F1）
     "scripts/export_weekly_report.py",     # badcase→知识缺口周报导出（M4）
+    "scripts/cost_report.py",              # 成本归因报告（总装建议区：承载合成演示口径）
+    "scripts/shadow_report.py",            # 影子报告（总装建议区：承载合成演示口径）
 ]
 MD_TARGETS = [
     "README.md",
