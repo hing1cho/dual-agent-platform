@@ -318,13 +318,14 @@ def main():
         ok9 = ok9 and git_diff_empty(
             "a-m3-signoff", "apps/factory/judge_lite.py",
             "apps/factory/packs/machining_query.json")  # judge_lite/pack 零 diff
-        # SEC1 T10/D11：judge.py 基线=SEC1 派发基线 a-m4-2-signoff（grep 判据）；
-        # chat/closure/approval/run_eval 的 A M4 期零 diff 承诺已随各签收 tag 封存，
-        # SEC1 授权变更后移除旧断言（方向=更严：新增 judge.py 判据）
+        # SEC1 T10/D11：judge.py 零 diff 判据首立于 SEC1 派发基线 a-m4-2-signoff；
+        # MT15 REF-ARCH 批（CHANGE-PLAN-MT15-REF-ARCH-v1，用户 2026-11-26 裁定）
+        # 授权改 judge.py 渲染层 → 基线同步为 ref-arch-signoff（零放宽：仍逐字零 diff）；
+        # chat/closure/approval/run_eval 的 A M4 期零 diff 承诺已随各签收 tag 封存
         ok9 = ok9 and git_diff_empty(
-            "a-m4-2-signoff", "apps/service/judge.py")
+            "ref-arch-signoff", "apps/service/judge.py")
         check(9, "RBAC 四向 403 矩阵+judge_lite/pack 零 diff+judge.py 零 diff "
-                 "vs a-m4-2-signoff（SEC1 grep 判据）", ok9)
+                 "vs ref-arch-signoff（MT15 REF-ARCH 基线 grep 判据）", ok9)
     finally:
         stop_server(proc)
 

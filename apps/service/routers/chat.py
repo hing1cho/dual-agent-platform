@@ -36,6 +36,7 @@ from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
+from base.dialogue.reference import resolve_reference  # MT15 REF-ARCH T04：实体引用解析（纯函数）
 from base.dialogue.router import escalation_reason, route
 from base.dialogue.window import assemble_window  # B-S14 T03：窗口装配器（纯函数）
 from base.gateway.gateway import (
@@ -161,7 +162,10 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
         result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
                                trace, judge_fn=judge)
     else:
-        route_result = route(text, db, PACK, mode=mode, request_id=request_id,
+        # MT15 REF-ARCH T04：历史只参与实体引用解析（护栏 3 有界例外）；
+        # 安全层上方已用原始 text 判定完毕，此处 resolved 仅进非安全路径。
+        resolved = resolve_reference(text, window, db)
+        route_result = route(resolved, db, PACK, mode=mode, request_id=request_id,
                              tenant_id=tenant_id, config=config)
         _emit_classify_span(trace, route_result)
         seg = route_result["segment"]
@@ -169,12 +173,12 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
             result, fragments = _faq_segment(db, route_result, mode)
         elif seg == "rag":
             result, fragments = _rag_segment(request_id, tenant_id, config, mode,
-                                             text, route_result, window=window)
+                                             resolved, route_result, window=window)
         elif seg == "task" and route_result["task_signal"] == "id":
-            result, fragments = _verify_segment(text, db, mode)
+            result, fragments = _verify_segment(resolved, db, mode)
         else:
             # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
-            result = gateway_reply(request_id, tenant_id, config, text, PACK, db,
+            result = gateway_reply(request_id, tenant_id, config, resolved, PACK, db,
                                    trace, judge_fn=judge, history=window)
     return result, route_result, fragments
 

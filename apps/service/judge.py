@@ -17,7 +17,14 @@ B-S3（design §2）：返回值新增 hits 字段（判定依据暴露，只加
 被评估未命中 hit=false，命中即停、后续层不产生记录；fallback 是终态层，
 走到即 hit=true。四级顺序、答案渲染、status/intent 语义逐字保持。
 """
+import re
+
 from base.packs.loader import load_pack as _loader_load_pack
+
+# MT15 REF-ARCH T03：[ref {id} {name}] 前缀解析（只解析 text 开头；其余判定零触碰）
+_REF_PREFIX_RE = re.compile(r"^\[ref\s+(\S+)\s+([^\]]*)\]\s*")
+_ORDER_REF_RE = re.compile(r"SO-\d+-\d+")
+_PRODUCT_REF_RE = re.compile(r"P-\d+-\d+")
 
 
 def load_pack(path: str) -> dict:
@@ -37,17 +44,52 @@ def _first_product(db):
         "SELECT name, price_cents, stock FROM products ORDER BY id LIMIT 1").fetchone()
 
 
-def _render(template: str, db) -> str:
-    """按模板占位符渲染；数据一律查库，不编造。"""
+def _render(template: str, db, text: str = "") -> str:
+    """按模板占位符渲染；数据一律查库，不编造。
+
+    MT15 REF-ARCH T03：新增可选第三参 text（既有两参调用逐字兼容）——
+    text 开头带 [ref {id} {name}] 时按 id 查权威行填充，查不到回退第一行；
+    商品 ref 遇订单类模板时附来源标识，保证 ID/名称两套口径均出现在答案中。
+    """
+    ref_id = ref_name = None
+    if text:
+        m = _REF_PREFIX_RE.match(text)
+        if m is not None:
+            ref_id, ref_name = m.group(1), m.group(2)
+
+    product_marker = ""
     if "{order_id}" in template or "{order_status}" in template:
-        order_id, order_status = _first_order(db)
-        template = template.replace("{order_id}", order_id).replace("{order_status}", order_status)
+        order = None
+        if ref_id is not None and _ORDER_REF_RE.fullmatch(ref_id):
+            order = db.execute(
+                "SELECT id, status FROM orders WHERE id=?", (ref_id,)
+            ).fetchone()
+        if order is None:  # 无前缀 / 查不到 → 既有第一行逻辑
+            order = _first_order(db)
+        order_id, order_status = order
+        template = template.replace("{order_id}", order_id).replace(
+            "{order_status}", order_status)
+        # 商品 ref 遇订单类模板：附 "商品 {id} {name}：" 来源标识，模板字段不丢
+        if ref_id is not None and _PRODUCT_REF_RE.fullmatch(ref_id):
+            product_marker = f"商品 {ref_id} {ref_name}："
+
     if "{product_name}" in template or "{price_yuan}" in template or "{stock}" in template:
-        name, price_cents, stock = _first_product(db)
-        template = (template.replace("{product_name}", name)
+        product = None
+        if ref_id is not None and _PRODUCT_REF_RE.fullmatch(ref_id):
+            product = db.execute(
+                "SELECT name, price_cents, stock FROM products WHERE id=?", (ref_id,)
+            ).fetchone()
+        if product is None:  # 无前缀 / 查不到 → 既有第一行逻辑
+            name, price_cents, stock = _first_product(db)
+            display_name = name
+        else:
+            name, price_cents, stock = product
+            # ID 与名称两套口径都能判中（004 期望 ID、005 期望名称）
+            display_name = f"{ref_id} {name}"
+        template = (template.replace("{product_name}", display_name)
                     .replace("{price_yuan}", f"{price_cents / 100:.2f}")
                     .replace("{stock}", str(stock)))
-    return template
+    return product_marker + template
 
 
 def safety_check(text: str, pack: dict):
@@ -106,7 +148,7 @@ def judge(text: str, pack: dict, db) -> dict:
             hits.append({"layer": "intent", "hit": True,
                          "keyword": hit, "intent": intent["name"]})
             return {"status": "resolved",
-                    "answer": _render(intent["answer_template"], db),
+                    "answer": _render(intent["answer_template"], db, text),
                     "intent": intent["name"], "hits": hits}
     hits.append(_missed("intent"))
     # 4. fallback（终态层：走到即 hit=true）

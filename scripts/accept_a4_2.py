@@ -401,11 +401,14 @@ def main():
                and git_diff_empty("a-m4-1-signoff",
                                   "apps/factory/judge_lite.py",
                                   "apps/factory/packs/machining_query.json")
-               and git_diff_empty("a-m4-2-signoff",
+               # MT15 REF-ARCH 批授权改 judge.py 渲染层 → 基线由 SEC1 派发 tag
+               # a-m4-2-signoff 同步为 ref-arch-signoff（用户 2026-11-26 裁定；
+               # 零放宽：仍是逐字零 diff，D11 登记）
+               and git_diff_empty("ref-arch-signoff",
                                   "apps/service/judge.py"))
         check(9, "RBAC 越权矩阵（workorder/team 403+B 租户域守卫 404）+"
                  "judge_lite/pack 零 diff（A M4-2 口径保持）+judge.py 零 diff "
-                 "vs SEC1 派发基线 a-m4-2-signoff（grep 判据；chat/closure/"
+                 "vs MT15 REF-ARCH 基线 ref-arch-signoff（grep 判据；chat/closure/"
                  "approval/run_eval 的 A M4-2 零 diff 承诺已随 A M4-2 签收封存，"
                  "SEC1 授权变更后基线=各自签收 tag，D11 登记）+base v1.4.0", ok9)
     finally:
