@@ -36,3 +36,9 @@
 - A 知识区：search 驱动列表（无列表端点）；publish 可带 published_processes（逗号分隔输入→列表）；import-batch rows+dry_run 报告 pre 渲染；replenish 列表+retest 按钮双入口（列表行 data-id 或输入框）。
 - ROI 渲染兼容 metrics.metrics_doc 与平铺两种 payload 形状（compute_roi 输出），挂起指标 reason 如实。
 - tour 幕序数据内联自验收剧本-v0.2 逐幕抄录；幕 3 明确标注 FR-B11/12/13 未做；localStorage 仅存勾选进度（纯 UI，非凭据）。
+
+## T05（2026-11-28）
+
+- test_no_external_refs.py：全 8 资产零 http(s)://+零 data: URI；token 禁落 localStorage（tour.js 勾选进度豁免=纯 UI 进度非凭据）；标注条动态切换表达式（resp.mode==="model" 驱动）在场。**首轮即绿=零违例**（T02/T04 写资产时已按红线自检——无违例可修，测试族为守护性断言非事后补红，如实登记）。
+- test_console_auth_flow.py：S9⑤ 矩阵一致性断言（双侧 app.js 副本 vs base/tenants/rbac.py ROLE_MATRIX 逐 role 全等，import 真值直接对比）+API 层登录流（user 无 actions/service 有 actions 且三硬拒动作不在/A 无 service 分支/401 E_AUTH 包络/403 E_FORBIDDEN+request_id 不清登录态）。
+- tests/web 全族 33 passed。
