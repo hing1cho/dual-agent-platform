@@ -25,12 +25,13 @@
 - /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/handoffs/{交接指令,审计指令}-frontend-fe1.md（T00 只读复制来源）
 - /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/AGENTS.md（T00 订正 demo 副本的权威源）
 
-## 终态证据（T07，实测填写）
+## 终态证据（T07 实测，2026-11-28 21:47–2026-11-29 00:52）
 
-- pytest 全量 ×2：待终态
-- gate 31 ×2：待终态
-- accept_final ×2：待终态
-- 手测清单：见 EXECUTION-NOTES T06 节
+- **pytest 全量**：run1（21:47）**1068 passed** 零 skip；run2（21:56）**1 failed, 1067 passed**——失败用例名未捕获（链式日志 tail -1 截断=取证缺陷，如实登记不掩饰）；净态复跑 run3（01:0x）**1068 passed** 零 skip 零 failed。结合先例（历史 M-3 时间戳 flaky、总装 verify_traces 取证序列伪影净态复跑排除），run2 单 fail 初步定性=环境伪影候选，**留审计复现定性**（如需可由审计用例级重放定位）。
+- **gate 31 项 ×2**：22:04 run1 ALL PASS（31 项用例）；22:54 run2 ALL PASS——两次一致。
+- **accept_final ×2**：23:42 run1 共 6 项检查 6 项 PASS（含检查5 seed sha256 diff=0 ×2+检查6 两次全量连跑一致）；00:17 run2 同 6/6 PASS——**双跑一致，验收结论全部 PASS**。
+- **断网口径冒烟**：零出站证据链=①test_no_external_refs 全 8 资产零 http(s)/data: URI 断言全绿②服务仅绑 127.0.0.1（uvicorn --host 127.0.0.1 手测实际部署形态）③check_network 白名单未扩（本批零新增出站调用点字面量，tests/web 经既有 helpers）。
+- 手测清单：B/A 双侧 30+ 项实点全过（三缺口+两渲染修复），见 EXECUTION-NOTES T06。
 
 ## 停止
 

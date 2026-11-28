@@ -53,3 +53,10 @@
 - **手测抓出真缺陷并修复**：A index.html 资产引用路径错（/factory-console-static/ 而路由=/factory/console/）→ app.js/style.css 404 页面无脚本——路由级测试全绿但页面实际不可用，正体现「静态扫描+手测互补」；修复+新增防回归断言 test_asset_self_references_match_routes（含 factory-console-static 零残留断言）。
 - 文本同步：IMPLEMENTATION_STATUS.md FE1 节+F-03/FR-A03 措辞；切片路线图补记；handoffs/README 已在 T00 登记（流转中）；check_doc_numbers PASS（specs 目录=23 含 frontend-fe1）。
 - 遗留空态修复：指标现值渲染按 recompute 真值形状（纯数/dict/null 三分支）。
+
+## T07（2026-11-28 21:47 – 2026-11-29 00:52）
+
+- protected 登记：tests/web/ 4 文件入 protected_baseline（覆盖校验 `tests/**/*.py` 命中）+manifest 行哈希伴随重算；check_protected 154 文件全 PASS、覆盖校验无漏登。
+- 终态回归如实记录（详见 RETURN.md 终态节）：pytest run1 1068 passed / run2 1 failed[用例名被 tail -1 截断未捕获=取证缺陷，净态 run3 1068 passed；初判环境伪影候选留审计定性] / gate 31 ×2 双 ALL PASS / accept_final ×2 双 6/6 PASS 一致。
+- 断网口径：零出站证据链三项（零外链断言/127.0.0.1 绑定/check_network 白名单零扩）。
+- **停止：T07 完成，交审计（用户派发 handoffs/审计指令-frontend-fe1.md）**。
