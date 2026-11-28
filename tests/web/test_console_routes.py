@@ -164,3 +164,82 @@ def test_a_console_page_no_service_account_branch():
     html = _a_asset("index.html")
     assert "data-service" not in html
     assert "svc_" not in html
+
+
+# ============ A 侧五功能区（T04）静态扫描 ============
+
+A_ZONE_ACTIONS = {
+    "chat": ["send-message", "trace-view", "replenish-open"],
+    "knowledge": ["kb-search", "kb-create", "kb-upload", "kb-publish",
+                  "kb-deprecate", "kb-import-batch", "replenish-refresh",
+                  "retest", "ratecards-load", "ratecard-publish"],
+    "cpq": ["inquiry-create", "quick-estimate", "quote-run", "quote-create",
+            "quote-detail", "quote-verify", "quote-explain", "quote-issue",
+            "quote-outcome"],
+    "workorder": ["wo-refresh", "wo-create", "wo-suggest", "wo-confirm-fix",
+                  "wo-close", "wo-backfill"],
+    "roi": ["roi-load"],
+}
+
+
+def test_a_zone_containers_and_actions():
+    html = _a_asset("index.html")
+    for zone, actions in A_ZONE_ACTIONS.items():
+        assert f'data-zone="{zone}"' in html, zone
+        block = html.split(f'data-zone="{zone}"', 1)[1].split("</section>", 1)[0]
+        for act in actions:
+            assert f'data-action="{act}"' in block, f"{zone}.{act}"
+
+
+def test_a_rbac_visibility_guards():
+    """CPQ 签发仅 quote:approve；team/quote-run 与询盘/创建区 quote:write；
+    admin 不持两者=只读（S4 真值 2026-11-28）。"""
+    html = _a_asset("index.html")
+    assert 'data-need="quote:approve"' in html
+    assert 'data-need="quote:write"' in html
+    assert 'data-need="knowledge:manage"' in html
+    assert 'data-need="workorder:manage"' in html
+
+
+def test_a_app_js_api_endpoints_present():
+    js = _a_asset("app.js")
+    for ep in ("/factory/api/chat", "/factory/api/knowledge/documents",
+               "/factory/api/knowledge/search", "/factory/api/knowledge/import-batch",
+               "/factory/api/replenish", "/factory/api/rate-cards",
+               "/factory/api/inquiries", "/factory/api/quotes",
+               "/factory/api/team/quote-run", "/factory/api/workorders",
+               "/factory/api/roi", "/factory/api/trace/"):
+        assert ep in js, ep
+
+
+# ============ 动线页（T04，S8）============
+
+def _tour_asset(path):
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    with open(os.path.join(root, "apps", "service", "static", "tour", path),
+              encoding="utf-8") as f:
+        return f.read()
+
+
+def test_tour_page_200_with_notice(server):
+    st, raw = get(BASE, "/tour")
+    assert st == 200
+    html = raw.decode("utf-8")
+    assert NOTICE in html and NOTICE_STANDIN in html
+
+
+def test_tour_assets_reachable(server):
+    st, raw = get(BASE, "/tour/tour.js")
+    assert st == 200 and len(raw) > 0
+
+
+def test_tour_honest_scenes():
+    """诚实纪律（S8）：UI 可演幕实链+非 UI 幕口播；幕 3 明确标注 FR-B11/12/13 未做。"""
+    js = _tour_asset("tour.js")
+    for marker in ("FR-B11/12/13", "口播", "深链"):
+        assert marker in js, marker
+
+
+def test_tour_path_traversal_404(server):
+    st, _ = get(BASE, "/tour/..%2F..%2Fmain.py")
+    assert st == 404

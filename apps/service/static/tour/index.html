@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- 一键演示动线页（FE1 T04，specs/frontend-fe1 S8）：纯静态导航辅助物，零 API 数据依赖。
+     合成演示数据 · 规则替身（非模型判定）· 只计量不收费 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一键演示动线（合成演示数据）</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f5f6f8;color:#1f2329;font-size:14px}
+#notice-bar{padding:8px 20px;background:#fff7e6;color:#8a6116;border-bottom:1px solid #f0e0b8;font-size:12px}
+header{padding:14px 20px;background:#1f2d3d;color:#fff;font-size:16px;font-weight:600}
+main{max-width:880px;margin:20px auto;padding:0 12px}
+.scene{background:#fff;border-radius:8px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.scene.active{outline:2px solid #2f6fed}
+.scene h3{margin:0 0 8px}
+.scene.done h3::after{content:" ✅";color:#1f7a33}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:#e8f3ff;color:#1d4dd8}
+.badge.warn{background:#ffece8;color:#d4380d}
+.badge.ok{background:#e8ffea;color:#1f7a33}
+a{color:#2f6fed}
+.hint{color:#86909c;font-size:12px}
+pre{background:#f7f8fa;padding:10px;border-radius:6px;font-size:12px;overflow:auto}
+</style>
+</head>
+<body>
+<header>一键演示动线（按验收剧本-v0.2 幕序编排）</header>
+<div id="notice-bar">合成演示数据 · 规则替身（非模型判定）· 只计量不收费</div>
+<main>
+  <div id="scenes"></div>
+  <div class="row" style="margin:12px 0"><button id="prev">上一幕</button><button id="next">下一幕（高亮推进）</button><button id="reset">重置勾选</button></div>
+  <p class="hint">勾选进度仅存 localStorage（纯 UI 进度，非凭据——token 纪律不受影响）。演示前置：仓库根起 uvicorn（install.sh WorkingDirectory=$REPO_ROOT 同款）；retail_demo_2 席位=2，演示勿开第 3 个并发 tab；限流 5 rps 正常人工操作不触发。</p>
+</main>
+<script src="/tour/tour.js"></script>
+</body>
+</html>

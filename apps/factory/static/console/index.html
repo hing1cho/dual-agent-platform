@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<!-- FactoryAgent 控制台（合成演示数据 · 规则替身（非模型判定）· 只计量不收费）
+<!-- FactoryAgent 控制台（制造包）（合成演示数据 · 规则替身（非模型判定）· 只计量不收费）
      FE1 批次（specs/frontend-fe1）：纯静态单页应用，零构建零 CDN 零外链；
      token 只存 JS 内存；凭据为合成演示值，生产禁用。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FactoryAgent 控制台（合成演示数据）</title>
+<title>FactoryAgent 控制台（制造包）（合成演示数据）</title>
 <link rel="stylesheet" href="/factory-console-static/style.css">
 </head>
 <body>
 <header id="topbar">
-  <span class="brand">FactoryAgent 控制台</span>
+  <span class="brand">FactoryAgent 控制台（制造包）</span>
   <span class="who" id="who"></span>
   <button id="logout-btn" class="hidden" data-action="logout">登出</button>
 </header>
@@ -46,11 +46,178 @@
     
   </nav>
   <div id="msg-area" class="hidden"></div>
-  <section id="zone-chat" class="zone hidden" data-zone="chat"></section>
-  <section id="zone-knowledge" class="zone hidden" data-zone="knowledge"></section>
-  <section id="zone-cpq" class="zone hidden" data-zone="cpq"></section>
-  <section id="zone-workorder" class="zone hidden" data-zone="workorder"></section>
-  <section id="zone-roi" class="zone hidden" data-zone="roi"></section>
+  <section id="zone-chat" class="zone hidden" data-zone="chat">
+    <div class="card">
+      <h3>工厂问答（RAG 答案+citations 条件字段；拒答转补录工单）</h3>
+      <input class="input" id="chat-session" placeholder="session_id（留空=新会话）">
+      <textarea id="chat-text" rows="3" placeholder="输入工艺问题…"></textarea>
+      <button class="primary" data-action="send-message" data-need="chat:send">发送</button>
+      <div id="chat-messages"></div>
+    </div>
+    <div class="card">
+      <h3>补录工单（replenish；retest=唯一关闭出口——数据飞轮）</h3>
+      <button data-action="replenish-refresh" data-need="knowledge:manage">刷新补录工单列表</button>
+      <button data-action="retest" data-need="knowledge:manage">retest 所选工单</button>
+      <input class="input" id="retest-id" placeholder="ticket_id（或点列表行按钮）" style="width:260px">
+      <button data-action="replenish-open" data-need="knowledge:manage">前往知识管道处理</button>
+      <div id="replenish-list"></div>
+    </div>
+    <div class="card">
+      <h3>Trace 查看器</h3>
+      <div class="row"><input class="input" id="trace-rid" placeholder="request_id" style="flex:1"><button data-action="trace-view">查看</button></div>
+      <div id="trace-panel"></div>
+    </div>
+  </section>
+  <section id="zone-knowledge" class="zone hidden" data-zone="knowledge">
+    <div class="card">
+      <h3>知识检索（列表以 search 驱动——A 侧无文档列表端点）</h3>
+      <div class="row"><input class="input" id="kb-search-q" placeholder="查询词（必选）" style="flex:1"><button data-action="kb-search" data-need="knowledge:search">检索</button></div>
+      <div id="kb-search-results"></div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>补录工单（数据飞轮：retest=唯一关闭出口）</h3>
+      <button data-action="replenish-refresh" data-need="knowledge:manage">刷新补录工单列表</button>
+      <button data-action="retest" data-need="knowledge:manage">retest 所选工单</button>
+      <input class="input" id="retest-id" placeholder="ticket_id（或点列表行按钮）" style="width:260px">
+      <div id="replenish-list"></div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>新建工艺卡（JSON 直存；fields 必含「工序路线」）</h3>
+      <input class="input" id="kb-new-title" placeholder="标题">
+      <textarea id="kb-new-content" rows="3" placeholder="内容"></textarea>
+      <textarea id="kb-new-fields" rows="3" placeholder='fields JSON：{"工序路线":"下料→车削→钻孔","零件号":"P-100","名称":"垫片","效期止":"2027-12-31"}'></textarea>
+      <button class="primary" data-action="kb-create" data-need="knowledge:manage">新建</button>
+      <p class="hint">base64 PDF 上传形态见下方（422 逐字段 missing_fields 报告）。</p>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>PDF 上传（content_b64；损坏/缺字段 422 逐字段报告）</h3>
+      <input class="input" id="kb-up-b64" placeholder="content_b64（PDF base64 串）">
+      <input class="input" id="kb-up-title" placeholder="标题">
+      <button data-action="kb-upload" data-need="knowledge:manage">解析上传</button>
+      <div id="kb-up-report"></div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>发布/下线（publish 可带 published_processes 工序列表；缺省=全部工序）</h3>
+      <input class="input" id="kb-pub-id" placeholder="doc_id">
+      <input class="input" id="kb-pub-procs" placeholder="published_processes（逗号分隔，留空=全部）">
+      <div class="row">
+        <button class="primary" data-action="kb-publish" data-need="knowledge:manage">发布</button>
+        <button data-action="kb-deprecate" data-need="knowledge:manage">下线</button>
+      </div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>ERP/MES 批量导入（rows 必选；dry_run 可选——零入库预检）</h3>
+      <textarea id="kb-batch-rows" rows="3" placeholder='rows JSON 数组，如 [{"part_no":"P-100","name":"垫片","blank_l_mm":"10","blank_w_mm":"5"}]'></textarea>
+      <div class="row">
+        <label><input type="checkbox" id="kb-batch-dry"> dry_run（试算不入库）</label>
+        <button class="primary" data-action="kb-import-batch" data-need="knowledge:manage">导入</button>
+      </div>
+      <div id="kb-batch-report"></div>
+    </div>
+    <div class="card" data-need-block="dashboard:view">
+      <h3>费率卡版本链（dashboard:view 可看；publish 需 knowledge:manage）</h3>
+      <div class="row"><button data-action="ratecards-load" data-need="dashboard:view">查看版本链</button>
+      <input class="input" id="rc-publish-ver" placeholder="version（如 v1.1）" style="width:140px">
+      <button data-action="ratecard-publish" data-need="knowledge:manage">发布该版本</button></div>
+      <div id="ratecards-list"></div>
+    </div>
+  </section>
+  <section id="zone-cpq" class="zone hidden" data-zone="cpq">
+    <div class="card" data-need-block="quote:write">
+      <h3>① 询盘（quote:write；part 不在本体照常建单）</h3>
+      <div class="row">
+        <input class="input" id="inq-part" placeholder="part_no" style="width:180px">
+        <input class="input" id="inq-qty" placeholder="qty（正整数）" style="width:120px">
+        <input class="input" id="inq-req" placeholder="requirements（可选）" style="flex:1">
+        <button class="primary" data-action="inquiry-create" data-need="quote:write">创建询盘</button>
+      </div>
+      <div id="inq-result"></div>
+    </div>
+    <div class="card" data-need-block="quote:write">
+      <h3>② 快估（五层合计×2.5；难档 refused 如实呈现不给假数）</h3>
+      <div class="row"><input class="input" id="qe-inquiry" placeholder="inquiry_id" style="width:220px"><button data-action="quick-estimate" data-need="quote:write">快估</button></div>
+      <div id="qe-result"></div>
+    </div>
+    <div class="card" data-need-block="quote:write">
+      <h3>③ 报价小组编排（team/quote-run；mode=rule|model；终点 draft+待人类审批=铁律 7）</h3>
+      <div class="row">
+        <input class="input" id="tr-inquiry" placeholder="inquiry_id" style="width:220px">
+        <select class="input" id="tr-mode" style="width:140px"><option value="rule">rule（主轨）</option><option value="model">model（双轨）</option></select>
+        <button data-action="quote-run" data-need="quote:write">发起编排</button>
+      </div>
+      <div id="tr-result"></div>
+    </div>
+    <div class="card" data-need-block="quote:write">
+      <h3>④ 创建报价（inquiry_id → draft+五层明细）</h3>
+      <div class="row"><input class="input" id="qc-inquiry" placeholder="inquiry_id" style="width:220px"><button class="primary" data-action="quote-create" data-need="quote:write">创建报价</button></div>
+      <div id="qc-result"></div>
+    </div>
+    <div class="card" data-need-block="dashboard:view">
+      <h3>⑤ 报价详情（无列表端点——经创建响应或输入 quote_id 进入）</h3>
+      <div class="row"><input class="input" id="q-id" placeholder="quote_id（Q-…）" style="width:220px">
+      <button data-action="quote-detail" data-need="dashboard:view">详情</button>
+      <button data-action="quote-verify" data-need="dashboard:view">验签</button>
+      <button data-action="quote-explain" data-need="dashboard:view">解释页</button></div>
+      <div id="q-detail"></div>
+      <div id="q-verify"></div>
+    </div>
+    <div class="card" data-need-block="quote:approve">
+      <h3>⑥ 签发（仅 quote:approve——admin 不持 quote:write/quote:approve，只读隐藏=铁律 7）</h3>
+      <div class="row"><input class="input" id="qi-quote" placeholder="quote_id" style="width:220px"><button class="primary" data-action="quote-issue" data-need="quote:approve">签发</button></div>
+      <div id="qi-result"></div>
+    </div>
+    <div class="card" data-need-block="quote:write">
+      <h3>⑦ outcome 回流（won 必填；UPSERT 不涨行）</h3>
+      <div class="row">
+        <input class="input" id="qo-quote" placeholder="quote_id" style="width:200px">
+        <select class="input" id="qo-won" style="width:120px"><option value="1">won=true</option><option value="0">won=false</option></select>
+        <input class="input" id="qo-reason" placeholder="reason（可选）" style="flex:1">
+        <input class="input" id="qo-minutes" placeholder="actual_minutes（可选整数）" style="width:180px">
+        <button data-action="quote-outcome" data-need="quote:write">回流</button>
+      </div>
+      <div id="qo-result"></div>
+    </div>
+  </section>
+  <section id="zone-workorder" class="zone hidden" data-zone="workorder">
+    <div class="card">
+      <h3>工单看板（MW- 前缀；reported→diagnosed→fix_confirmed→closed）</h3>
+      <div class="row">
+        <button class="primary" data-action="wo-refresh" data-need="workorder:manage">刷新列表</button>
+        <input class="input" id="wo-eq" placeholder="equipment_id" style="width:160px">
+        <input class="input" id="wo-fault" placeholder="fault_desc（故障描述，必填）" style="flex:1">
+        <button data-action="wo-create" data-need="workorder:manage">建单</button>
+      </div>
+      <div id="wo-list"></div>
+    </div>
+    <div class="card">
+      <h3>处置操作（双步办结：suggest→confirm-fix[fix_summary 必填]→close-visit；未 confirm 直接 close=422 禁用态）</h3>
+      <div class="row">
+        <input class="input" id="wo-id" placeholder="workorder_id（MW-…）" style="width:220px">
+        <button data-action="wo-suggest" data-need="workorder:manage">检索处置 suggest</button>
+        <input class="input" id="wo-fix-summary" placeholder="fix_summary（confirm-fix 必填）" style="flex:1">
+        <button data-action="wo-confirm-fix" data-need="workorder:manage">确认处置</button>
+        <button data-action="wo-close" data-need="workorder:manage">办结 close-visit</button>
+      </div>
+      <div id="wo-op-result"></div>
+    </div>
+    <div class="card">
+      <h3>回填走治理（仅 closed+有处置摘要；产出 draft 文档→去知识管道发布=数据飞轮）</h3>
+      <div class="row"><input class="input" id="wo-bf-id" placeholder="workorder_id" style="width:220px"><button data-action="wo-backfill" data-need="workorder:manage">回填</button></div>
+      <div id="wo-bf-result"></div>
+    </div>
+  </section>
+  <section id="zone-roi" class="zone hidden" data-zone="roi">
+    <div class="card">
+      <h3>ROI 看板（四指标卡；口径四键同屏；挂起指标如实呈现不填估计值）</h3>
+      <div class="row">
+        <input class="input" id="roi-since" placeholder="since（可选 ISO）" style="width:200px">
+        <input class="input" id="roi-until" placeholder="until（可选 ISO）" style="width:200px">
+        <button class="primary" data-action="roi-load" data-need="dashboard:view">加载 ROI</button>
+        <a href="/factory/api/roi/view" target="_blank">既有 HTML 视图 /api/roi/view（历史件共存）</a>
+      </div>
+      <div id="roi-cards"></div>
+    </div>
+  </section>
   <section id="zone-controlplane" class="zone hidden" data-zone="controlplane"></section>
 </section>
 

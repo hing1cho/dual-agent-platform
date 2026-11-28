@@ -42,6 +42,7 @@ def _serve_console(static_root: str, fname: str):
 
 
 _STATIC_ROOT = os.path.join("apps", "service", "static", "console")
+_TOUR_ROOT = os.path.join("apps", "service", "static", "tour")
 
 
 @router.get("/console")
@@ -52,3 +53,15 @@ def console_index():
 @router.get("/console/{fname}")
 def console_asset(fname: str):
     return _serve_console(_STATIC_ROOT, fname)
+
+
+# 一键演示动线页（FE1 T04，specs/frontend-fe1 design §4/S8）：纯静态导航辅助物，
+# 零 API 数据依赖；托管仍在本路由器（=T01 授权的新文件内，main.py 接线零增量）。
+@router.get("/tour")
+def tour_index():
+    return _serve_console(_TOUR_ROOT, "index.html")
+
+
+@router.get("/tour/{fname}")
+def tour_asset(fname: str):
+    return _serve_console(_TOUR_ROOT, fname)

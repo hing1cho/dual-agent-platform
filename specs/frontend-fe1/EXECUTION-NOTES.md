@@ -27,3 +27,12 @@
 - index.html 改造点：登录下拉=A 侧 5 账号（无服务账号选项——test_a_console_page_no_service_account_branch 断言 data-service/svc_ 零出现）；导航=工厂问答/知识管道/CPQ 报价/设备工单/ROI；无控制面入口与 /api/tenant/users 引用（test_a_no_cross_side_controlplane_endpoint 断言）。
 - app.js 改造点：DEMO_ACCOUNTS=A 5 账号；登录恒 user 分支（A 无 service 分支，S3）；auth 路径=/factory/api/auth/*；ZONES=chat/knowledge/cpq/workorder/roi；矩阵副本与 B 侧同源（rbac.py ROLE_MATRIX）。
 - manifest 更新=T03 授权点：factory/main.py 重算+factory/routers/console.py 登记+**去重既有 2 行重复（routers/roi.py、roi.py）**，93 行（=94-1 新增+去重 2 行→93）。
+
+## T04（2026-11-28）
+
+- A 侧五区+动线页落地；逐端点读源抄字段（factory/knowledge/replenish/cpq/workorder/team/roi routers+team.py run_team）。
+- **动线页托管口径澄清**：/tour 与 /tour/{fname} 由 B 侧 console 路由器托管（T01 授权的新文件内追加，main.py 接线零增量）——specs S1 只定义 /console 两路由，/tour 托管点由本注记登记（路由器仍=2 个新文件边界内）。
+- team/quote-run 响应真值：{run_id,status,inquiry_id,mode,synthetic[,model][,stop_stage,stop_reason][,quote_id]}（apps/factory/team.py _finish）——refused 判据=d.status==="refused"（非 d.refused 键），UI 按 stop_stage/stop_reason 呈现；成功含 quote_id。
+- A 知识区：search 驱动列表（无列表端点）；publish 可带 published_processes（逗号分隔输入→列表）；import-batch rows+dry_run 报告 pre 渲染；replenish 列表+retest 按钮双入口（列表行 data-id 或输入框）。
+- ROI 渲染兼容 metrics.metrics_doc 与平铺两种 payload 形状（compute_roi 输出），挂起指标 reason 如实。
+- tour 幕序数据内联自验收剧本-v0.2 逐幕抄录；幕 3 明确标注 FR-B11/12/13 未做；localStorage 仅存勾选进度（纯 UI，非凭据）。
