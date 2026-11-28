@@ -64,6 +64,11 @@ app.include_router(workflow_router.router)
 from apps.service.routers import chat as chat_router  # noqa: E402
 
 app.include_router(chat_router.router)
+# FE1 T01 接线（specs/frontend-fe1 tasks T01 授权）：控制台静态托管路由器
+# （apps/service/static/console/ 零逻辑托管，observability.py:/widget 先例）
+from apps.service.routers import console as console_router  # noqa: E402
+
+app.include_router(console_router.router)
 
 # A M1 单服务双域（specs/a-m1-skeleton design §1，tasks T01 授权接线）：factory 子应用
 # 挂载于既有 app（子应用内路由 /api/* → 实际 /factory/api/*）；不新建 uvicorn 入口
