@@ -41,11 +41,11 @@
 <!-- 应用视图：导航+功能区容器（S5 六区：五功能区+控制面页） -->
 <section id="view-app" class="hidden">
   <nav id="main-nav">
-    <a href="#/chat" data-nav="chat">客服对话台</a>
-    <a href="#/knowledge" data-nav="knowledge">知识工作台</a>
-    <a href="#/aftersales" data-nav="aftersales">售后与退款</a>
-    <a href="#/shadow" data-nav="shadow">影子模式</a>
-    <a href="#/dashboard" data-nav="dashboard">看板</a>
+    <a href="#/chat" data-nav="chat" data-need="chat:send">客服对话台</a>
+    <a href="#/knowledge" data-nav="knowledge" data-need="knowledge:search">知识工作台</a>
+    <a href="#/aftersales" data-nav="aftersales" data-need="chat:send">售后与退款</a>
+    <a href="#/shadow" data-nav="shadow" data-need="shadow:promote">影子模式</a>
+    <a href="#/dashboard" data-nav="dashboard" data-need="dashboard:view">看板</a>
     <a href="#/controlplane" data-nav="controlplane" data-need="admin:users">控制面</a>
   </nav>
   <div id="msg-area" class="hidden"></div>

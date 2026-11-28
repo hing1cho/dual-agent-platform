@@ -153,6 +153,17 @@ def test_a_console_unknown_404_and_traversal(server):
         assert st == 404, evil
 
 
+def test_asset_self_references_match_routes():
+    """页面内资产引用必须与路由路径一致（手测抓出 A 侧 404 引用缺陷后加防回归断言）：
+    src/href 指到的路径必须被 console 路由器真实托管。"""
+    b_html = _asset("index.html")
+    assert 'href="/console/style.css"' in b_html and 'src="/console/app.js"' in b_html
+    a_html = _a_asset("index.html")
+    assert 'href="/factory/console/style.css"' in a_html
+    assert 'src="/factory/console/app.js"' in a_html
+    assert "factory-console-static" not in a_html  # 历史缺陷路径零残留
+
+
 def test_a_no_cross_side_controlplane_endpoint():
     """A 侧无 tenant/users 端点（铁律 5：控制面仅 B 侧）——A app.js 零该端点引用。"""
     js = _a_asset("app.js")

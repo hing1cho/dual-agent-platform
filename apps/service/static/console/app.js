@@ -175,6 +175,8 @@ function route() {
   var name = (location.hash || "#/chat").replace(/^#\//, "") || "chat";
   if (ZONES.indexOf(name) < 0) name = "chat";
   if (name === "controlplane" && !hasAction("admin:users")) name = "chat"; // 不可见导航直达兜底
+  var zneed = {"knowledge": "knowledge:search", "shadow": "shadow:promote", "dashboard": "dashboard:view", "aftersales": "chat:send", "chat": "chat:send"};
+  if (zneed[name] && !hasAction(zneed[name])) name = "chat"; // 不可见导航直达兜底（S4）
   ZONES.forEach(function (z) {
     document.getElementById("zone-" + z).classList.toggle("hidden", z !== name);
   });
@@ -314,6 +316,7 @@ function renderKbList(docs) {
   });
   el.innerHTML = html + "</table>";
   wireKbRowButtons();
+  applyVisibility();  // 动态行按钮的 data-need 也要过矩阵（S4）
 }
 
 function wireKbRowButtons() {
@@ -467,14 +470,17 @@ function loadMetrics() {
     var html = "<table><tr><th>指标</th><th>定义</th><th>分母</th><th>窗口</th><th>来源</th><th>现值</th></tr>";
     d.metrics.forEach(function (m) {
       var cur = m.current;
+      // 现值形状按 recompute 真值：rate=dict{value,num,den}；session_volume=纯数；
+      // first_response_median=dict{median_s,n}；reasons=四类 dict；CSAT=null
       var curS = "n/a（挂起/无数据——不填假数）";
-      if (cur && typeof cur === "object") {
+      if (typeof cur === "number") curS = String(cur);
+      else if (cur && typeof cur === "object") {
         if (cur.value === null || cur.value === undefined) curS = "n/a（0/0，先产生对话）";
         else if (typeof cur.value === "number") {
-          curS = cur.key === "first_response_median" && cur.median_s !== undefined
+          curS = cur.median_s !== undefined
             ? cur.median_s + "s（n=" + cur.n + "）"
             : cur.value + "（" + (cur.num !== undefined ? cur.num + "/" + cur.den : "") + "）";
-        }
+        } else curS = esc(JSON.stringify(cur));
       }
       html += "<tr><td>" + esc(m.name || m.key) + "</td><td>" + esc(m.definition || "") +
         "</td><td>" + esc(m.denominator || "") + "</td><td>" + esc(m.window || "") +

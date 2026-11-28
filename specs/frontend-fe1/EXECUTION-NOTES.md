@@ -42,3 +42,14 @@
 - test_no_external_refs.py：全 8 资产零 http(s)://+零 data: URI；token 禁落 localStorage（tour.js 勾选进度豁免=纯 UI 进度非凭据）；标注条动态切换表达式（resp.mode==="model" 驱动）在场。**首轮即绿=零违例**（T02/T04 写资产时已按红线自检——无违例可修，测试族为守护性断言非事后补红，如实登记）。
 - test_console_auth_flow.py：S9⑤ 矩阵一致性断言（双侧 app.js 副本 vs base/tenants/rbac.py ROLE_MATRIX 逐 role 全等，import 真值直接对比）+API 层登录流（user 无 actions/service 有 actions 且三硬拒动作不在/A 无 service 分支/401 E_AUTH 包络/403 E_FORBIDDEN+request_id 不清登录态）。
 - tests/web 全族 33 passed。
+- ⟦T06 补记⟧：全量 pytest 首跑抓出 test_factory_maintenance_pack::test_control_plane_hash_unchanged FAIL——T04 在已登记文件 apps/service/routers/console.py 内追加 /tour 托管路由后，manifest 行哈希未伴随重算（登记义务遗漏）。处置=manifest 行重算（T04 授权改动的必然伴随动作，非检查削弱非豁免），check_control_plane 93 行全 PASS，该测试恢复绿。教训=「已登记文件再改动→同 commit 内重算 manifest」入 RETURN 自省。
+
+## T06（2026-11-28）
+
+- 手测清单执行（浏览器实点，In-app Browser；结果逐条=）：
+  B 侧：B1 标注条恒在✓ B2 对话台多轮（「我要退款」→resolved+徽标+session 续接+mode=rule_stand_in）✓ B3 trace 时间线 7 spans（received→judged×4→responded）✓ B5 新建（draft 入列）✓ 列表/检索区✓ B12 指标四键+现值（修复 session_volume 纯数渲染）+账单 CSV 三段（rows/summary/disputes）✓ B14 控制面页（retail_demo_1 三用户只读表+源码字段注记）✓ B15 svc_after_sales_1 仅对话台+售后退款导航可见（**修复缺口 1**：导航级 data-need 缺失+route 兜底补齐）✓ B4/B8 viewer_1 管理卡/行按钮隐藏（**修复缺口 2**：动态渲染行 data-need 未过 applyVisibility——renderKbList 后补 applyVisibility()）✓
+  A 侧：A1 5 账号无 service 分支✓ A2 RAG 问答（OP-M01 工序路线 resolved；pack 直命中无 citations 键=渲染按实际字段）✓ A8/A12 CPQ 全链路：询盘 INQ-0-0012→快估（难档 part 不在本体 422 process_match_failed 如实；可快估档 ¥22498.55×2.5 语义）→创建报价 Q-0-0021 五层明细（L1 材料 inputs 可重算）→quote-run TR-0-0001 四站步骤条+draft_pending_approval+quote_id 回填✓ A10 admin_f1 询盘/签发卡均隐藏、详情卡可见✓ A9/A11 approver_1 签发卡可见、quote-run 发起卡隐藏✓ A13 工单：未 confirm 直接 close=422 禁用态如实✓ suggest 零命中 refused+自动建 WO-0-0001✓ confirm-fix→close 双步通过✓ A15 ROI 四指标+挂起如实（**修复缺口 3**：quote_lead_time 实有数据被误标挂起——median_seconds 分支补齐）✓
+  动线页：标注条✓ 幕 1 口播指引✓ 幕 3 FR-B11/12/13 未做诚实标注✓ 幕 9.5 UI 可演+深链✓
+- **手测抓出真缺陷并修复**：A index.html 资产引用路径错（/factory-console-static/ 而路由=/factory/console/）→ app.js/style.css 404 页面无脚本——路由级测试全绿但页面实际不可用，正体现「静态扫描+手测互补」；修复+新增防回归断言 test_asset_self_references_match_routes（含 factory-console-static 零残留断言）。
+- 文本同步：IMPLEMENTATION_STATUS.md FE1 节+F-03/FR-A03 措辞；切片路线图补记；handoffs/README 已在 T00 登记（流转中）；check_doc_numbers PASS（specs 目录=23 含 frontend-fe1）。
+- 遗留空态修复：指标现值渲染按 recompute 真值形状（纯数/dict/null 三分支）。

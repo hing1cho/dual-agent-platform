@@ -169,6 +169,8 @@ function route() {
   var name = (location.hash || "#/chat").replace(/^#\//, "") || "chat";
   if (ZONES.indexOf(name) < 0) name = "chat";
   if (name === "controlplane" && !hasAction("admin:users")) name = "chat"; // 不可见导航直达兜底
+  var zneed = {"knowledge": "knowledge:search", "chat": "chat:send", "cpq": "dashboard:view", "workorder": "dashboard:view", "roi": "dashboard:view"};
+  if (zneed[name] && !hasAction(zneed[name])) name = "chat"; // 不可见导航直达兜底（S4）
   ZONES.forEach(function (z) {
     document.getElementById("zone-" + z).classList.toggle("hidden", z !== name);
   });
@@ -376,6 +378,7 @@ function renderReplenish(tickets) {
       esc(t.id || t.ticket_id) + '" data-need="knowledge:manage">retest 复测</button></td></tr>';
   });
   el.innerHTML = html + "</table>";
+  applyVisibility();  // 动态行按钮的 data-need 也要过矩阵（S4）
 }
 
 function refreshReplenish() {
@@ -452,7 +455,7 @@ function cpqQuickEstimate() {
           '）——快估禁轨，不给假数；请走正式轨（④ 创建报价）。</div>';
         return;
       }
-      el.innerHTML = '<span class="badge info">快估合计 ' + fmtCents(d.total_cents || 0) +
+      el.innerHTML = '<span class="badge info">快估合计 ' + fmtCents(d.quick_estimate_cents || d.total_cents || 0) +
         "（五层合计×2.5，默认参数直算；快估不进签发=结构性排除）</span> " + esc(JSON.stringify(d));
     })
     .catch(function (e) {
@@ -585,6 +588,7 @@ function renderWorkorders(rows) {
       document.getElementById("wo-bf-id").value = b.getAttribute("data-id");
     });
   });
+  applyVisibility();
 }
 
 function refreshWorkorders() {
@@ -683,7 +687,8 @@ function roiRow(m, all, key) {
   var cur = m.current !== undefined ? m.current : (key ? all[key] : null);
   var curS = "n/a（挂起/无数据）";
   if (cur && typeof cur === "object") {
-    if (cur.value === null || cur.value === undefined) curS = "挂起（" + esc(cur.reason || cur.suspended_reason || "无 estimate") + "）";
+    if (cur.median_seconds !== undefined) curS = esc(cur.median_seconds) + "s（n=" + esc(cur.n) + "，截尾单列=" + esc(cur.censored_n !== undefined ? cur.censored_n : "-") + "）";
+    else if (cur.value === null || cur.value === undefined) curS = "挂起（" + esc(cur.reason || cur.suspended_reason || "无 estimate") + "）";
     else curS = esc(JSON.stringify(cur));
   } else if (typeof cur === "number") curS = String(cur);
   return "<tr><td>" + esc(m.name || key || "") + "</td><td>" + esc(m.definition || "") +

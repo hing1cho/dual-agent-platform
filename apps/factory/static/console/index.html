@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FactoryAgent 控制台（制造包）（合成演示数据）</title>
-<link rel="stylesheet" href="/factory-console-static/style.css">
+<link rel="stylesheet" href="/factory/console/style.css">
 </head>
 <body>
 <header id="topbar">
@@ -38,11 +38,11 @@
 <!-- 应用视图：导航+功能区容器（S5 六区：五功能区+控制面页） -->
 <section id="view-app" class="hidden">
   <nav id="main-nav">
-    <a href="#/chat" data-nav="chat">工厂问答</a>
-    <a href="#/knowledge" data-nav="knowledge">知识管道</a>
-    <a href="#/cpq" data-nav="cpq">CPQ 报价</a>
-    <a href="#/workorder" data-nav="workorder">设备工单</a>
-    <a href="#/roi" data-nav="roi">ROI 看板</a>
+    <a href="#/chat" data-nav="chat" data-need="chat:send">工厂问答</a>
+    <a href="#/knowledge" data-nav="knowledge" data-need="knowledge:search">知识管道</a>
+    <a href="#/cpq" data-nav="cpq" data-need="dashboard:view">CPQ 报价</a>
+    <a href="#/workorder" data-nav="workorder" data-need="dashboard:view">设备工单</a>
+    <a href="#/roi" data-nav="roi" data-need="dashboard:view">ROI 看板</a>
     
   </nav>
   <div id="msg-area" class="hidden"></div>
@@ -221,6 +221,6 @@
   <section id="zone-controlplane" class="zone hidden" data-zone="controlplane"></section>
 </section>
 
-<script src="/factory-console-static/app.js"></script>
+<script src="/factory/console/app.js"></script>
 </body>
 </html>
