@@ -8,7 +8,8 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
-| 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | 🔵 **可派发**（spec 四件+指令对已备 2026-11-19；窗口=demo-exit 已达成，随时可派） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
+| 交接指令-frontend-fe1.md / 审计指令-frontend-fe1.md（FE1=可交互 Web 前端：骨架+双侧控制台+控制面+动线） | 🔄 **流转中**（2026-11-28 派发，执行会话进行中；spec 四件=specs/frontend-fe1/） | 授权链=用户 2026-11-28 四项拍板（原生零构建/按侧分目录/控制面+动线进批/完整切片流程）；前置=demo-exit+protect-tail-signoff ✓ |
+| 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ✅ 已签收（2026-11-24，tag `b-s14-signoff`；本行随 FE1 T00 订正——索引此前漏更） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）
 
