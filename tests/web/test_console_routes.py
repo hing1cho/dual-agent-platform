@@ -62,3 +62,61 @@ def test_b_health_zero_regression(server):
     st, raw = get(BASE, "/api/health")
     assert st == 200
     assert b"ok" in raw
+
+
+def _asset(path):
+    """读取仓库内静态资产源码（静态扫描断言用，不起服务）。"""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    with open(os.path.join(root, "apps", "service", "static", "console", path),
+              encoding="utf-8") as f:
+        return f.read()
+
+
+# ============ B 侧五功能区+控制面页（T02）：静态扫描 ============
+# 纪律（specs S5/design §3）：功能区 DOM 容器与操作按钮 data-action 存在；
+# 端点字段以 routers 源码为准逐端点抄录（T02 第一步，偏差登记 EXECUTION-NOTES）。
+
+B_ZONE_ACTIONS = {
+    "chat": ["send-message", "trace-view"],
+    "knowledge": ["kb-create", "kb-update", "kb-publish", "kb-deprecate",
+                  "kb-import-csv", "kb-search"],
+    "aftersales": ["reopen", "refund-approve", "labels-write"],
+    "shadow": ["shadow-promote"],
+    "dashboard": ["load-metrics", "load-statement", "trace-view"],
+    "controlplane": ["controlplane-load"],
+}
+
+
+def test_b_zone_containers_exist():
+    html = _asset("index.html")
+    for zone in B_ZONE_ACTIONS:
+        assert f'data-zone="{zone}"' in html, zone
+
+
+def test_b_zone_action_buttons_exist():
+    html = _asset("index.html")
+    for zone, actions in B_ZONE_ACTIONS.items():
+        block = html.split(f'data-zone="{zone}"', 1)[1].split("</section>", 1)[0]
+        for act in actions:
+            assert f'data-action="{act}"' in block, f"{zone}.{act}"
+
+
+def test_b_rbac_visibility_guards():
+    """可见性 data-need 与矩阵真值语义一致（S4）：签发/审批/切正式/控制面按钮
+    必须带对应 data-need（值=rbac.py 动作名）。"""
+    html = _asset("index.html")
+    assert 'data-need="admin:approve"' in html   # 退款审批仅 admin:approve
+    assert 'data-need="shadow:promote"' in html  # 影子 promote
+    assert 'data-need="admin:users"' in html     # 控制面页入口
+    assert 'data-need="knowledge:manage"' in html  # 知识管理区
+    assert 'data-need="labels:write"' in html    # labels 直录
+
+
+def test_b_app_js_api_endpoints_present():
+    """app.js 消费端点与 design §3 B 侧映射逐项在场（纯消费既有端点）。"""
+    js = _asset("app.js")
+    for ep in ("/api/chat", "/api/knowledge/documents", "/api/knowledge/search",
+               "/api/knowledge/import-csv", "/api/after_sales/", "/api/refunds/",
+               "/api/labels", "/api/shadow/promote", "/api/dashboard/metrics",
+               "/api/billing/statement", "/api/trace/", "/api/tenant/users"):
+        assert ep in js, ep

@@ -49,12 +49,146 @@
     <a href="#/controlplane" data-nav="controlplane" data-need="admin:users">控制面</a>
   </nav>
   <div id="msg-area" class="hidden"></div>
-  <section id="zone-chat" class="zone hidden" data-zone="chat"></section>
-  <section id="zone-knowledge" class="zone hidden" data-zone="knowledge"></section>
-  <section id="zone-aftersales" class="zone hidden" data-zone="aftersales"></section>
-  <section id="zone-shadow" class="zone hidden" data-zone="shadow"></section>
-  <section id="zone-dashboard" class="zone hidden" data-zone="dashboard"></section>
-  <section id="zone-controlplane" class="zone hidden" data-zone="controlplane"></section>
+  <section id="zone-chat" class="zone hidden" data-zone="chat">
+    <div class="card">
+      <h3>客服对话台（多轮：session_id 续接；响应为规则替身/真模型按 mode 徽标）</h3>
+      <div class="row">
+        <input class="input" id="chat-session" placeholder="session_id（留空=新会话）" style="flex:1">
+      </div>
+      <textarea id="chat-text" rows="3" placeholder="输入客户消息…"></textarea>
+      <div class="row">
+        <button class="primary" data-action="send-message" data-need="chat:send">发送</button>
+        <span class="hint">状态徽标：resolved 可办结计费 · escalated 转人工 · unresolved · denied 拒答</span>
+      </div>
+      <div id="chat-messages"></div>
+    </div>
+    <div class="card">
+      <h3>Trace 查看器（request_id → spans 时间线）</h3>
+      <div class="row">
+        <input class="input" id="trace-rid" placeholder="request_id" style="flex:1">
+        <button data-action="trace-view">查看</button>
+      </div>
+      <div id="trace-panel"></div>
+    </div>
+  </section>
+  <section id="zone-knowledge" class="zone hidden" data-zone="knowledge">
+    <div class="card">
+      <h3>文档列表（含 draft/deprecated；管理可见≠检索可见）</h3>
+      <div class="row"><button data-action="kb-refresh" data-need="knowledge:search">刷新列表</button></div>
+      <div id="kb-list"></div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>新建文档（faq|policy）</h3>
+      <div class="row">
+        <select class="input" id="kb-new-type" style="width:120px"><option value="faq">faq</option><option value="policy">policy</option></select>
+        <input class="input" id="kb-new-title" placeholder="标题" style="flex:1">
+      </div>
+      <textarea id="kb-new-content" rows="3" placeholder="内容"></textarea>
+      <button class="primary" data-action="kb-create" data-need="knowledge:manage">新建</button>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>编辑文档（content+change_note → 新版本）</h3>
+      <input class="input" id="kb-edit-id" placeholder="doc_id（点列表行「编辑」自动填入）">
+      <textarea id="kb-edit-content" rows="3" placeholder="新内容"></textarea>
+      <input class="input" id="kb-edit-note" placeholder="变更说明 change_note">
+      <div class="row">
+        <button class="primary" data-action="kb-update" data-need="knowledge:manage">保存新版本</button>
+        <button data-action="kb-publish" data-need="knowledge:manage">发布所选</button>
+        <button data-action="kb-deprecate" data-need="knowledge:manage">下线所选</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>检索预览（q）</h3>
+      <div class="row">
+        <input class="input" id="kb-search-q" placeholder="查询词" style="flex:1">
+        <button data-action="kb-search" data-need="knowledge:search">检索</button>
+      </div>
+      <div id="kb-search-results"></div>
+    </div>
+    <div class="card" data-need-block="knowledge:manage">
+      <h3>CSV 导入（表头 title,type,content；逐行报告）</h3>
+      <textarea id="kb-csv" rows="4" placeholder="title,type,content&#10;退货政策,policy,……"></textarea>
+      <div class="row">
+        <select class="input" id="kb-csv-type" style="width:140px"><option value="">type 以 CSV 行为准</option><option value="faq">统一 faq</option><option value="policy">统一 policy</option></select>
+        <button class="primary" data-action="kb-import-csv" data-need="knowledge:manage">导入</button>
+      </div>
+      <div id="kb-csv-report"></div>
+    </div>
+  </section>
+  <section id="zone-aftersales" class="zone hidden" data-zone="aftersales">
+    <div class="card">
+      <h3>售后重开（办结后 24h 内；rolled_back 计量回滚）</h3>
+      <div class="row">
+        <input class="input" id="as-id" placeholder="after_sales_id" style="flex:1">
+        <input class="input" id="as-reason" placeholder="重开原因（可选）" style="flex:1">
+        <button class="primary" data-action="reopen" data-need="chat:send">重开工单</button>
+      </div>
+      <div id="as-result"></div>
+    </div>
+    <div class="card" data-need-block="admin:approve">
+      <h3>退款审批（仅 admin:approve；发起与审批分离=铁律 7）</h3>
+      <div class="row">
+        <input class="input" id="rf-request" placeholder="退款 request_id" style="flex:1">
+        <input class="input" id="rf-resolution" placeholder="审批意见（可选）" style="flex:1">
+        <button class="primary" data-action="refund-approve" data-need="admin:approve">审批通过</button>
+      </div>
+      <div id="rf-result"></div>
+    </div>
+    <div class="card" data-need-block="labels:write">
+      <h3>labels 真值直录（人工标注 synthetic=0）</h3>
+      <div class="row">
+        <select class="input" id="lb-source" style="width:180px">
+          <option value="reopen">reopen</option><option value="approve">approve</option>
+          <option value="escalation_closed">escalation_closed</option><option value="抽检">抽检</option>
+        </select>
+        <input class="input" id="lb-label" placeholder="label（非空）" style="flex:1">
+        <input class="input" id="lb-rid" placeholder="request_id（可选）" style="flex:1">
+        <button data-action="labels-write" data-need="labels:write">提交</button>
+      </div>
+      <div id="lb-result"></div>
+    </div>
+  </section>
+  <section id="zone-shadow" class="zone hidden" data-zone="shadow">
+    <div class="card">
+      <h3>影子流量切正式（shadow:promote；前置=报告达标 recommendation=promote）</h3>
+      <div class="row">
+        <input class="input" id="sh-report" placeholder="exports/ 影子报告文件名，如 shadow_report_2026-11-24_retail_demo_1.md" style="flex:1">
+        <button class="primary" data-action="shadow-promote" data-need="shadow:promote">切正式</button>
+      </div>
+      <p class="hint">未达标报告（recommendation=hold）将被 422 拒绝并如实呈现；切正式前有确认弹窗。开箱可用 exports/ 现成影子报告（合成演示数据）。</p>
+      <div id="sh-result"></div>
+    </div>
+  </section>
+  <section id="zone-dashboard" class="zone hidden" data-zone="dashboard">
+    <div class="card">
+      <h3>指标卡（口径四键：定义/分母/窗口/来源 + 现值）</h3>
+      <button class="primary" data-action="load-metrics" data-need="dashboard:view">加载指标</button>
+      <div id="dash-metrics"></div>
+    </div>
+    <div class="card">
+      <h3>账单明细（/api/billing/statement 为 text/csv 三段：rows/summary/disputes）</h3>
+      <div class="row">
+        <input class="input" id="bill-month" placeholder="month=YYYY-MM（必选）" style="width:180px">
+        <button data-action="load-statement" data-need="dashboard:view">加载账单</button>
+      </div>
+      <div id="bill-table"></div>
+    </div>
+    <div class="card">
+      <h3>Trace 查看器（审计不变式 received→judged→metered/responded 可视化）</h3>
+      <div class="row">
+        <input class="input" id="dash-trace-rid" placeholder="request_id" style="flex:1">
+        <button data-action="trace-view">查看</button>
+      </div>
+      <div id="dash-trace-panel"></div>
+    </div>
+  </section>
+  <section id="zone-controlplane" class="zone hidden" data-zone="controlplane">
+    <div class="card">
+      <h3>控制面（admin:users 专属；只读注册表元数据，零行业内容——铁律 5）</h3>
+      <button class="primary" data-action="controlplane-load" data-need="admin:users">加载租户用户</button>
+      <div id="cp-table"></div>
+    </div>
+  </section>
 </section>
 
 <script src="/console/app.js"></script>

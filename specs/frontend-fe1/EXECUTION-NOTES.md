@@ -9,3 +9,14 @@
 - 探针②：读 scripts/check_protected.py PATTERNS——含 `tests/**/*.py`（八类模式），tests/web/ 新测试文件命中覆盖校验 → T07 须登记入 protected_baseline.txt（任务行已授权）。
 - 探针③：scripts/control_plane_manifest.txt 现 93 行，含 2 行重复登记：apps/factory/routers/roi.py（第 26/27 行）与 apps/factory/roi.py（第 43/44 行），与 spec 记载一致；去重执行=T01/T03 授权点。
 - 同步：spec 四件迁入 demo/specs/frontend-fe1/；指令对迁入 demo/handoffs/；demo/AGENTS.md 订正为与根目录权威版一致+在办段写 FE1 执行中；handoffs/README 索引登记 FE1 两件（流转中）并顺手订正 B-S14 行漏更状态（该切片 2026-11-24 已签收 tag `b-s14-signoff`，索引仍挂"可派发"——纯状态行更正，不改任何历史件内容）。
+
+## T02（2026-11-28）
+
+- 逐端点读源抄字段完成（routers/{chat,knowledge,workflow,shadow,billing,auth}.py + base/{knowledge/search,workflow/approval,workflow/labels}.py），关键形状与 design §3 一致；偏差/澄清三条登记：
+  1. **/api/tenant/users 响应仅 `{tenant_id, users:[{id,username,role}]}`**——无服务账号列表/席位字段（specs S7 措辞「租户列表+用户+服务账号+席位」宽于端点真值；按纪律以源码为准，控制面页只渲染返回字段，已页面内注明）。
+  2. **B chat 响应无 answer_source 字段**（A 侧概念）——标注条动态切换依据端点返回 `mode`（"model"→"真模型判定"，其余→"规则替身（非模型判定）"），S2「依据端点返回，不前端硬编」达成。
+  3. /api/knowledge/search 结果七键=doc_id/doc_title/version/seq/text/injection_flag/pii_flag/score（base/knowledge/search.py），按此渲染（含 injection/pii 徽标）。
+- 手测清单起草落 specs/frontend-fe1/手测清单.md（B 段 18 行；A 段/动线段为 T04 起草基线，已一并预写）。
+- 售后退款区：reopen=chat:send、退款审批整卡仅 admin:approve 可见（S4）、labels source 四枚举=reopen/approve/escalation_closed/抽检（base/workflow/labels.py 逐字）。
+- 影子 promote 前置 window.confirm 双确认；未达标 422 hold 消息内联呈现。
+- 账单 statement=text/csv 以空行分隔三段（rows/summary/disputes），前端 apiRaw+parseStatementCsv 解析（api() JSON 客户端不适用）。
