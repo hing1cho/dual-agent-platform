@@ -20,3 +20,10 @@
 - 售后退款区：reopen=chat:send、退款审批整卡仅 admin:approve 可见（S4）、labels source 四枚举=reopen/approve/escalation_closed/抽检（base/workflow/labels.py 逐字）。
 - 影子 promote 前置 window.confirm 双确认；未达标 422 hold 消息内联呈现。
 - 账单 statement=text/csv 以空行分隔三段（rows/summary/disputes），前端 apiRaw+parseStatementCsv 解析（api() JSON 客户端不适用）。
+
+## T03（2026-11-28）
+
+- A 侧同构落地：apps/factory/routers/console.py（同构复制 B 侧，仅 _STATIC_ROOT 路径与 docstring 差异）/main.py 2 行接线/apps/factory/static/console/{index.html,app.js,style.css}。
+- index.html 改造点：登录下拉=A 侧 5 账号（无服务账号选项——test_a_console_page_no_service_account_branch 断言 data-service/svc_ 零出现）；导航=工厂问答/知识管道/CPQ 报价/设备工单/ROI；无控制面入口与 /api/tenant/users 引用（test_a_no_cross_side_controlplane_endpoint 断言）。
+- app.js 改造点：DEMO_ACCOUNTS=A 5 账号；登录恒 user 分支（A 无 service 分支，S3）；auth 路径=/factory/api/auth/*；ZONES=chat/knowledge/cpq/workorder/roi；矩阵副本与 B 侧同源（rbac.py ROLE_MATRIX）。
+- manifest 更新=T03 授权点：factory/main.py 重算+factory/routers/console.py 登记+**去重既有 2 行重复（routers/roi.py、roi.py）**，93 行（=94-1 新增+去重 2 行→93）。

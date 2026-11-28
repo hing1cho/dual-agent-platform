@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- FactoryAgent 控制台（合成演示数据 · 规则替身（非模型判定）· 只计量不收费）
+     FE1 批次（specs/frontend-fe1）：纯静态单页应用，零构建零 CDN 零外链；
+     token 只存 JS 内存；凭据为合成演示值，生产禁用。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FactoryAgent 控制台（合成演示数据）</title>
+<link rel="stylesheet" href="/factory-console-static/style.css">
+</head>
+<body>
+<header id="topbar">
+  <span class="brand">FactoryAgent 控制台</span>
+  <span class="who" id="who"></span>
+  <button id="logout-btn" class="hidden" data-action="logout">登出</button>
+</header>
+<div id="notice-bar">合成演示数据 · <span id="notice-mode">规则替身（非模型判定）</span> · 只计量不收费</div>
+
+<!-- 登录视图（S3）：演示账号下拉=全部演示账号 -->
+<section id="view-login">
+  <h2>登录（演示账号，凭据为合成演示值，生产禁用）</h2>
+  <select id="login-user">
+    <option value="">请选择演示账号</option>
+    <option value="admin_f1">admin_f1（admin / factory_demo）</option>
+    <option value="knowledge_engineer_1">knowledge_engineer_1（知识工程师 / factory_demo）</option>
+    <option value="approver_1">approver_1（审批人 / factory_demo）</option>
+    <option value="knowledge_engineer_2">knowledge_engineer_2（知识工程师 / factory_demo_2）</option>
+    <option value="approver_2">approver_2（审批人 / factory_demo_2）</option>
+  </select>
+  <input id="login-password" type="password" placeholder="密码（选中账号自动填充合成演示值）" autocomplete="off">
+  <button id="login-btn" data-action="login">登录</button>
+  <p class="hint">admin_1/agent_1/viewer_1/Admin-Demo-2026/Agent-Demo-2026/Viewer-Demo-2026 ·
+     admin_f1/knowledge_engineer_1/approver_1 等 5 账号（Admin-Demo-2026/KE-Demo-2026/AP-Demo-2026 系合成演示值，生产禁用）· A 侧登录无 service 分支</p>
+  <p id="login-error" class="error hidden"></p>
+</section>
+
+<!-- 应用视图：导航+功能区容器（S5 六区：五功能区+控制面页） -->
+<section id="view-app" class="hidden">
+  <nav id="main-nav">
+    <a href="#/chat" data-nav="chat">工厂问答</a>
+    <a href="#/knowledge" data-nav="knowledge">知识管道</a>
+    <a href="#/cpq" data-nav="cpq">CPQ 报价</a>
+    <a href="#/workorder" data-nav="workorder">设备工单</a>
+    <a href="#/roi" data-nav="roi">ROI 看板</a>
+    
+  </nav>
+  <div id="msg-area" class="hidden"></div>
+  <section id="zone-chat" class="zone hidden" data-zone="chat"></section>
+  <section id="zone-knowledge" class="zone hidden" data-zone="knowledge"></section>
+  <section id="zone-cpq" class="zone hidden" data-zone="cpq"></section>
+  <section id="zone-workorder" class="zone hidden" data-zone="workorder"></section>
+  <section id="zone-roi" class="zone hidden" data-zone="roi"></section>
+  <section id="zone-controlplane" class="zone hidden" data-zone="controlplane"></section>
+</section>
+
+<script src="/factory-console-static/app.js"></script>
+</body>
+</html>

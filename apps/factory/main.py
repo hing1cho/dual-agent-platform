@@ -56,3 +56,8 @@ factory_app.include_router(workorder_router.router)
 factory_app.include_router(team_router.router)
 factory_app.include_router(roi_router.router)
 factory_app.include_router(poc_router.router)
+# FE1 T03 接线（specs/frontend-fe1 tasks T03 授权）：A 侧控制台静态托管路由器
+# （apps/factory/static/console/ 零逻辑托管，同构复制 B 侧 T01 先例）
+from apps.factory.routers import console as console_router  # noqa: E402
+
+factory_app.include_router(console_router.router)

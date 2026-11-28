@@ -120,3 +120,47 @@ def test_b_app_js_api_endpoints_present():
                "/api/labels", "/api/shadow/promote", "/api/dashboard/metrics",
                "/api/billing/statement", "/api/trace/", "/api/tenant/users"):
         assert ep in js, ep
+
+
+# ============ A 侧（T03/T04）：同构断言 ============
+
+def _a_asset(path):
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    with open(os.path.join(root, "apps", "factory", "static", "console", path),
+              encoding="utf-8") as f:
+        return f.read()
+
+
+def test_a_console_page_200_with_notice(server):
+    st, raw = get(BASE, "/factory/console")
+    assert st == 200
+    html = raw.decode("utf-8")
+    assert NOTICE in html and NOTICE_STANDIN in html
+
+
+def test_a_console_assets_reachable(server):
+    for fname in ("app.js", "style.css"):
+        st, raw = get(BASE, f"/factory/console/{fname}")
+        assert st == 200, fname
+        assert len(raw) > 0
+
+
+def test_a_console_unknown_404_and_traversal(server):
+    st, _ = get(BASE, "/factory/console/no_such_file.js")
+    assert st == 404
+    for evil in ("/factory/console/..%2F..%2Fmain.py", "/factory/console/%2e%2e/main.py"):
+        st, _ = get(BASE, evil)
+        assert st == 404, evil
+
+
+def test_a_no_cross_side_controlplane_endpoint():
+    """A 侧无 tenant/users 端点（铁律 5：控制面仅 B 侧）——A app.js 零该端点引用。"""
+    js = _a_asset("app.js")
+    assert "/api/tenant/users" not in js
+
+
+def test_a_console_page_no_service_account_branch():
+    """A login 无 service 分支（specs S3）——A index.html 下拉无服务账号。"""
+    html = _a_asset("index.html")
+    assert "data-service" not in html
+    assert "svc_" not in html
