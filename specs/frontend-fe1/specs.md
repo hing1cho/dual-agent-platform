@@ -10,7 +10,7 @@
 
 ### S2 强制标注与断网口径
 - WHEN 渲染任一 console/tour 页面
-  THEN 顶栏固定标注条恒在："合成演示数据 · 规则替身（非模型判定）· 只计量不收费"（格式沿用 dashboard.html 先例）；模型真轨下"规则替身"字样按 answer_source 动态切换为"真模型判定"（依据端点返回，不前端硬编）。
+  THEN 顶栏固定标注条恒在："合成演示数据 · 规则替身（非模型判定）· 只计量不收费"（格式沿用 dashboard.html 先例）；模型真轨下"规则替身"字样按端点返回 `mode` 动态切换为"真模型判定"（B 侧响应无 `answer_source` 字段；依据端点返回，不前端硬编）。
 - WHEN 对全部前端资产 grep 外部引用
   THEN 零 `http://`/`https://` 外链（字体=系统字体栈、零 CDN、零外链图片）；断网环境全功能可用。
 
@@ -26,7 +26,7 @@
 - WHEN 以 knowledge_engineer 登录 A 侧 CPQ 页
   THEN 签发按钮不可见（无 quote:approve）；以 approver 登录 THEN 可见且可点。**admin 不持 quote:write 亦不持 quote:approve**——admin 的 CPQ 页只读（询盘/报价创建区与签发按钮均隐藏），team/quote-run 发起区对 admin 亦隐藏（发起=403 为后端真值，team.py:53）。
 - WHEN 无 admin:approve 的 B 侧用户进售后退款区
-  THEN 审批按钮不可见；shadow:promote 同理；服务账号（actions=["chat:send"]）仅见对话台，且 admin:approve/shadow:promote/quote:approve 三动作=机制级硬拒（rbac.py 不可授权白名单）。
+  THEN 审批按钮不可见；shadow:promote 同理；服务账号（actions=["chat:send"]）仅见对话台与售后与退款（reopen 后端真值亦为 `chat:send`），且 admin:approve/shadow:promote/quote:approve 三动作=机制级硬拒（rbac.py 不可授权白名单）。
 - WHEN 前端隐藏≠后端防线
   THEN 后端 RBAC 照旧拦截（403 由既有测试守护，前端仅做可见性，不发明第二套权限判定）。
 

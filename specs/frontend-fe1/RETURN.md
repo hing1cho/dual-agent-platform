@@ -8,8 +8,8 @@
 - B 侧控制台 `/console`：登录（8 演示账号含 service 分支）+五功能区（对话台/知识工作台/售后退款/影子模式/看板含 trace 时间线与 CSV 三段解析）+控制面页（admin:users）。
 - A 侧控制台 `/factory/console`：登录（5 演示账号无 service 分支）+五功能区（工厂问答/知识管道/CPQ/设备工单/ROI）。
 - 一键演示动线页 `/tour`：验收剧本-v0.2 幕序；UI 可演幕实链+非 UI 幕口播+幕 3 诚实标注。
-- 后端改动面=2 个新 console 路由器 + 2 个 main.py 各 2 行接线（/tour 托管在 B console 路由器内，main 接线零增量）；**零后端逻辑改动**（judge/gateway/rbac/种子/库 schema/既有端点零 diff）。
-- manifest：main.py ×2 重算 + console.py ×2 登记 + 去重既有 2 行重复（T03 授权）+ T04 对已登记 console.py 追加 /tour 后的重算伴随（T06 补记）；protected_baseline：tests/web/ 3 新文件登记（T07）。
+- 后端改动面=2 个新 console 路由器 + 2 个 main.py 各 2 行接线（另 3 行=2 说明注释+1 空行，接线恰 2 行；/tour 托管在 B console 路由器内，main 接线零增量）；**零后端逻辑改动**（judge/gateway/rbac/种子/库 schema/既有端点零 diff）。
+- manifest：main.py ×2 重算 + console.py ×2 登记 + 去重既有 2 行重复（T03 授权）+ T04 对已登记 console.py 追加 /tour 后的重算伴随（T06 补记）；protected_baseline：tests/web/ 4 个文件登记（含空 `__init__.py`，T07）。
 - 文本同步：IMPLEMENTATION_STATUS.md FE1 节+F-03/FR-A03 UI 措辞更新；切片路线图补记；handoffs/README 索引；AGENTS.md 在办段（T00）。
 
 ## 执行侧自省三条（总汇 §8 候选）

@@ -31,7 +31,7 @@ var ROLE_MATRIX = {
              "quote:approve"],
 };
 
-/* ===== 演示账号（凭据为合成演示值，生产禁用；来源=data/synthetic/seed.py）==== */
+/* ===== 演示账号（合成演示值 · 生产前必须移除 · 禁止用于真实登录；来源=data/synthetic/seed.py）==== */
 var DEMO_ACCOUNTS = {
   admin_1: { password: "Admin-Demo-2026", service: false },
   agent_1: { password: "Agent-Demo-2026", service: false },

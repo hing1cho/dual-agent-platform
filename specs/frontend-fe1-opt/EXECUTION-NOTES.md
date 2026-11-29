@@ -58,3 +58,13 @@
 - 断言精化两处（产品代码零回退）：①guard 正则对齐实际 `if (cls !== "error") {` 写法；②红线判定改为「移除 guard 块后无残留 setTimeout」，避免把块内 setTimeout 误判为无条件。
 - 绿测：tests/web **51 passed**（50+1）、`test_console_parity.py` 3 passed（showMsg 属 O4 对拍块，双侧逐字一致）、Node 5/5；403/429 请求路径静态确认 `showMsg(..., "error")` 调用在场（FE1 test_console_auth_flow 7 passed 守护 API 包络），UI 常驻行为由 T08 手测抽查覆盖。
 - protected 登记（授权点=本任务行）：`test_error_persistence.py` sha256=`3255fb0a327187bc733bc4d603a2ab471e7138366452703e302fd2dbf402e7e5` 入基线（158→159 行），check_protected PASS 159。
+
+
+## T07（2026-11-29）
+
+- O7 红测（`test_demo_account_warning.py`）首跑 1 FAIL（缺警示）；双侧 DEMO_ACCOUNTS 注释升格为「合成演示值 · 生产前必须移除 · 禁止用于真实登录」；账号字面值基线测试首轮即 PASS（13 账号零增删、密码零改）→ 2 passed。
+- O8 五处活文档对齐（design §5 清单）：工作区权威源 `specs/frontend-fe1/{specs,tasks}.md` 三处（S2 `answer_source`→`mode` 并注记 B 侧无该字段 / S4 仅见对话台→对话台+售后与退款 / T05 措辞），同步 demo 同名副本（sha256 逐字相等）；demo 独有执行产物 `RETURN.md` 两处（3 新文件→4 个含空 `__init__.py` / main.py 各 2 行接线加注另 3 行注释空行）；手测清单 B15 措辞同步。
+- 历史件零 diff 复核：`AUDIT.md` sha256=`4858b99f…ce33d51`、`SIGNOFF.md` sha256=`dfca6398…f784c9` 与 T00 留档逐位相等。
+- 残留 grep 说明：specs.md 仍出现 `answer_source` 字样=「B 侧响应无该字段」的注记（非旧口径）；「仅见对话台」出现在「仅见对话台与售后与退款」短语内——均为对齐后的说明性文本，非旧断言。
+- `check_doc_numbers` PASS（specs 目录 23→24，新增 frontend-fe1-opt）；tests/web 全族 53 passed、parity 3 passed。
+- protected 登记（授权点=本任务行）：`test_demo_account_warning.py` sha256=`4b93eb45136b0bdedc464f6612873d1f616435df409e8f0810554672a8807eaa` 入基线（159→160 行），check_protected PASS 160。

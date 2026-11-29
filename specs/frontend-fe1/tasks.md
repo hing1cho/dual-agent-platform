@@ -18,7 +18,7 @@ tests/web A 侧段（/factory/console 同构断言）→红；`apps/factory/rout
 S6 逐区实现：工厂问答（citations 条件字段渲染）→知识管道（search 驱动列表+import-batch rows）→CPQ（签发按钮仅 approver 可见+admin 只读+无列表端点经创建响应进入+explanation/page 链接）→设备工单（双步办结禁用态+MW- 徽标）→ROI；动线页 tour/（S8，UI 可演幕实链+非 UI 幕口播指引，幕序数据自验收剧本-v0.2 抄录）。测试+手测清单 A 侧段+动线段。commit `T04a/b`。
 
 ## T05 断网/外链/静态扫描测试族收口（TDD）
-test_no_external_refs.py（全资产零 http(s) 外链 grep 断言+禁 token 落 localStorage 静态扫描）→红（若 T02/T04 有违例则修）→绿；S2 模型真轨标注动态切换（answer_source/mode 驱动）断言+**前端 role→矩阵表副本与 rbac.py ROLE_MATRIX 一致性断言**。commit `T05a/b`。
+test_no_external_refs.py（全资产零 http(s) 外链 grep 断言+禁 token 落 localStorage 静态扫描）→红（若 T02/T04 有违例则修）→绿；S2 模型真轨标注动态切换（mode 驱动）断言+**前端 role→矩阵表副本与 rbac.py ROLE_MATRIX 一致性断言**。commit `T05a/b`。
 
 ## T06 手测清单执行+文本同步
 手测清单全过（B 五区+A 五区+控制面+动线，浏览器实点，结果落 EXECUTION-NOTES）；文本同步：诚实矩阵 FE1 行（=已实现 Demo 口径）+路线图+handoffs/README 索引（两件派发件移"流转中"）+check_doc_numbers 真值联动复核。commit `T06`。
