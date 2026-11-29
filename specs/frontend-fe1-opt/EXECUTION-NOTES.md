@@ -19,3 +19,9 @@
 - 红测（`tests/web/test_console_structure.py` 新建）：`test_no_hardcoded_zneed` 双侧 FAIL（var zneed 在场）；同时 `test_zone_and_action_baseline[factory]` FAIL——初稿基线表凭手测清单猜了 `kb-refresh`/`kb-retest`，源码实测 A 侧无此 action（实际=`replenish-refresh`/`retest`/`kb-upload`/`ratecards-load` 等），按「字段以源码为准」纪律修正基线为逐端点读源清单；修正后红测=仅 zneed 1 FAIL / 4 PASS，红因单一。
 - 绿测：双侧 `route()` 删除 `var zneed` 与 controlplane 特判，改从 `#main-nav a[data-nav][data-need]` 构建 `navNeed` 映射后按 `hasAction` 兜底；`tests/web/` 全族 **39 passed**（33 基期+6 新增）；route 函数块双侧逐字相等（O4 预对拍 PASS）。
 - 语义核对：viewer 直达 `/#/shadow` 的兜底由 `data-need="shadow:promote"` 覆盖（与原 zneed 同值）；svc 售后区 `data-need="chat:send"` 仍可见；admin 控制面 `data-need="admin:users"` 兜底仍生效。前端零权限判定重复发明未变。
+
+## T02（2026-11-29）
+
+- O2 三断言已在 T01 的 `test_console_structure.py` 建立并随 39 passed 全绿（导航 data-need 全覆盖 / ZONES↔data-nav 全等 / data-zone+data-action 关键集合只增不减）；基线表按源码实测修正后落定（见 T01 条）。
+- **反向红①**：注入删去 B 侧 shadow 导航 `data-need="shadow:promote"` → `test_nav_data_need_full_coverage` **1 failed**（AssertionError 定位到 `<a href="#/shadow" data-nav="shadow">`）→ 还原 → checksum 回到 `af026dd447b782be0b5ca45f0537d5426f32b6679e15c8370bf5b8963bd662ac` 逐位相等 → 5 passed，无残留。
+- protected 登记（授权点=本任务行）：`tests/web/test_console_structure.py` sha256=`a0b29b5b6a2ffa88fa861dc7f5ea8a3b39a46e297ba94ecc962689aea614435d` 入 `scripts/protected_baseline.txt`（154→155 行）；`check_protected.py` PASS 155 个文件哈希一致、覆盖校验无漏登。
