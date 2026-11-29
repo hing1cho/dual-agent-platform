@@ -1,0 +1,51 @@
+# RETURN — FE1-OPT 批次执行回报
+
+> 合成演示数据 · 规则替身（非模型判定）· 只计量不收费
+> 执行会话 2026-11-29；spec 权威源=specs/frontend-fe1-opt/ 四件；本件只回执，不改口径。
+
+## 交付清单（O1–O8 全部落地）
+
+- **O1** 可见性单源：双侧 `route()` 删 `var zneed` 硬编码，改从导航 `data-need` 读取；viewer 回落/svc 售后可见/admin 控制面兜底语义不变。
+- **O2** 完整性断言：`tests/web/test_console_structure.py` 三断言（导航全覆盖 / `ZONES`↔`data-nav` 全等 / `data-zone`+`data-action` 关键集合只增不减）+ 反向红①（删 B 侧 shadow `data-need` → FAIL → 还原 checksum 一致）。
+- **O3** pure.js：双侧同构 UMD 纯函数族（sha256 `ee91cd5c5c3b3e10cd2a3ff16ea40ebf01cad3ee7e57ebc096b31dd272c293d1`），`node --test` 5/5 零新增依赖；双侧 index.html pure.js 先于 app.js 加载；五路由实点 200。
+- **O4** parity：`tests/web/test_console_parity.py` 10 公共块 + FE1_PURE 绑定块逐字对拍，3 passed，豁免块显式登记。
+- **O5** 转义收敛：`r.row` 两处补 esc、status class 走 `statusClass()` 白名单、裸插值扫描器（修假阴性）+ 反向红②（注入 service:385 裸插值 → FAIL → 还原 checksum 一致）。
+- **O6** 错误常驻：`showMsg` 的自动隐藏仅在非 error 分支；403/429 的 `request_id` 不因 8 秒超时消失。
+- **O7** 演示账号警示升格：「合成演示值 · 生产前必须移除 · 禁止用于真实登录」双侧在场，账号/密码字面值零改。
+- **O8** FE1 四条 Minor 活文档对齐：specs.md S2/S4、tasks.md T05、RETURN.md 两处 + 手测清单 B15，两仓双写；AUDIT/SIGNOFF 历史件哈希逐位相等零 diff。
+
+## 改动面
+
+- 新增：`tests/web/test_console_structure.py`、`test_console_pure_parity.py`、`test_no_bare_interp.py`、`test_error_persistence.py`、`test_demo_account_warning.py`、`test_console_parity.py`、`pure.test.js`、双侧 `pure.js`。
+- 修改：双侧 `app.js`/`index.html`；FE1 活文档五处（两仓）；`protected_baseline.txt` 154→160 行；两仓 AGENTS/handoffs 索引。
+- **零改动**：`main.py`、两个 console 路由器、`scripts/control_plane_manifest.txt`（93 行零 diff）、gate 31、judge/gateway/rbac/种子/库 schema/既有端点、FE1 的 AUDIT.md/SIGNOFF.md。
+
+## 终态证据（如实记录，不宣称未达成的全绿）
+
+| 项 | 结果 |
+|---|---|
+| pytest 全量 ×2（批准流程） | **1087 passed**（2306.85s）/ **1087 passed**（2395.06s），均 rc=0，双跑一致；日志 `/tmp/fe1opt_pytest_pass{1b,2}.log` |
+| pytest 首跑（未批准） | 60 failed/509 passed/518 errors——根因 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` count=126>50，环境伪影，日志 `/tmp/fe1opt_pytest_pass1.log` |
+| `node --test tests/web/pure.test.js` ×2 | 5/5 全绿（两次） |
+| `check_doc_numbers` / `check_control_plane` / `check_protected` | PASS（specs 24 / manifest 93 / protected 160） |
+| 断网口径 | 8 静态资产零 http(s)/data: 命中；token 仅注释声明；pure.js 双侧 sha256 相等 |
+| gate 31 第一跑 | **前 30 项全 PASS**，第 31 项 `accept_final` 因 `Broker record capacity exhausted (8192/8192)` 会话级沙箱限制 rc=1，日志 `/tmp/fe1opt_gate_pass1.log` |
+| gate 31 ×2 / accept_final ×2 | **未完成**：会话 broker 容量耗尽后直接运行被沙箱拒绝，不在本会话冒称通过 |
+
+## 执行侧自省三条（总汇 §8 候选）
+
+1. **先读源码再写基线**：O2 初稿基线表凭手测清单猜了 A 侧 `kb-refresh`/`kb-retest`，源码实测不存在；按「字段以源为准」修正后才得到干净的单点红测。测试基线也是契约，不能凭记忆写。
+2. **扫描器假阴性比缺失更危险**：O5 初版裸插值扫描因同行 `esc(r.error)` 掩盖了 `r.row` 真违例、又把 `r.map(` 方法调用当字段插值；修为「按具体字段名精确判定 + 排除方法调用」后才抓到全部违例。守卫的假阴性会制造「测试全绿」的假象。
+3. **环境限制与交付缺陷必须分离取证**：pytest 首跑 60F/518E 与 gate 第 31 项 rc=1 都是沙箱会话级限制（SAFE_DELETE 阈值 / broker 8192 容量），不是代码回归；如实留档失败日志、不把它们写进 PASS 证据，也不因此否定已通过的双跑结论。
+
+## 绝对路径清单（0008/0014 课一；执行中读写的仓库外路径）
+
+- /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo（demo 仓库根，唯一写入根）
+- /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/specs/frontend-fe1-opt/（工作区权威源，T00 只读复制来源）
+- /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/handoffs/{交接指令,审计指令}-frontend-fe1-opt.md（T00 只读复制来源）
+- /tmp/fe1opt_pytest_pass1.log、pass1b.log、pass2.log、gate_pass1.log、accept_direct.log（终态证据与环境限制取证）
+- /tmp/accept_final/（既有 accept_final 家族日志，非本批完整双跑产物，不冒称）
+
+## 停止
+
+执行至 T08 终态回归遇会话级沙箱限制，**停机交审计**（用户派发 `handoffs/审计指令-frontend-fe1-opt.md`）。审计会话需在新环境复核 gate 31 ×2 与 accept_final ×2 双跑；本批不签收、不打 tag。
