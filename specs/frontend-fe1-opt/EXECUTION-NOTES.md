@@ -13,3 +13,9 @@
 - 探针④：双侧 app.js 公共块逐字 diff 基线——`ROLE_MATRIX`/`hasAction`/`api`/`errText`/`showMsg`/`showLogin`/`clearSession`/`enterApp`/`applyVisibility`/`route` 在 FE1 基期逐字相等；差异仅在 DEMO_ACCOUNTS/doLogin/doLogout/ZONES/功能区渲染/头部注释（O4 对拍可行，豁免清单据此钉死）。
 - 探针⑤：FE1 历史件哈希留档（O8 结束复核零 diff 用）——`specs/frontend-fe1/AUDIT.md` sha256=`4858b99ff80af5f1ee03c723bd9e019e4ce318b8f9f76210ce4bb6c18ce33d51`，`SIGNOFF.md` sha256=`dfca63980393a97704ac838ae978a6d5439a482c8e46ae9bf097ee6ce3f784c9`。
 - 环境注记：`CODEBUDDY_SAFE_DELETE_BULK_GUARD` 指向 shim 脚本（FE1 审计曾遇单 turn 删除 ≥50 阈值拦截）；T08 终态回归沿用 handoffs/README 已登记的预先批准流程（同一条工具调用内先 `node "$CODEBUDDY_SAFE_DELETE_BULK_GUARD" approve --scope turn` 再跑 gate），如实记录 rc，不把沙箱拦截当交付缺陷。
+
+## T01（2026-11-29）
+
+- 红测（`tests/web/test_console_structure.py` 新建）：`test_no_hardcoded_zneed` 双侧 FAIL（var zneed 在场）；同时 `test_zone_and_action_baseline[factory]` FAIL——初稿基线表凭手测清单猜了 `kb-refresh`/`kb-retest`，源码实测 A 侧无此 action（实际=`replenish-refresh`/`retest`/`kb-upload`/`ratecards-load` 等），按「字段以源码为准」纪律修正基线为逐端点读源清单；修正后红测=仅 zneed 1 FAIL / 4 PASS，红因单一。
+- 绿测：双侧 `route()` 删除 `var zneed` 与 controlplane 特判，改从 `#main-nav a[data-nav][data-need]` 构建 `navNeed` 映射后按 `hasAction` 兜底；`tests/web/` 全族 **39 passed**（33 基期+6 新增）；route 函数块双侧逐字相等（O4 预对拍 PASS）。
+- 语义核对：viewer 直达 `/#/shadow` 的兜底由 `data-need="shadow:promote"` 覆盖（与原 zneed 同值）；svc 售后区 `data-need="chat:send"` 仍可见；admin 控制面 `data-need="admin:users"` 兜底仍生效。前端零权限判定重复发明未变。

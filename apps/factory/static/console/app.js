@@ -168,9 +168,12 @@ function route() {
   if (!state.token) return;
   var name = (location.hash || "#/chat").replace(/^#\//, "") || "chat";
   if (ZONES.indexOf(name) < 0) name = "chat";
-  if (name === "controlplane" && !hasAction("admin:users")) name = "chat"; // 不可见导航直达兜底
-  var zneed = {"knowledge": "knowledge:search", "chat": "chat:send", "cpq": "dashboard:view", "workorder": "dashboard:view", "roi": "dashboard:view"};
-  if (zneed[name] && !hasAction(zneed[name])) name = "chat"; // 不可见导航直达兜底（S4）
+  // O1：可见性真值唯一来自导航 data-need（与 rbac.py ROLE_MATRIX 一致），不另设硬编码表
+  var navNeed = {};
+  document.querySelectorAll("#main-nav a[data-nav][data-need]").forEach(function (a) {
+    navNeed[a.getAttribute("data-nav")] = a.getAttribute("data-need");
+  });
+  if (navNeed[name] && !hasAction(navNeed[name])) name = "chat"; // 不可见导航直达兜底（S4）
   ZONES.forEach(function (z) {
     document.getElementById("zone-" + z).classList.toggle("hidden", z !== name);
   });
