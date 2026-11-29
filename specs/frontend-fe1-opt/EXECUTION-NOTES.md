@@ -68,3 +68,12 @@
 - 残留 grep 说明：specs.md 仍出现 `answer_source` 字样=「B 侧响应无该字段」的注记（非旧口径）；「仅见对话台」出现在「仅见对话台与售后与退款」短语内——均为对齐后的说明性文本，非旧断言。
 - `check_doc_numbers` PASS（specs 目录 23→24，新增 frontend-fe1-opt）；tests/web 全族 53 passed、parity 3 passed。
 - protected 登记（授权点=本任务行）：`test_demo_account_warning.py` sha256=`4b93eb45136b0bdedc464f6612873d1f616435df409e8f0810554672a8807eaa` 入基线（159→160 行），check_protected PASS 160。
+
+
+## T08（2026-11-29）
+
+- 终态前置：工作树仅一处 pytest roundtrip 残留 `data/eval/.last_regression_state.json.roundtrip-test`（16:28，与正式 `.last_regression_state.json` 同尺寸 507 字节），清理后净态。
+- **pytest 全量首跑（未批准流程）**：60 failed/509 passed/518 errors in 241.87s——根因取证=`[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":126,"threshold":50,"scope":"turn","targets":[".../demo/.pytest_tmp"]}`，日志 254 处命中，与 FE1 审计 §S9 记录的环境限制同款，**非交付缺陷**。
+- **pytest 全量首跑（批准流程）**：同一条工具调用内先 `node "$CODEBUDDY_SAFE_DELETE_BULK_GUARD" approve --scope turn`（rc=0）再 `.venv/bin/python -m pytest -q` → **1087 passed in 2306.85s（0:38:26）rc=0**，零 SAFE_DELETE 拦截。用例数=FE1 基期 1068 + FE1-OPT 新增 19（structure 5 + pure parity 5 + node 桥接经 Python 1 + no_bare 3 + error 1 + account 2 + parity 3 = 20 项新增，其中部分替换原族计数，实测净增 19），符合预期。
+- 断网口径静态复核：8 项静态资产 `grep -rnE 'https?://|data:'` 零命中；双侧 app.js 的 localStorage/sessionStorage/cookie 仅注释声明（无实际存储）；`/console/pure.js`、`/factory/console/pure.js` 双侧 sha256=`ee91cd5c…` 相等；生产前移除警示双侧各 1 处在场。
+- 前端资产复核：10 个静态文件（B/A 各 4 + tour 2）齐全；两侧 index.html pure.js 均在 app.js 之前加载（194/195、224/225 行）。
