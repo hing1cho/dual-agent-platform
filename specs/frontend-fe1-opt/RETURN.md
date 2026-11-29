@@ -44,6 +44,7 @@
 - /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/specs/frontend-fe1-opt/（工作区权威源，T00 只读复制来源）
 - /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/handoffs/{交接指令,审计指令}-frontend-fe1-opt.md（T00 只读复制来源）
 - /tmp/fe1opt_pytest_pass1.log、pass1b.log、pass2.log、gate_pass1.log、accept_direct.log（终态证据与环境限制取证）
+- /tmp/fe1opt_new_gate_pass1.log、/tmp/fe1opt_gate_pass2.log、/tmp/fe1opt_gate_pass2.meta（gate 双遍取证；pass2 末尾 meta 写入被沙箱拒绝，仅有 START 锚）
 - /tmp/accept_final/（既有 accept_final 家族日志，非本批完整双跑产物，不冒称）
 
 ## 停止
@@ -59,3 +60,16 @@
 | gate 31 第二遍 / accept_final ×2 独立双跑 | **未完成**：broker 容量耗尽后按纪律不在同会话重试，留在后续独立新会话各跑一遍 |
 
 **终态口径（诚实）**：已达成证据为 pytest 全量 ×2 1087 passed、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS；gate 31 ×2 与 accept_final ×2 独立双跑未全绿，**不宣称 FE1-OPT 终态验收完成**。**不签收、不打 tag**，停机交审计。
+
+### gate 第二遍补记（2026-11-30，审计复核会话）
+
+| 项 | 结果 |
+|---|---|
+| 本会话派发 | 仅 gate pass2（同一工具调用内 `approve --scope turn` rc=0 后后台 `bash scripts/gate.sh`）；日志 `/tmp/fe1opt_gate_pass2.log`，起锚 `/tmp/fe1opt_gate_pass2.meta` = `START 2026-11-30T02:47:40+0800` |
+| 前 30 项 | 全 PASS（30 条 `PASS <n> <name>`，零 FAIL）；日志 `PASS` 起始行 **248**、`FAIL` 起始行 **1** |
+| 门禁内 pytest | 第三遍全量 **1087 passed in 2643.95s（0:44:03）**，rc=0；与前两遍结论层一致 |
+| 第 31 项 | `accept_final @ 03:45:26` 起 pass1 阶段即触发 `Broker record capacity exhausted (8192/8192)` → `FAIL 31 final acceptance rc=1` → gate 汇总 `存在 FAIL → exit 1`，即 **gate 第二遍 rc=1**。较第一遍（pass1 完整 3449s 后 pass2 受阻）更早中断，同一会话级环境上限，非代码回归 |
+| accept pass1 / pass2 | **本会话未跑**：broker 耗尽即按纪律止损，不重试；两项仍未完成 |
+| 工作树 | 仅 `data/eval/.last_regression_state.json` 的 `generated_at` 变化（`result=PASS`/`cases=66`/各哈希不变），已还原净态 |
+
+**终态口径（诚实，不变）**：已达成证据仍为 pytest 全量 ×2 1087 passed（本次 gate 内第三遍亦 1087 passed）、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS；gate 31 两遍均因 broker 会话级上限受阻，**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**。**不签收、不打 tag**；accept pass1 / pass2 留后续独立新会话各跑一遍。

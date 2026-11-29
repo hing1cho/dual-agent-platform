@@ -90,3 +90,13 @@
 - **gate 31 第一遍（新会话重跑）**：前 30 项全 PASS（日志第 481 行 `PASS 30 factory poc acceptance`，零 FAIL）；第 31 项 `accept_final` 的 **pass1 完整跑完（3449s，约 57 分 29 秒）**，pass2 在 `pipeline_pass` 的 `_log_write` 处触发 `sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session 7e1626bd-40fe-423a-826b-d3313dfb8545 (8192/8192); request was not dispatched` → `FAIL 31 final acceptance rc=1` → gate 汇总 exit 1。日志 `/tmp/fe1opt_new_gate_pass1.log`。**根因=会话级 broker 记录容量耗尽，非交付缺陷**；相比上一会话（pass1 即中断）有实质进展，但不构成全绿证据。
 - 按纪律止损：broker 耗尽后不在同会话重试 gate 第二遍 / accept_final 独立两遍；这三项均标记**未完成**，继续执行只会触发同源环境拒绝（shell 读取日志期间出现 `sandbox-center response exceeded buffer limit`）。
 - 终态口径不变：pytest 双跑 1087 passed、三检查 PASS、Node 5/5 为已达成证据；gate 31 ×2 与 accept_final ×2 独立双跑**未全绿**，**不签收、不打 tag**，停机交审计。下一新会话按每次单跑一遍（gate pass1 / gate pass2 / accept pass1 / accept pass2）拆分，避开容量累积。
+
+### gate 第二遍（2026-11-30，审计复核会话）
+
+- 单项派发：本会话只跑 gate 第二遍（gate 第一遍已在上一会话留档 `/tmp/fe1opt_new_gate_pass1.log`）。同一工具调用内先 `node "$CODEBUDDY_SAFE_DELETE_BULK_GUARD" approve --scope turn`（rc=0）再后台 `bash scripts/gate.sh`，日志 `/tmp/fe1opt_gate_pass2.log`。起点锚 `START 2026-11-30T02:47:40+0800`（`/tmp/fe1opt_gate_pass2.meta`）；末尾 END/RC 两行写入被沙箱拒绝，故以任务信号约 04:46+0800 记结束，不伪造精确终点。
+- **前 30 项全 PASS**：日志第 1–481 行，30 条 `PASS <n> <name>`（1 pytest 全量绿 → 30 factory poc acceptance），零 FAIL；`PASS` 起始行合计 **248 行**（含各家族内层 `PASS 检查N` 行），`FAIL` 起始行 **1 行**（仅第 31 项）。
+- 门禁内 pytest 为第三遍全量：**1087 passed in 2643.95s（0:44:03）**，与前两遍（2306.85s / 2395.06s）结论层一致，耗时波动未产生 PASS→FAIL 反转。
+- **第 31 项中断（环境伪影，非代码回归）**：`accept_final @ 2026-11-30T03:45:26` 启动，`== pass1 开始` 后在 `pipeline_pass` → `_log_write` → `sitecustomize._brokered_os_makedirs` 抛 `sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session 1d86249b-ae53-4699-9b59-ad3566c11e10 (8192/8192); request was not dispatched` → `FAIL 31 final acceptance rc=1` → `===== gate.sh 汇总 =====` `存在 FAIL → exit 1`，即 **gate 第二遍 rc=1**。第一遍是 pass1 完整 3449s 后才在 pass2 受阻，本遍在 pass1 更早被拒，反映会话级 broker 记录累积到上限，结论一致。
+- 后台 shell 终态报 failed，但报错为 `(eval):2: operation not permitted: /tmp/fe1opt_gate_pass2.meta`（END/RC 写入被拒），属同一 broker 耗尽的次生症状；gate 自身 rc 以脚本内印出的 `存在 FAIL → exit 1` 为准，不把包装层写文件失败另记为一次测试失败。
+- 按派发纪律：broker 耗尽后立即停止，**本会话未跑 accept_final pass1 / pass2**，也不重跑 gate；accept 两项仍标记未完成。运行后工作树仅 `data/eval/.last_regression_state.json` 的 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T03:32:33`（`result=PASS`/`cases=66`/各哈希不变），按副产物口径还原后净态。
+- 终态口径不变：gate 第一遍与第二遍均因同一会话级 broker 上限在第 31 项受阻，**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**；**不签收、不打 tag**。accept pass1 / pass2 留后续独立新会话各跑一遍。
