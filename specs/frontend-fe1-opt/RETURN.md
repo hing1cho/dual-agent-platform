@@ -49,3 +49,13 @@
 ## 停止
 
 执行至 T08 终态回归遇会话级沙箱限制，**停机交审计**（用户派发 `handoffs/审计指令-frontend-fe1-opt.md`）。审计会话需在新环境复核 gate 31 ×2 与 accept_final ×2 双跑；本批不签收、不打 tag。
+
+## 交审计复核会话补记（2026-11-30）
+
+| 项 | 结果 |
+|---|---|
+| 文档补提交 | `d2fe887`（RETURN.md + EXECUTION-NOTES.md），工作树净态；`.last_regression_state.json` 仅时间戳副产物，已还原 |
+| gate 31 第一遍（新会话重跑） | 前 30 项全 PASS（零 FAIL）；第 31 项 `accept_final` 的 **pass1 完整跑完 3449s**、pass2 在 `_log_write` 处因 `Broker record capacity exhausted (8192/8192)` 中断 → `FAIL 31 rc=1`、gate 汇总 exit 1。日志 `/tmp/fe1opt_new_gate_pass1.log`。**环境伪影，非代码失败**（较上一会话 pass1 即中断有实质进展） |
+| gate 31 第二遍 / accept_final ×2 独立双跑 | **未完成**：broker 容量耗尽后按纪律不在同会话重试，留在后续独立新会话各跑一遍 |
+
+**终态口径（诚实）**：已达成证据为 pytest 全量 ×2 1087 passed、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS；gate 31 ×2 与 accept_final ×2 独立双跑未全绿，**不宣称 FE1-OPT 终态验收完成**。**不签收、不打 tag**，停机交审计。

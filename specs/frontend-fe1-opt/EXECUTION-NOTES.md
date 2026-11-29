@@ -82,3 +82,11 @@
 - **gate 31 第一跑**：前 30 项全 PASS（日志 481 行，零 FAIL、零 SAFE_DELETE 拦截），第 31 项 `accept_final` 内部 `sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session (8192/8192); request was not dispatched` → `FAIL 31 final acceptance rc=1` → gate 汇总 exit 1。**根因=会话级沙箱代理记录容量耗尽（长会话累计上限），非交付缺陷、非测试失败**；日志落 `/tmp/fe1opt_gate_pass1.log`。
 - **未能完成的终态项**：gate 31 ×2、accept_final ×2 独立双跑——当前会话 broker 容量耗尽后，直接运行 `accept_final.py` 在启动时被沙箱拒绝（`/tmp/fe1opt_accept_direct.log` 未创建），无法在本会话内完成双跑。`accept_final` 既有落盘日志（`/tmp/accept_final/` 46 个 .log，含 pass1/pass2 家族日志，时间戳 12:50–13:12 与 22:08–22:09）留存但非本批完整双跑产物，不冒称本批验收通过。
 - **终态结论（诚实口径）**：pytest 全量 ×2 **1087 passed 双跑一致**；三检查（doc_numbers 24/control_plane 93/protected 160）PASS；Node 纯函数族 ×2 **5/5**；断网口径静态全绿；gate **前 30 项 PASS、第 31 项因会话级环境限制受阻**。**不宣称 gate 31 ×2 / accept_final ×2 全绿，不宣称 FE1-OPT 完成终态验收**——按 tasks T08 停止条件停机，交审计会话在新会话环境复核 gate/accept_final 双跑（建议优先在干净会话跑，避开 broker 容量累积）。
+
+### 交审计复核会话补记（2026-11-30）
+
+- 接手动作：补提交前两个文件 `d2fe887`（message：T08 RETURN：pytest 1087×2 一致、gate 前30 PASS、31项 broker 受阻如实登记、停机交审计）；副产物 `data/eval/.last_regression_state.json` 两次均仅 `generated_at` 时间戳变化（内容哈希/`result=PASS`/`cases=66` 一致），按副产物口径还原，工作树净态。
+- 环境中断①：会话模式切换导致首个后台 gate 任务句柄失效、`/tmp` 下 fe1opt 日志被清空（`LOG MISSING`），非测试失败；随后在新会话重新启动 gate 第一遍（同一调用内先 `node "$CODEBUDDY_SAFE_DELETE_BULK_GUARD" approve --scope turn` rc=0）。
+- **gate 31 第一遍（新会话重跑）**：前 30 项全 PASS（日志第 481 行 `PASS 30 factory poc acceptance`，零 FAIL）；第 31 项 `accept_final` 的 **pass1 完整跑完（3449s，约 57 分 29 秒）**，pass2 在 `pipeline_pass` 的 `_log_write` 处触发 `sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session 7e1626bd-40fe-423a-826b-d3313dfb8545 (8192/8192); request was not dispatched` → `FAIL 31 final acceptance rc=1` → gate 汇总 exit 1。日志 `/tmp/fe1opt_new_gate_pass1.log`。**根因=会话级 broker 记录容量耗尽，非交付缺陷**；相比上一会话（pass1 即中断）有实质进展，但不构成全绿证据。
+- 按纪律止损：broker 耗尽后不在同会话重试 gate 第二遍 / accept_final 独立两遍；这三项均标记**未完成**，继续执行只会触发同源环境拒绝（shell 读取日志期间出现 `sandbox-center response exceeded buffer limit`）。
+- 终态口径不变：pytest 双跑 1087 passed、三检查 PASS、Node 5/5 为已达成证据；gate 31 ×2 与 accept_final ×2 独立双跑**未全绿**，**不签收、不打 tag**，停机交审计。下一新会话按每次单跑一遍（gate pass1 / gate pass2 / accept pass1 / accept pass2）拆分，避开容量累积。
