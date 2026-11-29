@@ -101,8 +101,11 @@ function showMsg(text, cls) {
   area.className = cls || "";
   area.textContent = text;
   area.classList.remove("hidden");
+  // O6：error 类常驻（403/429 request_id 不因超时消失）；ok/普通提示仍 8 秒隐藏
   clearTimeout(showMsg._t);
-  showMsg._t = setTimeout(function () { area.classList.add("hidden"); }, 8000);
+  if (cls !== "error") {
+    showMsg._t = setTimeout(function () { area.classList.add("hidden"); }, 8000);
+  }
 }
 
 /* ===== 登录/登出（S3）==== */

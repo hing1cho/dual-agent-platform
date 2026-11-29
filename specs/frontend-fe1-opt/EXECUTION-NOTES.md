@@ -50,3 +50,11 @@
 - 扫描器修正（不糊弄）：①按具体字段 `esc(r.row)` 精确判定，禁止同行其他字段 esc 掩盖；②排除 `r.map(` 等数组方法调用（后随 `(` 不是属性插值）；③status 断言对齐实际单引号拼接格式。产品代码口径零改动，仅测试判定精化。
 - **反向红②**：注入 service:385 去 esc → `test_no_bare_interpolation_in_innerhtml_builders` **1 failed**（精确定位 service:385）→ Edit 还原 → checksum 回到 `725ce94ceabddc032565587f4822c461c355cb9d75f4825d14b6bc84784ca4a2` 逐位相等 → tests/web **50 passed**、Node 纯函数族 5/5、parity 3 passed。
 - protected 登记（授权点=本任务行）：`test_no_bare_interp.py` sha256=`92c5270cefd5ca0930745eeda49126128f41ab44cd4e40f0d4e7bc7f54538b76` 入基线（157→158 行），check_protected PASS 158。
+
+
+## T06（2026-11-29）
+
+- 红测（`tests/web/test_error_persistence.py`）首跑 1 FAIL（双侧 showMsg 无条件 setTimeout）；双侧 `showMsg` 改 `if (cls !== "error") { ... setTimeout ... }`，error 类常驻、ok/普通提示仍 8 秒隐藏。
+- 断言精化两处（产品代码零回退）：①guard 正则对齐实际 `if (cls !== "error") {` 写法；②红线判定改为「移除 guard 块后无残留 setTimeout」，避免把块内 setTimeout 误判为无条件。
+- 绿测：tests/web **51 passed**（50+1）、`test_console_parity.py` 3 passed（showMsg 属 O4 对拍块，双侧逐字一致）、Node 5/5；403/429 请求路径静态确认 `showMsg(..., "error")` 调用在场（FE1 test_console_auth_flow 7 passed 守护 API 包络），UI 常驻行为由 T08 手测抽查覆盖。
+- protected 登记（授权点=本任务行）：`test_error_persistence.py` sha256=`3255fb0a327187bc733bc4d603a2ab471e7138366452703e302fd2dbf402e7e5` 入基线（158→159 行），check_protected PASS 159。
