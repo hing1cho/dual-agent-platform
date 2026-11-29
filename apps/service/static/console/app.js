@@ -5,6 +5,13 @@
    tests/web 断言一致性）——隐藏≠防线，后端照旧拦截。 */
 "use strict";
 
+/* FE1-OPT O3：纯函数从 pure.js（window.FE1_PURE）取值，本文件不再定义同名函数 */
+var esc = window.FE1_PURE.esc;
+var fmtCents = window.FE1_PURE.fmtCents;
+var parseStatementCsv = window.FE1_PURE.parseStatementCsv;
+var roiMetricValue = window.FE1_PURE.roiMetricValue;
+var statusClass = window.FE1_PURE.statusClass;
+
 /* ===== role→动作矩阵副本（与 base/tenants/rbac.py ROLE_MATRIX 逐字一致；
    断言一致性测试=tests/web/test_console_auth_flow.py；svc 三动作机制级硬拒
    由后端 authorize 机制保证，此处 service 主体按登录响应 actions[] 渲染）==== */
@@ -212,11 +219,6 @@ function apiRaw(path) {
     if (res.status === 401) { clearSession(); showLogin("登录已失效，请重新登录"); throw { handled: true }; }
     return res.text().then(function (t) { return { status: res.status, text: t }; });
   });
-}
-
-function esc(s) {
-  return String(s === null || s === undefined ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 /* ===== Trace 时间线（竖直 spans；denied 单 span 红标）==== */
@@ -491,18 +493,6 @@ function loadMetrics() {
     });
     el.innerHTML = html + "</table><p class='hint'>" + esc(d.synthetic_notice || "") + "</p>";
   }).catch(function (e) { var t = errText(e); if (t) showMsg(t, "error"); });
-}
-
-function parseStatementCsv(text) {
-  /* text/csv 三段：以空行分隔 rows / summary / disputes（前端解析，S5） */
-  var segs = text.replace(/\r/g, "").split(/\n\s*\n/);
-  function parseSeg(s) {
-    var lines = s.split("\n").filter(function (l) { return l.trim(); });
-    if (!lines.length) return { header: [], rows: [] };
-    return { header: lines[0].split(","), rows: lines.slice(1).map(function (l) { return l.split(","); }) };
-  }
-  return { rows: parseSeg(segs[0] || ""), summary: parseSeg(segs[1] || ""),
-           disputes: parseSeg(segs[2] || "") };
 }
 
 function renderCsvSeg(el, seg, title) {

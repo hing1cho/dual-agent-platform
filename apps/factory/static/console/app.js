@@ -5,6 +5,13 @@
    tests/web 断言一致性）——隐藏≠防线，后端照旧拦截。 */
 "use strict";
 
+/* FE1-OPT O3：纯函数从 pure.js（window.FE1_PURE）取值，本文件不再定义同名函数 */
+var esc = window.FE1_PURE.esc;
+var fmtCents = window.FE1_PURE.fmtCents;
+var parseStatementCsv = window.FE1_PURE.parseStatementCsv;
+var roiMetricValue = window.FE1_PURE.roiMetricValue;
+var statusClass = window.FE1_PURE.statusClass;
+
 /* ===== role→动作矩阵副本（与 base/tenants/rbac.py ROLE_MATRIX 逐字一致；
    断言一致性测试=tests/web/test_console_auth_flow.py；svc 三动作机制级硬拒
    由后端 authorize 机制保证，此处 service 主体按登录响应 actions[] 渲染）==== */
@@ -201,13 +208,6 @@ window.addEventListener("hashchange", route);
    字段以 routers 源码为准逐端点抄录（design §3 纪律）；citations/refused/ticket_id
    =条件字段（仅 RAG 路径携带——缺键不显示引用区，S6）；A 侧无数字溯源响应字段
    （该机制为 B 侧实现）——不虚构渲染。 */
-
-function esc(s) {
-  return String(s === null || s === undefined ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function fmtCents(c) { return "¥" + (c / 100).toFixed(2); }
 
 /* ===== 工厂问答（citations 条件字段）==== */
 var chatTurns = [];
@@ -688,12 +688,7 @@ function loadRoi() {
 
 function roiRow(m, all, key) {
   var cur = m.current !== undefined ? m.current : (key ? all[key] : null);
-  var curS = "n/a（挂起/无数据）";
-  if (cur && typeof cur === "object") {
-    if (cur.median_seconds !== undefined) curS = esc(cur.median_seconds) + "s（n=" + esc(cur.n) + "，截尾单列=" + esc(cur.censored_n !== undefined ? cur.censored_n : "-") + "）";
-    else if (cur.value === null || cur.value === undefined) curS = "挂起（" + esc(cur.reason || cur.suspended_reason || "无 estimate") + "）";
-    else curS = esc(JSON.stringify(cur));
-  } else if (typeof cur === "number") curS = String(cur);
+  var curS = roiMetricValue(cur);  // O3：三分支纯函数（FE1 口径逐字搬运）
   return "<tr><td>" + esc(m.name || key || "") + "</td><td>" + esc(m.definition || "") +
     "</td><td>" + esc(m.denominator || "") + "</td><td>" + esc(m.window || "") +
     "</td><td>" + esc(m.source || "") + "</td><td>" + curS + "</td></tr>";

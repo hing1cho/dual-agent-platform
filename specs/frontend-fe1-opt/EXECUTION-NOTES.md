@@ -25,3 +25,12 @@
 - O2 三断言已在 T01 的 `test_console_structure.py` 建立并随 39 passed 全绿（导航 data-need 全覆盖 / ZONES↔data-nav 全等 / data-zone+data-action 关键集合只增不减）；基线表按源码实测修正后落定（见 T01 条）。
 - **反向红①**：注入删去 B 侧 shadow 导航 `data-need="shadow:promote"` → `test_nav_data_need_full_coverage` **1 failed**（AssertionError 定位到 `<a href="#/shadow" data-nav="shadow">`）→ 还原 → checksum 回到 `af026dd447b782be0b5ca45f0537d5426f32b6679e15c8370bf5b8963bd662ac` 逐位相等 → 5 passed，无残留。
 - protected 登记（授权点=本任务行）：`tests/web/test_console_structure.py` sha256=`a0b29b5b6a2ffa88fa861dc7f5ea8a3b39a46e297ba94ecc962689aea614435d` 入 `scripts/protected_baseline.txt`（154→155 行）；`check_protected.py` PASS 155 个文件哈希一致、覆盖校验无漏登。
+
+## T03（2026-11-29）
+
+- 红测（`tests/web/pure.test.js` Node 族 + `tests/web/test_console_pure_parity.py` Python 桥接）初跑 5 项全 FAIL（pure.js 不存在）；实现后首轮 Node 4 pass/1 fail——`roiMetricValue({value:7,...})` 期望写错：FE1 原口径=`esc(JSON.stringify(cur))`，引号转义成 `&quot;`；按「纯函数逐字搬运不改口径」修测试期望（非改产品代码）→ Node **5/5 pass**。
+- 实现：双侧 `apps/{service,factory}/static/console/pure.js` 逐字同构（sha256 `ee91cd5c5c3b3e10cd2a3ff16ea40ebf01cad3ee7e57ebc096b31dd272c293d1`），UMD 双通道（`window.FE1_PURE` + `module.exports`），零 DOM/fetch/token/外链；五函数=`esc`/`fmtCents`/`parseStatementCsv`/`roiMetricValue`/`statusClass`（statusClass 为 O5 预置白名单）。两侧 `app.js` 顶部 `var esc = window.FE1_PURE.esc; …` 绑定，删除本地同名定义；A 侧 `roiRow` 三分支替换为 `roiMetricValue(cur)`（逐字等价）；两侧 `index.html` 在 app.js 前加载 pure.js。
+- 绿测：`tests/web/` **44 passed**（39+5 parity，含 parity sha256 相等/无重复定义/FE1_PURE 在场/script 顺序/node --test rc=0 桥接）；Node 5/5。
+- 路由实点（uvicorn 127.0.0.1:8765 临时服务，curl）：`/console`/`/console/pure.js`/`/console/app.js`/`/factory/console/pure.js`/`/factory/console/app.js` 五项全 200，pure.js Content-Type=`application/javascript`；服务已停，零端口残留。
+- protected 登记（授权点=本任务行）：`test_console_pure_parity.py` sha256=`99c98c6f5118b283d35821925713d4aa13a43d94317bd219cc15af59055c73b8` 入基线（155→156 行），`check_protected.py` PASS 156。
+- manifest 复核：静态资产仍零登记（`grep -c static/(console|tour)`=0），T00 探针③结论成立，manifest 93 行零 diff。
