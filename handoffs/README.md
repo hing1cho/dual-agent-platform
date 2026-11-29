@@ -8,13 +8,13 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
-| 交接指令-frontend-fe1.md / 审计指令-frontend-fe1.md（FE1=可交互 Web 前端：骨架+双侧控制台+控制面+动线） | 🔄 **流转中**（2026-11-28 派发，执行会话进行中；spec 四件=specs/frontend-fe1/） | 授权链=用户 2026-11-28 四项拍板（原生零构建/按侧分目录/控制面+动线进批/完整切片流程）；前置=demo-exit+protect-tail-signoff ✓ |
 | 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ✅ 已签收（2026-11-24，tag `b-s14-signoff`；本行随 FE1 T00 订正——索引此前漏更） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）
 
 | 文件 | 所属 | 备注 |
 |---|---|---|
+| 交接指令-frontend-fe1.md / 审计指令-frontend-fe1.md（FE1=可交互 Web 前端：骨架+双侧控制台+控制面+动线） | FE1 批次（**已签收 2026-11-29，tag `fe1-signoff`**；SIGNOFF=specs/frontend-fe1/SIGNOFF.md） | 授权链=用户 2026-11-28 四项拍板（原生零构建/按侧分目录/控制面+动线进批/完整切片流程）；审计 AUDIT.md PASS（S1–S9 全通过、Critical=0/Important=0/Minor=4+证据链观察 2）；两控制台+动线页，零后端逻辑改动 |
 | 交接指令-final-assembly.md / 审计指令-final-assembly.md / 修复指令-f1-accept-tenant-v1.md | 总装批次+F-1 修复批（**已签收 2026-11-24，tag demo-exit=Demo 范围完整出口**） | 执行链 T00–T06+f1-fix1；审计 PASS（Critical=0/Important=0/Minor=4 一行登记）；F-1=全家族循环抓出 accept_tenant 假红→组合断言修复（CHANGE-PLAN-F1-TENANT-v1 用户亲批）；accept_final 6/6 ×2 两次一致+gate 31；彩排 12 幕+约束解除核对在场 |
 | 交接指令-a-m5-privatization-poc.md / 审计指令-a-m5-privatization-poc.md | A M5 批次（已签收 2026-11-22，tag a-m5-signoff） | Docker 降级口径成立（零容器交付物亲证）+D-T03-1 教科书动作（停机问→超时≠批准→design 倾向自曝申报→审计 Minor 定性）+出厂报表 FIXED_TS 字节全等+wheelhouse 75 件 --verify；pytest 953 |
 | 交接指令-sec1-safety-hardening.md / 审计指令-sec1-safety-hardening.md / 修复指令-sec1-important1-v1+v2 | SEC1 批次（已签收 2026-11-21，tag sec1-signoff） | 审计轨迹=FAIL[Important-1]→i1-fix1 停机申报 chat.py 同类越限→扩范围批准→i1-fix2→复审 PASS；探针 22/22 转绿+检查面净增 186+judge.py 零 diff；**演示约束解除**（退款/影子两幕解锁） |
