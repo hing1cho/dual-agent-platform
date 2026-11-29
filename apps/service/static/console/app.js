@@ -262,7 +262,7 @@ function renderChatMessages() {
   chatTurns.forEach(function (t) {
     html += '<div class="card"><b>客户：</b>' + esc(t.text) + "<br>" +
       '<b>客服：</b>' + esc(t.answer || "") +
-      ' <span class="badge ' + esc(t.status) + '">' + esc(t.status) + "</span>" +
+      ' <span class="badge ' + statusClass(t.status) + '">' + esc(t.status) + "</span>" +
       (t.shadow ? ' <span class="badge warn">shadow（影子流量，不计费）</span>' : "") +
       (t.billable ? ' <span class="badge info">billable</span>' : "") +
       ' <span class="badge info">mode=' + esc(t.mode || "-") + "</span>" +
@@ -382,7 +382,7 @@ function kbImportCsv() {
   api("/api/knowledge/import-csv", { method: "POST", body: body }).then(function (d) {
     var html = "<table><tr><th>行</th><th>结果</th></tr>";
     (d.results || []).forEach(function (r) {
-      html += "<tr><td>" + r.row + "</td><td>" +
+      html += "<tr><td>" + esc(r.row) + "</td><td>" +
         (r.ok ? '<span class="badge resolved">ok doc_id=' + esc(r.doc_id) + "</span>"
               : '<span class="badge denied">fail：' + esc(r.error) + "</span>") + "</td></tr>";
     });
@@ -396,7 +396,7 @@ function kbImportCsv() {
         var rows = JSON.parse(e.message);
         var html = "<table><tr><th>行</th><th>错误</th></tr>";
         rows.forEach(function (r) {
-          html += "<tr><td>" + r.row + '</td><td><span class="badge denied">' + esc(r.error) + "</span></td></tr>";
+          html += "<tr><td>" + esc(r.row) + '</td><td><span class="badge denied">' + esc(r.error) + "</span></td></tr>";
         });
         el.innerHTML = html + "</table>";
         return;

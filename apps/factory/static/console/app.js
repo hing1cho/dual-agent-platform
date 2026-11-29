@@ -221,7 +221,7 @@ function renderChatMessages() {
   var html = "";
   chatTurns.forEach(function (t) {
     html += '<div class="card"><b>问：</b>' + esc(t.text) + "<br><b>答：</b>" + esc(t.answer || "") +
-      ' <span class="badge ' + esc(t.status) + '">' + esc(t.status) + "</span>" +
+      ' <span class="badge ' + statusClass(t.status) + '">' + esc(t.status) + "</span>" +
       ' <span class="badge info">mode=' + esc(t.mode || "-") + "</span>";
     if ("citations" in t) {  // 条件字段：仅 RAG 路径携带，缺键不显示引用区
       html += '<div class="citations">' + (t.citations && t.citations.length

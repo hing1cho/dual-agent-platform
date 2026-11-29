@@ -41,3 +41,12 @@
 - O4 为守护性断言（T00 探针④已确认公共块基线相等）：新增 `tests/web/test_console_parity.py`，显式登记 10 个对拍块（ROLE_MATRIX/hasAction/api/errText/showMsg/showLogin/clearSession/enterApp/applyVisibility/route）+ 5 个豁免块（账号表/登录/ZONES/头部/ZONE_RENDER，只登记不参与对拍），另含 T03 新增的 FE1_PURE 绑定块双侧一致断言；**3 passed**（tests/web 全族 47 passed）。
 - 反向红自检（非本任务强制项）尝试注入 A 侧 errText 一处漂移，沙箱在写入前拦截（Broker 敏感读裁决），注入未落盘；复核 A 侧 app.js checksum 与自检前逐位相等（`ac4cc28cfd5e173c6a1d999e3fae09d71b9e6f27c9869dd89802e1a46f5aaee0`）、git diff 零、parity 仍 3 passed——无残留，如实登记为环境拦截，不把未落盘的演练当作证据。
 - protected 登记（授权点=本任务行）：`tests/web/test_console_parity.py` sha256 入基线（156→157 行）；`check_protected.py` PASS 157 个文件哈希一致、覆盖校验无漏登。
+
+
+## T05（2026-11-29）
+
+- 红测（`tests/web/test_no_bare_interp.py` 三项）初跑 3 FAIL：r.row 裸插值、status class 用 esc(t.status)、裸插值扫描命中 service:385——正是 O5 三目标。
+- 修复：两侧 chat status class 改 `statusClass(t.status)` 白名单（pure.js 已预置，O5 的 class 值不越出 resolved/escalated/unresolved/denied 等 12 项白名单，未知值回落 info）；service 侧两处 `r.row` 补 esc（第 385/399 行，第二处初版扫描器因同行 `esc(r.error)` 误判放过，按字段名精确判定后修正扫描器并一并修复）。
+- 扫描器修正（不糊弄）：①按具体字段 `esc(r.row)` 精确判定，禁止同行其他字段 esc 掩盖；②排除 `r.map(` 等数组方法调用（后随 `(` 不是属性插值）；③status 断言对齐实际单引号拼接格式。产品代码口径零改动，仅测试判定精化。
+- **反向红②**：注入 service:385 去 esc → `test_no_bare_interpolation_in_innerhtml_builders` **1 failed**（精确定位 service:385）→ Edit 还原 → checksum 回到 `725ce94ceabddc032565587f4822c461c355cb9d75f4825d14b6bc84784ca4a2` 逐位相等 → tests/web **50 passed**、Node 纯函数族 5/5、parity 3 passed。
+- protected 登记（授权点=本任务行）：`test_no_bare_interp.py` sha256=`92c5270cefd5ca0930745eeda49126128f41ab44cd4e40f0d4e7bc7f54538b76` 入基线（157→158 行），check_protected PASS 158。
