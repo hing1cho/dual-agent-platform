@@ -34,3 +34,10 @@
 - 路由实点（uvicorn 127.0.0.1:8765 临时服务，curl）：`/console`/`/console/pure.js`/`/console/app.js`/`/factory/console/pure.js`/`/factory/console/app.js` 五项全 200，pure.js Content-Type=`application/javascript`；服务已停，零端口残留。
 - protected 登记（授权点=本任务行）：`test_console_pure_parity.py` sha256=`99c98c6f5118b283d35821925713d4aa13a43d94317bd219cc15af59055c73b8` 入基线（155→156 行），`check_protected.py` PASS 156。
 - manifest 复核：静态资产仍零登记（`grep -c static/(console|tour)`=0），T00 探针③结论成立，manifest 93 行零 diff。
+
+
+## T04（2026-11-29）
+
+- O4 为守护性断言（T00 探针④已确认公共块基线相等）：新增 `tests/web/test_console_parity.py`，显式登记 10 个对拍块（ROLE_MATRIX/hasAction/api/errText/showMsg/showLogin/clearSession/enterApp/applyVisibility/route）+ 5 个豁免块（账号表/登录/ZONES/头部/ZONE_RENDER，只登记不参与对拍），另含 T03 新增的 FE1_PURE 绑定块双侧一致断言；**3 passed**（tests/web 全族 47 passed）。
+- 反向红自检（非本任务强制项）尝试注入 A 侧 errText 一处漂移，沙箱在写入前拦截（Broker 敏感读裁决），注入未落盘；复核 A 侧 app.js checksum 与自检前逐位相等（`ac4cc28cfd5e173c6a1d999e3fae09d71b9e6f27c9869dd89802e1a46f5aaee0`）、git diff 零、parity 仍 3 passed——无残留，如实登记为环境拦截，不把未落盘的演练当作证据。
+- protected 登记（授权点=本任务行）：`tests/web/test_console_parity.py` sha256 入基线（156→157 行）；`check_protected.py` PASS 157 个文件哈希一致、覆盖校验无漏登。
