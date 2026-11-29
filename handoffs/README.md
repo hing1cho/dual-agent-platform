@@ -8,6 +8,7 @@
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
+| 交接指令-frontend-fe1-opt.md / 审计指令-frontend-fe1-opt.md（FE1-OPT=前端回归防线与口径对齐） | 🔄 **流转中**（2026-11-29 派发；用户八条全选，授权=`CHANGE-PLAN-FE1-OPT-v1`） | O1–O8+T00–T08；零后端改动、manifest 预期零 diff、gate 31 不扩；T08 停机交审计，建议 tag `fe1-opt-signoff` |
 | 交接指令-b-s14-multiturn.md + 审计指令-b-s14-multiturn.md（B-S14=L1 短期多轮上下文切片） | ✅ 已签收（2026-11-24，tag `b-s14-signoff`；本行随 FE1 T00 订正——索引此前漏更） | 授权链=CHANGE-PLAN-B14-L1-v1（D12=A）；七护栏引用记忆策略 ADR ③；真模型轨验收需 key（钥匙串在位） |
 
 ## 历史件（只读）
