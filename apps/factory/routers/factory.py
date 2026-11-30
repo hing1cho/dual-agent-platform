@@ -17,6 +17,7 @@ pack 驱动）→config 回答；**包加载前置=域归属守卫**（D-A1：�
 （routers/cpq.py，方案 B 第二事件）。
 """
 import os
+import re
 import sys
 import uuid
 
@@ -48,6 +49,20 @@ from base.tenants.auth import AuthError, SeatError, login_user, logout
 from base.tenants.db import ScopeError, open_tenant_db
 
 router = APIRouter()
+
+# GA60 引用回路修复（CHANGE-PLAN-GA60-CITATION-v1）：带具体零件号（TK-nnnn-nnnn）
+# 的工艺卡查询属"查某张具体卡"——pack 的通用关键词（工艺/工序/参数）会先命中
+# process_query 返回固定模板，导致 RAG 段（仅在 unresolved 进入）被跳过、citations
+# 恒空。此处让"零件号查询"在安全层未命中时也进 RAG，返回真实引用；安全层
+# （escalation/block=escalated）恒不进、泛化问题仍走 pack，逐字保持既有语义。
+_PART_NO_RE = re.compile(r"TK-\d{4}-\d{4}")
+
+
+def _needs_rag_citations(status: str, text: str) -> bool:
+    """是否进入 RAG 段：原 unresolved 语义 + 带零件号的 resolved 定向回路。"""
+    return status == "unresolved" or (
+        status == "resolved" and _PART_NO_RE.search(text) is not None)
+
 
 # widget 页（合成演示数据标注+非模型判定标注，铁律 1；骨架期最小可演示页）
 _WIDGET_HTML = """<!DOCTYPE html>
@@ -225,7 +240,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # 提升 resolved+citations 答案；拒答=话术复用+建工单（S3 幂等）。
         rag = None
         ticket = None
-        if status == "unresolved":
+        if _needs_rag_citations(status, text):
             try:
                 rag = rag_answer(db, text, tenant_id, clock.now(), pack)
             except ValueError:
