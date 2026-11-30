@@ -90,3 +90,15 @@
 **终态口径（诚实，不变）**：accept_final 独立一遍 rc=1、6 项 check 未产出；内层 gate 两遍 2400s 超时（gate 含 pytest 全量 2306–2644s + 前 30 项，超过默认超时），pass2 家族写日志时 broker 8192 耗尽。**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**；已达成证据仍为 pytest 全量 ×2 1087 passed（gate 内第三遍亦 1087 passed）、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS。**不签收、不打 tag**。
 
 - 绝对路径增补：`/tmp/fe1opt_accept_pass1.log`（accept pass1 主日志）、`/tmp/accept_final/*_pass{1,2}.log`（本遍内部子日志，pass1 23 件、pass2 6 件）。
+
+
+### billing 检查1 单独取证（2026-11-30，短会话）
+
+| 项 | 结果 |
+|---|---|
+| 动机 | 管线内 billing 检查1 两遍 `17 passed, 1 error`；`run_pytest` 只留 stdout 末行，traceback 被截断 |
+| 单独跑 `accept_billing.py` | **rc=0，9/9 全 PASS**，检查1=`18 passed in 23.73s`；日志 `/tmp/fe1opt_billing_forensics.log` |
+| 单独跑检查1 pytest | **rc=0，18 passed in 20.97s**；日志 `/tmp/fe1opt_billing_pytest_full.log` |
+| 累积复现 | 同一会话连续 8 次 pytest：**8/8 rc=0、18 passed**，未复现 |
+| 结论 | 单独/短会话稳定全绿，**管线内 `1 error` 未复现、未定位**；排除固定测试缺陷，**不臆断为环境伪影**（traceback 已截断，管线上下文不同） |
+| 工作树 | 取证前后均净态；未改代码、未重跑 accept_final/gate |

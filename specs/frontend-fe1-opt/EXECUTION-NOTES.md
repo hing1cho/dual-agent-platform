@@ -113,3 +113,12 @@
 - 按派发纪律止损：broker 耗尽后立即停止，**本会话不重试、不补跑 accept pass2、不重跑 gate**。
 - 副产物：运行后 `data/eval/.last_regression_state.json` 仅 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T07:38:21`（`result=PASS`/`cases=66`/四哈希不变），按副产物口径还原，工作树净态。
 - 终态口径（不变）：accept_final 独立一遍 rc=1、6 项 check 未产出结论；gate 31 ×2 与 accept ×2 独立双跑仍未达成，**不签收、不打 tag**。
+
+
+### billing 检查1 单独取证（2026-11-30，短会话）
+
+- 取证动机：accept pass1 的 pass1/pass2 中 billing 检查1 均 `17 passed, 1 error`；`scripts/_accept_lib.py:198` 的 `run_pytest` 只保留 stdout 最后一行，**error traceback 被截断**，既有日志无法定位。
+- 单独跑 `accept_billing.py`（同一工具调用内先 `approve --scope turn`）：**rc=0，9/9 全 PASS**，检查1=`18 passed in 23.73s`；紧接单独跑 `python -m pytest tests/test_billing.py tests/test_billing_statement.py -q`：**rc=0，18 passed in 20.97s**；日志 `/tmp/fe1opt_billing_forensics.log`、`/tmp/fe1opt_billing_pytest_full.log`。
+- 累积复现：同一会话内连续 8 次跑同一 pytest 命令，**8/8 rc=0、18 passed**（20.69–21.11s），未复现 error。
+- 结论（诚实口径）：**单独/短会话稳定全绿，管线内 `1 error` 未复现、未定位**；可排除"测试本体固定缺陷"，但**不能据此断言 error 是环境伪影**——其 traceback 被 `run_pytest` 截断，且管线上下文（gate TIMEOUT 后的状态、broker 接近上限）与单独跑不同。按纪律不臆测根因、不把未复现写成"已证明无关"。
+- 工作树：取证前后 `git status --porcelain` 均为空；未改代码、未重跑 accept_final/gate。
