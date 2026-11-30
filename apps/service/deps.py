@@ -121,12 +121,33 @@ def _platform_conn() -> sqlite3.Connection:
     return sqlite3.connect(PLATFORM_PATH)
 
 
+def _extract_token(request: Request) -> str:
+    """Bearer token 提取（多通道兼容）——主通道=Authorization: Bearer（契约 §4
+    原语义，本地/标准客户端不变）；fallback 通道=X-Token / query.token /
+    cookie.app_token（平台沙箱网关可能改写或剥离 Authorization 头）。
+
+    优先级：应用自有通道（X-Token → query → cookie）优先，Authorization 最后。
+    原因：发布平台网关会注入自己的 `sit_...` Authorization 头覆盖客户端值，
+    若 Authorization 优先会导致应用 token 永远被网关凭证遮蔽（线上 401）。
+    本地/标准客户端不发送自有通道时，仍走 Authorization: Bearer 原语义。
+    仅改变"从哪读"，token 校验/权限/审计语义不变。
+    """
+    for candidate in (request.headers.get("x-token"),
+                      request.query_params.get("token"),
+                      request.cookies.get("app_token")):
+        if candidate:
+            return candidate
+    header = request.headers.get("authorization") or ""
+    if header.startswith("Bearer ") and header[len("Bearer "):]:
+        return header[len("Bearer "):]
+    return ""
+
+
 def _resolve_principal(request: Request) -> dict:
     """token→principal（require_auth 与域守卫共享解析；失败路径同 require_auth
     语义：invalid/missing token → denied 1 行 → 401 E_AUTH）。"""
     request_id = _request_id(request)
-    header = request.headers.get("authorization") or ""
-    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+    token = _extract_token(request)
     principal = None
     if token:
         conn = _platform_conn()

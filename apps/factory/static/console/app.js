@@ -56,7 +56,10 @@ function hasAction(action) {
 function api(path, opts) {
   opts = opts || {};
   var headers = { "Content-Type": "application/json" };
-  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  if (state.token) {
+    headers["Authorization"] = "Bearer " + state.token;
+    headers["X-Token"] = state.token;  // 平台网关兼容：防 Authorization 被改写/剥离
+  }
   return fetch(path, {
     method: opts.method || "GET",
     headers: headers,

@@ -19,10 +19,17 @@ billing,shadow,workflow,chat}.py；共享依赖 apps/service/deps.py；本文件
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 
 from apps.service.deps import APIError, _error_response
 
 app = FastAPI(title="ServiceAgent 行走骨架（合成演示数据）")
+
+
+@app.get("/")
+def root():
+    # 平台分享链接默认打开根路径；重定向到控制台，避免面试官看到 404。
+    return RedirectResponse(url="/console")
 
 
 @app.exception_handler(APIError)

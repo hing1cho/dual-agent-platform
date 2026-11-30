@@ -59,7 +59,10 @@ function hasAction(action) {
 function api(path, opts) {
   opts = opts || {};
   var headers = { "Content-Type": "application/json" };
-  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  if (state.token) {
+    headers["Authorization"] = "Bearer " + state.token;
+    headers["X-Token"] = state.token;  // 平台网关兼容：防 Authorization 被改写/剥离
+  }
   return fetch(path, {
     method: opts.method || "GET",
     headers: headers,
@@ -217,7 +220,10 @@ window.addEventListener("hashchange", route);
 /* 文本响应读取（账单 text/csv） */
 function apiRaw(path) {
   var headers = {};
-  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  if (state.token) {
+    headers["Authorization"] = "Bearer " + state.token;
+    headers["X-Token"] = state.token;  // 平台网关兼容：防 Authorization 被改写/剥离
+  }
   return fetch(path, { headers: headers }).then(function (res) {
     if (res.status === 401) { clearSession(); showLogin("登录已失效，请重新登录"); throw { handled: true }; }
     return res.text().then(function (t) { return { status: res.status, text: t }; });

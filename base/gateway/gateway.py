@@ -9,6 +9,7 @@
 - LiteLLM 懒加载（函数体内 import；stand_in 模式零加载，对齐 stub.py 先例）。
 - 限流：每租户滑动窗口内存计数，计数在判定之前；触发即抛 RateLimitError。
 """
+import contextvars
 import datetime
 import os
 import time
@@ -22,6 +23,12 @@ _LITELLM_ENV = {"LITELLM_LOCAL_MODEL_COST_MAP": "True"}
 MOCK_URL = "http://127.0.0.1:8001/v1"  # mock 端点（design §1 种子默认）
 
 CALLS_PATH = os.path.join("logs", "calls.jsonl")  # 成本归因调用日志（specs.md S7）
+
+# 真模型名透传：FE1-OPT T08 签名铁律要求 _model_call 形参逐字钉死为
+# [..., function, messages]（tests/test_multiturn_wiring.py::test_judge_route_safety_signatures_unchanged）。
+# 用 ContextVar 传递租户配置的 fast_model/quality_model，签名零改动、默认 None=
+# 既有 openai/{tier} 语义；仅在 model_generate/reply 调 _model_call 前按 tier 设置。
+_MODEL_NAME = contextvars.ContextVar("gateway_model_name", default=None)
 
 
 def decide_chain(config: dict, key_available: bool):
@@ -41,15 +48,34 @@ def decide_chain(config: dict, key_available: bool):
 
 
 def load_tenant_config(conn, tenant_id: str) -> dict:
-    """读 tenant_config 行（platform.db）；无行=代码默认（契约 §5 最低层）。"""
-    row = conn.execute(
-        "SELECT gateway_mode, fast_base_url, quality_base_url, api_key_ref, rate_limit_rps"
-        " FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
+    """读 tenant_config 行（platform.db）；无行=代码默认（契约 §5 最低层）。
+
+    可选列 fast_model / quality_model（真模型名，如 deepseek-flash）：老库无此列
+    时优雅降级为 None，_model_call 回退到原 openai/{tier}，零行为变化。
+    """
+    cols = ("gateway_mode", "fast_base_url", "quality_base_url",
+            "api_key_ref", "rate_limit_rps")
+    extra = {}
+    try:
+        row = conn.execute(
+            "SELECT gateway_mode, fast_base_url, quality_base_url, api_key_ref,"
+            " rate_limit_rps, fast_model, quality_model"
+            " FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
+        if row is not None:
+            extra = {"fast_model": row[5], "quality_model": row[6]}
+    except Exception:  # 老 schema 无 fast_model/quality_model 列
+        row = conn.execute(
+            "SELECT gateway_mode, fast_base_url, quality_base_url, api_key_ref,"
+            " rate_limit_rps FROM tenant_config WHERE tenant_id=?", (tenant_id,)).fetchone()
     if row is None:
         return {"gateway_mode": "rule_stand_in", "fast_base_url": MOCK_URL,
-                "quality_base_url": MOCK_URL, "api_key_ref": None, "rate_limit_rps": 5}
-    return {"gateway_mode": row[0], "fast_base_url": row[1], "quality_base_url": row[2],
-            "api_key_ref": row[3], "rate_limit_rps": row[4]}
+                "quality_base_url": MOCK_URL, "api_key_ref": None, "rate_limit_rps": 5,
+                "fast_model": None, "quality_model": None}
+    out = {cols[i]: row[i] for i in range(len(cols))}
+    out.update(extra)
+    out.setdefault("fast_model", None)
+    out.setdefault("quality_model", None)
+    return out
 
 
 def _key_value(api_key_ref):
@@ -113,8 +139,10 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
         messages = [{"role": "user", "content": prompt}]
         if system:
             messages = [{"role": "system", "content": system}] + messages
+    # 真模型名来自 ContextVar（调用方按 tier 设置）；缺省保持 openai/{tier} 原语义。
+    model_id = _MODEL_NAME.get() or f"openai/{tier}"
     kwargs = dict(
-        model=f"openai/{tier}",
+        model=model_id,
         messages=messages,
         api_base=base_url,
         api_key=api_key,  # 值来自 api_key_ref 环境变量（调用方已判可用；不落任何文件）
@@ -123,6 +151,11 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
     )
     if temperature is not None:
         kwargs["temperature"] = temperature
+    # 部署沙箱出站经代理且缺本地 CA 时，证书链校验会失败（E_UPSTREAM_MODEL）。
+    # 仅在显式设置 DEMO_MODEL_INSECURE_SSL=1 时跳过校验；本地/生产默认严格校验。
+    # 这是 demo 沙箱权宜之计，生产应安装正确 CA 而非关闭验证。
+    if os.environ.get("DEMO_MODEL_INSECURE_SSL") == "1":
+        kwargs["ssl_verify"] = False
     resp = litellm.completion(**kwargs)
     answer = resp["choices"][0]["message"]["content"]
     usage = resp.get("usage") or {}
@@ -132,7 +165,7 @@ def _model_call(tier: str, base_url: str, prompt: str, tenant_id: str, request_i
     _append_call_log({
         "ts": datetime.datetime.now().astimezone().isoformat(timespec="milliseconds"),
         "request_id": request_id, "tenant_id": tenant_id, "function": function,
-        "tier": tier, "model": f"openai/{tier}",
+        "tier": tier, "model": model_id,
         "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
         "cost_cents": cost,
     })
@@ -176,6 +209,7 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
             api_messages = [{"role": "system", "content": system}] + api_messages
     for tier in ("fast", "quality"):
         base_url = config.get(f"{tier}_base_url") or MOCK_URL
+        _tok = _MODEL_NAME.set(config.get(f"{tier}_model"))
         try:
             answer, usage, cost = _model_call(
                 tier, base_url, user_prompt, tenant_id, request_id, api_key=key,
@@ -185,6 +219,8 @@ def model_generate(request_id: str, tenant_id: str, config: dict, system: str,
         except Exception:
             degraded = True
             continue
+        finally:
+            _MODEL_NAME.reset(_tok)
         return {"ok": True, "answer": answer, "parsed": parsed, "tier": tier,
                 "model": tier, "degraded": degraded,
                 "degrade_reason": "E_UPSTREAM_MODEL" if degraded else None,
@@ -259,6 +295,7 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
             answer = result["answer"]
             break
         base_url = config.get(f"{tier}_base_url") or MOCK_URL
+        _tok = _MODEL_NAME.set(config.get(f"{tier}_model"))
         try:
             answer, usage, cost = _model_call(tier, base_url, prompt,
                                               tenant_id, request_id, api_key=key,
@@ -269,6 +306,8 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
             degraded = True
             degrade_reason = "E_UPSTREAM_MODEL"
             continue
+        finally:
+            _MODEL_NAME.reset(_tok)
 
     result["answer"] = answer
     result["mode"] = "model" if model_name else "rule_stand_in"

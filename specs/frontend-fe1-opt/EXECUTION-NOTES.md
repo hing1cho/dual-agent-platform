@@ -156,3 +156,24 @@
 - 按指令 §4 停止线：8192 耗尽后**本会话不重试、不补跑 pass2、不重跑 gate**；pass2 采集与跨会话比对本次未执行。
 - 副产物：`data/eval/.last_regression_state.json` 仅 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T11:32:48`（result/cases/哈希不变），已 `git checkout --` 还原，`git diff --stat` 为空。
 - **终态口径**：本地修复与验证全绿、分次链路预演通过；真重跑 pass1 rc=1（gate 3600s 仍超时 + 8192 中断），pass2 与比对未执行。**gate 31×2 全绿、accept_final ×2 独立双跑仍未达成；不签收、不打 tag。** 三障碍中仅"观测盲点/文件名覆盖"已修，"gate 超时"与"broker 8192"两条在本次环境下仍复现。
+
+
+### FE1-OPT 平台部署 token 401 修复（2026-11-30）
+
+**根因（实测确认，非推断）**
+- 发布平台网关会注入自有 `Authorization: Bearer sit_...`（长度 47）头，覆盖客户端发送的 `24` 位应用 token。
+- 服务端 `_resolve_principal` 原本只从 `Authorization` 提取 token，拿到的是网关凭证 `sit_...`，在 `auth_tokens` 表查无此行 → 401 `E_AUTH`。
+- 关键证据：诊断端点回显 `probe_token_prefix=sit_ / probe_token_len=47 / probe_hit_in_db=false`，而登录返回的 token 前缀与库内最新行前缀一致（如 `2cd6`）。"登录能写库、连续登录触发 seat_limit"证明库共享持久，排除此前的"多实例库隔离"推断。
+
+**修复（改"从哪读 token"，不改校验/权限/审计语义）**
+- `apps/service/deps.py::_extract_token`（新增）：自有通道优先 `X-Token` → `query.token` → `cookie.app_token`，`Authorization: Bearer` 降为末位兜底（本地/标准客户端无自有通道时行为不变）。`_resolve_principal` 改调用该函数。
+- `apps/service/routers/auth.py`：logout 同步用 `_extract_token`；新增 `/api/_diag?debug=1` 只读诊断端点（库行数、cwd、各通道是否到达、token 前缀与命中布尔值，**不回显完整 token**）。
+- `apps/service/static/console/app.js`：`api()`/`apiRaw()` 两处在 `Authorization` 外并行加发 `X-Token`（前端已上线生效）。
+- `apps/service/main.py`：根路由 `/` → `/console`（修复分享链接首页 404，上一轮已改）。
+- `deploy/platform_start.sh`（新增）：内层 shell 展开 `$PORT` 并 3000 兜底；库存在则跳过 seed（防重启清空 token）。
+- 哈希同步：`control_plane_manifest.txt` 更新 deps.py/main.py/auth.py 三行；`protected_baseline.txt` 更新控制面清单自身哈希（仍 162 行）。三检查 py_compile/control_plane/protected/doc_numbers 全 PASS。
+
+**线上验证（全部通过）**
+- 首页 200、title 正确；登录返回 24 位 token。
+- 自有三通道（X-Token/query/cookie）诊断均 `prefix=4bc7 len=24 hit=true`，证明网关放行这些头。
+- `X-Token` 通道调 dashboard(2193B)/knowledge(8533B)/tenant.users(200B)/billing(519B) 全部 **HTTP 200**；无 token 仍 401（鉴权语义未削弱）。
