@@ -111,3 +111,16 @@
 | 改动 | `scripts/_accept_lib.py::run_pytest` 旁路落盘完整 pytest stdout+stderr 到 `ACCEPT_PYTEST_FULL_LOG_DIR`（默认 `/tmp/accept_final`），返回 `(ok, tail)` 与单行 tail 格式**零变化**；对 accept_final normalize 比对零影响 |
 | 验证 | `py_compile` OK；`accept_billing.py` rc=0 9/9；`tests/test_accept_final.py` 9 passed（两次全量 diff 契约保持）；桩失败测试 tail 单行不变且落盘日志含完整 `FAILURES`/断言/行号；三检查全 PASS（protected 160 不变） |
 | 工作树 | 仅 `scripts/_accept_lib.py` +27/-1 与两份文档补记，无副产物 |
+
+
+### FE1-OPT T08 终态复核 — 分次续跑修复与重跑（2026-11-30）
+
+| 项 | 结果 |
+|---|---|
+| 代码改动 | `accept_final.py`（gate-timeout 3600、`--only-pass {1,2}` 默认 None、`check_all` 抽出、单遍只采集）；`_accept_lib.py`（留档 PID + OSError 显式告警）；新增 `compare_accept_passes.py`；基线 160→**162** 行 |
+| 基线 162 口径 | §2.5 字面=161，按 §7"protected 162 项哈希一致"补登 compare 脚本；`check_protected` 实跑 162 项全一致、无漏登 |
+| 本地验证 | py_compile rc=0；9 项 hermetic **9 passed**；三检查全 PASS；stub 端到端预演比对 6 项全 PASS、rc=0 |
+| pass1 真重跑 | 独立子会话 85m20s；**PASS1_RC=1**；gate `TIMEOUT after 3600s`（仍超时，检查① rc 判据不成立）；家族 13 个日志 `^PASS`=106 / `^FAIL`=0；billing 9/9 PASS、检查1 `18 passed in 24.20s`（本次未复现 1 error，不等于已证明无关）；capture 未生成 |
+| 8192 停止 | `sitecustomize._BrokerProtocolError: Broker record capacity exhausted ... (8192/8192); request was not dispatched`，写第 14 个家族日志时触发；按 §4 立即停止，不重试/不补跑 pass2/不重跑 gate；pass2 与 compare 未执行 |
+| 副产物 | `.last_regression_state.json` 仅 generated_at 变化，已 git checkout 还原，git diff 为空 |
+| 终态 | gate 31×2 与 accept_final ×2 独立双跑**仍未达成**；不签收、不打 tag |

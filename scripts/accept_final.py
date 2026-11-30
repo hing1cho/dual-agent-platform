@@ -30,6 +30,7 @@ check_network 白名单零触碰）。
 import argparse
 import glob
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -231,29 +232,13 @@ def gate_fail_lines(gate_out, max_lines=3):
                       if ln.startswith("FAIL"))[:300]
 
 
-def main():
+def check_all(p1, p2):
+    """六项检查串联（①~⑥）——拆出供 compare_accept_passes 跨会话比对复用。
+
+    只落 check 行，不调用 finish()：由调用方决定何时 footer 自断言。
+    默认 main() 与分次比对脚本共用同一份判定逻辑（零口径漂移）。
+    """
     set_expected(6)
-    global _LOG_DIR
-    ap = argparse.ArgumentParser(description="一条命令全量验收（总装）")
-    ap.add_argument("--root", default=DEMO_ROOT,
-                    help="仓库根（hermetic 测试注入 stub 树用）")
-    ap.add_argument("--log-dir", default=LOG_DIR,
-                    help="子调输出留档目录（D-T01-2：测试桩注入 tmp 防覆写真取证）")
-    ap.add_argument("--gate-timeout", type=int, default=2400)
-    ap.add_argument("--step-timeout", type=int, default=1800)
-    args = ap.parse_args()
-    root = os.path.abspath(args.root)
-    _LOG_DIR = os.path.abspath(args.log_dir)
-    os.makedirs(_LOG_DIR, exist_ok=True)
-    print(f"accept_final @ {time.strftime('%Y-%m-%dT%H:%M:%S')}"
-          f"（一条命令全量验收；合成演示数据；root={root}）")
-
-    print("== pass1 开始（gate→家族→runner×2→verify_traces→seed×2）")
-    t1 = time.time()
-    p1 = pipeline_pass(root, 1, args.gate_timeout, args.step_timeout)
-    print(f"== pass2 开始（两次全量连跑=确定性总验证；pass1 用时 {time.time() - t1:.0f}s）")
-    p2 = pipeline_pass(root, 2, args.gate_timeout, args.step_timeout)
-
     # ① gate 全项 rc=0 ×2
     ok1 = p1["gate"][0] == 0 and p2["gate"][0] == 0
     check(1, f"gate.sh 全项 rc=0 ×2（内层防递归排除 31=自身；日志"
@@ -304,6 +289,45 @@ def main():
     ok6 = d6 == ""
     check(6, "两次全量连跑结果一致（确定性总验证；除时间戳行+ID/时长归一）",
           ok6, d6)
+
+
+def main():
+    global _LOG_DIR
+    ap = argparse.ArgumentParser(description="一条命令全量验收（总装）")
+    ap.add_argument("--root", default=DEMO_ROOT,
+                    help="仓库根（hermetic 测试注入 stub 树用）")
+    ap.add_argument("--log-dir", default=LOG_DIR,
+                    help="子调输出留档目录（D-T01-2：测试桩注入 tmp 防覆写真取证）")
+    ap.add_argument("--gate-timeout", type=int, default=3600)
+    ap.add_argument("--step-timeout", type=int, default=1800)
+    ap.add_argument("--only-pass", type=int, choices=(1, 2), default=None,
+                    help="仅采集指定 pass 到 capture_passN.json 后退出（不 check / "
+                         "不 finish）。分次续跑专用：rc=0 只代表采集完成，非验收通过")
+    args = ap.parse_args()
+    root = os.path.abspath(args.root)
+    _LOG_DIR = os.path.abspath(args.log_dir)
+    os.makedirs(_LOG_DIR, exist_ok=True)
+    print(f"accept_final @ {time.strftime('%Y-%m-%dT%H:%M:%S')}"
+          f"（一条命令全量验收；合成演示数据；root={root}）")
+
+    # 分次续跑：单遍采集后落盘，不 check / 不 finish（rc=0 非签收）
+    if args.only_pass is not None:
+        n = args.only_pass
+        print(f"== pass{n} 采集开始（gate→家族→runner×2→verify_traces→seed×2；仅采集不判定）")
+        t = time.time()
+        outs = pipeline_pass(root, n, args.gate_timeout, args.step_timeout)
+        _log_write(f"capture_pass{n}.json", json.dumps(outs, ensure_ascii=False))
+        print(f"== pass{n} 采集完成（用时 {time.time() - t:.0f}s）；rc=0 "
+              "仅代表采集完成，不代表验收通过；请另跑 compare_accept_passes.py "
+              "完成六项检查")
+        return
+
+    print("== pass1 开始（gate→家族→runner×2→verify_traces→seed×2）")
+    t1 = time.time()
+    p1 = pipeline_pass(root, 1, args.gate_timeout, args.step_timeout)
+    print(f"== pass2 开始（两次全量连跑=确定性总验证；pass1 用时 {time.time() - t1:.0f}s）")
+    p2 = pipeline_pass(root, 2, args.gate_timeout, args.step_timeout)
+    check_all(p1, p2)
     finish()
 
 

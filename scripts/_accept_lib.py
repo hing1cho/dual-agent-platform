@@ -198,7 +198,7 @@ def run_pytest(*target):
     traceback 被截断无法定位）；**返回值与 tail 单行格式零变化**——
     accept_final 两次全量 normalize 比对域不含新增内容，既有断言不受影响。
     落盘目录=ACCEPT_PYTEST_FULL_LOG_DIR（默认 /tmp/accept_final），
-    文件名=调用脚本名+序号（同进程多次调用不互相覆盖），仅记录不判定。
+    文件名=调用脚本名+PID+序号（跨会话两遍 PID 不同，不再互相覆盖），仅记录不判定。
     """
     r = subprocess.run([sys.executable, "-m", "pytest", *target, "-q"],
                        cwd=REPO_ROOT, capture_output=True, text=True, timeout=600)
@@ -218,8 +218,10 @@ def _dump_pytest_full(full: str, target) -> None:
         _dump_pytest_full._seq = seq
         stem = "_".join(t.replace("/", "_").replace(".py", "")
                         for t in target if isinstance(t, str) and not t.startswith("-"))
-        path = os.path.join(log_dir, f"pytest_full_{caller}_{seq}_{stem[:80]}.log")
+        path = os.path.join(log_dir, f"pytest_full_{caller}_{os.getpid()}_{seq}_{stem[:80]}.log")
         with open(path, "w", encoding="utf-8") as f:
             f.write(full)
-    except OSError:
-        pass
+    except OSError as exc:
+        # 落盘失败属应被检出的异常：显式告警进 stderr（会进入家族日志与
+        # normalize 比对域=有意设计）；正常路径不产生该行，不影响两遍比对。
+        print(f"[pytest-full-dump] FAILED err={exc}", file=sys.stderr)

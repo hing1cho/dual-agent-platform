@@ -129,3 +129,30 @@
 - 改动：`scripts/_accept_lib.py::run_pytest` 新增旁路落盘——完整 stdout+stderr 写入 `ACCEPT_PYTEST_FULL_LOG_DIR`（默认 `/tmp/accept_final`），文件名 `pytest_full_<调用脚本>_<序号>_<target>.log`；**返回 `(ok, tail)` 与 tail 单行格式零变化**。`_dump_pytest_full` 的 OSError 静默吞掉（只记录不判定），不引入新失败面。
 - 动机：T08 管线内 billing 检查1 的 `1 error` 因 `run_pytest` 原只留末行，traceback 被截断无法定位；留档后下次管线内出错可直接取证。
 - 验证：①`py_compile` OK；②单独 `accept_billing.py` rc=0、9/9 PASS（检查1=`18 passed in 24.01s`），落盘 2 件含完整输出（`/tmp/accept_final_forensics/`）；③`tests/test_accept_final.py` **9 passed**，两次全量 normalize 比对契约保持；④临时桩注入失败测试：返回 tail=`1 failed in 0.03s` 单行不变，落盘日志含完整 `FAILURES` 段+断言原文+文件行号（`PROBE_TRACEBACK_MARKER` 在场）；⑤三检查 doc_numbers/control_plane/protected 全 PASS（160 基线哈希不变，`_accept_lib.py` 未登记基线，无需改基线）。
+
+
+### FE1-OPT T08 终态复核 — 分次续跑修复与重跑（2026-11-30，独立会话）
+
+**改动（4 文件，HEAD 9d96213 → 新提交）**
+- `scripts/accept_final.py`：`--gate-timeout` 默认 2400→3600；新增 `--only-pass {1,2}`（默认 `None` 不变=原两遍行为，保 9 项 hermetic 测试）；六项 check 抽为 `check_all(p1,p2)`；单遍分支只跑 `pipeline_pass(N)` 并写 `capture_passN.json`，不 check / 不 finish（rc=0 仅=采集完成，非签收）。
+- `scripts/_accept_lib.py::_dump_pytest_full`：文件名加 `os.getpid()`（跨会话不互相覆盖）；`except OSError: pass` → 显式 stderr 告警（有意让落盘失败进入家族日志与 normalize 比对域；正常路径不产生该行）。
+- `scripts/compare_accept_passes.py`（新增）：读 `capture_pass{1,2}.json` → `accept_final.check_all(p1,p2)` + `finish()`，零镜像判据；缺文件/坏 JSON 显式 rc=2。
+- `scripts/protected_baseline.txt`：更新 `accept_final.py` 哈希、追加 `_accept_lib.py` 与 `compare_accept_passes.py`，**160 → 162 行**。指令 §2.5 文字只写"追加 `_accept_lib.py` 新行"（按字面=161 行），但成功判据 §7 明确"protected 162 项哈希一致"；第 162 项补登新增验收判定脚本 `compare_accept_passes.py`（防削弱口径），`check_protected.py` 实跑确认"PASS protected 基线 162 个文件哈希一致；覆盖校验无漏登"。`gate.sh` 与基线自身未改。
+
+**修改后的本地验证（全绿）**
+- `py_compile scripts/_accept_lib.py scripts/accept_final.py scripts/compare_accept_passes.py` rc=0。
+- `tests/test_accept_final.py -q`：**9 passed in 44.82s**（默认两遍行为与输出契约未破坏）。
+- 三检查：`check_doc_numbers` / `check_control_plane` / `check_protected` 全 PASS。
+- 分次链路端到端预演（hermetic stub 树，`--only-pass 1` + `--only-pass 2` + `compare_accept_passes.py`）：采集 rc=0/0、capture 各 2204 字节、比对输出 6 项全 PASS + `验收结论：全部 PASS`、rc=0。
+
+
+**重跑（独立会话 pass1）— 未达成，触 8192 停止线**
+- 会话：后台独立子会话，命令 `--only-pass 1 --gate-timeout 3600 --log-dir /tmp/accept_final_split`，耗时 85m20s；主日志 `/tmp/fe1opt_accept_pass1.log`。
+- **PASS1_RC=1**（脚本中途抛异常退出，非采集完成）。
+- **gate 仍超时**：`gate_pass1.log` 全文 19 字节=`TIMEOUT after 3600s`，无 `ALL PASS`，PASS/FAIL 行=0/0。即超时从 2400→3600 后本轮 gate 仍未在 3600s 内完成；§1.1 的时长障碍未消除，检查①的 rc=0 判据仍不成立。不臆测 gate 内部慢因（历史 pytest 全量 2306.85s / 2395.06s / 2643.95s 为既有证据，本轮未按用例逐项拆计时）。
+- **家族日志**：13 个落盘（a3_qa/a4_2/a4_cpq/a5/billing/closure/dashboard/dialogue/factory/gateway/knowledge/observability/scenepack），行首 `^PASS` 合计 **106 行**、`^FAIL` **0 行**（按文件逐件精确统计）；shadow/skeleton/tenant 三个家族未落盘——broker 在写第 14 个家族日志时耗尽。
+- **billing 本次未复现 error**：`family_accept_billing.py_pass1.log` 9/9 PASS，检查1=`18 passed in 24.20s`，无 `1 error`；无对应 error traceback 可摘录。按纪律不写成"已证明无关"——历史 `17 passed, 1 error` 仍未定位，本轮未复现不等于排除。
+- **capture_pass1.json 未生成**（`pipeline_pass` 在写第 14 个家族日志时中断）；`compare_accept_passes.py` 本次**未执行**（缺采集文件，执行必 rc=2）；端到端预演已证明链路可用，但不替代真取证。
+- 按指令 §4 停止线：8192 耗尽后**本会话不重试、不补跑 pass2、不重跑 gate**；pass2 采集与跨会话比对本次未执行。
+- 副产物：`data/eval/.last_regression_state.json` 仅 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T11:32:48`（result/cases/哈希不变），已 `git checkout --` 还原，`git diff --stat` 为空。
+- **终态口径**：本地修复与验证全绿、分次链路预演通过；真重跑 pass1 rc=1（gate 3600s 仍超时 + 8192 中断），pass2 与比对未执行。**gate 31×2 全绿、accept_final ×2 独立双跑仍未达成；不签收、不打 tag。** 三障碍中仅"观测盲点/文件名覆盖"已修，"gate 超时"与"broker 8192"两条在本次环境下仍复现。
