@@ -73,3 +73,20 @@
 | 工作树 | 仅 `data/eval/.last_regression_state.json` 的 `generated_at` 变化（`result=PASS`/`cases=66`/各哈希不变），已还原净态 |
 
 **终态口径（诚实，不变）**：已达成证据仍为 pytest 全量 ×2 1087 passed（本次 gate 内第三遍亦 1087 passed）、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS；gate 31 两遍均因 broker 会话级上限受阻，**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**。**不签收、不打 tag**；accept pass1 / pass2 留后续独立新会话各跑一遍。
+
+
+### accept pass1 独立一遍补记（2026-11-30，审计复核会话）
+
+| 项 | 结果 |
+|---|---|
+| 本会话派发 | 只跑 accept pass1 一遍：同一工具调用内 `approve --scope turn` rc=0 后后台 `accept_final.py`；日志 `/tmp/fe1opt_accept_pass1.log`，stdout 锚 START 06:45:09+0800 / END 08:42:36+0800（1h57m27s），**RC=1**；未写 meta 文件 |
+| 主日志 | 13 行（3 进度 + 10 traceback），`PASS` 起始行 **0**、`FAIL` 起始行 **0**；6 项 check()/finish() 未执行，无验收汇总行 |
+| pass1（用时 3234s） | 内层 gate `TIMEOUT after 2400s`；16 家族 + runner×4 + verify + seed 日志齐全；子日志 **382 PASS / 1 FAIL**（billing 检查1：`17 passed, 1 error in 27.28s`） |
+| pass2（未完成） | 内层 gate 同样 `TIMEOUT after 2400s`；家族仅 5 个落盘，第 6 个写日志时 broker 拒绝；子日志 **42 PASS / 1 FAIL**（billing 检查1：`17 passed, 1 error in 32.25s`）；runner/verify/seed 的 pass2 段未运行 |
+| broker 原文 | `sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session 2919d654-9c6b-4beb-8bda-e952d3b1436e (8192/8192); request was not dispatched`（主日志第 13 行） |
+| 止损 | broker 耗尽即停，未重试、未补 accept pass2、未重跑 gate；billing error 详情未取证，不写成结论 |
+| 工作树 | `.last_regression_state.json` 仅 `generated_at` 变化，已还原净态 |
+
+**终态口径（诚实，不变）**：accept_final 独立一遍 rc=1、6 项 check 未产出；内层 gate 两遍 2400s 超时（gate 含 pytest 全量 2306–2644s + 前 30 项，超过默认超时），pass2 家族写日志时 broker 8192 耗尽。**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**；已达成证据仍为 pytest 全量 ×2 1087 passed（gate 内第三遍亦 1087 passed）、三检查 PASS、Node 5/5、断网静态全绿、gate 前 30 项 PASS。**不签收、不打 tag**。
+
+- 绝对路径增补：`/tmp/fe1opt_accept_pass1.log`（accept pass1 主日志）、`/tmp/accept_final/*_pass{1,2}.log`（本遍内部子日志，pass1 23 件、pass2 6 件）。

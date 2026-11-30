@@ -100,3 +100,16 @@
 - 后台 shell 终态报 failed，但报错为 `(eval):2: operation not permitted: /tmp/fe1opt_gate_pass2.meta`（END/RC 写入被拒），属同一 broker 耗尽的次生症状；gate 自身 rc 以脚本内印出的 `存在 FAIL → exit 1` 为准，不把包装层写文件失败另记为一次测试失败。
 - 按派发纪律：broker 耗尽后立即停止，**本会话未跑 accept_final pass1 / pass2**，也不重跑 gate；accept 两项仍标记未完成。运行后工作树仅 `data/eval/.last_regression_state.json` 的 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T03:32:33`（`result=PASS`/`cases=66`/各哈希不变），按副产物口径还原后净态。
 - 终态口径不变：gate 第一遍与第二遍均因同一会话级 broker 上限在第 31 项受阻，**gate 31 ×2 全绿与 accept_final ×2 独立双跑均未达成**；**不签收、不打 tag**。accept pass1 / pass2 留后续独立新会话各跑一遍。
+
+
+### accept pass1 独立一遍（2026-11-30，审计复核会话）
+
+- 派发填空=**accept pass1**（按建议先跑一遍）。同一工具调用内先 `node "$CODEBUDDY_SAFE_DELETE_BULK_GUARD" approve --scope turn`（rc=0）再后台 `.venv/bin/python scripts/accept_final.py > /tmp/fe1opt_accept_pass1.log 2>&1; echo "RC=$?"`；**未写 /tmp meta 文件**。
+- 后台 stdout 锚：`START 2026-11-30T06:45:09+0800` → `END 2026-11-30T08:42:36+0800`（1h57m27s），**`RC=1`**。主日志 `/tmp/fe1opt_accept_pass1.log` 共 **13 行**：3 行进度 + 10 行 traceback；`PASS` 起始行 **0**、`FAIL` 起始行 **0**——脚本在 pass2 `pipeline_pass` 内抛异常，**6 项 check() 与 finish() 均未执行**，不存在验收汇总结论行。
+- **pass1（内部第一遍，用时 3234s，约 53 分 54 秒）**：内层 gate `TIMEOUT after 2400s`（`/tmp/accept_final/gate_pass1.log` 19 字节，非 PASS 证据）；16 个家族日志、runner b1/b2/a1/a2、verify_traces（对账 OK：audit 240 行 / trace 60 行 / request_id 60 个）、seed（2 租户×20 商品×50 订单）齐全。子日志 `PASS` 起始行合计 **382 行**、`FAIL` 起始行 **1 行**——`family_accept_billing.py_pass1.log:5` 原文：`FAIL 检查1 BE- ID/迁移幂等/防刷 UNIQUE/对账单四态/阶梯计价（TDD 判据层）（17 passed, 1 error in 27.28s）`（该项家族 8 项 PASS / 共 9 项，末尾自报"存在 FAIL"）。
+- **pass2（内部第二遍，未完成）**：内层 gate 同样 `TIMEOUT after 2400s`；家族日志仅 5 个落盘（a3_qa / a4_2 / a4_cpq / a5 / billing），第 6 个 `family_accept_closure.py_pass2.log` 在 `_log_write` → `os.makedirs` 处被 broker 拒绝。子日志 `PASS` 起始行 **42 行**、`FAIL` 起始行 **1 行**（billing 检查1 同样 FAIL：`17 passed, 1 error in 32.25s`）。runner×2 / verify / seed×2 的 pass2 段**未运行**。
+- **broker 报错原文（主日志第 13 行）**：`sitecustomize._BrokerProtocolError: Broker record capacity exhausted for session 2919d654-9c6b-4beb-8bda-e952d3b1436e (8192/8192); request was not dispatched`。栈定位：`accept_final.py:255 main` → `:198 pipeline_pass` → `:181 _log_write` → `sitecustomize.py:774 _brokered_os_makedirs` → `:640` → `:556` → `:431`。
+- **三因分离（不混为一谈）**：①内层 gate 两遍均 2400s 超时——gate 内含 pytest 全量（历史三遍 2306.85s / 2395.06s / 2643.95s）再加前 30 项检查，超过脚本默认 `--gate-timeout 2400`，属时长/配置问题；即便 broker 未耗尽，第 1 项 check（gate rc=0 ×2）也不成立。②pass2 第 6 家族写日志时 broker 8192 耗尽，属会话级沙箱限制，非交付缺陷。③billing 检查1 两遍各 1 error，原文已留档，**本次未取证其 error 详情，不把未查明的原因写成结论**。
+- 按派发纪律止损：broker 耗尽后立即停止，**本会话不重试、不补跑 accept pass2、不重跑 gate**。
+- 副产物：运行后 `data/eval/.last_regression_state.json` 仅 `generated_at` 由 `2026-11-29T00:52:06` 变为 `2026-11-30T07:38:21`（`result=PASS`/`cases=66`/四哈希不变），按副产物口径还原，工作树净态。
+- 终态口径（不变）：accept_final 独立一遍 rc=1、6 项 check 未产出结论；gate 31 ×2 与 accept ×2 独立双跑仍未达成，**不签收、不打 tag**。
