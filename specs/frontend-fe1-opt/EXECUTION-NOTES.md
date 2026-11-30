@@ -122,3 +122,10 @@
 - 累积复现：同一会话内连续 8 次跑同一 pytest 命令，**8/8 rc=0、18 passed**（20.69–21.11s），未复现 error。
 - 结论（诚实口径）：**单独/短会话稳定全绿，管线内 `1 error` 未复现、未定位**；可排除"测试本体固定缺陷"，但**不能据此断言 error 是环境伪影**——其 traceback 被 `run_pytest` 截断，且管线上下文（gate TIMEOUT 后的状态、broker 接近上限）与单独跑不同。按纪律不臆测根因、不把未复现写成"已证明无关"。
 - 工作树：取证前后 `git status --porcelain` 均为空；未改代码、未重跑 accept_final/gate。
+
+
+### run_pytest 完整 traceback 留档（2026-11-30，授权改动）
+
+- 改动：`scripts/_accept_lib.py::run_pytest` 新增旁路落盘——完整 stdout+stderr 写入 `ACCEPT_PYTEST_FULL_LOG_DIR`（默认 `/tmp/accept_final`），文件名 `pytest_full_<调用脚本>_<序号>_<target>.log`；**返回 `(ok, tail)` 与 tail 单行格式零变化**。`_dump_pytest_full` 的 OSError 静默吞掉（只记录不判定），不引入新失败面。
+- 动机：T08 管线内 billing 检查1 的 `1 error` 因 `run_pytest` 原只留末行，traceback 被截断无法定位；留档后下次管线内出错可直接取证。
+- 验证：①`py_compile` OK；②单独 `accept_billing.py` rc=0、9/9 PASS（检查1=`18 passed in 24.01s`），落盘 2 件含完整输出（`/tmp/accept_final_forensics/`）；③`tests/test_accept_final.py` **9 passed**，两次全量 normalize 比对契约保持；④临时桩注入失败测试：返回 tail=`1 failed in 0.03s` 单行不变，落盘日志含完整 `FAILURES` 段+断言原文+文件行号（`PROBE_TRACEBACK_MARKER` 在场）；⑤三检查 doc_numbers/control_plane/protected 全 PASS（160 基线哈希不变，`_accept_lib.py` 未登记基线，无需改基线）。

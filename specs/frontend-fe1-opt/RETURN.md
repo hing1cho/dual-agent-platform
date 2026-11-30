@@ -102,3 +102,12 @@
 | 累积复现 | 同一会话连续 8 次 pytest：**8/8 rc=0、18 passed**，未复现 |
 | 结论 | 单独/短会话稳定全绿，**管线内 `1 error` 未复现、未定位**；排除固定测试缺陷，**不臆断为环境伪影**（traceback 已截断，管线上下文不同） |
 | 工作树 | 取证前后均净态；未改代码、未重跑 accept_final/gate |
+
+
+### run_pytest traceback 留档改动（2026-11-30）
+
+| 项 | 结果 |
+|---|---|
+| 改动 | `scripts/_accept_lib.py::run_pytest` 旁路落盘完整 pytest stdout+stderr 到 `ACCEPT_PYTEST_FULL_LOG_DIR`（默认 `/tmp/accept_final`），返回 `(ok, tail)` 与单行 tail 格式**零变化**；对 accept_final normalize 比对零影响 |
+| 验证 | `py_compile` OK；`accept_billing.py` rc=0 9/9；`tests/test_accept_final.py` 9 passed（两次全量 diff 契约保持）；桩失败测试 tail 单行不变且落盘日志含完整 `FAILURES`/断言/行号；三检查全 PASS（protected 160 不变） |
+| 工作树 | 仅 `scripts/_accept_lib.py` +27/-1 与两份文档补记，无副产物 |

@@ -192,8 +192,34 @@ def stop_server(proc):
 
 
 def run_pytest(*target):
-    """子进程跑目标测试（cwd=仓库根）；返回 (是否全过, 尾部输出摘要)。"""
+    """子进程跑目标测试（cwd=仓库根）；返回 (是否全过, 尾部输出摘要)。
+
+    完整 stdout+stderr 旁路落盘（T08 审计 2026-11-30：原实现只留末行，
+    traceback 被截断无法定位）；**返回值与 tail 单行格式零变化**——
+    accept_final 两次全量 normalize 比对域不含新增内容，既有断言不受影响。
+    落盘目录=ACCEPT_PYTEST_FULL_LOG_DIR（默认 /tmp/accept_final），
+    文件名=调用脚本名+序号（同进程多次调用不互相覆盖），仅记录不判定。
+    """
     r = subprocess.run([sys.executable, "-m", "pytest", *target, "-q"],
                        cwd=REPO_ROOT, capture_output=True, text=True, timeout=600)
+    full = (r.stdout or "") + ("\n[stderr]\n" + r.stderr if r.stderr else "")
+    _dump_pytest_full(full, target)
     tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
     return r.returncode == 0, tail[0]
+
+
+def _dump_pytest_full(full: str, target) -> None:
+    """完整 pytest 输出旁路留档；失败不影响验收判定（只记录不判定）。"""
+    try:
+        log_dir = os.environ.get("ACCEPT_PYTEST_FULL_LOG_DIR", "/tmp/accept_final")
+        os.makedirs(log_dir, exist_ok=True)
+        caller = os.path.basename(sys.argv[0]).replace(".py", "") or "unknown"
+        seq = getattr(_dump_pytest_full, "_seq", 0) + 1
+        _dump_pytest_full._seq = seq
+        stem = "_".join(t.replace("/", "_").replace(".py", "")
+                        for t in target if isinstance(t, str) and not t.startswith("-"))
+        path = os.path.join(log_dir, f"pytest_full_{caller}_{seq}_{stem[:80]}.log")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(full)
+    except OSError:
+        pass
