@@ -1,0 +1,21 @@
+{
+  "side": "factory",
+  "tenant": "factory_demo",
+  "apply": true,
+  "source_types": {
+    "public": 1
+  },
+  "map": [
+    {
+      "source_doc_id": "CWRU-SPEC-001",
+      "title": "CWRU 轴承故障参数（公开数据集）（公开数据集派生，合成 QA）",
+      "doc_type": "policy",
+      "source_type": "public",
+      "content_sha256": "3779ac556fb0f8d6b14f6fcd968826ff707088c5880519009e4418e4e9255977",
+      "chunks": 6,
+      "kb_id": "KB-0-004",
+      "synthetic": 0
+    }
+  ],
+  "errors": []
+}
