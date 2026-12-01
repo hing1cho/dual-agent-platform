@@ -13,6 +13,10 @@ eval_gold_private/
 *黄金*
 exports/
 
+# 行业数据接入：真实 badcase 回流导出物（真实集分母，不进公开仓库）
+data/eval/real_badcase_cases.json
+data/incoming/
+
 # A M3 T06（specs/a-m3-qa-eval S8）：CWRU 原始信号数据文件不入库（demo 运行零出站；转录件=人工录入官方公开参数表）
 data/factory/external/raw/
 
