@@ -94,12 +94,29 @@ def _platform_conn() -> sqlite3.Connection:
     return sqlite3.connect(PLATFORM_PATH)
 
 
+def _extract_token(request: Request) -> str:
+    """Bearer token 提取（多通道兼容，与 apps/service/deps.py 同款）——
+    主通道=Authorization: Bearer（本地/标准客户端原语义）；fallback=X-Token /
+    query.token / cookie.app_token（平台沙箱网关可能改写或剥离 Authorization）。
+    应用自有通道优先，避免网关注入的 sit_... 凭证遮蔽应用 token。
+    仅改变“从哪读”，token 校验/权限/审计语义不变。
+    """
+    for candidate in (request.headers.get("x-token"),
+                      request.query_params.get("token"),
+                      request.cookies.get("app_token")):
+        if candidate:
+            return candidate
+    header = request.headers.get("authorization") or ""
+    if header.startswith("Bearer ") and header[len("Bearer "):]:
+        return header[len("Bearer "):]
+    return ""
+
+
 def _resolve_principal(request: Request) -> dict:
     """token→principal（require_auth 与域守卫共享解析；失败路径同 require_auth
     语义：invalid/missing token → denied 1 行 → 401 E_AUTH）。"""
     request_id = _request_id(request)
-    header = request.headers.get("authorization") or ""
-    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+    token = _extract_token(request)
     principal = None
     if token:
         conn = _platform_conn()

@@ -28,6 +28,7 @@ from apps.factory.deps import (
     AUDIT_PATH,
     TRACE_PATH,
     _error_response,
+    _extract_token,
     _factory_pack,
     _log_denied,
     _now_ts,
@@ -139,8 +140,7 @@ async def auth_login(req: Request):
 @router.post("/api/auth/logout")
 def auth_logout(request: Request):
     request_id = _request_id(request)
-    header = request.headers.get("authorization") or ""
-    token = header[len("Bearer "):] if header.startswith("Bearer ") else ""
+    token = _extract_token(request)
     conn = _platform_conn()
     try:
         try:
