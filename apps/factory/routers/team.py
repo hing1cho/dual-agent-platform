@@ -67,6 +67,10 @@ async def team_quote_run(request: Request,
     if mode not in TEAM_MODES:
         return _error_response("E_VALIDATION", request_id,
                                "mode 必须为 rule|model")
+    collaborative = body.get("collaborative", False)
+    if not isinstance(collaborative, bool):
+        return _error_response("E_VALIDATION", request_id,
+                               "collaborative 必须为布尔")
     db, err = _open_team_db(tenant_id, request_id)
     if err:
         return err
@@ -81,7 +85,8 @@ async def team_quote_run(request: Request,
         try:
             out = run_team(db, tenant_id, body["inquiry_id"],
                            principal.get("principal_id"), clock.now(),
-                           request_id, mode=mode)
+                           request_id, mode=mode,
+                           collaborative=collaborative)
         except KeyError:
             _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
                         "missing_or_cross_tenant_inquiry")

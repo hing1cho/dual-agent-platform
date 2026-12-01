@@ -10,6 +10,7 @@ SEC1 I1-EXT（CHANGE-PLAN-SEC1-I1-EXT-v1）：refund 超限预判/订单解析�
 接线/执行段 5 符号下沉 apps/service/refund_guard.py（纯移动剪切粘贴逐字零逻辑
 改动；调用点与 S1 守卫复核留在本文件 chat() 编排层）。
 """
+import os
 import sys
 import uuid
 
@@ -44,6 +45,14 @@ from base.gateway.gateway import (
     check_rate_limit,
     load_tenant_config,
     reply as gateway_reply,
+)
+# 长期记忆（opt-in）：ENABLE_LONG_TERM_MEMORY=1 时才注入/抽取；默认零行为改动。
+from base.memory import (  # noqa: E402
+    ensure_facts_schema as _ensure_facts_schema,
+    extract_facts as _extract_facts,
+    format_facts_for_window as _format_facts_for_window,
+    load_facts as _load_facts,
+    upsert_facts as _upsert_facts,
 )
 from base.packs.loader import LoadError
 from base.orders.service import collect_verification_sources
@@ -337,6 +346,12 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                 [{"id": r[0], "session_id": r[1], "role": r[2], "text": r[3],
                   "created_at": r[4]} for r in hist_rows],
                 session_id)
+            # 长期记忆注入（opt-in）：只 appended 到 window 尾部供生成段读取；
+            # 判定层 _judge 仍只收当前 text（护栏 3 零触碰）。
+            if os.environ.get("ENABLE_LONG_TERM_MEMORY") == "1":
+                _ensure_facts_schema(db)
+                facts = _load_facts(db, tenant_id)
+                window = list(window) + _format_facts_for_window(facts)
         result, route_result, fragments = _judge(request_id, tenant_id, config,
                                                  mode, text, PACK, db, trace,
                                                  window=window)
@@ -391,6 +406,11 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
                    "VALUES(?,?,?,?,?)",
                    (session_id, "assistant", answer, request_id,
                     clock.now().isoformat(timespec="seconds")))
+        # 长期记忆抽取（opt-in）：只从当前 user text 抽，规则零模型、零金额。
+        if os.environ.get("ENABLE_LONG_TERM_MEMORY") == "1":
+            _ensure_facts_schema(db)
+            _upsert_facts(db, tenant_id, session_id, _extract_facts(text),
+                          clock.now())
         db.commit()
     finally:
         db.close()

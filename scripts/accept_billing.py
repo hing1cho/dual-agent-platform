@@ -43,6 +43,11 @@ TENANT2 = "retail_demo_2"
 
 def main():
     set_expected(EXPECTED_CHECKS)
+    # 固定钟注入（design §10 契约 §3）：脚本内种子与查询锚定 2026-11；
+    # 服务端审计时钟收拢到 base.clock，子进程继承本进程 env 后取同一固定时刻，
+    # 避免跨月后 chat 计量行落入下月窗口被对账单过滤。
+    os.environ["CLOCK_SOURCE"] = "fixed"
+    os.environ["CLOCK_FIXED_TS"] = "2026-11-18T12:00:00"
     # 步骤 0：净态守护（端口占用直接报错，不换端口；lib port_guard）
     port_guard(8000, 8001)
 
@@ -114,7 +119,9 @@ def main():
         rid_chat = jbody(raw)["request_id"]
         assert st == 200 and jbody(raw)["status"] == "resolved"
         # 注入一条 matured+disputes 关联
-        now_rt = datetime.datetime.now()
+        # 时间锚定（跨月稳定）：与脚本内其它种子（2026-11-18）同月；
+        # 原 datetime.now() 在跨月后使 -36h 的 disputed 行落入上月窗口被过滤。
+        now_rt = datetime.datetime(2026, 11, 18, 12, 0, 0)
         created = (now_rt - datetime.timedelta(hours=36)).isoformat(timespec="seconds")
         db = sqlite3.connect(db_path)
         try:

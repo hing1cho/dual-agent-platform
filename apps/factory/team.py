@@ -40,7 +40,17 @@ CREATE TABLE IF NOT EXISTS factory_team_runs(
   model_track TEXT, created_at TEXT, synthetic INTEGER);
 """
 
+# 共享黑板（collaborative 模式 opt-in）：各角色把结构化中间产物写入同一处，
+# 后续角色读黑板而非依赖函数调用参数透传。默认模式不建/不写/不读（零侵入）。
+BLACKBOARD_DDL = """
+CREATE TABLE IF NOT EXISTS factory_team_blackboard(
+  run_id TEXT, stage TEXT, payload TEXT, created_at TEXT, synthetic INTEGER,
+  PRIMARY KEY(run_id, stage));
+"""
+
 HANDOVER_STEP = "team_handover"  # 契约 §6 第 12 例（demo 副本 T08 登记）
+REVIEW_STEP = "team_review"  # collaborative 模式独立审计事件（不并入 handover 恰3行）
+COLLAB_STAGES = ("analyzer", "costing", "compliance", "review")
 
 FEATURE_KEYS = ("part_no", "name", "material_grade", "qty", "blank_l_mm",
                 "blank_w_mm", "blank_h_mm", "route_processes")
@@ -51,6 +61,7 @@ AMOUNT_HINT_KEYS = ("price", "amount", "cost", "cents", "fee", "rate", "价",
 def ensure_team_schema(db) -> None:
     """幂等建台账表（apps/factory 自持）。"""
     db.executescript(TEAM_RUNS_DDL)
+    db.executescript(BLACKBOARD_DDL)
 
 
 def _tenant_no(tenant_id: str) -> str:
@@ -163,6 +174,52 @@ def validate_features_json(answer: str) -> dict:
     return draft
 
 
+def validate_review_json(answer: str) -> dict:
+    """复核员 model 输出的规则校验器：JSON 可解析 + concern 布尔 + reasons
+    字符串数组 + 金额位数字反题（F-05 红线同款，防模型越权给价）。失败抛
+    ValueError（gateway 视同该档不可用→降级 rule 复核意见）。"""
+    try:
+        draft = json.loads(answer)
+    except ValueError as e:
+        raise ValueError(f"复核草稿非 JSON（规则校验器拒收）: {e}") from None
+    if not isinstance(draft, dict):
+        raise ValueError("复核草稿须为 JSON 对象")
+    if set(draft) != {"concern", "reasons"}:
+        raise ValueError(f"复核草稿键集非恰集: {sorted(draft)}")
+    if not isinstance(draft["concern"], bool):
+        raise ValueError("concern 须为布尔")
+    if not isinstance(draft["reasons"], list) or \
+            not all(isinstance(x, str) for x in draft["reasons"]):
+        raise ValueError("reasons 须为字符串数组")
+    for k, v in draft.items():
+        if any(h in k.lower() for h in AMOUNT_HINT_KEYS):
+            raise ValueError(f"金额暗示键在场（F-05 红线）: {k}")
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            raise ValueError(f"数值型字段在场（F-05 红线）: {k}")
+    return draft
+
+
+def blackboard_write(db, run_id: str, stage: str, payload: dict, now) -> None:
+    """共享黑板写入（collaborative 模式）：结构化产物按 (run_id, stage) 幂等
+    落库；payload 经 json.dumps(sort_keys) 归一，可回放。"""
+    db.execute(
+        "INSERT OR REPLACE INTO factory_team_blackboard"
+        "(run_id, stage, payload, created_at, synthetic) VALUES(?,?,?,?,1)",
+        (run_id, stage,
+         json.dumps(payload, ensure_ascii=False, sort_keys=True),
+         now.isoformat(timespec="seconds") if hasattr(now, "isoformat")
+         else str(now)))
+    db.commit()
+
+
+def blackboard_read(db, run_id: str, stage: str) -> dict:
+    """共享黑板读取：缺省空 dict（读未写=空，不报错）。"""
+    row = db.execute(
+        "SELECT payload FROM factory_team_blackboard"
+        " WHERE run_id=? AND stage=?", (run_id, stage)).fetchone()
+    return json.loads(row[0]) if row else {}
+
+
 def role_executor(tenant_id: str, request_id: str, role: str, user_prompt: str,
                   validator, mode: str = "rule") -> dict:
     """角色执行器（design §3 双轨接线）：rule 缺省=model 经 base.gateway.
@@ -192,9 +249,16 @@ def role_executor(tenant_id: str, request_id: str, role: str, user_prompt: str,
 
 
 def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
-             request_id: str, mode: str = "rule") -> dict:
+             request_id: str, mode: str = "rule",
+             collaborative: bool = False) -> dict:
     """四站编排主入口（design §3）：返回 {run_id, status, ...}；交接留痕与
-    trace 全在编排骨架内（可回放）。拒绝为如实返回值（非异常）。"""
+    trace 全在编排骨架内（可回放）。拒绝为如实返回值（非异常）。
+
+    collaborative=False（缺省）：逐字既有四站路径，测试契约零改动。
+    collaborative=True：opt-in 增强——各站结构化产物写共享黑板；站③.5
+    独立复核员审价（rule 权威、model 只出意见）；复核关注点与合规结论
+    冲突时升级 escalated+独立审计留痕，不静默取其一。铁律不变：核算员
+    恒 rule、编排不签发、金额永不经过模型。"""
     from apps.factory.cpq_views import ontology_for, process_card_ref, rate_card_obj
     from apps.factory.quotes import iso
     from apps.factory.ratecard import latest_published
@@ -268,6 +332,8 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
         model_out = {"analyzer": ex_analyzer}
     _handover("analyzer", "costing", "costing", station_span="analyzer",
               span_detail={"features_keys": sorted(features)})
+    if collaborative:
+        blackboard_write(db, run_id, "analyzer", features, now)
     # ---- 站② 成本核算员（恒 rule） ----
     try:
         rate_card = rate_card_obj(db)
@@ -286,6 +352,15 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
     if not cost["ok"]:
         return _finish("refused", cost["stage"], cost["reason"])
     _handover("costing", "compliance", "compliance")
+    if collaborative:
+        # 金额不入黑板（F-05：金额永不经过模型/共享态只存结构摘要）
+        blackboard_write(db, run_id, "costing",
+                         {"tier": cost["tier"],
+                          "rate_card_version": cost["rate_card_version"],
+                          "layers": [l["layer"] for l in cost["layers"]],
+                          "route": [s["name"] if isinstance(s, dict) else s
+                                    for s in cost["route"]],
+                          "source_track": "rule"}, now)
     # ---- 站③ 合规审查员（规则权威） ----
     if mode == "model":
         ex_compliance = role_executor(
@@ -301,6 +376,49 @@ def run_team(db, tenant_id: str, inquiry_id: str, principal_id: str, now,
                                                   "pass": ok})
     if not ok:
         return _finish("refused", "compliance", reason)
+    if collaborative:
+        blackboard_write(db, run_id, "compliance",
+                         {"ok": ok, "reason": reason,
+                          "rate_card_version": cost["rate_card_version"]}, now)
+        # ---- 站③.5 独立复核员（rule 权威；model 只出意见） ----
+        board = {s: blackboard_read(db, run_id, s) for s in COLLAB_STAGES}
+        review_prompt = json.dumps(
+            {"blackboard": board,
+             "checkpoints": ["成本结构异常", "档位边界", "工序路线完整性"]},
+            ensure_ascii=False)
+        if mode == "model":
+            ex_review = role_executor(
+                tenant_id, request_id, "reviewer", review_prompt,
+                validate_review_json, mode=mode)
+            if ex_review["track"] == "model" and ex_review["parsed"]:
+                review_opinion = ex_review["parsed"]
+                review_track = "model"
+            else:
+                review_opinion = {"concern": False, "reasons": []}
+                review_track = "rule_fallback"
+        else:
+            review_opinion = {"concern": False, "reasons": []}
+            review_track = "rule"
+        blackboard_write(db, run_id, "review",
+                         {**review_opinion, "track": review_track}, now)
+        # 独立审计事件（不并入 team_handover 恰3行）+ trace 子 span
+        review_detail = {"run_id": run_id, "role": "reviewer",
+                         "concern": review_opinion["concern"],
+                         "reasons": review_opinion["reasons"],
+                         "track": review_track}
+        log_step(request_id, tenant_id, None, REVIEW_STEP, review_detail,
+                 path=AUDIT_PATH)
+        trace.span(REVIEW_STEP, "team:review", review_detail)
+        # 冲突仲裁：复核关注 + 合规通过 = 分歧升级，不静默签发
+        if review_opinion["concern"]:
+            conflict_detail = {"run_id": run_id,
+                               "compliance_ok": ok,
+                               "reviewer_concern": True,
+                               "resolution": "escalated_to_human"}
+            trace.span(REVIEW_STEP, "team:arbitration", conflict_detail)
+            return _finish("escalated", "review", "review_conflict",
+                           extra={"review": review_opinion,
+                                  "blackboard_stages": list(COLLAB_STAGES)})
     # ---- 站④ 终点=人类审批人（draft+待审，不调 issue_quote） ----
     q = create_quote(db, tenant_id, inquiry_id, part, route, equip, material,
                      rate_card, qty, season, repeat, created_by=principal_id,

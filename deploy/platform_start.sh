@@ -33,6 +33,22 @@ if [ -n "$KEY_FILE" ]; then
   done
 fi
 
+# 生产级能力（opt-in，凭据存在才启用，否则安全降级到既有基线）：
+# 1) 长期/短期记忆：规则抽取 user_facts 注入生成窗口（判定层零触碰）。
+ENABLE_LONG_TERM_MEMORY=1
+export ENABLE_LONG_TERM_MEMORY
+
+# 2) 混合检索（RAG）：硅基流动 BAAI/bge-m3（1024 维，OpenAI 兼容端点）。
+# key 只从 data/tenants/（已 gitignore）读取，不打印；缺失则自动降级纯 FTS5。
+EMBED_KEY_FILE="data/tenants/siliconflow_key.cred"
+if [ -f "$EMBED_KEY_FILE" ]; then
+  EMBED_API_KEY="$(tr -d '\r\n' < "$EMBED_KEY_FILE")"
+  export EMBED_API_KEY
+  EMBED_API_BASE="https://api.siliconflow.cn/v1"
+  EMBED_MODEL="BAAI/bge-m3"
+  export EMBED_API_BASE EMBED_MODEL
+fi
+
 PORT="${PORT:-3000}"
 export PORT
 exec python -m uvicorn apps.service.main:app --host 0.0.0.0 --port "$PORT"
