@@ -65,11 +65,16 @@ def embed_texts(texts: list) -> list:
     key/端点只从环境变量读，不入日志、不入库。"""
     import litellm
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
-    resp = litellm.embedding(
+    kwargs = dict(
         model=f"openai/{os.environ.get('EMBED_MODEL', DEFAULT_MODEL)}",
         input=texts,
         api_base=os.environ["EMBED_API_BASE"],
         api_key=os.environ["EMBED_API_KEY"])
+    # 沙箱出站经代理、缺本地 CA 时与 gateway 同款权宜之计：仅部署脚本显式
+    # DEMO_MODEL_INSECURE_SSL=1 时跳过校验；本地/生产默认严格，故障由调用方降级纯 FTS。
+    if os.environ.get("DEMO_MODEL_INSECURE_SSL") == "1":
+        kwargs["ssl_verify"] = False
+    resp = litellm.embedding(**kwargs)
     return [d["embedding"] for d in resp["data"]]
 
 
