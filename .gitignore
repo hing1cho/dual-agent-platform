@@ -17,6 +17,9 @@ exports/
 data/eval/real_badcase_cases.json
 data/incoming/
 
+# 公开数据集原始大文件（26MB zip / JSONL）；只保留提取后的特征+来源登记+评测集
+data/datasets/raw/
+
 # A M3 T06（specs/a-m3-qa-eval S8）：CWRU 原始信号数据文件不入库（demo 运行零出站；转录件=人工录入官方公开参数表）
 data/factory/external/raw/
 

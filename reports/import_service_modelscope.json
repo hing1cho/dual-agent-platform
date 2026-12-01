@@ -1,0 +1,51 @@
+{
+  "side": "service",
+  "tenant": "retail_demo_1",
+  "apply": true,
+  "source_types": {
+    "public": 4
+  },
+  "map": [
+    {
+      "source_doc_id": "MS-ECOM-01",
+      "title": "电商客服真实问答样本-价格（公开数据集）（公开数据集派生，合成 QA）",
+      "doc_type": "faq",
+      "source_type": "public",
+      "content_sha256": "889de987b678011b1c67b8c1720fe92c13b2848c90c7a1d2bbd398bf45fa7020",
+      "chunks": 1,
+      "kb_id": "KB-1-038",
+      "synthetic": 0
+    },
+    {
+      "source_doc_id": "MS-ECOM-02",
+      "title": "电商客服真实问答样本-其他（公开数据集）（公开数据集派生，合成 QA）",
+      "doc_type": "faq",
+      "source_type": "public",
+      "content_sha256": "7315c991f49c01c34748550e06eceb08b64758ab7fcd6ebd2e8dbb9f44e5fe64",
+      "chunks": 1,
+      "kb_id": "KB-1-039",
+      "synthetic": 0
+    },
+    {
+      "source_doc_id": "MS-ECOM-03",
+      "title": "电商客服真实问答样本-物流（公开数据集）（公开数据集派生，合成 QA）",
+      "doc_type": "faq",
+      "source_type": "public",
+      "content_sha256": "83e5301987bccba1534e4532afb7f820b6c0820360b92f24e5a03ecb1467c3ab",
+      "chunks": 1,
+      "kb_id": "KB-1-040",
+      "synthetic": 0
+    },
+    {
+      "source_doc_id": "MS-ECOM-04",
+      "title": "电商客服真实问答样本-退换货（公开数据集）（公开数据集派生，合成 QA）",
+      "doc_type": "faq",
+      "source_type": "public",
+      "content_sha256": "55c55a9be3ee27463093efb0d7dc9b2239421e9043e6b2c9af8cf8c7b170086f",
+      "chunks": 1,
+      "kb_id": "KB-1-041",
+      "synthetic": 0
+    }
+  ],
+  "errors": []
+}

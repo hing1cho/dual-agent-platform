@@ -1,0 +1,1151 @@
+{
+  "name": "R-CWRU142 公开轴承故障诊断评测集",
+  "denominator": "R- 公开来源；与 S-/G- 隔离",
+  "source": {
+    "type": "public",
+    "name": "CWRU 轴承故障数据集（gitee 社区 CSV 预处理版）",
+    "url": "https://gitee.com/gulogulo/CNN-based_CWRU_Bearing_Fault_Diagonis",
+    "transcribed_at": "2026-12-01",
+    "sha256": "0fe6ebd44566c852fd918a98cdb1b8df80baaeaf80c58ec23307dc4d6fe09bee",
+    "note": "公开数据集派生，合成 QA；原始来源 CWRU Bearing Data Center"
+  },
+  "count": 142,
+  "cases": [
+    {
+      "case_id": "R-CWRU-0001",
+      "sample_id": "TEST1",
+      "question": "CWRU 样本 TEST1 的轴承故障类型是什么？RMS=0.06258，峭度=2.826，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0002",
+      "sample_id": "TEST10",
+      "question": "CWRU 样本 TEST10 的轴承故障类型是什么？RMS=0.11529，峭度=3.092，转速=1729RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0003",
+      "sample_id": "TEST100",
+      "question": "CWRU 样本 TEST100 的轴承故障类型是什么？RMS=0.06129，峭度=2.948，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0004",
+      "sample_id": "TEST101",
+      "question": "CWRU 样本 TEST101 的轴承故障类型是什么？RMS=0.0639，峭度=2.995，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0005",
+      "sample_id": "TEST102",
+      "question": "CWRU 样本 TEST102 的轴承故障类型是什么？RMS=0.06514，峭度=2.965，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0006",
+      "sample_id": "TEST103",
+      "question": "CWRU 样本 TEST103 的轴承故障类型是什么？RMS=0.06388，峭度=2.93，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0007",
+      "sample_id": "TEST104",
+      "question": "CWRU 样本 TEST104 的轴承故障类型是什么？RMS=0.46123，峭度=8.436，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0008",
+      "sample_id": "TEST105",
+      "question": "CWRU 样本 TEST105 的轴承故障类型是什么？RMS=0.30815，峭度=5.156，转速=1721RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0009",
+      "sample_id": "TEST106",
+      "question": "CWRU 样本 TEST106 的轴承故障类型是什么？RMS=0.11551，峭度=3.193，转速=1729RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0010",
+      "sample_id": "TEST107",
+      "question": "CWRU 样本 TEST107 的轴承故障类型是什么？RMS=0.06557，峭度=3.037，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0011",
+      "sample_id": "TEST108",
+      "question": "CWRU 样本 TEST108 的轴承故障类型是什么？RMS=0.12536，峭度=6.129，转速=1724RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0012",
+      "sample_id": "TEST109",
+      "question": "CWRU 样本 TEST109 的轴承故障类型是什么？RMS=0.06361，峭度=2.944，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0013",
+      "sample_id": "TEST11",
+      "question": "CWRU 样本 TEST11 的轴承故障类型是什么？RMS=0.06633，峭度=2.84，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0014",
+      "sample_id": "TEST110",
+      "question": "CWRU 样本 TEST110 的轴承故障类型是什么？RMS=0.06324，峭度=2.875，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0015",
+      "sample_id": "TEST111",
+      "question": "CWRU 样本 TEST111 的轴承故障类型是什么？RMS=0.06459，峭度=3.111，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0016",
+      "sample_id": "TEST112",
+      "question": "CWRU 样本 TEST112 的轴承故障类型是什么？RMS=0.06512，峭度=3.079，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0017",
+      "sample_id": "TEST113",
+      "question": "CWRU 样本 TEST113 的轴承故障类型是什么？RMS=0.06622，峭度=2.79，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0018",
+      "sample_id": "TEST114",
+      "question": "CWRU 样本 TEST114 的轴承故障类型是什么？RMS=0.06693，峭度=3.006，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0019",
+      "sample_id": "TEST115",
+      "question": "CWRU 样本 TEST115 的轴承故障类型是什么？RMS=0.13538，峭度=9.166，转速=1724RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0020",
+      "sample_id": "TEST116",
+      "question": "CWRU 样本 TEST116 的轴承故障类型是什么？RMS=0.58333，峭度=7.804，转速=1725RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0021",
+      "sample_id": "TEST117",
+      "question": "CWRU 样本 TEST117 的轴承故障类型是什么？RMS=0.26894，峭度=5.936，转速=1719RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0022",
+      "sample_id": "TEST118",
+      "question": "CWRU 样本 TEST118 的轴承故障类型是什么？RMS=0.06473，峭度=2.811，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0023",
+      "sample_id": "TEST119",
+      "question": "CWRU 样本 TEST119 的轴承故障类型是什么？RMS=0.18867，峭度=18.986，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0024",
+      "sample_id": "TEST12",
+      "question": "CWRU 样本 TEST12 的轴承故障类型是什么？RMS=0.06675，峭度=2.95，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0025",
+      "sample_id": "TEST120",
+      "question": "CWRU 样本 TEST120 的轴承故障类型是什么？RMS=0.79617，峭度=3.916，转速=1725RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0026",
+      "sample_id": "TEST121",
+      "question": "CWRU 样本 TEST121 的轴承故障类型是什么？RMS=0.06467，峭度=2.949，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0027",
+      "sample_id": "TEST122",
+      "question": "CWRU 样本 TEST122 的轴承故障类型是什么？RMS=0.11474，峭度=3.058，转速=1729RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0028",
+      "sample_id": "TEST123",
+      "question": "CWRU 样本 TEST123 的轴承故障类型是什么？RMS=0.06414，峭度=2.807，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0029",
+      "sample_id": "TEST124",
+      "question": "CWRU 样本 TEST124 的轴承故障类型是什么？RMS=0.15686，峭度=2.805，转速=1722RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0030",
+      "sample_id": "TEST125",
+      "question": "CWRU 样本 TEST125 的轴承故障类型是什么？RMS=0.06464，峭度=2.834，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0031",
+      "sample_id": "TEST126",
+      "question": "CWRU 样本 TEST126 的轴承故障类型是什么？RMS=0.06424，峭度=2.942，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0032",
+      "sample_id": "TEST127",
+      "question": "CWRU 样本 TEST127 的轴承故障类型是什么？RMS=0.06486，峭度=2.902，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0033",
+      "sample_id": "TEST128",
+      "question": "CWRU 样本 TEST128 的轴承故障类型是什么？RMS=0.18691，峭度=17.748，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0034",
+      "sample_id": "TEST129",
+      "question": "CWRU 样本 TEST129 的轴承故障类型是什么？RMS=0.06726，峭度=3.185，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0035",
+      "sample_id": "TEST13",
+      "question": "CWRU 样本 TEST13 的轴承故障类型是什么？RMS=0.06311，峭度=2.902，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0036",
+      "sample_id": "TEST130",
+      "question": "CWRU 样本 TEST130 的轴承故障类型是什么？RMS=0.10669，峭度=4.827，转速=1724RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0037",
+      "sample_id": "TEST131",
+      "question": "CWRU 样本 TEST131 的轴承故障类型是什么？RMS=0.06516，峭度=2.815，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0038",
+      "sample_id": "TEST132",
+      "question": "CWRU 样本 TEST132 的轴承故障类型是什么？RMS=0.06406，峭度=2.862，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0039",
+      "sample_id": "TEST133",
+      "question": "CWRU 样本 TEST133 的轴承故障类型是什么？RMS=0.15308，峭度=2.732，转速=1722RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0040",
+      "sample_id": "TEST134",
+      "question": "CWRU 样本 TEST134 的轴承故障类型是什么？RMS=0.0663，峭度=2.929，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0041",
+      "sample_id": "TEST135",
+      "question": "CWRU 样本 TEST135 的轴承故障类型是什么？RMS=0.06254，峭度=3.108，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0042",
+      "sample_id": "TEST136",
+      "question": "CWRU 样本 TEST136 的轴承故障类型是什么？RMS=0.06474，峭度=2.933，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0043",
+      "sample_id": "TEST137",
+      "question": "CWRU 样本 TEST137 的轴承故障类型是什么？RMS=0.06467，峭度=2.956，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0044",
+      "sample_id": "TEST138",
+      "question": "CWRU 样本 TEST138 的轴承故障类型是什么？RMS=0.06519，峭度=2.894，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0045",
+      "sample_id": "TEST139",
+      "question": "CWRU 样本 TEST139 的轴承故障类型是什么？RMS=0.06353，峭度=3.165，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0046",
+      "sample_id": "TEST14",
+      "question": "CWRU 样本 TEST14 的轴承故障类型是什么？RMS=0.06442，峭度=2.99，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0047",
+      "sample_id": "TEST140",
+      "question": "CWRU 样本 TEST140 的轴承故障类型是什么？RMS=0.43716，峭度=7.879，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0048",
+      "sample_id": "TEST141",
+      "question": "CWRU 样本 TEST141 的轴承故障类型是什么？RMS=0.0943，峭度=3.019，转速=1723RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0049",
+      "sample_id": "TEST142",
+      "question": "CWRU 样本 TEST142 的轴承故障类型是什么？RMS=0.30389，峭度=5.277，转速=1721RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0050",
+      "sample_id": "TEST15",
+      "question": "CWRU 样本 TEST15 的轴承故障类型是什么？RMS=0.06385，峭度=2.99，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0051",
+      "sample_id": "TEST16",
+      "question": "CWRU 样本 TEST16 的轴承故障类型是什么？RMS=0.06469，峭度=2.95，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0052",
+      "sample_id": "TEST17",
+      "question": "CWRU 样本 TEST17 的轴承故障类型是什么？RMS=0.30935，峭度=5.261，转速=1721RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0053",
+      "sample_id": "TEST18",
+      "question": "CWRU 样本 TEST18 的轴承故障类型是什么？RMS=0.06249，峭度=2.974，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0054",
+      "sample_id": "TEST19",
+      "question": "CWRU 样本 TEST19 的轴承故障类型是什么？RMS=0.06242，峭度=2.989，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0055",
+      "sample_id": "TEST2",
+      "question": "CWRU 样本 TEST2 的轴承故障类型是什么？RMS=0.06474，峭度=2.997，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0056",
+      "sample_id": "TEST20",
+      "question": "CWRU 样本 TEST20 的轴承故障类型是什么？RMS=0.06334，峭度=2.923，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0057",
+      "sample_id": "TEST21",
+      "question": "CWRU 样本 TEST21 的轴承故障类型是什么？RMS=0.15237，峭度=2.955，转速=1722RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0058",
+      "sample_id": "TEST22",
+      "question": "CWRU 样本 TEST22 的轴承故障类型是什么？RMS=0.57175，峭度=7.984，转速=1725RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0059",
+      "sample_id": "TEST23",
+      "question": "CWRU 样本 TEST23 的轴承故障类型是什么？RMS=0.06302，峭度=2.884，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0060",
+      "sample_id": "TEST24",
+      "question": "CWRU 样本 TEST24 的轴承故障类型是什么？RMS=0.06352，峭度=2.992，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0061",
+      "sample_id": "TEST25",
+      "question": "CWRU 样本 TEST25 的轴承故障类型是什么？RMS=0.06463，峭度=2.703，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0062",
+      "sample_id": "TEST26",
+      "question": "CWRU 样本 TEST26 的轴承故障类型是什么？RMS=0.06398，峭度=2.863，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0063",
+      "sample_id": "TEST27",
+      "question": "CWRU 样本 TEST27 的轴承故障类型是什么？RMS=0.06203，峭度=2.928，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0064",
+      "sample_id": "TEST28",
+      "question": "CWRU 样本 TEST28 的轴承故障类型是什么？RMS=0.06531，峭度=2.874，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0065",
+      "sample_id": "TEST29",
+      "question": "CWRU 样本 TEST29 的轴承故障类型是什么？RMS=0.06295，峭度=2.927，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0066",
+      "sample_id": "TEST3",
+      "question": "CWRU 样本 TEST3 的轴承故障类型是什么？RMS=0.18212，峭度=15.818，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0067",
+      "sample_id": "TEST30",
+      "question": "CWRU 样本 TEST30 的轴承故障类型是什么？RMS=0.06581，峭度=3.016，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0068",
+      "sample_id": "TEST31",
+      "question": "CWRU 样本 TEST31 的轴承故障类型是什么？RMS=0.06364，峭度=3.07，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0069",
+      "sample_id": "TEST32",
+      "question": "CWRU 样本 TEST32 的轴承故障类型是什么？RMS=0.06383，峭度=2.976，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0070",
+      "sample_id": "TEST33",
+      "question": "CWRU 样本 TEST33 的轴承故障类型是什么？RMS=0.06595，峭度=3.039，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0071",
+      "sample_id": "TEST34",
+      "question": "CWRU 样本 TEST34 的轴承故障类型是什么？RMS=0.06651，峭度=2.995，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0072",
+      "sample_id": "TEST35",
+      "question": "CWRU 样本 TEST35 的轴承故障类型是什么？RMS=0.06335，峭度=2.868，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0073",
+      "sample_id": "TEST36",
+      "question": "CWRU 样本 TEST36 的轴承故障类型是什么？RMS=0.30212，峭度=5.199，转速=1721RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0074",
+      "sample_id": "TEST37",
+      "question": "CWRU 样本 TEST37 的轴承故障类型是什么？RMS=0.43684，峭度=9.869，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0075",
+      "sample_id": "TEST38",
+      "question": "CWRU 样本 TEST38 的轴承故障类型是什么？RMS=0.06501，峭度=3.022，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0076",
+      "sample_id": "TEST39",
+      "question": "CWRU 样本 TEST39 的轴承故障类型是什么？RMS=0.06287，峭度=2.893，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0077",
+      "sample_id": "TEST4",
+      "question": "CWRU 样本 TEST4 的轴承故障类型是什么？RMS=0.18233，峭度=17.906，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0078",
+      "sample_id": "TEST40",
+      "question": "CWRU 样本 TEST40 的轴承故障类型是什么？RMS=0.06787，峭度=3.05，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0079",
+      "sample_id": "TEST41",
+      "question": "CWRU 样本 TEST41 的轴承故障类型是什么？RMS=0.06573，峭度=2.83，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0080",
+      "sample_id": "TEST42",
+      "question": "CWRU 样本 TEST42 的轴承故障类型是什么？RMS=0.27335，峭度=6.657，转速=1719RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0081",
+      "sample_id": "TEST43",
+      "question": "CWRU 样本 TEST43 的轴承故障类型是什么？RMS=0.06567，峭度=2.95，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0082",
+      "sample_id": "TEST44",
+      "question": "CWRU 样本 TEST44 的轴承故障类型是什么？RMS=0.06484，峭度=3.001，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0083",
+      "sample_id": "TEST45",
+      "question": "CWRU 样本 TEST45 的轴承故障类型是什么？RMS=0.06394，峭度=2.926，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0084",
+      "sample_id": "TEST46",
+      "question": "CWRU 样本 TEST46 的轴承故障类型是什么？RMS=0.06592，峭度=2.874，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0085",
+      "sample_id": "TEST47",
+      "question": "CWRU 样本 TEST47 的轴承故障类型是什么？RMS=0.06551，峭度=2.826，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0086",
+      "sample_id": "TEST48",
+      "question": "CWRU 样本 TEST48 的轴承故障类型是什么？RMS=0.06346，峭度=3.04，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0087",
+      "sample_id": "TEST49",
+      "question": "CWRU 样本 TEST49 的轴承故障类型是什么？RMS=0.06447，峭度=3.067，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0088",
+      "sample_id": "TEST5",
+      "question": "CWRU 样本 TEST5 的轴承故障类型是什么？RMS=0.06433，峭度=2.83，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0089",
+      "sample_id": "TEST50",
+      "question": "CWRU 样本 TEST50 的轴承故障类型是什么？RMS=0.06098，峭度=2.901，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0090",
+      "sample_id": "TEST51",
+      "question": "CWRU 样本 TEST51 的轴承故障类型是什么？RMS=0.06713，峭度=2.874，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0091",
+      "sample_id": "TEST52",
+      "question": "CWRU 样本 TEST52 的轴承故障类型是什么？RMS=0.06666，峭度=3.07，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0092",
+      "sample_id": "TEST53",
+      "question": "CWRU 样本 TEST53 的轴承故障类型是什么？RMS=0.06613，峭度=2.874，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0093",
+      "sample_id": "TEST54",
+      "question": "CWRU 样本 TEST54 的轴承故障类型是什么？RMS=0.60407，峭度=22.681，转速=1721RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0094",
+      "sample_id": "TEST55",
+      "question": "CWRU 样本 TEST55 的轴承故障类型是什么？RMS=0.06474，峭度=2.861，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0095",
+      "sample_id": "TEST56",
+      "question": "CWRU 样本 TEST56 的轴承故障类型是什么？RMS=0.06619，峭度=2.979，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0096",
+      "sample_id": "TEST57",
+      "question": "CWRU 样本 TEST57 的轴承故障类型是什么？RMS=0.06431，峭度=3.006，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0097",
+      "sample_id": "TEST58",
+      "question": "CWRU 样本 TEST58 的轴承故障类型是什么？RMS=0.06377，峭度=3.045，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0098",
+      "sample_id": "TEST59",
+      "question": "CWRU 样本 TEST59 的轴承故障类型是什么？RMS=0.06116，峭度=3.04，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0099",
+      "sample_id": "TEST6",
+      "question": "CWRU 样本 TEST6 的轴承故障类型是什么？RMS=0.06461，峭度=2.994，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0100",
+      "sample_id": "TEST60",
+      "question": "CWRU 样本 TEST60 的轴承故障类型是什么？RMS=0.11424，峭度=10.84，转速=1724RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0101",
+      "sample_id": "TEST61",
+      "question": "CWRU 样本 TEST61 的轴承故障类型是什么？RMS=0.06493，峭度=2.925，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0102",
+      "sample_id": "TEST62",
+      "question": "CWRU 样本 TEST62 的轴承故障类型是什么？RMS=0.1556，峭度=2.954，转速=1722RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0103",
+      "sample_id": "TEST63",
+      "question": "CWRU 样本 TEST63 的轴承故障类型是什么？RMS=0.06556，峭度=3.194，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0104",
+      "sample_id": "TEST64",
+      "question": "CWRU 样本 TEST64 的轴承故障类型是什么？RMS=0.06497，峭度=2.857，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0105",
+      "sample_id": "TEST65",
+      "question": "CWRU 样本 TEST65 的轴承故障类型是什么？RMS=0.42814，峭度=7.858，转速=1728RPM",
+      "answer": "滚动体故障",
+      "label": 3,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0106",
+      "sample_id": "TEST66",
+      "question": "CWRU 样本 TEST66 的轴承故障类型是什么？RMS=0.06528，峭度=2.95，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0107",
+      "sample_id": "TEST67",
+      "question": "CWRU 样本 TEST67 的轴承故障类型是什么？RMS=0.09946，峭度=4.994，转速=1723RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0108",
+      "sample_id": "TEST68",
+      "question": "CWRU 样本 TEST68 的轴承故障类型是什么？RMS=0.57448，峭度=23.169，转速=1721RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0109",
+      "sample_id": "TEST69",
+      "question": "CWRU 样本 TEST69 的轴承故障类型是什么？RMS=0.11688，峭度=3.073，转速=1729RPM",
+      "answer": "内圈故障",
+      "label": 1,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0110",
+      "sample_id": "TEST7",
+      "question": "CWRU 样本 TEST7 的轴承故障类型是什么？RMS=0.0659，峭度=3.043，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0111",
+      "sample_id": "TEST70",
+      "question": "CWRU 样本 TEST70 的轴承故障类型是什么？RMS=0.06736，峭度=2.841，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0112",
+      "sample_id": "TEST71",
+      "question": "CWRU 样本 TEST71 的轴承故障类型是什么？RMS=0.25493，峭度=8.451，转速=1724RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0113",
+      "sample_id": "TEST72",
+      "question": "CWRU 样本 TEST72 的轴承故障类型是什么？RMS=0.06525，峭度=2.987，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0114",
+      "sample_id": "TEST73",
+      "question": "CWRU 样本 TEST73 的轴承故障类型是什么？RMS=0.0634，峭度=2.874，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0115",
+      "sample_id": "TEST74",
+      "question": "CWRU 样本 TEST74 的轴承故障类型是什么？RMS=0.06354，峭度=3.004，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0116",
+      "sample_id": "TEST75",
+      "question": "CWRU 样本 TEST75 的轴承故障类型是什么？RMS=0.3164，峭度=36.779，转速=1718RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0117",
+      "sample_id": "TEST76",
+      "question": "CWRU 样本 TEST76 的轴承故障类型是什么？RMS=0.06325，峭度=2.885，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0118",
+      "sample_id": "TEST77",
+      "question": "CWRU 样本 TEST77 的轴承故障类型是什么？RMS=0.06498，峭度=2.968，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0119",
+      "sample_id": "TEST78",
+      "question": "CWRU 样本 TEST78 的轴承故障类型是什么？RMS=0.06241，峭度=3.009，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0120",
+      "sample_id": "TEST79",
+      "question": "CWRU 样本 TEST79 的轴承故障类型是什么？RMS=0.26664，峭度=7.093，转速=1724RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0121",
+      "sample_id": "TEST8",
+      "question": "CWRU 样本 TEST8 的轴承故障类型是什么？RMS=0.78308，峭度=4.117，转速=1725RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0122",
+      "sample_id": "TEST80",
+      "question": "CWRU 样本 TEST80 的轴承故障类型是什么？RMS=0.06609，峭度=2.742，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0123",
+      "sample_id": "TEST81",
+      "question": "CWRU 样本 TEST81 的轴承故障类型是什么？RMS=0.06339，峭度=2.973，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0124",
+      "sample_id": "TEST82",
+      "question": "CWRU 样本 TEST82 的轴承故障类型是什么？RMS=0.06724，峭度=3.033，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0125",
+      "sample_id": "TEST83",
+      "question": "CWRU 样本 TEST83 的轴承故障类型是什么？RMS=0.32781，峭度=29.883，转速=1718RPM",
+      "answer": "外圈故障",
+      "label": 2,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0126",
+      "sample_id": "TEST84",
+      "question": "CWRU 样本 TEST84 的轴承故障类型是什么？RMS=0.06449，峭度=2.838，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0127",
+      "sample_id": "TEST85",
+      "question": "CWRU 样本 TEST85 的轴承故障类型是什么？RMS=0.06427，峭度=2.894，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0128",
+      "sample_id": "TEST86",
+      "question": "CWRU 样本 TEST86 的轴承故障类型是什么？RMS=0.06449，峭度=3.011，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0129",
+      "sample_id": "TEST87",
+      "question": "CWRU 样本 TEST87 的轴承故障类型是什么？RMS=0.06893，峭度=2.994，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0130",
+      "sample_id": "TEST88",
+      "question": "CWRU 样本 TEST88 的轴承故障类型是什么？RMS=0.06288，峭度=2.974，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0131",
+      "sample_id": "TEST89",
+      "question": "CWRU 样本 TEST89 的轴承故障类型是什么？RMS=0.06382，峭度=2.928，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0132",
+      "sample_id": "TEST9",
+      "question": "CWRU 样本 TEST9 的轴承故障类型是什么？RMS=0.0652，峭度=2.828，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0133",
+      "sample_id": "TEST90",
+      "question": "CWRU 样本 TEST90 的轴承故障类型是什么？RMS=0.06429，峭度=2.884，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0134",
+      "sample_id": "TEST91",
+      "question": "CWRU 样本 TEST91 的轴承故障类型是什么？RMS=0.06327，峭度=2.831，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0135",
+      "sample_id": "TEST92",
+      "question": "CWRU 样本 TEST92 的轴承故障类型是什么？RMS=0.06536，峭度=2.759，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0136",
+      "sample_id": "TEST93",
+      "question": "CWRU 样本 TEST93 的轴承故障类型是什么？RMS=0.06542，峭度=2.885，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0137",
+      "sample_id": "TEST94",
+      "question": "CWRU 样本 TEST94 的轴承故障类型是什么？RMS=0.06587，峭度=2.745，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0138",
+      "sample_id": "TEST95",
+      "question": "CWRU 样本 TEST95 的轴承故障类型是什么？RMS=0.06699，峭度=2.973，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0139",
+      "sample_id": "TEST96",
+      "question": "CWRU 样本 TEST96 的轴承故障类型是什么？RMS=0.06309，峭度=2.954，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0140",
+      "sample_id": "TEST97",
+      "question": "CWRU 样本 TEST97 的轴承故障类型是什么？RMS=0.06315，峭度=2.934，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0141",
+      "sample_id": "TEST98",
+      "question": "CWRU 样本 TEST98 的轴承故障类型是什么？RMS=0.06288，峭度=2.873，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    },
+    {
+      "case_id": "R-CWRU-0142",
+      "sample_id": "TEST99",
+      "question": "CWRU 样本 TEST99 的轴承故障类型是什么？RMS=0.06619，峭度=3.026，转速=1725RPM",
+      "answer": "正常",
+      "label": 0,
+      "source_type": "public"
+    }
+  ]
+}

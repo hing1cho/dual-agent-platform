@@ -1,0 +1,1415 @@
+{
+  "name": "R-ECOM200 公开电商客服评测集",
+  "denominator": "R- 公开来源；与 S-/G- 隔离",
+  "source": {
+    "type": "public",
+    "name": "ModelScope E_commerce_Customer_Service 电商客服问答数据",
+    "url": "https://modelscope.cn/datasets/modelscope_mp_677764216/E_commerce_Customer_Service",
+    "transcribed_at": "2026-12-01",
+    "sha256": "638a12ee5b09822386cdd5618c3f0cad4f2908d3f642ae7db7dff81d1c41a044",
+    "note": "公开数据集（电商客服真实交互脱敏）；非本 demo 真实生产流量"
+  },
+  "count": 200,
+  "cases": [
+    {
+      "case_id": "R-ECOM-0001",
+      "question": "我去不早说发韵达能到我家那儿我就能拿到",
+      "reference_answer": "韵达不发的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0002",
+      "question": "那要怎样这也不行那也不行",
+      "reference_answer": "发邮政的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0003",
+      "question": "可以优惠价么",
+      "reference_answer": "我们因为200把起给优惠价格您可以给您105元一把哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0004",
+      "question": "200个什么价拿200也可以",
+      "reference_answer": "10元一把哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0005",
+      "question": "538872953711是纸皮核桃吗",
+      "reference_answer": "是的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0006",
+      "question": "发的是特级吗",
+      "reference_answer": "什么意思",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0007",
+      "question": "核桃不是有大小吗我要送人去买10斤人在吗",
+      "reference_answer": "一般直径在3-5cm",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0008",
+      "question": "真是要命了这个快递从昨天一直等到现在门都不敢出",
+      "reference_answer": "真是不好意思",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0009",
+      "question": "每次不差评快递也是顾虑商家怕对你们有影响所以就算是几经周折收到货后依然好评就把快递惯出毛病了",
+      "reference_answer": "客官这边会和快递说的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0010",
+      "question": "第一次在你家买榴莲干就是EMS送过来了的后来我反复跟你们沟通到本地后的第三天才把东西送过来第二次你们给我发的天天还好五天收货这次就忘记备注了又发的这个来到本地又和上次一样的",
+      "reference_answer": "看了一下是同意一个投递员",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0011",
+      "question": "东西是小事信誉是大事夹子",
+      "reference_answer": "客官我们纸皮核桃没有配备夹子哦都是有送开果器的呢这样吧实在抱歉没能让您满意这边您好评截图给我这边小二让财务给您返现4元哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0012",
+      "question": "我们讲好的我买了三大包",
+      "reference_answer": "因为纸皮核桃手捏即破都不配备的呢这样吧实在抱歉没能让您满意这边您好评截图给我这边小二让财务给您返现4元哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0013",
+      "question": "我前几天加入购物车了今天看失效了",
+      "reference_answer": "亲可以从新加一下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0014",
+      "question": "我要纯棉的干湿两用的婴儿柔巾",
+      "reference_answer": "好的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0015",
+      "question": "这个纸张的尺寸是1520啊",
+      "reference_answer": "对的亲这款1020的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0016",
+      "question": "2020纯棉的有几款",
+      "reference_answer": "还有一款加厚的一组3包",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0017",
+      "question": "预售的和520当天买的哪个更划算",
+      "reference_answer": "就是520预售的亲可以先付定金20号来付款",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0018",
+      "question": "有什么优惠没",
+      "reference_answer": "亲可以领取优惠券使用没有其他优惠了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0019",
+      "question": "这款是纯棉的还是无妨的",
+      "reference_answer": "无纺布的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0020",
+      "question": "2020的那款是才上市的哦就是不加厚的",
+      "reference_answer": "对的亲新款的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0021",
+      "question": "不加厚会不会又比较薄之前卖价是好多",
+      "reference_answer": "不加厚的就是普通厚度的不算薄的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0022",
+      "question": "525873142019",
+      "reference_answer": "恩恩",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0023",
+      "question": "这个价格不对呀",
+      "reference_answer": "亲拍下多少金额呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0024",
+      "question": "你们家的张张连抽",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0025",
+      "question": "这个是纯棉的吧",
+      "reference_answer": "无纺布的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0026",
+      "question": "哪个是纯棉的",
+      "reference_answer": "528690173109",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0027",
+      "question": "无纺布和纯棉什么区别",
+      "reference_answer": "无纺布和纯棉差不多软就吸水慢一点性价比要比纯棉的要高很多适合大量使用无纺布的优点易展开",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0028",
+      "question": "今天拍发货么",
+      "reference_answer": "客官今天16点前付款是当天发货的哦16点后付款是次日发货的呢早拍早发货哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0029",
+      "question": "有送什么吗",
+      "reference_answer": "客官小二送您一些小零食或者坚果试吃呢礼品虽薄但心意满满呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0030",
+      "question": "看见订单了么",
+      "reference_answer": "看到了哦亲请核对一下收货地址哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0031",
+      "question": "怎么还要运费",
+      "reference_answer": "亲下单我改价哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0032",
+      "question": "已经付款啦又要退了么",
+      "reference_answer": "改完再付退了重拍",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0033",
+      "question": "还送不送的不送货我退了",
+      "reference_answer": "亲我们这边帮您更换其他快递了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0034",
+      "question": "31号到今天3天了",
+      "reference_answer": "亲真是不好意思呢我这边再帮您催一下快递",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0035",
+      "question": "今天不到退了什么鬼快递",
+      "reference_answer": "真是对不起了亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0036",
+      "question": "31号中午就到这边了就是不送",
+      "reference_answer": "好的亲我这边帮您向邮政那边反应了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0037",
+      "question": "那我退货算了事不过三你说对吧",
+      "reference_answer": "亲最近是元旦呢可能物流量大我明天帮您和EMS联系帮您确认一下具体情况您看可以吗",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0038",
+      "question": "今天已经3天了",
+      "reference_answer": "亲您都等了三天了呢我明天帮您和快递联系一下知道具体情况后您再决定可以吗不然您这3天都白等了呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0039",
+      "question": "有什么办法快递都送给我了我还是去实体店买吧心累",
+      "reference_answer": "实在是对不起您了那如果后续快递再给您送来的话麻烦您拒收一下就可以退回了亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0040",
+      "question": "你点下退款吧",
+      "reference_answer": "您稍等相应的工作人员会帮您处理的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0041",
+      "question": "快递不送有什么办法",
+      "reference_answer": "好的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0042",
+      "question": "已经是马上到手的东西叫你等3天你自己想想电话都没一个来安慰一下我",
+      "reference_answer": "真对不起了亲您的情况我会帮您记录的您下次再来我们店我们给您送点额外的小礼品",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0043",
+      "question": "你自己说对不对",
+      "reference_answer": "是的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0044",
+      "question": "我这次第二次在你这里买了感觉好才买谁知道快递不给力",
+      "reference_answer": "下次麻烦您提醒一下我们给您换其他的快递",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0045",
+      "question": "哦你退款了我重新下单",
+      "reference_answer": "好的亲退款是相应的工作人员受理的麻烦您等待一下就可以了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0046",
+      "question": "这个纸是2袋是嘛",
+      "reference_answer": "一组2包的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0047",
+      "question": "因为是江西但是我要寄到江苏的江西的运费要贵点呢",
+      "reference_answer": "江苏运费收您4元",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0048",
+      "question": "亲你是在逗我吗明明是3元为什么要多加1元",
+      "reference_answer": "好的因为我们快递报价单上写的是4元那这边您拍下给您改价3元",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0049",
+      "question": "因为你上面确实是3元拍了改价",
+      "reference_answer": "改好了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0050",
+      "question": "改这个地址亲发货了这个单号给我",
+      "reference_answer": "您注意查看物流哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0051",
+      "question": "今天能发吗",
+      "reference_answer": "可以的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0052",
+      "question": "帮我挑一下味道不要太重",
+      "reference_answer": "放心哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0053",
+      "question": "543526374545",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0054",
+      "question": "这个湿巾可以擦了乳头直接给宝宝喂奶吗",
+      "reference_answer": "可以哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0055",
+      "question": "还是一次付款吧可以领5元优惠券呢",
+      "reference_answer": "好的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0056",
+      "question": "赠品需要备注吗",
+      "reference_answer": "不用的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0057",
+      "question": "我刚下了订单已付款请给我发圆通快递",
+      "reference_answer": "亲爱哒小二家默认是天天ems快递哦不接受除默认快递以外的指定快递哦圆通不合作哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0058",
+      "question": "好都可以吧",
+      "reference_answer": "好的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0059",
+      "question": "亲请尽快给我发货",
+      "reference_answer": "好的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0060",
+      "question": "我的核桃怎么还没寄呢",
+      "reference_answer": "帮您催下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0061",
+      "question": "四五天了",
+      "reference_answer": "好的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0062",
+      "question": "那我不要了",
+      "reference_answer": "好的呢亲亲申请下退款哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0063",
+      "question": "528690173109这是大得嘛",
+      "reference_answer": "是的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0064",
+      "question": "我已经关注了",
+      "reference_answer": "要拍二份才有送哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0065",
+      "question": "我拍了你看看",
+      "reference_answer": "亲订单价格已经改好可以付款啦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0066",
+      "question": "为什么有运费",
+      "reference_answer": "亲订单价格已经改好可以付款啦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0067",
+      "question": "真不知道这样快递搞什么小区有自取箱不给我放非给放私人那",
+      "reference_answer": "抱歉呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0068",
+      "question": "以前买的是给我放在自取箱的",
+      "reference_answer": "不好意思呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0069",
+      "question": "不要发了我这边送不到就好了",
+      "reference_answer": "正常都可以到的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0070",
+      "question": "好的今天发货的吧",
+      "reference_answer": "拍下后72小时内发货哦亲会尽快的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0071",
+      "question": "价格可以有优惠吗",
+      "reference_answer": "亲亲已经是特价了呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0072",
+      "question": "人家比你便宜",
+      "reference_answer": "亲亲我们进货价就贵呢一分价钱一分货哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0073",
+      "question": "554676601124",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0074",
+      "question": "买多少斤包邮",
+      "reference_answer": "1袋包邮偏远地区不包邮",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0075",
+      "question": "有破的怎么办",
+      "reference_answer": "偶尔会有点的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0076",
+      "question": "什么时候发货",
+      "reference_answer": "不好意思由于过年之前订单量巨大会在48小时内按照亲亲拍下订单的时间顺序发货的哦不要着急早拍早发货哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0077",
+      "question": "发什么快递",
+      "reference_answer": "亲亲本店默认百世汇通天天快递中通快递浙江省内默认邮政小包",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0078",
+      "question": "送礼物哈不要红枣",
+      "reference_answer": "客官下单后给小二晒一下收藏店铺截图小二帮您申请下送您点试吃礼品哦进入小店店铺点击右上角关注哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0079",
+      "question": "我想买一斤装的",
+      "reference_answer": "好的亲这边给亲优惠一点的价格吧",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0080",
+      "question": "买五袋多少",
+      "reference_answer": "给亲优惠一点的价格102元吧再送亲一些小礼品呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0081",
+      "question": "五包就便宜了4块钱",
+      "reference_answer": "亲使用优惠券的话是99元哦这边亲拍下帮亲改一下价呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0082",
+      "question": "99五包吗什么快递",
+      "reference_answer": "是的亲我们默认天天百世汇通邮政和中通哦亲这边拍下帮亲改一下价哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0083",
+      "question": "有什么礼品呀",
+      "reference_answer": "小零食呢有鱼豆腐瓜子或者坚果试吃亲亲改好了呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0084",
+      "question": "试吃坚果",
+      "reference_answer": "好的呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0085",
+      "question": "528105689823",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0086",
+      "question": "这个不是有活动",
+      "reference_answer": "小绵柔8号有活动更优惠哦亲可以到时再拍",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0087",
+      "question": "三号可以到吗大概",
+      "reference_answer": "客官您这边是哪里",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0088",
+      "question": "一号应该到不了天津要是一号能到就完美了",
+      "reference_answer": "3号快递方面不能保证不过保守估计是3天左右到哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0089",
+      "question": "那不能买的我们是去天津玩的",
+      "reference_answer": "嗯嗯好的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0090",
+      "question": "为什么小的更贵",
+      "reference_answer": "本店茶具订单满99包邮除宁夏青海内蒙古海南新疆西藏满39包邮若达到包邮条件仍有运费请联系我们小二改价哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0091",
+      "question": "这样导致小的更贵了",
+      "reference_answer": "茶具订单满99包邮",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0092",
+      "question": "不合理呀我是说不合理",
+      "reference_answer": "因为距离远小的有个运费5元您可以看下有没有其他喜欢的凑满99就包邮哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0093",
+      "question": "不下水我怎么知道会不会起球变形对不齐呢",
+      "reference_answer": "商品都是正品亲放心购买呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0094",
+      "question": "如果洗过之后起球变形对不齐怎么处理",
+      "reference_answer": "如果确实有这种情况亲到时要提供质量问题的照片这边会处理",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0095",
+      "question": "拍十份可以吗不同地址",
+      "reference_answer": "建议您不同地址分开拍哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0096",
+      "question": "发什么快递今天发货不",
+      "reference_answer": "亲爱哒客官小店默认邮政百世汇通天天快递哦今天发不了了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0097",
+      "question": "6袋是不是47元",
+      "reference_answer": "是的呢拍下自动减价哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0098",
+      "question": "什么时候发货",
+      "reference_answer": "芒果干今天发货哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0099",
+      "question": "哪种可味好",
+      "reference_answer": "个人喜欢奶油味的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0100",
+      "question": "嗯质量有保证就好今天发货吗",
+      "reference_answer": "好的呢亲今天不发货了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0101",
+      "question": "那就明天吧",
+      "reference_answer": "这边帮亲备注一下优先发货哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0102",
+      "question": "80元整吧",
+      "reference_answer": "亲亲已经是特价了呢真的不能再便宜啦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0103",
+      "question": "538872953711",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0104",
+      "question": "什么味的比较好吃啊",
+      "reference_answer": "偏爱奶油味的较多哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0105",
+      "question": "哦哦原味的呢",
+      "reference_answer": "亲亲我们的纸皮核桃目前有椒盐和奶油两种味道暂时还没有原味哦您可以尝试一下这两种口味味道也是非常好吃的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0106",
+      "question": "椒盐是咸的吗",
+      "reference_answer": "不是特别咸哦轻加工的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0107",
+      "question": "545425216440",
+      "reference_answer": "在的呢客官",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0108",
+      "question": "请问预售也是18元",
+      "reference_answer": "是的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0109",
+      "question": "对的好坑爹一个包裹两块还有自己去站点拿",
+      "reference_answer": "因为快递我们都是包邮的如果要求您收费我们这边帮您投诉哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0110",
+      "question": "这都行呀",
+      "reference_answer": "可以的呢之前我们遇到过无理收费的如果出现这种情况您及时与我们联系",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0111",
+      "question": "好的可是不好吧好像这里去拿快递都要给两块钱原因我也不知就说要收两块费用",
+      "reference_answer": "我们要考虑到我们顾客的购物体验呢帮您跟快递方面反馈哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0112",
+      "question": "嗯嗯好的麻烦你咯",
+      "reference_answer": "您客气了呢您这边好评麻烦截图看一下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0113",
+      "question": "我们这边是快递一到去拿就要自动给两块钱",
+      "reference_answer": "您下次可以直接联系卖家哦因为我们都是包邮的呢不需要您出快递费哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0114",
+      "question": "可以78号在发货吗",
+      "reference_answer": "您好可以的亲亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0115",
+      "question": "好的帮我改一下78号再发我已经付过钱了",
+      "reference_answer": "好的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0116",
+      "question": "都买了五六天天了",
+      "reference_answer": "我知道哦刚才有个客户也是没有更新然后手机收到快递短信了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0117",
+      "question": "是货到了吗",
+      "reference_answer": "是的所以这个物流我们也是很着急",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0118",
+      "question": "帮我开普通发票机打的发票抬头江苏浙商三农商贸发展有限公司",
+      "reference_answer": "好的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0119",
+      "question": "好的盒子难包装吗",
+      "reference_answer": "不难的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0120",
+      "question": "到时你发个图片教我一下我自己弄",
+      "reference_answer": "好的如果有问题您随时来咨询我们一下好了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0121",
+      "question": "好的今天发货吗",
+      "reference_answer": "是的亲亲请核对一下收货地址哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0122",
+      "question": "已经付了",
+      "reference_answer": "好的亲我们今天就会给您发货的您的宝贝我们会以最快的速度发货的请您耐心等待哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0123",
+      "question": "因为以前箱子有坏没有影响物品也就算了毕竟快递跟你们都不容易",
+      "reference_answer": "谢谢亲的谅解",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0124",
+      "question": "我就是把东西交给快递我不会出运费的",
+      "reference_answer": "麻烦亲吧东西原封的包装好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0125",
+      "question": "521521942026",
+      "reference_answer": "2016年明前安吉白茶50g到货哦在的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0126",
+      "question": "你好茶刀和茶针前面都是扁的吗",
+      "reference_answer": "小号都是的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0127",
+      "question": "想要大号的二者有什么区别吗",
+      "reference_answer": "大号有区别的大号茶刀是扁的大号茶针是圆的很尖",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0128",
+      "question": "528105689823",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0129",
+      "question": "这款买三包送啥不",
+      "reference_answer": "三份领卷减五元哦亲在首页领卷哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0130",
+      "question": "还另外送湿巾吗",
+      "reference_answer": "收藏关注买二组就送湿巾哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0131",
+      "question": "530633947152",
+      "reference_answer": "在的哦亲亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0132",
+      "question": "我买5个单套合一个三层套合有优惠吗",
+      "reference_answer": "您拍下我看下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0133",
+      "question": "便宜了5元啊你们做活动的货品有保证吗",
+      "reference_answer": "货品是一样的保证的如果说您收到有破损的您找我们客服好了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0134",
+      "question": "希望你们还是发货前检查一下找客服麻烦了",
+      "reference_answer": "好的我都检查的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0135",
+      "question": "已经付款请检查发货的物品不要有瑕疵",
+      "reference_answer": "亲请核对一下收货地址哦好的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0136",
+      "question": "亲139元送20的券还有么",
+      "reference_answer": "亲这个券是前几天消费满69送的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0137",
+      "question": "哦哦今天消费69不能送了是么",
+      "reference_answer": "是的亲已经结束了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0138",
+      "question": "531512037226",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0139",
+      "question": "这个纸上面没有什么荧光粉或者什么化学成份吧",
+      "reference_answer": "不含的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0140",
+      "question": "1包是40吗能优惠吗",
+      "reference_answer": "一组2包的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0141",
+      "question": "528690173109",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0142",
+      "question": "528941799061这两个有啥区别不都是大尺寸的么",
+      "reference_answer": "一样的包数不同意",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0143",
+      "question": "你说的下周就是明天吗",
+      "reference_answer": "不是",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0144",
+      "question": "我们快用完了",
+      "reference_answer": "现在没有活动的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0145",
+      "question": "99的那种是单独的哈尺寸大小的话就跟我们平时用的那种一样的嘛520401029636这种一包是几张的",
+      "reference_answer": "每包25片呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0146",
+      "question": "会送东西吗",
+      "reference_answer": "是的亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0147",
+      "question": "送什么呢",
+      "reference_answer": "按也买年显示送出页面",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0148",
+      "question": "我就等你十分钟",
+      "reference_answer": "帮您催下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0149",
+      "question": "我打算让淘宝来介入我是也卖家淘宝的规则我懂我看你怎么收场我做淘宝11年了只有十分钟等你答复妈的B不发飚当老娘好欺负吗",
+      "reference_answer": "亲亲这边问过仓库了今天可以发走",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0150",
+      "question": "528105689823",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0151",
+      "question": "这款是干的吗",
+      "reference_answer": "是的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0152",
+      "question": "44265219693这款呢",
+      "reference_answer": "这款是湿巾哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0153",
+      "question": "536534099634",
+      "reference_answer": "这款也是湿巾呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0154",
+      "question": "哪款好用啊",
+      "reference_answer": "这款湿巾比上面的活一点厚一点",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0155",
+      "question": "都是纯棉的吗",
+      "reference_answer": "湿巾是无纺布的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0156",
+      "question": "不是纯棉啊",
+      "reference_answer": "湿巾没有纯棉的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0157",
+      "question": "纯棉的好用",
+      "reference_answer": "干湿两用是纯棉的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0158",
+      "question": "干湿两用的好用吗",
+      "reference_answer": "好用哦沾水就是湿巾了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0159",
+      "question": "买湿巾可以送干湿两用的吗",
+      "reference_answer": "不送哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0160",
+      "question": "行退多少",
+      "reference_answer": "需要麻烦您确认收货好评一下返您5元哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0161",
+      "question": "返6元吧",
+      "reference_answer": "客官小本生意这边需要帮您请示一下掌柜哦客官您看15字5星好评加晒图返您6元可以吗因为青团本身就是特价产品我们都是在亏本卖的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0162",
+      "question": "亲我是要拍3个吗",
+      "reference_answer": "客官一份6个装共360g左右哦买二送一是指1同一口味购买两份送同款一份2不同口味购买2份送豆沙一份拍2份默认发3份哦拍两个就可以了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0163",
+      "question": "然后你送一盒",
+      "reference_answer": "是的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0164",
+      "question": "你们家在聚划算还什么时候做活动呢",
+      "reference_answer": "现在就有哦哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0165",
+      "question": "没看到哪麻烦发个链接",
+      "reference_answer": "528105689823",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0166",
+      "question": "用了好多湿巾你家的质量真的挺好的",
+      "reference_answer": "嗯嗯呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0167",
+      "question": "没有带盖子的吗",
+      "reference_answer": "没有哦湿巾是带盖子的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0168",
+      "question": "还是习惯用带盖子的",
+      "reference_answer": "嗯呢亲",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0169",
+      "question": "就刚才你发的链接",
+      "reference_answer": "我发的是干湿两用巾",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0170",
+      "question": "什么意思呀",
+      "reference_answer": "抽出来是干的沾水做湿巾用",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0171",
+      "question": "我不想发邮政能换别的么",
+      "reference_answer": "其他快递停了哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0172",
+      "question": "可以发顺丰给你补差价邮政太慢在",
+      "reference_answer": "好的亲亲那明天这边您联系下我们客服明天给您顺丰发走",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0173",
+      "question": "发了你把差价链接给我",
+      "reference_answer": "533958573542",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0174",
+      "question": "别的快递顺丰都是15快别坑我啊",
+      "reference_answer": "因为这边不知道多少钱所以先收您30多退少补呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0175",
+      "question": "能改下运费吗",
+      "reference_answer": "您好我看下呢好的呢改好了",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0176",
+      "question": "我买的有点多有没有什么优惠",
+      "reference_answer": "亲亲要买多少呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0177",
+      "question": "亲在不在我上午买东西把地址填错了然后申请了退款",
+      "reference_answer": "好的呢我帮您催下哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0178",
+      "question": "发中通圆通吗",
+      "reference_answer": "不发哦客官目前只发韵达",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0179",
+      "question": "枣有坏的吗",
+      "reference_answer": "作为农副产品是有一定坏果率的哦小店枣子有精心挑选基本坏果率极低客官可以放心哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0180",
+      "question": "还有两三天就放假回老家了",
+      "reference_answer": "亲亲到广州需要5天哈有可能来不及收件",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0181",
+      "question": "嗯嗯本来是没问题的现在都四天过去了还在揽收这样的我没法收快递了",
+      "reference_answer": "亲亲真的不好意思",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0182",
+      "question": "之后的行动呢",
+      "reference_answer": "亲这边没办法收件了吗",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0183",
+      "question": "44265219693",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0184",
+      "question": "亲宝贝收到送5没有10包湿巾送的没收到",
+      "reference_answer": "我查下呢亲聚划算的时候是拍2组送5片单片的湿巾亲没有收到吗麻烦亲拍个收到的商品的图片呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0185",
+      "question": "嗯只有10包嗯马上",
+      "reference_answer": "好的呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0186",
+      "question": "淘宝为什么没有传照片功能",
+      "reference_answer": "亲直接截图发我们呢复制黏贴图片发送",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0187",
+      "question": "我拍好了没有地方可以点发的",
+      "reference_answer": "复制黏贴图片发送",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0188",
+      "question": "我翻过不信我拍给你看",
+      "reference_answer": "不用了可能是仓库漏发了这边返亲2元差价亲看可以吗",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0189",
+      "question": "我买了两份送一份怎么就给我发了一盒什么情况",
+      "reference_answer": "这边可能是发错了呢明天帮您补发两份可以吗",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0190",
+      "question": "可以这次不会错了吧我买的是肉松的明天能发吗",
+      "reference_answer": "可以的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0191",
+      "question": "好的再发两盒吗",
+      "reference_answer": "是的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0192",
+      "question": "44265219693",
+      "reference_answer": "您好",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0193",
+      "question": "这款现在有盖子吗",
+      "reference_answer": "有的哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0194",
+      "question": "能送我个小礼物吗亲",
+      "reference_answer": "不行哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0195",
+      "question": "上次也在你家买棉柔巾的",
+      "reference_answer": "赠品以页面的为准呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0196",
+      "question": "送个小包装的湿巾好不",
+      "reference_answer": "不行哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0197",
+      "question": "你们最近会有什么活动吗",
+      "reference_answer": "本月16号有周年庆的活动呢",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0198",
+      "question": "现在拍给我改价格吧",
+      "reference_answer": "好的",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0199",
+      "question": "不是799一包吗",
+      "reference_answer": "首件特价哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    },
+    {
+      "case_id": "R-ECOM-0200",
+      "question": "那我买两件多少按799算吧",
+      "reference_answer": "不行的哦其实您买三包装跟划算哦",
+      "source_type": "public",
+      "source_name": "ModelScope E_commerce_Customer_Service 电商客服问答数据"
+    }
+  ]
+}
