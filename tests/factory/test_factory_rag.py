@@ -81,6 +81,18 @@ def test_answer_excerpt_is_chunk_text_verbatim(env):
     assert pieces and all(p in blob for p in pieces)
 
 
+def test_answer_excerpt_prefers_conclusion_line(monkeypatch):
+    """R-SECOM 用例：结论行优先于批次编号首行，且仍逐字来自 chunk。"""
+    text = ("批次编号：SEC-0001\n"
+            "测试时间：2008-03-25 00:06:27\n"
+            "线内测试结论：fail（异常，应进入复核）")
+    monkeypatch.setattr(rag, "_chunk_text", lambda *_a, **_k: text)
+    hits = [{"doc_id": "D-1", "version": 1, "seq": 1}]
+    answer = rag._answer_excerpt(None, hits)
+    assert answer == "线内测试结论：fail（异常，应进入复核）"
+    assert answer in text
+
+
 # ---------- S1：拒答路径（三种触发+话术复用） ----------
 
 

@@ -39,12 +39,14 @@ from apps.factory.deps import (
 )
 from apps.factory.judge_lite import judge as lite_judge
 from apps.factory.rag import rag_answer  # A M3 T04：RAG 答案段（fallback 态后）
+from apps.factory.rag_model import rewrite_from_citations  # opt-in 真模型改写
 from apps.factory.replenish import open_ticket  # A M3 T04：拒答建单（S3 幂等）
 from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
 from base.dialogue.router import escalation_reason
+from base.gateway.gateway import load_tenant_config
 from base.packs.loader import LoadError
 from base.tenants.auth import AuthError, SeatError, login_user, logout
 from base.tenants.db import ScopeError, open_tenant_db
@@ -240,6 +242,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # 提升 resolved+citations 答案；拒答=话术复用+建工单（S3 幂等）。
         rag = None
         ticket = None
+        runtime_mode = "rule_stand_in"
+        model_meta = None
         if _needs_rag_citations(status, text):
             try:
                 rag = rag_answer(db, text, tenant_id, clock.now(), pack)
@@ -252,11 +256,33 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             log_step(request_id, tenant_id, session_id, "retrieved",
                      retrieved_detail, path=AUDIT_PATH)
             trace.span("retrieved", "retrieved", retrieved_detail)  # 主 span
+            config_conn = _platform_conn()
+            try:
+                runtime_mode = (load_tenant_config(config_conn, tenant_id)
+                                .get("gateway_mode") or "rule_stand_in")
+            finally:
+                config_conn.close()
             if rag["refused"]:
                 ticket = open_ticket(db, tenant_id, text, request_id,
                                      clock.now())  # S3：拒答即建单（幂等复用）
             else:
                 status, answer = "resolved", rag["answer"]  # 答出提升+引用答案
+                if runtime_mode == "model":
+                    config_conn = _platform_conn()
+                    try:
+                        config = load_tenant_config(config_conn, tenant_id)
+                    finally:
+                        config_conn.close()
+                    model_meta = rewrite_from_citations(
+                        db, rag, text, tenant_id, request_id, config, pack)
+                    if model_meta:
+                        answer = model_meta["answer"]
+                        trace.span("judged", "gateway:model",
+                                   {"mode": "model", "model": model_meta["model"],
+                                    "degraded": model_meta["degraded"],
+                                    "degrade_reason": model_meta["degrade_reason"],
+                                    "usage": model_meta["usage"] or {},
+                                    "cost_cents": model_meta["cost_cents"]})
         # 计量段（A M4-1 T08，S9/design §6；B _meter_or_respond 同构独立实现）：
         # resolved（pack 命中/RAG 答出）→metered(resolution)（record_event+审计行
         # +主 span 收尾，B 同款形状；D-A2 解除=变更单②）；escalated/unresolved→
@@ -297,10 +323,15 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             "session_id": session_id,
             "status": status,
             "answer": answer,
-            "mode": "rule_stand_in",
+            "mode": runtime_mode,
             "billable": billable,
             "synthetic": True}
     body.update(body_extra)  # RAG 路径才携带 refused/citations/ticket_id（S4）
+    if runtime_mode == "model" and rag is not None:
+        # 仅 model 轨增诊断字段；rule 轨响应形状逐字保持（既有测试守恒）。
+        body["answer_source"] = "model" if model_meta else "rule_stand_in"
+        body["model"] = model_meta["model"] if model_meta else None
+        body["degraded"] = bool(model_meta is None or model_meta.get("degraded"))
     return body
 
 

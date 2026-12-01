@@ -1,0 +1,3044 @@
+{
+  "rows": [
+    {
+      "doc_id": "SECOM-E2E-001",
+      "title": "SECOM 制造批次质量卡 001",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1328\n测试时间：05/10/2008 16:37:00\n关键传感器读数：X59=-4.0527, X431=24.7025, X435=7.7922, X434=9.1811, X436=1.5459, X510=65.4088, X430=13.4729, X477=6.4994\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-002",
+      "title": "SECOM 制造批次质量卡 002",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0469\n测试时间：28/08/2008 06:39:00\n关键传感器读数：X59=1.9591, X431=9.3813, X435=4.0709, X434=1.1705, X436=2.9353, X510=20.5674, X430=14.5172, X477=6.5078\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-003",
+      "title": "SECOM 制造批次质量卡 003",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0033\n测试时间：27/07/2008 22:28:00\n关键传感器读数：X59=-3.3864, X431=15.0156, X435=6.2801, X434=2.812, X436=2.1129, X510=67.6218, X430=12.1828, X477=5.3197\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-004",
+      "title": "SECOM 制造批次质量卡 004",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0721\n测试时间：03/09/2008 20:10:00\n关键传感器读数：X59=-0.6727, X431=7.6311, X435=2.572, X434=6.2406, X436=2.1795, X510=29.3333, X430=8.4111, X477=6.8464\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-005",
+      "title": "SECOM 制造批次质量卡 005",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0122\n测试时间：05/08/2008 15:45:00\n关键传感器读数：X59=6.9918, X431=25.179, X435=2.3047, X434=8.0308, X436=3.1168, X510=58.1498, X430=40.8816, X477=5.2587\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-006",
+      "title": "SECOM 制造批次质量卡 006",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1276\n测试时间：03/10/2008 19:23:00\n关键传感器读数：X59=-7.1427, X431=26.3558, X435=3.443, X434=12.3457, X436=2.0743, X510=47.2222, X430=4.0797, X477=4.0128\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-007",
+      "title": "SECOM 制造批次质量卡 007",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0483\n测试时间：28/08/2008 16:01:00\n关键传感器读数：X59=-6.0545, X431=23.8749, X435=6.7824, X434=12.7563, X436=3.5047, X510=17.7986, X430=8.7862, X477=6.0601\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-008",
+      "title": "SECOM 制造批次质量卡 008",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0855\n测试时间：15/09/2008 22:13:00\n关键传感器读数：X59=5.0818, X431=8.319, X435=2.7273, X434=8.1898, X436=4.2165, X510=46.6472, X430=2.4903, X477=5.2405\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-009",
+      "title": "SECOM 制造批次质量卡 009",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0336\n测试时间：20/08/2008 18:35:00\n关键传感器读数：X59=-10.37, X431=13.9212, X435=2.1408, X434=7.1982, X436=3.5702, X510=44.3497, X430=3.7428, X477=4.4544\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-010",
+      "title": "SECOM 制造批次质量卡 010",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0496\n测试时间：28/08/2008 20:39:00\n关键传感器读数：X59=1.0045, X431=18.0986, X435=6.346, X434=11.2676, X436=3.9705, X510=49.5495, X430=11.7465, X477=6.8317\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-011",
+      "title": "SECOM 制造批次质量卡 011",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1382\n测试时间：06/10/2008 22:37:00\n关键传感器读数：X59=3.3691, X431=20.7103, X435=2.3294, X434=11.2843, X436=1.8379, X510=52.1348, X430=11.5538, X477=5.0427\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-012",
+      "title": "SECOM 制造批次质量卡 012",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1304\n测试时间：05/10/2008 00:33:00\n关键传感器读数：X59=8.1455, X431=10.8519, X435=5.4507, X434=5.9052, X436=0.679, X510=51.8112, X430=15.7822, X477=3.4324\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-013",
+      "title": "SECOM 制造批次质量卡 013",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1420\n测试时间：08/10/2008 09:06:00\n关键传感器读数：X59=-0.5655, X431=37.6358, X435=6.9146, X434=8.2409, X436=2.1655, X510=37.9822, X430=17.2282, X477=4.8219\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-014",
+      "title": "SECOM 制造批次质量卡 014",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1161\n测试时间：28/09/2008 20:02:00\n关键传感器读数：X59=-4.4109, X431=19.0312, X435=7.6462, X434=16.4288, X436=1.4722, X510=34.6535, X430=11.7201, X477=3.706\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-015",
+      "title": "SECOM 制造批次质量卡 015",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1237\n测试时间：02/10/2008 08:52:00\n关键传感器读数：X59=-6.8764, X431=17.438, X435=1.2047, X434=5.3435, X436=3.2181, X510=76.1221, X430=20.8221, X477=4.0285\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-016",
+      "title": "SECOM 制造批次质量卡 016",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0400\n测试时间：22/08/2008 03:18:00\n关键传感器读数：X59=5.9073, X431=21.7652, X435=4.384, X434=9.613, X436=1.2339, X510=85.7909, X430=5.6458, X477=5.5799\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-017",
+      "title": "SECOM 制造批次质量卡 017",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0320\n测试时间：20/08/2008 01:42:00\n关键传感器读数：X59=1.8182, X431=15.8639, X435=3.1774, X434=10.2504, X436=2.7292, X510=39.7059, X430=10.1528, X477=5.0858\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-018",
+      "title": "SECOM 制造批次质量卡 018",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0232\n测试时间：17/08/2008 12:16:00\n关键传感器读数：X59=0.7582, X431=9.7436, X435=8.6715, X434=18.0558, X436=6.4737, X510=61.3699, X430=17.381, X477=7.0841\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-019",
+      "title": "SECOM 制造批次质量卡 019",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1109\n测试时间：26/09/2008 16:31:00\n关键传感器读数：X59=-6.0455, X431=11.5235, X435=5.738, X434=7.8802, X436=2.3894, X510=30.1733, X430=7.7556, X477=3.5785\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-020",
+      "title": "SECOM 制造批次质量卡 020",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0701\n测试时间：02/09/2008 18:52:00\n关键传感器读数：X59=1.5527, X431=19.5748, X435=3.7917, X434=9.0256, X436=2.3175, X510=51.0638, X430=11.9422, X477=4.471\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-021",
+      "title": "SECOM 制造批次质量卡 021",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1227\n测试时间：02/10/2008 00:22:00\n关键传感器读数：X59=3.1373, X431=29.0279, X435=6.2859, X434=18.4014, X436=4.2808, X510=43.6578, X430=13.7802, X477=5.3052\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-022",
+      "title": "SECOM 制造批次质量卡 022",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0602\n测试时间：31/08/2008 04:46:00\n关键传感器读数：X59=15.3073, X431=27.728, X435=4.3065, X434=16.485, X436=4.7549, X510=69.8851, X430=7.9003, X477=5.9828\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-023",
+      "title": "SECOM 制造批次质量卡 023",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1457\n测试时间：11/10/2008 06:56:00\n关键传感器读数：X59=2.2618, X431=19.9181, X435=8.1352, X434=12.2203, X436=3.9483, X510=39.8804, X430=13.1892, X477=8.7071\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-024",
+      "title": "SECOM 制造批次质量卡 024",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0059\n测试时间：30/07/2008 21:16:00\n关键传感器读数：X59=15.9527, X431=140.2, X435=134.028, X434=136.332, X436=134.053, X510=31.6049, X430=171.673, X477=3.614\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-025",
+      "title": "SECOM 制造批次质量卡 025",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1189\n测试时间：30/09/2008 01:36:00\n关键传感器读数：X59=-7.0082, X431=11.2859, X435=5.703, X434=7.4839, X436=2.5096, X510=48.1416, X430=7.9766, X477=7.8141\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-026",
+      "title": "SECOM 制造批次质量卡 026",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1202\n测试时间：30/09/2008 17:27:00\n关键传感器读数：X59=-2.3591, X431=7.2174, X435=7.0175, X434=16.0405, X436=3.2351, X510=33.2657, X430=11.468, X477=5.7786\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-027",
+      "title": "SECOM 制造批次质量卡 027",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1477\n测试时间：13/10/2008 12:18:00\n关键传感器读数：X59=-0.0445, X431=16.9312, X435=5.1948, X434=11.2164, X436=5.1071, X510=23.3364, X430=14.1219, X477=5.4095\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-028",
+      "title": "SECOM 制造批次质量卡 028",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0065\n测试时间：01/08/2008 05:52:00\n关键传感器读数：X59=9.05, X431=28.4629, X435=5.2835, X434=10.5424, X436=2.8564, X510=74.7826, X430=10.8874, X477=6.364\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-029",
+      "title": "SECOM 制造批次质量卡 029",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0459\n测试时间：28/08/2008 03:03:00\n关键传感器读数：X59=-0.2845, X431=18.2579, X435=3.7779, X434=15.0278, X436=3.2333, X510=60.5678, X430=6.1354, X477=6.1134\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-030",
+      "title": "SECOM 制造批次质量卡 030",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1449\n测试时间：10/10/2008 12:30:00\n关键传感器读数：X59=-0.7664, X431=7.01, X435=3.7083, X434=6.5886, X436=4.9313, X510=22.8805, X430=2.8258, X477=4.1137\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-031",
+      "title": "SECOM 制造批次质量卡 031",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0218\n测试时间：16/08/2008 08:41:00\n关键传感器读数：X59=5.5782, X431=20.3965, X435=5.1403, X434=10.2907, X436=1.9718, X510=75.5906, X430=6.9933, X477=4.5757\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-032",
+      "title": "SECOM 制造批次质量卡 032",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0563\n测试时间：30/08/2008 04:24:00\n关键传感器读数：X59=-2.6655, X431=13.4373, X435=3.8045, X434=9.4615, X436=1.1583, X510=72.2222, X430=3.7054, X477=5.533\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-033",
+      "title": "SECOM 制造批次质量卡 033",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1064\n测试时间：24/09/2008 15:39:00\n关键传感器读数：X59=2.8109, X431=7.325, X435=3.8351, X434=11.5102, X436=1.8571, X510=58.9023, X430=20.7811, X477=5.9339\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-034",
+      "title": "SECOM 制造批次质量卡 034",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0245\n测试时间：18/08/2008 04:01:00\n关键传感器读数：X59=17.1745, X431=18.2891, X435=5.5019, X434=14.4529, X436=3.6924, X510=46.7043, X430=7.8833, X477=9.4912\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-035",
+      "title": "SECOM 制造批次质量卡 035",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0567\n测试时间：30/08/2008 05:38:00\n关键传感器读数：X59=1.4845, X431=13.6996, X435=4.3549, X434=16.3156, X436=1.4906, X510=62.3288, X430=19.682, X477=2.3095\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-036",
+      "title": "SECOM 制造批次质量卡 036",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0705\n测试时间：02/09/2008 20:58:00\n关键传感器读数：X59=4.1455, X431=7.5793, X435=2.124, X434=3.0888, X436=1.6636, X510=92.4623, X430=13.0532, X477=4.3536\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-037",
+      "title": "SECOM 制造批次质量卡 037",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1366\n测试时间：06/10/2008 15:00:00\n关键传感器读数：X59=-1.2164, X431=21.4815, X435=6.6871, X434=21.5771, X436=5.3867, X510=45.5814, X430=26.7526, X477=10.9187\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-038",
+      "title": "SECOM 制造批次质量卡 038",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0480\n测试时间：28/08/2008 12:44:00\n关键传感器读数：X59=10.2355, X431=21.8575, X435=4.0945, X434=12.8413, X436=1.8213, X510=46.2963, X430=2.8807, X477=6.1589\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-039",
+      "title": "SECOM 制造批次质量卡 039",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1027\n测试时间：23/09/2008 07:58:00\n关键传感器读数：X59=0.2464, X431=7.2677, X435=4.8314, X434=6, X436=2.1872, X510=27.9518, X430=17.3332, X477=6.4316\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-040",
+      "title": "SECOM 制造批次质量卡 040",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0273\n测试时间：18/08/2008 16:19:00\n关键传感器读数：X59=1.5018, X431=22.6258, X435=3.2126, X434=9.3984, X436=3.3215, X510=61.4357, X430=4.6099, X477=10.8289\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-041",
+      "title": "SECOM 制造批次质量卡 041",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0025\n测试时间：27/07/2008 04:18:00\n关键传感器读数：X59=15.3536, X431=209.19, X435=200.395, X434=200.903, X436=202.158, X510=60.3279, X430=200.093, X477=4.0729\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-042",
+      "title": "SECOM 制造批次质量卡 042",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0591\n测试时间：30/08/2008 15:57:00\n关键传感器读数：X59=7.24, X431=4.2801, X435=3.2326, X434=8.2118, X436=2.4232, X510=87.2521, X430=13.7074, X477=7.0695\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-043",
+      "title": "SECOM 制造批次质量卡 043",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1097\n测试时间：26/09/2008 03:12:00\n关键传感器读数：X59=-3.2155, X431=21.1973, X435=3.9334, X434=11.9887, X436=4.3298, X510=20.7885, X430=15.4277, X477=2.7452\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-044",
+      "title": "SECOM 制造批次质量卡 044",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0950\n测试时间：20/09/2008 12:57:00\n关键传感器读数：X59=5.7182, X431=12.0416, X435=3.8207, X434=9.4641, X436=3.6212, X510=39.0698, X430=16.92, X477=7.5307\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-045",
+      "title": "SECOM 制造批次质量卡 045",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0230\n测试时间：17/08/2008 04:19:00\n关键传感器读数：X59=25.43, X431=21.6595, X435=3.8035, X434=10.4108, X436=3.4928, X510=46.1825, X430=7.6722, X477=9.9046\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-046",
+      "title": "SECOM 制造批次质量卡 046",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0330\n测试时间：20/08/2008 16:08:00\n关键传感器读数：X59=1.77, X431=18.0652, X435=6.4903, X434=3.8156, X436=1.3823, X510=53.406, X430=35.4181, X477=3.7064\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-047",
+      "title": "SECOM 制造批次质量卡 047",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1456\n测试时间：11/10/2008 02:55:00\n关键传感器读数：X59=5.5191, X431=4.2968, X435=2.7782, X434=6.7595, X436=7.2201, X510=33.4786, X430=6.7731, X477=9.4815\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-048",
+      "title": "SECOM 制造批次质量卡 048",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1542\n测试时间：15/10/2008 22:45:00\n关键传感器读数：X59=-3.1818, X431=14.2528, X435=2.153, X434=13.2001, X436=3.3435, X510=46.3768, X430=9.6951, X477=6.16\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-049",
+      "title": "SECOM 制造批次质量卡 049",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1401\n测试时间：07/10/2008 13:10:00\n关键传感器读数：X59=-2.49, X431=17.6291, X435=7.5616, X434=9.2204, X436=2.3038, X510=68.8, X430=16.9621, X477=6.2746\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-050",
+      "title": "SECOM 制造批次质量卡 050",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0394\n测试时间：22/08/2008 01:26:00\n关键传感器读数：X59=26.1536, X431=21.0728, X435=4.0298, X434=11.0766, X436=3.937, X510=45.2579, X430=3.9038, X477=7.7496\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-051",
+      "title": "SECOM 制造批次质量卡 051",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0250\n测试时间：18/08/2008 06:07:00\n关键传感器读数：X59=20.7055, X431=11.9874, X435=5.0125, X434=12.0145, X436=2.4697, X510=39.0746, X430=26.732, X477=7.727\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-052",
+      "title": "SECOM 制造批次质量卡 052",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0384\n测试时间：21/08/2008 22:25:00\n关键传感器读数：X59=0.1227, X431=18.7552, X435=4.4896, X434=9.1776, X436=5.0285, X510=51.4745, X430=3.27, X477=6.0602\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-053",
+      "title": "SECOM 制造批次质量卡 053",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0372\n测试时间：21/08/2008 17:44:00\n关键传感器读数：X59=14.3891, X431=23.8296, X435=4.0431, X434=11.1738, X436=1.5856, X510=45.6599, X430=10.7352, X477=7.0835\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-054",
+      "title": "SECOM 制造批次质量卡 054",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0340\n测试时间：20/08/2008 21:41:00\n关键传感器读数：X59=4.97, X431=21.6407, X435=4.2189, X434=11.2691, X436=3.3275, X510=73.0924, X430=12.1169, X477=4.5134\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-055",
+      "title": "SECOM 制造批次质量卡 055",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0310\n测试时间：19/08/2008 12:30:00\n关键传感器读数：X59=3.1136, X431=24.0866, X435=4.448, X434=14.206, X436=3.0404, X510=50, X430=8.0859, X477=7.6393\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-056",
+      "title": "SECOM 制造批次质量卡 056",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0454\n测试时间：27/08/2008 13:35:00\n关键传感器读数：X59=7.9373, X431=20.0878, X435=3.4487, X434=3.624, X436=2.8314, X510=46.6586, X430=10.607, X477=3.0303\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-057",
+      "title": "SECOM 制造批次质量卡 057",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1563\n测试时间：16/10/2008 15:13:00\n关键传感器读数：X59=2.8182, X431=12.8067, X435=8.1372, X434=9.5963, X436=3.6727, X510=53.1915, X430=23.6217, X477=4.4358\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-058",
+      "title": "SECOM 制造批次质量卡 058",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1193\n测试时间：30/09/2008 08:44:00\n关键传感器读数：X59=5.6364, X431=14.6447, X435=5.7257, X434=10.9831, X436=2.0704, X510=35.1145, X430=18.3594, X477=2.7661\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-059",
+      "title": "SECOM 制造批次质量卡 059",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0327\n测试时间：20/08/2008 08:40:00\n关键传感器读数：X59=14.75, X431=24.1933, X435=4.6099, X434=13.8141, X436=3.4745, X510=105.426, X430=9.2019, X477=9.9885\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-060",
+      "title": "SECOM 制造批次质量卡 060",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0925\n测试时间：19/09/2008 20:19:00\n关键传感器读数：X59=6.5645, X431=13.7984, X435=4.6712, X434=8.3981, X436=1.9705, X510=80.6366, X430=16.4983, X477=2.0751\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-061",
+      "title": "SECOM 制造批次质量卡 061",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1310\n测试时间：05/10/2008 05:31:00\n关键传感器读数：X59=1.8582, X431=9.5608, X435=2.3156, X434=10.4708, X436=3.4034, X510=46.1126, X430=7.3806, X477=6.818\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-062",
+      "title": "SECOM 制造批次质量卡 062",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0322\n测试时间：20/08/2008 02:27:00\n关键传感器读数：X59=19.1027, X431=14.4741, X435=3.4626, X434=7.1457, X436=2.8236, X510=26.546, X430=25.2251, X477=6.9064\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-063",
+      "title": "SECOM 制造批次质量卡 063",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0802\n测试时间：12/09/2008 06:41:00\n关键传感器读数：X59=1.8709, X431=14.7759, X435=3.4649, X434=5.7822, X436=3.5113, X510=45.9372, X430=25.5261, X477=7.6829\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-064",
+      "title": "SECOM 制造批次质量卡 064",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1548\n测试时间：16/10/2008 02:17:00\n关键传感器读数：X59=1.5645, X431=13.5176, X435=2.0774, X434=6.5303, X436=4.7637, X510=30.0107, X430=14.0368, X477=6.6138\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-065",
+      "title": "SECOM 制造批次质量卡 065",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0642\n测试时间：01/09/2008 23:39:00\n关键传感器读数：X59=0.34, X431=19.5254, X435=3.6314, X434=8.9372, X436=1.2142, X510=54.6154, X430=22.9874, X477=7.0359\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-066",
+      "title": "SECOM 制造批次质量卡 066",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0283\n测试时间：19/08/2008 03:59:00\n关键传感器读数：X59=24.14, X431=31.7662, X435=4.4698, X434=15.1561, X436=2.7301, X510=32.2078, X430=16.0046, X477=8.171\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-067",
+      "title": "SECOM 制造批次质量卡 067",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0155\n测试时间：07/08/2008 11:40:00\n关键传感器读数：X59=26.7745, X431=18.4187, X435=4.2078, X434=12.4561, X436=2.3334, X510=68.7631, X430=2.279, X477=5.7668\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-068",
+      "title": "SECOM 制造批次质量卡 068",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1152\n测试时间：28/09/2008 09:50:00\n关键传感器读数：X59=-0.8218, X431=16.5182, X435=5.6374, X434=6.0941, X436=1.3214, X510=69.3548, X430=14.1422, X477=2.3996\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-069",
+      "title": "SECOM 制造批次质量卡 069",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0002\n测试时间：19/07/2008 12:32:00\n关键传感器读数：X59=0.8073, X431=2.2655, X435=5.7093, X434=8.6336, X436=1.6779, X510=141.436, X430=10.4383, X477=5.8042\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-070",
+      "title": "SECOM 制造批次质量卡 070",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0905\n测试时间：19/09/2008 08:08:00\n关键传感器读数：X59=0.86, X431=9.0537, X435=6.3611, X434=9.1068, X436=3.0696, X510=76.7875, X430=6.6883, X477=3.893\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-071",
+      "title": "SECOM 制造批次质量卡 071",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0304\n测试时间：19/08/2008 11:13:00\n关键传感器读数：X59=20.7209, X431=23.1568, X435=5.0834, X434=13.3739, X436=5.0101, X510=63.3782, X430=9.9919, X477=4.6032\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-072",
+      "title": "SECOM 制造批次质量卡 072",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1544\n测试时间：15/10/2008 23:00:00\n关键传感器读数：X59=5.6627, X431=8.1731, X435=1.4444, X434=4.1199, X436=7.819, X510=25.6, X430=5.9307, X477=3.4727\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-073",
+      "title": "SECOM 制造批次质量卡 073",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0132\n测试时间：06/08/2008 05:40:00\n关键传感器读数：X59=6.6636, X431=16.9847, X435=1.7023, X434=13.8996, X436=1.885, X510=44.8598, X430=10.1901, X477=13.3705\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-074",
+      "title": "SECOM 制造批次质量卡 074",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0597\n测试时间：30/08/2008 20:11:00\n关键传感器读数：X59=2.28, X431=19.3156, X435=3.4847, X434=10.4826, X436=4.7828, X510=26.8108, X430=7.6363, X477=7.5564\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-075",
+      "title": "SECOM 制造批次质量卡 075",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1364\n测试时间：06/10/2008 13:38:00\n关键传感器读数：X59=-0.3136, X431=21.8022, X435=7.1799, X434=12.1616, X436=3.2999, X510=63.5641, X430=14.9103, X477=9.1663\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-076",
+      "title": "SECOM 制造批次质量卡 076",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0945\n测试时间：20/09/2008 11:18:00\n关键传感器读数：X59=-0.9236, X431=6.0473, X435=5.5962, X434=12.0312, X436=5.8775, X510=59.6882, X430=19.7404, X477=6.5365\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-077",
+      "title": "SECOM 制造批次质量卡 077",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0828\n测试时间：13/09/2008 12:48:00\n关键传感器读数：X59=6.6827, X431=9.5578, X435=1.6418, X434=11.8804, X436=1.7146, X510=59.4059, X430=14.8215, X477=5.5553\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-078",
+      "title": "SECOM 制造批次质量卡 078",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0337\n测试时间：20/08/2008 19:20:00\n关键传感器读数：X59=5.8091, X431=16.6564, X435=4.556, X434=10.1823, X436=2.76145, X510=48.6957, X430=11.0169, X477=4.3589\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-079",
+      "title": "SECOM 制造批次质量卡 079",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0276\n测试时间：18/08/2008 17:37:00\n关键传感器读数：X59=87.0391, X431=21.9709, X435=6.8347, X434=7.8189, X436=2.5427, X510=59.4354, X430=14.672, X477=146.423\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-080",
+      "title": "SECOM 制造批次质量卡 080",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0204\n测试时间：15/08/2008 05:13:00\n关键传感器读数：X59=13.7, X431=25.823, X435=4.3874, X434=9.9232, X436=1.6667, X510=68.0851, X430=8.4928, X477=5.5864\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-081",
+      "title": "SECOM 制造批次质量卡 081",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0475\n测试时间：28/08/2008 09:49:00\n关键传感器读数：X59=-4.4845, X431=25.8169, X435=4.7745, X434=12.1584, X436=2.0635, X510=74.6386, X430=8.9827, X477=5.8699\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-082",
+      "title": "SECOM 制造批次质量卡 082",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1170\n测试时间：29/09/2008 04:18:00\n关键传感器读数：X59=-0.1191, X431=15.6311, X435=6.2305, X434=10.7595, X436=1.8765, X510=40.6647, X430=5.3547, X477=2.8254\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-083",
+      "title": "SECOM 制造批次质量卡 083",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0427\n测试时间：22/08/2008 23:47:00\n关键传感器读数：X59=-0.3327, X431=23.3658, X435=3.9112, X434=10.6721, X436=2.7377, X510=73.6634, X430=6.8182, X477=5.0396\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-084",
+      "title": "SECOM 制造批次质量卡 084",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0932\n测试时间：19/09/2008 23:33:00\n关键传感器读数：X59=-3.8655, X431=10.581, X435=4.4395, X434=10.1236, X436=1.9084, X510=20.4629, X430=71.1315, X477=6.381\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-085",
+      "title": "SECOM 制造批次质量卡 085",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0492\n测试时间：28/08/2008 18:25:00\n关键传感器读数：X59=0.9091, X431=14.9064, X435=3.5272, X434=10.1977, X436=4.201, X510=54.7009, X430=5.1432, X477=3.4436\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-086",
+      "title": "SECOM 制造批次质量卡 086",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0668\n测试时间：02/09/2008 07:32:00\n关键传感器读数：X59=0.8764, X431=0, X435=0, X434=0, X436=0, X510=60.1367, X430=0, X477=13.4068\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-087",
+      "title": "SECOM 制造批次质量卡 087",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0603\n测试时间：31/08/2008 05:05:00\n关键传感器读数：X59=7.9755, X431=14.0287, X435=4.4406, X434=8.2256, X436=1.8833, X510=50.1253, X430=30.0954, X477=4.2849\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-088",
+      "title": "SECOM 制造批次质量卡 088",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1033\n测试时间：23/09/2008 12:29:00\n关键传感器读数：X59=-2.7282, X431=5.803, X435=1.5219, X434=5.6402, X436=1.3154, X510=31.8756, X430=21.5564, X477=2.8666\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-089",
+      "title": "SECOM 制造批次质量卡 089",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0832\n测试时间：13/09/2008 20:06:00\n关键传感器读数：X59=4.6209, X431=18.5739, X435=7.7076, X434=6.2298, X436=2.9153, X510=49.5289, X430=18.3576, X477=5.9706\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-090",
+      "title": "SECOM 制造批次质量卡 090",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0827\n测试时间：13/09/2008 11:56:00\n关键传感器读数：X59=3.2273, X431=20.0462, X435=2.1055, X434=9.5665, X436=2.9761, X510=87.4172, X430=64.5805, X477=6.132\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-091",
+      "title": "SECOM 制造批次质量卡 091",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1529\n测试时间：15/10/2008 09:11:00\n关键传感器读数：X59=4.4209, X431=18.1942, X435=4.4182, X434=9.8076, X436=4.3681, X510=55.0206, X430=23.6837, X477=5.5992\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-092",
+      "title": "SECOM 制造批次质量卡 092",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0951\n测试时间：20/09/2008 14:00:00\n关键传感器读数：X59=-5.1255, X431=9.5049, X435=6.5304, X434=9.1918, X436=2.1926, X510=47.1035, X430=18.1694, X477=3.6831\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-093",
+      "title": "SECOM 制造批次质量卡 093",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0547\n测试时间：29/08/2008 21:54:00\n关键传感器读数：X59=0.2655, X431=21.2168, X435=4.9987, X434=12.0935, X436=2.5518, X510=32.0875, X430=9.923, X477=14.1605\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-094",
+      "title": "SECOM 制造批次质量卡 094",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0682\n测试时间：02/09/2008 12:17:00\n关键传感器读数：X59=-0.4455, X431=21.497, X435=3.2352, X434=11.8444, X436=4.3009, X510=67.2897, X430=5.643, X477=4.0014\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-095",
+      "title": "SECOM 制造批次质量卡 095",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0039\n测试时间：28/07/2008 06:45:00\n关键传感器读数：X59=24.9027, X431=10.1549, X435=6.1584, X434=7.1001, X436=3.076, X510=172.076, X430=1.3288, X477=6.9238\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-096",
+      "title": "SECOM 制造批次质量卡 096",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0582\n测试时间：30/08/2008 11:18:00\n关键传感器读数：X59=-0.66, X431=15.0105, X435=4.4612, X434=11.9089, X436=3.3674, X510=63.8498, X430=13.7685, X477=6.6432\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-097",
+      "title": "SECOM 制造批次质量卡 097",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0242\n测试时间：18/08/2008 00:02:00\n关键传感器读数：X59=9.2082, X431=27.449, X435=4.8445, X434=6.8115, X436=1.6097, X510=149.112, X430=19.724, X477=9.6042\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-098",
+      "title": "SECOM 制造批次质量卡 098",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0011\n测试时间：19/07/2008 21:57:00\n关键传感器读数：X59=27.8373, X431=210.143, X435=201.074, X434=202.418, X436=200.849, X510=87.1111, X430=207.333, X477=8.8454\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-099",
+      "title": "SECOM 制造批次质量卡 099",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0183\n测试时间：10/08/2008 07:01:00\n关键传感器读数：X59=27.4136, X431=22.3017, X435=6.0921, X434=13.3333, X436=4.4856, X510=77.6903, X430=7.6261, X477=10.0883\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-100",
+      "title": "SECOM 制造批次质量卡 100",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0835\n测试时间：14/09/2008 15:02:00\n关键传感器读数：X59=-0.5718, X431=8.9212, X435=1.7556, X434=4.6283, X436=2.1269, X510=58.6982, X430=4.4078, X477=4.6034\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-101",
+      "title": "SECOM 制造批次质量卡 101",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0548\n测试时间：29/08/2008 22:11:00\n关键传感器读数：X59=-3.6855, X431=24.6791, X435=5.4562, X434=12.6008, X436=1.8927, X510=36.036, X430=5.7743, X477=5.7486\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-102",
+      "title": "SECOM 制造批次质量卡 102",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0543\n测试时间：29/08/2008 20:21:00\n关键传感器读数：X59=0.1664, X431=16.8915, X435=8.0493, X434=12.6539, X436=3.8244, X510=41.9251, X430=25.5813, X477=8.6404\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-103",
+      "title": "SECOM 制造批次质量卡 103",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0130\n测试时间：06/08/2008 02:20:00\n关键传感器读数：X59=15.0182, X431=22.7996, X435=5.2778, X434=11.8367, X436=4.5831, X510=62.5793, X430=15.7129, X477=4.8764\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-104",
+      "title": "SECOM 制造批次质量卡 104",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0909\n测试时间：19/09/2008 10:45:00\n关键传感器读数：X59=1.0309, X431=9.3078, X435=3.9723, X434=10.4938, X436=4.8966, X510=40.1575, X430=44.8132, X477=5.1741\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-105",
+      "title": "SECOM 制造批次质量卡 105",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0060\n测试时间：31/07/2008 13:57:00\n关键传感器读数：X59=-1.6545, X431=13.0901, X435=6.0433, X434=10.8922, X436=1.2248, X510=80, X430=15.037, X477=6.5713\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-106",
+      "title": "SECOM 制造批次质量卡 106",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0194\n测试时间：11/08/2008 11:35:00\n关键传感器读数：X59=17.4, X431=11.7603, X435=3.4009, X434=14.361, X436=2.3005, X510=157.377, X430=39.6908, X477=5.1848\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-107",
+      "title": "SECOM 制造批次质量卡 107",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0163\n测试时间：08/08/2008 22:06:00\n关键传感器读数：X59=9.8418, X431=6.0723, X435=3.6679, X434=6.4831, X436=1.5931, X510=68.046, X430=11.0525, X477=4.8133\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-108",
+      "title": "SECOM 制造批次质量卡 108",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1428\n测试时间：08/10/2008 17:14:00\n关键传感器读数：X59=-5.8273, X431=22.8762, X435=7.1501, X434=17.8305, X436=3.6376, X510=34.4086, X430=10.7138, X477=56.9481\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-109",
+      "title": "SECOM 制造批次质量卡 109",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1326\n测试时间：05/10/2008 15:35:00\n关键传感器读数：X59=-1.8736, X431=12.6097, X435=2.2534, X434=8.4814, X436=2.8757, X510=31.0811, X430=17.1675, X477=4.2324\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-110",
+      "title": "SECOM 制造批次质量卡 110",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0617\n测试时间：31/08/2008 22:48:00\n关键传感器读数：X59=1.4373, X431=19.4313, X435=4.4067, X434=11.3179, X436=2.289, X510=79.8859, X430=9.5883, X477=9.2986\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-111",
+      "title": "SECOM 制造批次质量卡 111",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0206\n测试时间：15/08/2008 10:14:00\n关键传感器读数：X59=5.3118, X431=21.2179, X435=3.9367, X434=15.1597, X436=1.3398, X510=68.6275, X430=13.4176, X477=3.7268\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-112",
+      "title": "SECOM 制造批次质量卡 112",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0395\n测试时间：22/08/2008 01:27:00\n关键传感器读数：X59=-2.9973, X431=22.5981, X435=4.0281, X434=13.0785, X436=2.5001, X510=51.3369, X430=2.4757, X477=6.1033\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-113",
+      "title": "SECOM 制造批次质量卡 113",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1244\n测试时间：02/10/2008 14:54:00\n关键传感器读数：X59=3.0718, X431=16.7635, X435=7.1908, X434=18.5003, X436=2.2303, X510=34.6667, X430=16.0014, X477=6.275\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-114",
+      "title": "SECOM 制造批次质量卡 114",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1040\n测试时间：23/09/2008 18:10:00\n关键传感器读数：X59=-3.1227, X431=14.359, X435=6.0652, X434=12.1914, X436=4.5444, X510=27.464, X430=15.3493, X477=3.3196\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-115",
+      "title": "SECOM 制造批次质量卡 115",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0188\n测试时间：10/08/2008 19:07:00\n关键传感器读数：X59=0.4836, X431=9.0412, X435=4.7212, X434=9.4136, X436=1.9431, X510=126.897, X430=12.5489, X477=6.411\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-116",
+      "title": "SECOM 制造批次质量卡 116",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0704\n测试时间：02/09/2008 20:52:00\n关键传感器读数：X59=4.1782, X431=27.1552, X435=5.114, X434=14.7171, X436=1.459, X510=59.0164, X430=3.9065, X477=8.6204\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-117",
+      "title": "SECOM 制造批次质量卡 117",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0568\n测试时间：30/08/2008 05:51:00\n关键传感器读数：X59=8.9864, X431=16.6479, X435=8.5404, X434=15.0731, X436=3.4884, X510=76.8769, X430=12.9068, X477=4.7606\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-118",
+      "title": "SECOM 制造批次质量卡 118",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0041\n测试时间：28/07/2008 15:11:00\n关键传感器读数：X59=15.1509, X431=119.356, X435=1.9623, X434=13.7931, X436=2.1657, X510=75.2941, X430=36.3404, X477=5.1087\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-119",
+      "title": "SECOM 制造批次质量卡 119",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0005\n测试时间：19/07/2008 15:22:00\n关键传感器读数：X59=-12.2945, X431=10.739, X435=2.0088, X434=11.4064, X436=1.5533, X510=148.066, X430=12.7642, X477=6.1979\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-120",
+      "title": "SECOM 制造批次质量卡 120",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0694\n测试时间：02/09/2008 16:10:00\n关键传感器读数：X59=-4.4482, X431=13.2295, X435=3.5158, X434=6.3927, X436=1.3234, X510=89.1365, X430=10.2493, X477=2.9266\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-121",
+      "title": "SECOM 制造批次质量卡 121",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0434\n测试时间：23/08/2008 05:57:00\n关键传感器读数：X59=1.2673, X431=21.2647, X435=5.486, X434=12.2843, X436=2.3149, X510=37.0221, X430=6.5414, X477=2.5672\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-122",
+      "title": "SECOM 制造批次质量卡 122",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0116\n测试时间：05/08/2008 07:12:00\n关键传感器读数：X59=18.5764, X431=6.6285, X435=4.8107, X434=5.2663, X436=2.3584, X510=65.2038, X430=12.7376, X477=13.5349\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-123",
+      "title": "SECOM 制造批次质量卡 123",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1287\n测试时间：04/10/2008 01:49:00\n关键传感器读数：X59=-1.8809, X431=20.3981, X435=3.2192, X434=6.3591, X436=3.0492, X510=46.4122, X430=18.8732, X477=2.3399\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-124",
+      "title": "SECOM 制造批次质量卡 124",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1519\n测试时间：15/10/2008 02:40:00\n关键传感器读数：X59=-0.3773, X431=13.703, X435=3.5127, X434=13.9517, X436=1.8444, X510=38.7824, X430=3.2733, X477=5.0724\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-125",
+      "title": "SECOM 制造批次质量卡 125",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1507\n测试时间：14/10/2008 20:01:00\n关键传感器读数：X59=-2.9818, X431=10.8466, X435=7.1401, X434=13.3359, X436=5.8663, X510=18.8139, X430=18.1791, X477=4.622\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-126",
+      "title": "SECOM 制造批次质量卡 126",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1439\n测试时间：09/10/2008 04:34:00\n关键传感器读数：X59=-5.1645, X431=3.3355, X435=38.0251, X434=35.8462, X436=5.5475, X510=38.512, X430=5.3369, X477=4.42\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-127",
+      "title": "SECOM 制造批次质量卡 127",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0885\n测试时间：18/09/2008 10:48:00\n关键传感器读数：X59=5.4709, X431=8.8979, X435=8.326, X434=4.3402, X436=4.2759, X510=23.6735, X430=9.6418, X477=5.2009\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-128",
+      "title": "SECOM 制造批次质量卡 128",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0609\n测试时间：31/08/2008 15:09:00\n关键传感器读数：X59=-0.6936, X431=57.645, X435=3.8538, X434=4.3299, X436=5.0058, X510=55.0206, X430=4.2239, X477=5.2008\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-129",
+      "title": "SECOM 制造批次质量卡 129",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0353\n测试时间：21/08/2008 11:22:00\n关键传感器读数：X59=6.3364, X431=15.6806, X435=3.2093, X434=9.2833, X436=4.032, X510=22.6415, X430=3.0901, X477=4.6662\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-130",
+      "title": "SECOM 制造批次质量卡 130",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0713\n测试时间：03/09/2008 06:26:00\n关键传感器读数：X59=2.6218, X431=15.1789, X435=3.6388, X434=10.9589, X436=2.3301, X510=61.3861, X430=7.8291, X477=5.5797\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-131",
+      "title": "SECOM 制造批次质量卡 131",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1539\n测试时间：15/10/2008 19:15:00\n关键传感器读数：X59=-4.3518, X431=18.9163, X435=7.7965, X434=9.0452, X436=2.8491, X510=36.036, X430=35.0034, X477=5.9175\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-132",
+      "title": "SECOM 制造批次质量卡 132",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0613\n测试时间：31/08/2008 21:04:00\n关键传感器读数：X59=0.9409, X431=13.6008, X435=6.2004, X434=1.596, X436=3.6453, X510=57.971, X430=20.5989, X477=4.8856\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-133",
+      "title": "SECOM 制造批次质量卡 133",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1378\n测试时间：06/10/2008 20:36:00\n关键传感器读数：X59=8.9964, X431=7.9746, X435=3.5057, X434=13.0517, X436=3.5763, X510=35.4481, X430=16.6113, X477=7.364\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-134",
+      "title": "SECOM 制造批次质量卡 134",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0453\n测试时间：27/08/2008 12:22:00\n关键传感器读数：X59=2.2118, X431=15.0671, X435=1.7645, X434=7.4956, X436=4.0675, X510=67.884, X430=2.043, X477=3.3887\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-135",
+      "title": "SECOM 制造批次质量卡 135",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1515\n测试时间：15/10/2008 01:52:00\n关键传感器读数：X59=-5.0918, X431=11.9127, X435=6.4743, X434=4.0864, X436=3.1347, X510=31.8091, X430=17.8737, X477=6.4652\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-136",
+      "title": "SECOM 制造批次质量卡 136",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0738\n测试时间：07/09/2008 00:12:00\n关键传感器读数：X59=1.0518, X431=17.8655, X435=3.2242, X434=10.0078, X436=0.9553, X510=60.0791, X430=4.1476, X477=7.4639\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-137",
+      "title": "SECOM 制造批次质量卡 137",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0113\n测试时间：05/08/2008 06:11:00\n关键传感器读数：X59=23.9945, X431=16.2905, X435=3.9949, X434=12.1712, X436=1.2862, X510=66.7932, X430=4.8859, X477=3.61\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-138",
+      "title": "SECOM 制造批次质量卡 138",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1325\n测试时间：05/10/2008 15:30:00\n关键传感器读数：X59=1.0691, X431=13.0575, X435=1.4549, X434=12.6027, X436=3.9093, X510=84.3982, X430=15.1816, X477=4.55\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-139",
+      "title": "SECOM 制造批次质量卡 139",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0872\n测试时间：17/09/2008 04:23:00\n关键传感器读数：X59=13.5518, X431=14.6827, X435=2.5516, X434=18.1961, X436=1.6891, X510=28.4698, X430=9.5256, X477=5.5608\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-140",
+      "title": "SECOM 制造批次质量卡 140",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1343\n测试时间：06/10/2008 03:50:00\n关键传感器读数：X59=-1.1455, X431=6.2671, X435=1.6406, X434=9.1068, X436=2.8396, X510=33.8028, X430=11.3232, X477=4.1182\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-141",
+      "title": "SECOM 制造批次质量卡 141",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1418\n测试时间：08/10/2008 07:16:00\n关键传感器读数：X59=-1.97, X431=10.1895, X435=4.1082, X434=7.4823, X436=2.0077, X510=97.8166, X430=23.2438, X477=8.2902\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-142",
+      "title": "SECOM 制造批次质量卡 142",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1295\n测试时间：04/10/2008 18:15:00\n关键传感器读数：X59=2.6991, X431=6.0248, X435=1.8936, X434=8.9749, X436=1.4327, X510=47.3265, X430=19.1473, X477=6.2357\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-143",
+      "title": "SECOM 制造批次质量卡 143",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0765\n测试时间：08/09/2008 19:33:00\n关键传感器读数：X59=0.5564, X431=24.3604, X435=7.9585, X434=16.3297, X436=1.9852, X510=43.1206, X430=15.3673, X477=5.8414\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-144",
+      "title": "SECOM 制造批次质量卡 144",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0993\n测试时间：21/09/2008 16:43:00\n关键传感器读数：X59=-1.7155, X431=34.9032, X435=4.6662, X434=9.9782, X436=1.3044, X510=35.1531, X430=11.8426, X477=4.2076\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-145",
+      "title": "SECOM 制造批次质量卡 145",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1204\n测试时间：30/09/2008 19:17:00\n关键传感器读数：X59=-6.0255, X431=12.7322, X435=3.4175, X434=7.2464, X436=1.9857, X510=63.1579, X430=8.4986, X477=3.6401\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-146",
+      "title": "SECOM 制造批次质量卡 146",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0662\n测试时间：02/09/2008 05:46:00\n关键传感器读数：X59=-2.7427, X431=17.1008, X435=4.4472, X434=11.2884, X436=3.9439, X510=60.6357, X430=47.5142, X477=10.6183\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-147",
+      "title": "SECOM 制造批次质量卡 147",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0509\n测试时间：29/08/2008 04:55:00\n关键传感器读数：X59=5.4991, X431=28.4973, X435=7.2425, X434=19.7531, X436=4.4576, X510=29.4537, X430=29.5041, X477=5.2686\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-148",
+      "title": "SECOM 制造批次质量卡 148",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1241\n测试时间：02/10/2008 10:03:00\n关键传感器读数：X59=3.2573, X431=12.4988, X435=8.929, X434=7.9539, X436=3.7127, X510=68.0089, X430=12.702, X477=2.991\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-149",
+      "title": "SECOM 制造批次质量卡 149",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0440\n测试时间：23/08/2008 13:02:00\n关键传感器读数：X59=1.0636, X431=18.6293, X435=5.5585, X434=12.278, X436=3.5578, X510=35.6979, X430=6.0897, X477=7.3977\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-150",
+      "title": "SECOM 制造批次质量卡 150",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0237\n测试时间：17/08/2008 22:03:00\n关键传感器读数：X59=8.4236, X431=8.3502, X435=3.3525, X434=8.6822, X436=2.0918, X510=132.53, X430=5.8124, X477=10.099\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-151",
+      "title": "SECOM 制造批次质量卡 151",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0144\n测试时间：06/08/2008 21:15:00\n关键传感器读数：X59=-8.3127, X431=217.42, X435=201.344, X434=203.962, X436=201.183, X510=77.7494, X430=232.853, X477=4.1397\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-152",
+      "title": "SECOM 制造批次质量卡 152",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0606\n测试时间：31/08/2008 10:59:00\n关键传感器读数：X59=1.8173, X431=20.3373, X435=2.9594, X434=13.2642, X436=5.6509, X510=50.7439, X430=5.6853, X477=3.4949\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-153",
+      "title": "SECOM 制造批次质量卡 153",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0083\n测试时间：04/08/2008 00:39:00\n关键传感器读数：X59=12.4309, X431=15.6819, X435=4.2667, X434=11.6408, X436=1.7283, X510=68.6627, X430=7.7151, X477=10.2688\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-154",
+      "title": "SECOM 制造批次质量卡 154",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1079\n测试时间：25/09/2008 11:09:00\n关键传感器读数：X59=-0.9364, X431=27.6255, X435=6.5623, X434=14.3617, X436=1.8491, X510=25.3365, X430=15.4753, X477=2.9235\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-155",
+      "title": "SECOM 制造批次质量卡 155",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1365\n测试时间：06/10/2008 13:55:00\n关键传感器读数：X59=-0.0345, X431=13.0573, X435=8.0899, X434=11.4466, X436=2.7115, X510=46.875, X430=13.5622, X477=7.1003\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-156",
+      "title": "SECOM 制造批次质量卡 156",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1483\n测试时间：13/10/2008 15:42:00\n关键传感器读数：X59=-1.7382, X431=12.6941, X435=7.232, X434=12.4472, X436=3.3855, X510=20.6349, X430=37.9753, X477=8.3401\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-157",
+      "title": "SECOM 制造批次质量卡 157",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0449\n测试时间：24/08/2008 13:03:00\n关键传感器读数：X59=1.9482, X431=14.5779, X435=4.1761, X434=14.1928, X436=4.2787, X510=91.9861, X430=16.8007, X477=9.1675\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-158",
+      "title": "SECOM 制造批次质量卡 158",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0352\n测试时间：21/08/2008 06:10:00\n关键传感器读数：X59=5.0809, X431=28.5977, X435=3.9465, X434=11.1349, X436=2.3586, X510=53.4918, X430=12.8674, X477=8.4171\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-159",
+      "title": "SECOM 制造批次质量卡 159",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-0610\n测试时间：31/08/2008 15:13:00\n关键传感器读数：X59=0.1891, X431=24.1427, X435=3.9278, X434=12.7389, X436=3.5287, X510=42.6117, X430=5.0727, X477=5.7327\n线内测试结论：pass（正常，无需异常复核）\n原始标签：-1（1=fail，-1=pass）\n数据划分：holdout",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    },
+    {
+      "doc_id": "SECOM-E2E-160",
+      "title": "SECOM 制造批次质量卡 160",
+      "doc_type": "policy",
+      "version": "v1",
+      "content": "批次编号：SEC-1212\n测试时间：01/10/2008 05:56:00\n关键传感器读数：X59=-3.0055, X431=17.9572, X435=4.3792, X434=9.2914, X436=2.0277, X510=52.8402, X430=15.4036, X477=4.3632\n线内测试结论：fail（异常，应进入复核）\n原始标签：1（1=fail，-1=pass）\n数据划分：validation",
+      "source": {
+        "type": "public",
+        "name": "UCI SECOM (Dataset 179)",
+        "url": "https://archive.ics.uci.edu/dataset/179",
+        "license": "CC BY 4.0",
+        "file": "data/external_sim/raw/secom.zip",
+        "rows": 1567,
+        "features": 590,
+        "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量；KB 与评测题同源行派生，测检索定位与答案抽取，不代表未知事实泛化",
+        "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "transcribed_at": "2026-12-01"
+      }
+    }
+  ]
+}

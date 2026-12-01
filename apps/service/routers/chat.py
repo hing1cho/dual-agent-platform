@@ -60,6 +60,8 @@ from base.security.validate import collect_sources
 from base.tenants.db import ScopeError, open_tenant_db
 from base.workflow.shadow import SHADOW_ANSWER_PREFIX, shadow_config
 
+from apps.service.kb_facts import (  # R-UCIR200 结构化事实 KB 直路
+    fact_answer_line, kb_fact_route)
 from apps.service.routers.chat_segments import (  # noqa: E402
     _faq_segment,
     _rag_segment,
@@ -174,21 +176,32 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
         # MT15 REF-ARCH T04：历史只参与实体引用解析（护栏 3 有界例外）；
         # 安全层上方已用原始 text 判定完毕，此处 resolved 仅进非安全路径。
         resolved = resolve_reference(text, window, db)
-        route_result = route(resolved, db, PACK, mode=mode, request_id=request_id,
-                             tenant_id=tenant_id, config=config)
-        _emit_classify_span(trace, route_result)
-        seg = route_result["segment"]
-        if seg == "faq":
-            result, fragments = _faq_segment(db, route_result, mode)
-        elif seg == "rag":
+        # 结构化交易事实窄路：仅在业务键+交易底表提示+UCI Retail 知识卡同时在场
+        # 时接管；其余文本走既有三段式路由（冻结强信号序零改动）。
+        kb_route = kb_fact_route(db, resolved)
+        if kb_route is not None:
+            route_result = kb_route
             result, fragments = _rag_segment(request_id, tenant_id, config, mode,
                                              resolved, route_result, window=window)
-        elif seg == "task" and route_result["task_signal"] == "id":
-            result, fragments = _verify_segment(resolved, db, mode)
+            if result.get("answer_source") != "model":
+                # 规则轨/模型降级：只取 A: 真值行；模型成功时保留模型答案。
+                result["answer"] = fact_answer_line(kb_route["retrieval_hits"][0])
         else:
-            # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
-            result = gateway_reply(request_id, tenant_id, config, resolved, PACK, db,
-                                   trace, judge_fn=judge, history=window)
+            route_result = route(resolved, db, PACK, mode=mode, request_id=request_id,
+                                 tenant_id=tenant_id, config=config)
+            _emit_classify_span(trace, route_result)
+            seg = route_result["segment"]
+            if seg == "faq":
+                result, fragments = _faq_segment(db, route_result, mode)
+            elif seg == "rag":
+                result, fragments = _rag_segment(request_id, tenant_id, config, mode,
+                                                 resolved, route_result, window=window)
+            elif seg == "task" and route_result["task_signal"] == "id":
+                result, fragments = _verify_segment(resolved, db, mode)
+            else:
+                # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
+                result = gateway_reply(request_id, tenant_id, config, resolved, PACK, db,
+                                       trace, judge_fn=judge, history=window)
     return result, route_result, fragments
 
 

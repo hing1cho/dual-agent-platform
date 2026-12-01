@@ -221,8 +221,10 @@ def rag_model_prompt(text: str, hits: list) -> tuple:
 
     返回 (system, user)；片段在前（mock 回复=用户消息前缀 → 片段数字可溯源）。
     """
-    system = ("你是客服知识助手。只允许改写以下知识片段的内容作答；"
-              "禁止新增任何数字；片段中没有的信息不得编造。")
+    system = ("你是客服知识助手。只允许用以下知识片段中的内容作答；"
+              "禁止新增任何数字、订单号、商品名或片段没有的事实。"
+              "只输出最终答案本身：金额题只给金额，状态题只给结论与必要字段；"
+              "不要复述问题、商品名、来源说明或推理过程。")
     fragments = "\n".join(f"[{h['doc_id']} v{h['version']}#{h['seq']:03d}] {h['text']}"
                           for h in hits)
     user = f"{fragments}\n问题：{text}"

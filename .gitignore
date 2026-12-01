@@ -28,3 +28,10 @@ wheelhouse/
 
 # A M5 T02（specs/a-m5-privatization-poc specs S2）：出厂报表=生成物不入 git（learning_curve 既有 tracked 交付物零改动，EXECUTION-NOTES §1.5）
 reports/factory_manifest_*.json
+
+# 外部公开真实数据仿真包：原始下载件不入 git，只保留派生用例/清单/报告
+data/external_sim/raw/
+
+# 端到端评测/smoke 过程产物不入 git（正式结果用固定名，smoke 仅为调试中间态）
+reports/external_e2e_smoke_*.json
+reports/judge_llm_smoke.json

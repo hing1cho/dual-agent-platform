@@ -109,14 +109,30 @@ def _citations_from_hits(hits: list, k: int = TOP_CITATIONS_K) -> list:
              "process": h["process"]} for h in hits[:k]]
 
 
+def _preferred_excerpt_line(text: str) -> str:
+    """片段要点行：优先取「线内测试结论」等结论行，缺省退回首行。
+
+    R-SECOM160 知识卡首行是批次编号，原实现只取首行会答成编号拼接；此处仍逐字
+    摘录原文行、不生成新句，仅把业务结论行提到前面。无匹配时行为与旧版逐字一致。
+    """
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if not lines:
+        return ""
+    for keyword in ("线内测试结论：", "测试结论：", "结论："):
+        for line in lines:
+            if keyword in line:
+                return line
+    return lines[0]
+
+
 def _answer_excerpt(conn, hits: list, k: int = TOP_CITATIONS_K) -> str:
-    """top1..top3 片段要点行摘录（截取原文首行，去重保序，不生成新句）。"""
+    """top1..top3 片段要点行摘录（截取原文行，结论优先，去重保序，不生成新句）。"""
     pieces = []
     for h in hits[:k]:
         text = _chunk_text(conn, h["doc_id"], h["version"], h["seq"]) or ""
-        first = text.splitlines()[0].strip() if text.strip() else ""
-        if first and first not in pieces:
-            pieces.append(first)
+        line = _preferred_excerpt_line(text)
+        if line and line not in pieces:
+            pieces.append(line)
     return "；".join(pieces)
 
 

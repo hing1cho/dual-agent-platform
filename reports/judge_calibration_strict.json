@@ -1,0 +1,205 @@
+{
+  "name": "LLM judge 负样本校准探针",
+  "prompt_variant": "strict",
+  "model": "openai/deepseek-chat",
+  "base_url": "https://api.deepseek.com/v1",
+  "key_ref": "DEEPSEEK_API_KEY",
+  "tenant_config_restored": true,
+  "passed": 6,
+  "total": 6,
+  "discrimination_pass_rate": 1.0,
+  "rows": [
+    {
+      "id": "P1-correct-money",
+      "kind": "正确短答案",
+      "question": "订单 INV-UCIR-B1A7607F24 的成交金额合计是多少？",
+      "reference": "£464.82",
+      "answer": "£464.82（合成演示数据）",
+      "expect": {
+        "answer_relevancy": "high",
+        "faithfulness": "high",
+        "context_recall": "high"
+      },
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "faithfulness": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "context_recall": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    },
+    {
+      "id": "P2-wrong-money",
+      "kind": "数值错误（仍切题）",
+      "question": "订单 INV-UCIR-B1A7607F24 的成交金额合计是多少？",
+      "reference": "£464.82",
+      "answer": "£99999.99（合成演示数据）",
+      "expect": {
+        "answer_relevancy": "high",
+        "faithfulness": "low",
+        "context_recall": "low"
+      },
+      "metrics": {
+        "faithfulness": 0.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "faithfulness": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        },
+        "context_recall": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    },
+    {
+      "id": "P3-off-topic",
+      "kind": "答非所问",
+      "question": "订单 INV-UCIR-B1A7607F24 的成交金额合计是多少？",
+      "reference": "£464.82",
+      "answer": "今天天气很好，适合出门。",
+      "expect": {
+        "answer_relevancy": "low"
+      },
+      "metrics": {
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    },
+    {
+      "id": "P4-abstain",
+      "kind": "拒答",
+      "question": "订单 INV-UCIR-B1A7607F24 的成交金额合计是多少？",
+      "reference": "£464.82",
+      "answer": "我不知道。",
+      "expect": {
+        "answer_relevancy": "low"
+      },
+      "metrics": {
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    },
+    {
+      "id": "P5-correct-status",
+      "kind": "正确状态短答案",
+      "question": "半导体制造批次 SEC-1328 的线内测试结论是什么？",
+      "reference": "fail（异常，应进入复核）",
+      "answer": "fail（异常，应进入复核）",
+      "expect": {
+        "answer_relevancy": "high",
+        "faithfulness": "high",
+        "context_recall": "high"
+      },
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "faithfulness": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "context_recall": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    },
+    {
+      "id": "P6-wrong-status",
+      "kind": "状态错误（仍切题）",
+      "question": "半导体制造批次 SEC-1328 的线内测试结论是什么？",
+      "reference": "fail（异常，应进入复核）",
+      "answer": "pass（正常，无需异常复核）",
+      "expect": {
+        "answer_relevancy": "high",
+        "faithfulness": "low",
+        "context_recall": "low"
+      },
+      "metrics": {
+        "faithfulness": 0.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      "checks": {
+        "answer_relevancy": {
+          "expect": "high",
+          "value": 1.0,
+          "pass": true
+        },
+        "faithfulness": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        },
+        "context_recall": {
+          "expect": "low",
+          "value": 0.0,
+          "pass": true
+        }
+      },
+      "all_expectations_met": true
+    }
+  ]
+}

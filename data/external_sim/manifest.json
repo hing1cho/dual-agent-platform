@@ -1,0 +1,95 @@
+{
+  "name": "外部公开真实数据生产仿真包",
+  "generated_at": "2026-12-01",
+  "generator": "scripts/build_external_sim.py",
+  "classification": "public_real_derived",
+  "boundary": [
+    "公开真实数据派生，不等于线上生产流量",
+    "问题模板为仿真，答案为原始字段真值派生",
+    "R- 分母独立，不与 S-/G- 混用",
+    "原始下载件不入库，只保留哈希与派生用例"
+  ],
+  "seed": 20261201,
+  "sources": {
+    "online_retail": {
+      "type": "public",
+      "name": "UCI Online Retail (Dataset 352)",
+      "url": "https://archive.ics.uci.edu/dataset/352/online-retail",
+      "mirror": "github.com/eaintkyawthmu/UCI_Online_Retail_Dataset_Cleaned_Version @ f2ce9cf",
+      "license": "CC BY 4.0",
+      "file": "data/external_sim/raw/Online_Retail.xlsx",
+      "rows": 541909,
+      "note": "真实英国非门店零售交易；问题模板为仿真，答案为字段真值派生；非真实客服会话",
+      "sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d"
+    },
+    "secom": {
+      "type": "public",
+      "name": "UCI SECOM (Dataset 179)",
+      "url": "https://archive.ics.uci.edu/dataset/179",
+      "license": "CC BY 4.0",
+      "file": "data/external_sim/raw/secom.zip",
+      "rows": 1567,
+      "features": 590,
+      "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量",
+      "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e"
+    }
+  },
+  "outputs": {
+    "retail_cases": {
+      "file": "data/external_sim/r_uciretail_service_200.json",
+      "count": 200
+    },
+    "secom_eval": {
+      "file": "data/external_sim/r_secom_factory_eval_160.json",
+      "count": 160,
+      "meta": {
+        "selected_feature_columns": [
+          59,
+          431,
+          435,
+          434,
+          436,
+          510,
+          430,
+          477
+        ],
+        "imputation_medians": [
+          1.1473,
+          16.6564,
+          4.556,
+          10.1823,
+          2.76145,
+          47.6089,
+          11.0169,
+          5.1817
+        ],
+        "split_counts": {
+          "train": 939,
+          "validation": 312,
+          "holdout": 316
+        },
+        "eval_count": 160,
+        "label_distribution": {
+          "fail": 40,
+          "pass": 120
+        },
+        "eval_sampling": "分层富化：最多 40 个 fail + 补足 pass；用于区分度测试，不代表自然故障率",
+        "source": {
+          "type": "public",
+          "name": "UCI SECOM (Dataset 179)",
+          "url": "https://archive.ics.uci.edu/dataset/179",
+          "license": "CC BY 4.0",
+          "file": "data/external_sim/raw/secom.zip",
+          "rows": 1567,
+          "features": 590,
+          "note": "真实半导体制造批次传感数据与 pass/fail 标签；问题模板为仿真，非 fab 生产流量",
+          "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e"
+        }
+      }
+    },
+    "secom_train": {
+      "file": "data/external_sim/r_secom_factory_train.json",
+      "count": 939
+    }
+  }
+}
