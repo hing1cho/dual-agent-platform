@@ -455,7 +455,9 @@ def main() -> int:
 
     kb_import: dict[str, Any] = {}
     if args.side in ("both", "service"):
-        rows = build_kb_rows(service_cases, manifest, "service")
+        # KB 必须由全量 cases 构建：--limit 只截断 API 评测子集，不能覆盖 KB 文件，
+        # 否则小样本冒烟会把 kb_service_e2e.json 从 200 行截成 N 行（破坏复算基线）。
+        rows = build_kb_rows(service_payload["cases"], manifest, "service")
         kb_service_path = DATA / "kb_service_e2e.json"
         write_json(kb_service_path, {"rows": rows})
         rep = import_rows(rows, side="service", tenant="retail_demo_1",
@@ -465,7 +467,7 @@ def main() -> int:
         if rep["errors"]:
             raise RuntimeError(f"客服 KB 导入失败：{rep['errors'][:2]}")
     if args.side in ("both", "factory"):
-        rows = build_kb_rows(factory_cases, manifest, "factory")
+        rows = build_kb_rows(factory_payload["cases"], manifest, "factory")
         kb_factory_path = DATA / "kb_factory_e2e.json"
         write_json(kb_factory_path, {"rows": rows})
         rep = import_rows(rows, side="factory", tenant="factory_demo",

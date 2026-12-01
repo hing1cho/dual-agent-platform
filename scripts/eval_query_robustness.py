@@ -104,8 +104,12 @@ def baseline_query(case: dict[str, Any]) -> str:
     return case.get("question", "")
 
 
+VARIANTS = ("baseline", "drop_hint", "colloquial", "noisy",
+            "synonym", "typo", "case_mix", "prefix_drop")
+
+
 def _variants(case: dict[str, Any]) -> dict[str, str]:
-    """确定性生成四种问法；返回 query 字符串（评测侧适配，不改生产代码）。"""
+    """确定性生成多问法；返回 query 字符串（评测侧适配，不改生产代码）。"""
     base = baseline_query(case)
     q = case.get("question", "")
     kind = case.get("kind")
@@ -125,8 +129,9 @@ def _variants(case: dict[str, Any]) -> dict[str, str]:
     for h in FACT_HINTS:
         drop = drop.replace(h, "")
     out["drop_hint"] = drop.strip() or base
+    key = drop.strip() or base  # 纯业务键，供后续变体复用
 
-    # 2) 口语化：用业务键 + 口语问法（去掉 FACT_HINT，模拟用户不会说术语）
+    # 2) 口语化：业务键 + 口语问法（模拟用户不会说术语）
     colloquial_map = {
         "cancellation_invoice": "这单取消了没",
         "invoice_total": "这单一共多少钱",
@@ -134,14 +139,47 @@ def _variants(case: dict[str, Any]) -> dict[str, str]:
         "semiconductor_pass_fail": "这批测试合格吗",
     }
     suffix = colloquial_map.get(kind, "")
-    out["colloquial"] = (drop.strip() + " " + suffix).strip() if suffix else drop.strip() or base
+    out["colloquial"] = (key + " " + suffix).strip() if suffix else key
 
-    # 3) 噪声：加语气词 + 错别字 + 多余空格（FTS 清洗后应仍能命中实体键）
-    noisy = drop.strip() or base
-    if noisy:
-        noisy = "请问 " + noisy + " 呢 谢了"
-        noisy = noisy.replace("多少", "多 少")
-    out["noisy"] = noisy or base
+    # 3) 噪声：加语气词 + 错别字 + 多余空格
+    noisy = "请问 " + key + " 呢 谢了" if key else base
+    out["noisy"] = noisy.replace("多少", "多 少")
+
+    # 4) 同义词：口语后缀换成同义说法（单价→价格、取消→退单）
+    synonym_map = {
+        "cancellation_invoice": "这单退了吗",
+        "invoice_total": "这单总共得付多少",
+        "unit_price": "这个卖多少钱",
+        "semiconductor_pass_fail": "这批有没有问题",
+    }
+    syn = synonym_map.get(kind, "")
+    out["synonym"] = (key + " " + syn).strip() if syn else key
+
+    # 5) 错字：口语后缀打错一个字（单价→单介、多少→多小）
+    typo_map = {
+        "cancellation_invoice": "这单取销了没",
+        "invoice_total": "这单一共多少线",
+        "unit_price": "这个商品单介多少",
+        "semiconductor_pass_fail": "这批测式合格吗",
+    }
+    typo = typo_map.get(kind, "")
+    out["typo"] = (key + " " + typo).strip() if typo else key
+
+    # 6) 大小写混写：英文业务键大小写交替（用户随意输入）
+    out["case_mix"] = "".join(
+        ch.upper() if i % 2 else ch.lower() for i, ch in enumerate(key)
+    ) if key else base
+
+    # 7) 去前缀：用户只报核心键（"帮我查 DE7BBAE519 这单" / "1328 这批"），
+    #    保留词间空格——真实输入不会把英文商品名连成一个不可切分的词。
+    prefix = key
+    inv_core = INV_RE.search(q)
+    sec_core = SEC_RE.search(q)
+    if inv_core:
+        prefix = inv_core.group(0).split("-")[-1]
+    elif sec_core:
+        prefix = sec_core.group(0).split("-")[-1]
+    out["prefix_drop"] = prefix or key
     return out
 
 
@@ -166,8 +204,7 @@ def evaluate_side(side: str) -> dict[str, Any]:
         f"{side}: case {len(cases)} 与 KB {len(kb_rows)} 数量不一致，映射失效")
     db = build_memory_db(side)
     per_variant: dict[str, dict[str, int]] = {
-        name: {"hit": 0, "total": 0}
-        for name in ("baseline", "drop_hint", "colloquial", "noisy")
+        name: {"hit": 0, "total": 0} for name in VARIANTS
     }
     degraded: list[dict[str, Any]] = []
     try:

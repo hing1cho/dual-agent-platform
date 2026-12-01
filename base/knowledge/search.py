@@ -22,10 +22,21 @@ DEFAULT_K = 5
 # 会触发 fts5 syntax error（审计 Must 9：q=" 500）——清洗单源函数，A 侧同源引用
 FTS_SYNTAX_CHARS = str.maketrans("", "", '"()*:^{}')
 
+# FTS5 布尔保留字：作为独立词项出现在查询里（如英文商品名 "BOWLS AND SPOONS"
+# 的 AND）时，裸写会被当运算符导致 OR 兜底串语法错误 → 整条无召回。
+# 转义成带引号的 phrase 后按普通词匹配，不改变 AND 主查询的运算符语义。
+FTS_RESERVED = {"AND", "OR", "NOT", "NEAR"}
+
 
 def clean_fts_token(token: str) -> str:
     """去 FTS5 语法字符（单源；清洗后空 token 由调用方剔除）。"""
     return (token or "").translate(FTS_SYNTAX_CHARS)
+
+
+def _or_clause(tokens: list[str]) -> str:
+    """OR 兜底串：保留字词项加引号转义，其余原样，避免 FTS5 语法错误。"""
+    return " OR ".join(f'"{t}"' if t.upper() in FTS_RESERVED else t
+                       for t in tokens)
 
 _SEARCH_SQL = (
     "SELECT d.id AS doc_id, d.title AS doc_title, c.version AS version, c.seq AS seq,"
@@ -63,7 +74,7 @@ def search(db, query: str, k: int = DEFAULT_K, allow_or_fallback: bool = True) -
     try:
         rows = db.execute(_SEARCH_SQL, (" ".join(tokens), k)).fetchall()
         if not rows and allow_or_fallback and len(tokens) > 1:
-            rows = db.execute(_SEARCH_SQL, (" OR ".join(tokens), k)).fetchall()
+            rows = db.execute(_SEARCH_SQL, (_or_clause(tokens), k)).fetchall()
     except sqlite3.OperationalError as e:
         # FTS 语法错误兜底（清洗漏网形态）→ ValueError=调用层既有 422 映射
         raise ValueError("查询触发检索语法错误") from e

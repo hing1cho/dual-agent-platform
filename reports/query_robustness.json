@@ -28,36 +28,43 @@
         },
         {
           "variant": "colloquial",
-          "hit": 199,
+          "hit": 200,
           "total": 200,
-          "hit_rate": 0.995
+          "hit_rate": 1.0
         },
         {
           "variant": "noisy",
-          "hit": 199,
+          "hit": 200,
           "total": 200,
-          "hit_rate": 0.995
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "synonym",
+          "hit": 200,
+          "total": 200,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "typo",
+          "hit": 200,
+          "total": 200,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "case_mix",
+          "hit": 200,
+          "total": 200,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "prefix_drop",
+          "hit": 200,
+          "total": 200,
+          "hit_rate": 1.0
         }
       ],
-      "degraded_count": 2,
-      "degraded_samples": [
-        {
-          "case_id": "R-UCIR-P-120",
-          "variant": "colloquial",
-          "target_doc_id": "UCIR-E2E-172",
-          "kind": "unit_price",
-          "query": "CONDIMENT TRAY 4 BOWLS AND 4 SPOONS 这个商品单价多少",
-          "retrieved_doc_ids": []
-        },
-        {
-          "case_id": "R-UCIR-P-120",
-          "variant": "noisy",
-          "target_doc_id": "UCIR-E2E-172",
-          "kind": "unit_price",
-          "query": "请问 CONDIMENT TRAY 4 BOWLS AND 4 SPOONS 呢 谢了",
-          "retrieved_doc_ids": []
-        }
-      ]
+      "degraded_count": 0,
+      "degraded_samples": []
     },
     "factory": {
       "cases": 160,
@@ -83,6 +90,30 @@
         },
         {
           "variant": "noisy",
+          "hit": 160,
+          "total": 160,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "synonym",
+          "hit": 160,
+          "total": 160,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "typo",
+          "hit": 160,
+          "total": 160,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "case_mix",
+          "hit": 160,
+          "total": 160,
+          "hit_rate": 1.0
+        },
+        {
+          "variant": "prefix_drop",
           "hit": 160,
           "total": 160,
           "hit_rate": 1.0

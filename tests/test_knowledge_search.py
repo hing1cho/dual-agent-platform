@@ -130,6 +130,20 @@ def test_empty_and_overlong_query_rejected(db):
         search(db, "字" * 201)
 
 
+def test_fts_reserved_word_in_or_fallback(db):
+    """英文商品名含 FTS5 保留字 AND：口语后缀触发 OR 兜底时不得语法错误。
+
+    baseline 查询恰好把 AND 当运算符命中；加口语词后 AND 主查询零命中，
+    OR 兜底若裸写 AND 会抛 syntax error → 整条无召回。修复后保留字加引号
+    当普通词匹配，两种问法都应召回同一张卡。
+    """
+    _add_doc(db, "调味盘", "Q: 商品“CONDIMENT TRAY 4 BOWLS AND 4 SPOONS”单价？\nA: 9.95 元")
+    base = search(db, "CONDIMENT TRAY 4 BOWLS AND 4 SPOONS", k=3)
+    suffix = search(db, "CONDIMENT TRAY 4 BOWLS AND 4 SPOONS 这个商品单价多少", k=3)
+    assert base and suffix
+    assert base[0]["doc_id"] == suffix[0]["doc_id"]
+
+
 def test_k_takes_five_default(db):
     for i in range(7):
         _add_doc(db, f"条款{i}", f"Q: 退款问题{i}？\nA: 审核后 {i} 天退回。")
