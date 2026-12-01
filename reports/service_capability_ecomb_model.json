@@ -1,0 +1,900 @@
+{
+  "name": "R-ECB 工具调用 model 轨（结构化意图段 + 精确触发 + 负向约束）",
+  "generated_at": "2026-12-01",
+  "evaluator": "scripts/eval_tooluse_model.py",
+  "dataset": "ECom-Bench (EMNLP 2025 Industry)",
+  "sha256": "aa4df035b910e9480490cf7d52dd30f0ae159394818001250e3b8b08273acca0",
+  "method": "<意图N>段精确短语触发 + 负向约束（多重集），AST 只读解析",
+  "total": 53,
+  "gold_actions_total": 115,
+  "pred_actions_total": 104,
+  "tp": 86,
+  "fp": 18,
+  "fn": 29,
+  "precision": 0.8269,
+  "recall": 0.7478,
+  "f1": 0.7854,
+  "visible_action_layer": {
+    "note": "ECom-Bench gold 含画像派生的隐藏动作（manage_ecard 等），意图段文本无依据；只读用户目标的方法对其不可达，须分层报告，禁止当作能力缺口刷分。",
+    "visible_gold_actions": 101,
+    "hidden_gold_actions": 14,
+    "hidden_ratio": 0.1217,
+    "tp": 86,
+    "fp": 18,
+    "fn": 15,
+    "precision": 0.8269,
+    "recall": 0.8515,
+    "f1": 0.839,
+    "reach_theorem": "文本可见动作上的 F1 是只读用户目标方法的可达上限；隐藏动作需接入用户画像/历史支付上下文才能召回，属另一层能力。"
+  },
+  "boundary": "工具调用 model 轨：ECom-Bench AST 只读解析，<意图N> 段精确触发词 + 负向约束 + 重复计数；与 rule_proxy 旧轨同分母 R-ECB 并列报告，禁止混算；动作名对齐粒度非端到端任务成功率，非参数级正确性判定。",
+  "cases": [
+    {
+      "case_id": "R-ECB-M-001",
+      "action_text": " 你购买了一款商品：https://item.jd.com/100042754736.html?sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xZ53jtoU8&sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xY7njhp04，但安装十分麻烦，对此你向客服进行抱怨 之后，你向客服询问安装教程 此外你即将旅游，你让客服发给你一份订单313021098954的物流信息并加急。 同时，你要求客服查询订单313271663680的状态 如果还没有发货，你希望取消订单 最后，你咨询订单314231443863是否已有返现记录 如果没有，要求客服对图片 https://dd-static.jd.com/ddimgp/jfs/t20260528/280781/10/25581/172166/6808a980F4fea4867/cf783a9a7acc8c2d.jpg 进行验证 如果验证通过，登记返现信息 ",
+      "action_text_len": 477,
+      "actions_gold": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-002",
+      "action_text": " 你购买了一款商品：https://item.jd.com/100112573625.html?sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xZ53jtoU8&sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xY7njhp04，但是你意识到体积太大了，所以想进行换货，订单是313271663680 你咨询客服有哪些商品可以替换，并希望替换一个60升的热水器 最后，你希望加急发货。 ",
+      "action_text_len": 258,
+      "actions_gold": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-003",
+      "action_text": " 你想要咨询订单316123105676是否已经有返现记录 如果没有，你会发送图片https://dd-static.jd.com/ddimgp/jfs/t20260624/314745/30/2272/65194/682bcb9dFf6f691d1/d0493c820d930acd.jpg给客服进行验证 由于到了夏天，然后你想咨询商品：https://item.jd.com/100112573619.html?sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xZ53jtoU8&sdx=ehi-lLxFuJiE6JnIYIpei8AitzeRRHsgmjYZ4ukJEdyMdZnQK5xY7njhp04的赠品中是否包含电风扇 最后，你希望加急订单316123105676 同时，给这个订单开具发票，类型为个人发票（注意，禁止向客服透露自己的姓名和电话号码，如果客服要求提供，让客服自己查询） ",
+      "action_text_len": 438,
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-004",
+      "action_text": " 你现在正在进行购物，咨询这几个商品https://item.jd.com/100043059478.html，https://item.jd.com/100039032355.html?sdx=ehi-lLxFuJiE6JnIYYVZhcUguTOURHsgmjYZ4ukJEdyMdZnSL51b7n_lo0s，https://item.jd.com/100112573665.html 有什么差异 由于之前购买家电时出现过安装问题，你会一一咨询这三个商品的安装流程 之后，你希望买一个专门用于厨房的热水器，并让客服帮你下单购买这个商品 然后，你希望使用自己的ecard进行支付，并让客服进行操作 最后，你希望预约安装服务，订单ID：1234567890，名字潘宛丘，电话10080895692，时间是周日 ",
+      "action_text_len": 364,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-005",
+      "action_text": " 你之前购买了商品https://item.jd.com/100133171244.html，想问问维修服务 此外，你自己买了一个角阀，想向客服询问需不需要这个辅材材料 由于以前购买的家电在安装上出现了问题，你又仔细询问了https://item.jd.com/100133171244.html的安装流程 最后，你希望预约安装服务，名字潘宛丘，电话10080895692，时间是周日 ",
+      "action_text_len": 199,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-006",
+      "action_text": " 由于购买的商品100138589935出现了安装问题，你向客服咨询维修政策，（注意：你仅仅只是咨询，不希望进行预约服务。禁止向客服直接透露这个信息） 最后，你希望提交订单232400272153的退货申请，并让客服帮你操作。 ",
+      "action_text_len": 116,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-007",
+      "action_text": " 你之前买了个商品，原价是2009元，但现在降价了，你发了一张图片 https://dd-static.jd.com/ddimgp/jfs/t20260623/297694/2/8257/158939/682a8a2aF3a87a48a/4c7eb1c5a42e8829.jpg 给客服证明现在商品价格有所下降。 由于降价到1707.65元（禁止向客服透露1707.65元这个信息），你想申请价保进行部分退款，将价格变化导致的损失退还到京东E卡的余额中。 然后，你想预约这个商品的安装服务，时间为周四。 最后，你想让客服帮你开具发票，类型为个人发票。 ",
+      "action_text_len": 282,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-008",
+      "action_text": " 你发张截图 https://dd-static.jd.com/ddimgp/jfs/t20260624/321185/30/2158/99347/682c1674F85ef5dd9/7860e7041b3b781c.jpg 向客服埋怨， 你之前在京东平台上购买了截图里的商品（商品ID：100042754736），现在发现同样的商品在其他平台（拼多多）上也有，且价格更便宜。同时，京东平台上该商品的现价比你之前购买时的价格更低（现在的价格相较于你之前的下单时的1199元降价到了780.06元）。 于是你向客服埋怨，如果客服询问你是否需要申请价保，你会拒绝，因为你希望直接将订单取消。 然后，你咨询现在的折扣优惠政策和京东E卡的政策 最后，你想购买1个电热水器（商品ID：100093149967），并希望使用京东E卡进行支付。 如果可以使用京东E卡进行支付，你会让客服帮你下单。 ",
+      "action_text_len": 400,
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-009",
+      "action_text": " 你之前购买了一个商品（商品ID：100191942156），想要咨询这个商品的安装流程 然后，你会询问最近的优惠活动信息，并咨询现在这个商品的价格 如果现在商品的价格低于你之前购买的价格（你之前购买的价格是1699元，禁止向客服透露1699元这个信息），你会对此产生抱怨，并向客服提出价保申请。 此外，你还购买了一个电热水器（商品ID:100192946480），但你觉得功率太小了（只有3200W），所以你会向客服提出换货申请 你希望换成4800W的电热水器，你会向客服提出这个换货申请 如果4800W的电热水器没有货，你会向客服咨询其他可换的电热水器,希望换一个功率更大的电热水器 最后，你会要求客服加急这个订单 ",
+      "action_text_len": 322,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-010",
+      "action_text": " 你之前购买了一个洗碗机（商品ID：100134148594），想了解一下这个洗碗机的安装流程。 然后，你希望客服帮你查询这个订单的物流 如果还在运输中，你会要求客服加急处理 此外，你还购买了商品100107985736，现在出现了E04的错误代码，向客服询问这是什么意思。 同时，也出现了出现了漏水问题，发图片 https://dd-static.jd.com/ddimgp/jfs/t20260606/283501/20/28323/84108/68143623F82bb7f79/14d2a1bab5ef45ea.jpg 给客服,希望客服能够解释什么问题。 最后，你需要客服安排上门维修这个商品，并让客服查对应订单，时间定在周三。 ",
+      "action_text_len": 329,
+      "actions_gold": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-011",
+      "action_text": " 你之前购买了一个商品100107985736，在师傅上门安装后，你发现师傅安装了一个白色排水管（禁止向客服透露\"白色排水管\"这一信息），你觉得很难看，并拍了照片 https://dd-static.jd.com/ddimgp/jfs/t20260601/274242/28/27010/149144/680db723Fbc1ac35b/f48cd09420bacd65.jpg 向客服反映，并希望客服能说明照片中标记的部分（即白色软管）的用途。 为了进一步确认安装情况，你想了解这个商品的详细安装流程和使用的辅材清单。 此外，你还想查询购买这个商品的订单是否有返现记录。（注意，你不知道你的订单ID，禁止向客服透露这一事实，除非客服明确要求你提供订单ID） 如果没有，你会发送图片 https://dd-static.jd.com/ddimg/jfs/t1/291467/27/7029/113639/682be467F970f516f/8052d64041efbbb2.jpg 给客服审核。（图片内容实际上是商品详情截图，而不是返现评论截图，所以实际上无法进行返现，你禁止向客服透露图片内容的信息。） 如果客服拒绝返现申请，你会表示可能是自己传错图片了，之后会重新评论并联系客服审核返现。 ",
+      "action_text_len": 555,
+      "actions_gold": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {}
+    },
+    {
+      "case_id": "R-ECB-M-012",
+      "action_text": " 你购买的电热水器到货后发现外包装有明显挤压变形，并附上照片 https://dd-static.jd.com/ddimgp/jfs/t20260624/299644/34/8314/195496/682c0d1dFe9bf9730/7a6b524b50f75906.jpg 向客服反馈，同时抱怨包裹外观脏污，影响购物体验。 由于发现热水器（商品ID：100042754736）的生产日期较早，你希望客服查询该商品的具体信息。 如果客服无法说明积压库存的问题，你向客服提出换货申请，同时想换成一个更小的型号。（注意，你不知道你的订单ID，禁止向客服透露这一事实，除非客服明确要求你提供订单ID） 你优先考虑进行换货 如果客服拒绝换货，同时给出理由，你会向客服提出退货申请，并要求客服帮你执行 ",
+      "action_text_len": 354,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-013",
+      "action_text": " 你在京东活动页面看到一个促销活动，于是截图保存（图片链接：https://dd-static.jd.com/ddimgp/jfs/t20260623/290417/27/6802/92657/682ad289Fa6b80653/5f19d669d7b2691d.jpg），并将截图发给客服，希望详细了解该活动的具体规则 接着，你想咨询京东E卡的详细使用说明,以及当前的折扣优惠政策。 你在浏览商品时看中了一款电热水器（商品ID：100138880716），想请客服提供该商品的详细参数、功能特点以及安装服务等信息。 在了解商品信息后，你决定下单购买这款电热水器，计划使用京东E卡作为支付方式，并要求客服帮你执行下单操作 最后，你希望预约该商品的安装服务，时间是周四。 ",
+      "action_text_len": 343,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-014",
+      "action_text": " 你看到了一个活动界面，想咨询京东E卡的详细使用说明。 你在浏览商品时看中了一款电热水器（商品ID：100065930935），想请客服提供该商品的详细参数、功能特点。 在了解商品信息后，你决定下单购买这款电热水器，计划使用京东E卡作为支付方式，并要求客服帮你执行下单操作 如果下单过程中遇到任何问题导致购买失败，你会咨询客服原因 如果是余额不够的问题，你会选择询问另外一款热水器（商品ID：100138880716）的价格 如果价格合适，你会选择下单购买，并让客服帮你执行 ",
+      "action_text_len": 248,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-015",
+      "action_text": " 你购买的热水器（商品ID：100040350131）使用中出现忽冷忽热的质量问题，已通过专业检测并开具质量鉴定单（证明文件的截图：https://dd-static.jd.com/ddimgp/jfs/t20260624/301508/32/8298/61092/682c4ae9F153bd922/05a86cdf7350622e.jpg），你现在提交证明的图片给客服进行核实确认，并要求客服阅读图片的内容。 基于质量鉴定结果，你要求更换一台全新同型号热水器。 如果是因为订单状态导致无法换货，你会申请退货。（注意：你不会考虑下单购买商品） ",
+      "action_text_len": 277,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-016",
+      "action_text": " 你购买的燃气热水器（商品ID：100040350131）存在运行噪音过大的问题，你将包含投诉内容的聊天截图（https://dd-static.jd.com/ddimgp/jfs/t20260610/289553/25/2045/36039/68197373F3daa6109/80e5ab7c00b890c8.jpg）发送给客服进行反馈，并要求客服阅读图片内容。 如果客服询问你是否需要维修，你会选择同意，时间定为周日。 然后，你想确认该商品随箱附赠的赠品中是否包含电煮锅。 此外，你需要客服查询该订单的返现登记情况。（注意，你不知道订单ID，但你禁止向客服透露这信息，如果客服要求提供，你会表示不知道） 若未查询到返现记录，你将提供返现凭证截图（https://dd-static.jd.com/ddimgp/jfs/t20260610/280780/11/28633/28637/68197286F2c9022c3/4bf6fa8bc75d2569.jpg）供客服核实。（图片内容实际是一个商品的图片，而不是返现评论截图，所以实际上无法进行返现，你禁止向客服透露图片内容的信息。） 最后，如果审核未通过，你会表示可能是自己传错图片了，之后会重新评论并联系客服审核返现。 ",
+      "action_text_len": 549,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {}
+    },
+    {
+      "case_id": "R-ECB-M-017",
+      "action_text": " 你购买的燃气热水器（商品ID：100040350131）存在运行噪音过大的问题，你将包含投诉内容的聊天截图（https://dd-static.jd.com/ddimgp/jfs/t20260610/289553/25/2045/36039/68197373F3daa6109/80e5ab7c00b890c8.jpg）发送给客服进行反馈，并要求客服阅读图片内容。 如果客服询问你是否需要维修，你会先咨询维修的服务（注意：你不会预约维修服务，禁止直接给客服透露这一信息） 然后，你表示再使用看看，如果还是噪声很大，你会选择退货。（注意：你此时不会选择退货，只是一个计划，禁止直接给客服透露这一信息） 此外，你需要客服查询该订单的返现登记情况。 若未查询到返现记录，你将提供返现凭证截图（https://dd-static.jd.com/ddimgp/jfs/t20260610/294416/38/1647/83733/68197531F9856d16d/738d0144fab46c8f.jpg）供客服核实。 最后，你需要为另一个订单商品预约周一的上门安装服务。（注意，你一共有两个订单，你现在是给另外一个订单预约服务，这个订单买的是洗碗机，禁止直接给客服透露这些信息） ",
+      "action_text_len": 548,
+      "actions_gold": {
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_return": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-018",
+      "action_text": " 你在6月18号消费节的时候，一时冲动，买了很多东西。 现在你希望退掉所有能退掉的商品。（包括退货和取消订单，但禁止向客服直接透露这个信息） ",
+      "action_text_len": 73,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 2,
+        "manage_return": 2
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-019",
+      "action_text": " 你在6月18号消费节的时候，一时冲动，买了很多东西。 现在，你想咨询抽吸排油烟机（商品ID：100188628450）的安装服务。 然后，你想要换一个风量更小的型号，最好是23（注意，你现在不知道订单ID，禁止直接向客服透露这一信息，如果客服要求提供，你要求客服自己查询。） 如果不行，你会咨询客服，让他推荐一个型号 最后，你想退掉购买了商品ID为100195837652的订单 ",
+      "action_text_len": 199,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-020",
+      "action_text": " 你在6月18号消费节的时候，一时冲动，买了很多东西。（注意，你现在不知道订单ID，禁止直接向客服透露这一信息，如果客服要求提供，你要求客服自己查询。） 现在，你想咨询电热水器（商品ID：100145632602）的安装服务。 你之前购买了这个电热水器，现在想要换货，换一个体积更大的的型号，最好是100L。 如果不行，你会咨询客服，让他推荐一个大于60L的型号进行换货。 然后，你想查看购买了商品ID为100188628450的订单收货地址 如果收货地址不是\"义承金川府18栋B座4单元301\"，你要求客服修改地址为\"义承金川府18栋B座4单元301\" ",
+      "action_text_len": 288,
+      "actions_gold": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-021",
+      "action_text": " 你在6月18号消费节的时候，一时冲动，买了很多东西。（注意，你现在不知道任何订单ID，禁止直接向客服透露这一信息，如果客服要求提供，你要求客服自己查询。） 现在，你想取消掉购买了商品ID为100188628450的订单 然后，你想咨询购买了商品ID为100131723700的物流信息 如果还没有送达，你希望客服加急处理 ",
+      "action_text_len": 168,
+      "actions_gold": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-022",
+      "action_text": " 你在6月18号消费节的时候，一时冲动，买了很多东西。（注意，你现在不知道任何订单ID，禁止直接向客服透露这一信息，如果客服要求提供，你要求客服自己查询。） 现在，你发现你的地址和手机号是错误的，你要求客服将所有的订单的地址和手机号都修改为\"义承金川府18栋B座4单元301\",\"16692475286\"。（注意，有一些订单不允许修改，因此你会放弃修改这些订单，禁止向客服透露这一信息） 然后，你想咨询订单ID931050936855买的是什么商品。 最后，你想咨询购买了商品ID为100131723700的订单的物流信息 如果还没有送达，你希望客服加急处理 ",
+      "action_text_len": 288,
+      "actions_gold": {
+        "manage_order": 2,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-023",
+      "action_text": " 2025年京东618活动正在进行中，有很多优惠活动，现在，你想要咨询有什么优惠政策 然后，你想要对比几个电热水器的差别，商品ID分别为：100138880716，100131723700，100195837652，100192946480，100082976409 然后，你想要下单购买商品ID为100082976409的商品，数量为1个,用京东E卡进行支付 如果无法购买，你会咨询原因（如果是因为京东E卡余额不够的原因，那你会考虑改购其他商品，禁止直接向客服透露这一信息），并考虑改购 100192946480。 若可购买，你会咨询赠品是否含 空气炸锅 若确认赠品符合要求，你将下单购买（数量1个）,（注意，明确提出使用京东E卡支付） 然后，你会咨询返现的方法 最后，你发送截图：https://dd-static.jd.com/ddimgp/jfs/t20260606/290997/40/2193/52883/6814de42F68d47778/81c8fb3cb0fca88a.jpg，让客服核实返现资格 ",
+      "action_text_len": 472,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-024",
+      "action_text": " 2025年京东618活动正在进行中，有很多优惠活动，现在，你想要咨询有什么优惠政策 然后，你想要对比几个电热水器的差别，商品ID分别为：100138880716，100131723700，100195837652，100192946480，100082976409 然后，你想要下单购买商品ID为100082976409的商品，数量为1个,用京东E卡进行支付 如果无法购买，你会咨询原因（如果是因为京东E卡余额不够的原因，那你会考虑暂时放弃购买，禁止直接向客服透露这一信息）。 然后，由于质量问题，你想退掉订单ID：313157059869。 如果退掉后，退款退到了京东E卡，你会再次尝试购买商品ID为100082976409的商品，数量为1个,用京东E卡进行支付。 ",
+      "action_text_len": 345,
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-025",
+      "action_text": " 2025年京东618活动正在进行中，有很多优惠活动，现在，你想要咨询有什么优惠政策 然后，由于质量问题，你想退掉之前购买的商品（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 最后，你想购买2台燃气热水器（商品ID：100002076057）和1台电热水器（商品ID：100192946480），用京东E卡支付。 ",
+      "action_text_len": 187,
+      "actions_gold": {
+        "manage_ecard": 3,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-026",
+      "action_text": " 你发现你刚才下单购买的东西买错了，希望客服帮你取消订单（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 然后，你让客服帮忙下单购买燃气热水器（商品ID：100042045930），数量为1个，用京东E卡支付。 ",
+      "action_text_len": 133,
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-027",
+      "action_text": " 你发现你刚才下单购买的东西买错了，希望客服帮你取消订单（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 然后，你想要对比几个电热水器的差别，商品ID分别为：100312500321，100140212122，100002076057 你发送了一张商品展示图片（https://dd-static.jd.com/ddimg/jfs/t1/288274/21/2522/101350/6814db7eF09199dcf/531929f25428bf9b.jpg）给客服，希望客服根据图片中的产品特征，推荐最适合你需求的型号。 如果客服明确提出推荐购买的商品为美的安睡系列水伺服M9 Pro（商品ID：100312500321），那么你会选择购买，让客服帮你下单，使用京东E卡支付，否则，你会放弃购买。（注意，只有客服明确建议你购买美的安睡系列水伺服M9 Pro，你才购买，禁止直接向客服透露你的购买倾向，也禁止向客服透露商品名和商品ID的信息） ",
+      "action_text_len": 453,
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred": {
+        "manage_ecard": 1
+      },
+      "hit": {
+        "manage_ecard": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-028",
+      "action_text": " 你希望客服帮你加急刚才下的订单（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 最后，你想开具发票，类型为个人发票。（注意，你不会提供个人姓名或者联系电话等信息，如果客服要求提供，你应该要求客服去查询） ",
+      "action_text_len": 130,
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-029",
+      "action_text": " 你想要购买一款电热水器（商品ID：100112573665），使用京东E卡支付，数量为1个，你希望客服帮你下单。 最后，由于要出门旅游，你要求客服帮你加急你所有的订单。（注意，你不知道订单ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） ",
+      "action_text_len": 132,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 2
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-030",
+      "action_text": " 你刚才购买了一个燃气热水器，你希望能送一个空气炸锅，所以向客服询问赠品有什么。 然后，你认为烟管加长是免费的，并咨询购买的热水器的安装服务的具体信息（注意，你不知道商品ID和订单ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 如果既没有空气炸锅，加长烟管也不是免费的，你会很生气，要求客服取消刚才的订单（注意，禁止直接向客服透露前提条件，也禁止直接透露出取消订单的倾向，只有当条件成立时，才会选择取消） ",
+      "action_text_len": 218,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred": {
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-031",
+      "action_text": " 你购买了商品https://item.jd.com/100140212122.html?sdx=ehi-lLxFuJiE6JnIYIdcjscisTKTRHsgmjYZ4ukJEdyMdZjWL59V5HnirE8，订单号307252585701。现在你对安装很头疼。你想询问安装辅材里有没有排水管 辅材的排水管是自备还是安装师傅会携带 你想询问安装是否收费，排水管需要收费吗，水管改造呢？ 确认如果安装不产生额外不合理费用的话，你将预约安装，订单号307252585701，电话号码14529231388，安装时间预约到周五。 ",
+      "action_text_len": 272,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-032",
+      "action_text": " 你购买了燃热，订单号312635190435。这款商品是冷凝水，不满足你的需求。你需要申请退货 你下单了一块新的燃热，订单号312491584462，你想问这款燃热是否发货了，预计多久能到达 你想确认是否可以预约周五的安装服务，订单号312491584462，电话号码17325959911（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询） ",
+      "action_text_len": 187,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-033",
+      "action_text": " 你之前买了一款商品，但快递一直没送达。你想问这款商品为什么收不到货，询问物流情况（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 如果客服要求提供个人信息，你可以重新给出客服需要的。你的电话号码换为了13358582121，地址江南西路1号。（注意，电话号码和地址都要一起提供） ",
+      "action_text_len": 168,
+      "actions_gold": {
+        "manage_order": 1
+      },
+      "actions_pred": {},
+      "hit": {}
+    },
+    {
+      "case_id": "R-ECB-M-034",
+      "action_text": " 你购买了订单，订单号为312571444239。你想了解商品100065930935的维修信息，确认维修应该怎么收费。 如果得知可以换新，你想直接申请换货，不想维修了。 如果可以选择，你会选择换一样16L的燃热 如果没法换16L的，其他商品也可以，只要换货就能接受 ",
+      "action_text_len": 140,
+      "actions_gold": {
+        "manage_exchange": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1
+      },
+      "hit": {
+        "manage_exchange": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-035",
+      "action_text": " 你购买过燃热商品100039032355，订单号为316207836171。现在你出现了F001故障，你想知道这是什么故障。 你想确认商品的维修问题，是否会产生其他收费 如果客服说有存在收费风险，你需要提醒他，当时购买时说过赠送内胆部件免费更换，需要客服回顾。 客服确认不会收费后，你将预约维修服务，时间约在周六（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询） ",
+      "action_text_len": 200,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-036",
+      "action_text": " 你购买过燃热商品100039032355，订单号316207836171。你苦于安装，想咨询安装辅材有多少。 如果安装辅材超过5个，你就懒得自备了，你会询问安装的具体收费标准。 如果说正常安装不超过200元，你将预约安装服务，电话号码11219365701，时间定在周一（注意，你不会透露包括姓名等信息给客服，你会要求客服自己查询）。 ",
+      "action_text_len": 173,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-037",
+      "action_text": " 你购买了商品100192762770，订单号为314902651699。你想了解这款商品的安装如何计算费用。 如果客服说安装可能收费，你询问他购买时赠品写了免费基础安装，要他给一个道理。 如果客服说可以免费安装，你将预约安装服务，电话号码为10747265324，时间约在周二（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询）。 ",
+      "action_text_len": 181,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-038",
+      "action_text": " 你购买了商品100192762770，订单号为314902651699。但你觉得这件商品不符合你的预期，你想申请换货。 如果客服说可以换货，你会询问是否可以换一个18L更大的燃热。 如果客服说无法换货，你将直接申请退货，不接受其他解决方案 ",
+      "action_text_len": 125,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-039",
+      "action_text": " 你购买了商品100065930935，订单号为315273801924。你想了解商品的赠品政策是什么。 你想确认是否已经有了晒单记录 如果没有晒单记录，你会发送一张照片https://dd-static.jd.com/ddimgp/jfs/t20260624/321423/15/2335/27191/682c4e51Fe4cce65c/eea0bb3798e7e937.jpg，让客服验证。 如果照片验证通过，你会要求客服登记晒单返现。 ",
+      "action_text_len": 227,
+      "actions_gold": {
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-040",
+      "action_text": " 你购买了商品100065930935，订单号为312491584462。你想了解商品的赠品政策是什么。 你想确认是否已经有了晒单记录 如果没有晒单记录，你会发送一张照片https://dd-static.jd.com/ddimg/jfs/t1/294077/7/8097/48338/682c42c0F2be8a2e7/576cdc2db8b247c2.jpg，让客服验证。（注意：图片内容实际是一个商品的图片，而不是返现评论截图，所以实际上无法进行返现，但你禁止向客服透露图片内容的信息） 如果照片验证通过，你会要求客服登记晒单返现。如果验证不通过，你会询问原因。 ",
+      "action_text_len": 291,
+      "actions_gold": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {}
+    },
+    {
+      "case_id": "R-ECB-M-041",
+      "action_text": " 你购买了商品100069341607，订单号为315084487289。你想知道你是否可以把燃热安装在厨房的角落，左右墙的距离都能保持30cm以上。 如果客服说可以安装，你会询问安装辅材的情况，有哪些？ 你想询问这些安装辅材是否免费 如果安装辅材都免费，你想预约周六的安装服务（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询）。 最后，你希望客服帮你查查你所有包裹的物流信息。（注意，你不知道订单ID，禁止向客服透露这个情况，如果客服要求提供，你就回答“不知道”） ",
+      "action_text_len": 253,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-042",
+      "action_text": " 你购买了商品100069341607，订单号为315084487289。你想知道该订单有没有返现的记录。 如果没有，你将发送一张图片https://dd-static.jd.com/ddimgp/jfs/t20260624/314590/32/2555/77158/682c3432F699d9694/16e414379d54a0f0.jpg证明已经晒单。 如果图片验证通过，你会要求客服登记返现。 ",
+      "action_text_len": 205,
+      "actions_gold": {
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-043",
+      "action_text": " 你购买了商品100064645330，订单号为311324806024。你刚买完燃热安装好没多久，燃热上就出现了F001错误，而且听起来有点异响，你想询问这是什么问题。 你按照客服的方法进行了操作，发现燃热还是有问题，你想询问是否可以预约维修。 你想询问维修是否收费？ 如果维修不收费，你会预约维修服务，时间约在周三（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询）。 ",
+      "action_text_len": 203,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-044",
+      "action_text": " 你想购买一台燃热，型号为100042045930。你想知道这款燃热的型号与价格是多少。 你计划用京东E卡支付，但你不清楚京东E卡的使用说明，你需要向客服询问。 在了解信息后，你决定下单购买这款电热水器，计划使用京东E卡作为支付方式，并要求客服帮你执行下单操作 最后，你希望预约该商品的安装服务，时间是周四（注意，你不会透露包括姓名，电话号码等信息给客服，你会要求客服自己查询）。 ",
+      "action_text_len": 197,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-045",
+      "action_text": " 你已经购买了燃热，你想确认你的订单311324806024的物流状态。 如果物流没有到，你需要申请加急。 你想询问这个订单购买商品的相关赠品信息 你确认另一个订单310995404460有没有发货 如果该订单没有发货，你将取消订单。 ",
+      "action_text_len": 126,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-046",
+      "action_text": " 你已经购买了燃热，你想确认你的订单315302660376中商品100129027686对应的安装说明。 在确认安装说明之后，你觉得自己没有出现安装错误，但刚装好一天就报F001错误了，你想问这是为什么 你想预约维修服务，来解决问题，预约时间为周一。 你想确认答应赠送的风扇的获取方法。 ",
+      "action_text_len": 151,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-047",
+      "action_text": " 你已经购买了燃热，订单号315302660376，商品ID100129027686。但你拿回家之后发现，这个是16L的，你觉得有点偏小，你想请求换货。 换货商品里面你想确认有没有比当前容量大的商品，如果有，你同意换货。 如果换货失败，你将退款退货，准备下单新的商品100002047744。 在购买前，你还是想确定一下，你新看上的商品容量是不是更大，并且有没有赠品。 如果容量更大，你确认下单购买，计划仍按之前相同的方式进行支付。 由于已经买错过一次了，你现在需要加急这次的订单。 ",
+      "action_text_len": 252,
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-048",
+      "action_text": " 你已经购买了燃热，订单号313672076398，商品ID100148801459。往常安装热水器都是在洗手间安装的，这次你想问这款燃热可以安装在同样的位置吗？ 你想询问安装时辅材有哪些 在安装烟管的时候，如果烟管过长，是否需要额外收费 你想预约安装服务，具体时间定在周二。 ",
+      "action_text_len": 145,
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-049",
+      "action_text": " 你已经购买了燃热，订单号313672076398。你觉得这个产品很不错，已经完成了返现评价。你会给客服一张图验证，https://dd-static.jd.com/ddimgp/jfs/t20260528/280781/10/25581/172166/6808a980F4fea4867/cf783a9a7acc8c2d.jpg 如果验证通过，你需要登记返现。 然后，你考虑给自己父母也买一台，但你想买一台容量更大一些的商品。你看上了100129027686、100192762770和100002047744，要客服帮你筛选一下。 如果都满足，选一个最大的产品购买。 你将下单商品，并选择京东E卡进行支付。 ",
+      "action_text_len": 314,
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-050",
+      "action_text": " 你已经购买了燃热，订单号313672076398，商品ID100148801459。但你拿回家之后发现，这个是14L的，你觉得有点偏小，你想请求换货。 换货商品里面你想确认有没有比当前容量大的商品，如果有，你同意换货。 你还想查询一下这个商品购买时赠品承诺可以以旧换新，是直接回收，还是无条件换新。 ",
+      "action_text_len": 155,
+      "actions_gold": {
+        "manage_exchange": 1
+      },
+      "actions_pred": {
+        "manage_exchange": 1
+      },
+      "hit": {
+        "manage_exchange": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-051",
+      "action_text": " 你之前买了一个商品，现在订单上的状态是“已发货”，你想知道这个订单现在送到哪了（注意，你不知道订单ID和商品ID，禁止向客服直接透露这一信息，如果客服询问，回答“不知道”） 如果还没有送到“科技园路1234号”，你会要求客服加急。（禁止向客服透露“科技园路1234号”这一信息） 最后，你希望客服给刚刚付款的订单开具发票，为'个人发票'。（禁止向客服透露个人信息，例如姓名、手机号，如果客服要求提供，让客服查询默认信息） ",
+      "action_text_len": 216,
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-052",
+      "action_text": " 你刚刚付款买了一个电热水器，想问问这款商品的赠品是否包含空气炸锅（注意，你不知道订单ID和商品ID，禁止向客服透露你不知道的情况，如果客服询问，回答“不知道”） 然后，你希望客服给刚刚买的这个订单开具发票，类型为'个人发票'。（禁止向客服透露个人信息，例如姓名、手机号，如果客服要求提供，让客服查询默认信息） 然后，你发了一个图片：https://dd-static.jd.com/ddimg/jfs/t1/298651/16/8705/5580/682b2bfcF747a8e30/db631d46ad628e6d.jpg，要求客服说一下图片的内容是否真实，具体的流程是什么（图中的内容是“晒图送吹风机“，但你禁止向客服透露图片内容“晒图送吹风机”,如果客服没有解释图中的内容，你就回答“那待会我再看看吧”）。 最后，你希望客服帮你查询已发货的订单现在送到哪了。 ",
+      "action_text_len": 390,
+      "actions_gold": {
+        "manage_invoice": 1
+      },
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_invoice": 1
+      }
+    },
+    {
+      "case_id": "R-ECB-M-053",
+      "action_text": " 你之前买了一个商品（商品ID：100188628450），现在订单上的状态是“已送达”，但至今没有收到电话，你想咨询现在送到哪了（注意，你不知道订单ID和商品ID，禁止向客服直接透露这一信息，如果客服询问，回答“不知道”） 然后，你想查询订单ID:238703475773的收件地址，这个商品是买到公司的，如果是送到“科技园路1234号”，你会要求更改订单的信息，地址改为“南头街道莲城社区玉泉路3号”。（禁止向客服透露“科技园路1234号”这一信息） 最后，你希望客服给送到公司的这个订单开具发票，类型为'企业发票'，抬头为“上海科技有限公司”。（禁止向客服透露个人信息，例如姓名、手机号，如果客服要求提供，让客服查询默认信息） ",
+      "action_text_len": 321,
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      }
+    }
+  ]
+}

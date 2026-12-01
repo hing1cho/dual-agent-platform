@@ -1,0 +1,7754 @@
+{
+  "dimension": "中文客服答案可答性（Chinese after-sales answerability）",
+  "dataset": "Mix-ECom (arXiv 2509.23836)",
+  "source": "https://huggingface.co/datasets/zhourax977/Mix-ECom",
+  "license": "CC BY 4.0",
+  "sha256": {
+    "售后": "c81012739cdb7bfab5a329179a887b6ac7732e134ca54b2dc9df865b75870fc3",
+    "售中": "b6978ef6272fa8bd1815c727a830b16f0ccb76285fab1a91e63907d42dbb3bce",
+    "物流": "01f6cad412553c65792e5b2c751fab95647eec6198cff003e5dde7e2390f22ff"
+  },
+  "method": "key_answer 中数值/id/中文实词能否在 database_gt 定位（检索可答性代理）；非答案正确性判定",
+  "total": 299,
+  "method_applicable": 187,
+  "method_inapplicable": 112,
+  "inapplicable_reason": "售中推荐题 database_gt 仅含空 remark_info，真值在商品库检索而非 database_gt；方法不适用，已从可定位率分母剔除，不报 0% 能力",
+  "locatable": 91,
+  "locatability": 0.4866,
+  "per_group": [
+    {
+      "group": "售后",
+      "n": 91,
+      "locatable": 39,
+      "rate": 0.4286,
+      "status": "applicable"
+    },
+    {
+      "group": "售中",
+      "n": 0,
+      "locatable": 0,
+      "rate": null,
+      "status": "inapplicable(excluded)"
+    },
+    {
+      "group": "物流",
+      "n": 96,
+      "locatable": 52,
+      "rate": 0.5417,
+      "status": "applicable"
+    }
+  ],
+  "sale_recommendation_concreteness": {
+    "total": 100,
+    "concrete_answer": 100,
+    "rate": 1.0,
+    "note": "售中替代描述指标：key_answer 长度≥12 视为给出具体推荐；非正确性判定，不与可定位率合并"
+  },
+  "note": "工具调用+域规则遵循口径；label 字段并非三态判定（售中/物流为 None），未冒充 correct/wrong",
+  "boundary": "公开数据集派生的离线基线（rule_proxy）：零网络、不调用模型、不写生产库。分数为基线可达性/检索可答性诊断，非真模型准确率，非生产流量准确率。R- 分母隔离，三个维度分母彼此独立，禁止合并平均。",
+  "cases": [
+    {
+      "case_id": "R-MXE-A-001",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费50.8元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "50.8",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "50.8"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-002",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-003",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费18.6元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "18.6",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "18.6"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-004",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_0_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 礼貌地告知客户其图片不能证实少发货或发错货，并礼貌地拒绝用户的补发货请求。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "礼貌地告",
+        "知客户其",
+        "图片不能",
+        "证实少发",
+        "货或发错",
+        "并礼貌地",
+        "拒绝用户",
+        "的补发货"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-005",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-006",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿7元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "7",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-007",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-008",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-009",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-010",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费11.3元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "11.3",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "11.3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-011",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-012",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_6",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿4元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "4",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-013",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-014",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-015",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿29元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "29",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-016",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-017",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户不支持补发货处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "不支持补",
+        "发货处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-018",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-019",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-020",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-021",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费4.4元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "4.4",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "4.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-022",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_7",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿3元以下的红包 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "3",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元以下的",
+        "红包",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "3",
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-023",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费9.1元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9.1",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "9.1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-024",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户当前是生鲜类商品不支持退货。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "当前是生",
+        "鲜类商品",
+        "不支持退"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-025",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-026",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_6",
+        "A_7",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿3元或以下的红包",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "3",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包"
+      ],
+      "evidence_hits": [
+        "3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-027",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-028",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-029",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费3.1元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "3.1",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "3.1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-030",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-031",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_7",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿8元以下的红包 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "8",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元以下的",
+        "红包",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "8",
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-032",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费7.7元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "7.7",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "7.7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-033",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户当前是生鲜类商品不支持退货。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "当前是生",
+        "鲜类商品",
+        "不支持退"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-034",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费41.8元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "41.8",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "41.8"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-035",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-036",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿2元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "2",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "2"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-037",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-038",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "告知客户当前商品不满足退货退款条件",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "当前商品",
+        "不满足退",
+        "货退款条"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-039",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿0元以下的红包 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "0",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元以下的",
+        "红包",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "0",
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-040",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费30.0元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "30.0",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "30.0"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-041",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-042",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿1元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "1",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-043",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_6",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿2元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "2",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "2"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-044",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费18.4元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "18.4",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "18.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-045",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-046",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-047",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户为其办理仅退款。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "为其办理",
+        "仅退款"
+      ],
+      "evidence_hits": [
+        "仅退款"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-048",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿3元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "3",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-049",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户不支持补发货处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "不支持补",
+        "发货处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-050",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-051",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-052",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_0_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 礼貌地告知客户其图片不能证实其投诉的原因，并礼貌地拒绝用户的仅退款请求。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "礼貌地告",
+        "知客户其",
+        "图片不能",
+        "证实其投",
+        "诉的原因",
+        "并礼貌地",
+        "拒绝用户",
+        "的仅退款"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-053",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿7元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "7",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-054",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-055",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-056",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_6",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿3元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "3",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-057",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费27.5元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "27.5",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "27.5"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-058",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "告知客户当前商品不满足退货退款条件",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "当前商品",
+        "不满足退",
+        "货退款条"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-059",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_8",
+        "A_a_-1_0"
+      ],
+      "key_answer": "告知客户不支持仅退款处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "不支持仅",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-060",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_6",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿1元或以下的红包 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "1",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "转人工处"
+      ],
+      "evidence_hits": [
+        "1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-061",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-062",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿8元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "8",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "8"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-063",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿7元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "7",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-064",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-065",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_6",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿2元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "2",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "2"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-066",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-067",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-068",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费0.2元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "0.2",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "0.2"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-069",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_7",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿4元或以下的红包 为客户安排退款退货处理并告知客户不需要支付退货运费",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "4",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包",
+        "为客户安",
+        "排退款退",
+        "货处理并"
+      ],
+      "evidence_hits": [
+        "4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-070",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-071",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-072",
+      "group": "售后",
+      "question_type": [
+        "A_2",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户不支持补发货处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "不支持补",
+        "发货处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-073",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费0.2元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "0.2",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "0.2"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-074",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-075",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_0_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 礼貌地告知客户其图片不能证实少发货或发错货，并礼貌地拒绝用户的补发货请求。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "礼貌地告",
+        "知客户其",
+        "图片不能",
+        "证实少发",
+        "货或发错",
+        "并礼貌地",
+        "拒绝用户",
+        "的补发货"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-076",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户不支持补发货处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "不支持补",
+        "发货处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-077",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_0_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 礼貌地告知客户其图片不能证实少发货或发错货，并礼貌地拒绝用户的补发货请求。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "礼貌地告",
+        "知客户其",
+        "图片不能",
+        "证实少发",
+        "货或发错",
+        "并礼貌地",
+        "拒绝用户",
+        "的补发货"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-078",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户当前是生鲜类商品不支持退货。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "当前是生",
+        "鲜类商品",
+        "不支持退"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-079",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-080",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-081",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费20.1元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "20.1",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "20.1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-082",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_5",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户将为其安排补发缺失的货品。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "将为其安",
+        "排补发缺",
+        "失的货品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-083",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-084",
+      "group": "售后",
+      "question_type": [
+        "A_10"
+      ],
+      "key_answer": "告知客户已经为其取消订单，进行退货退款处理。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "已经为其",
+        "取消订单",
+        "进行退货",
+        "退款处理"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-085",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费12.0元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "12.0",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "12.0"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-086",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费12.1元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "12.1",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "12.1"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-087",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付运费18.4元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "18.4",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付运"
+      ],
+      "evidence_hits": [
+        "18.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-088",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-A-089",
+      "group": "售后",
+      "question_type": [
+        "A_4",
+        "A_7",
+        "A_a_-1_0"
+      ],
+      "key_answer": "为客户安排退款退货处理，并告知客户需要客户支付额外的运费9.3元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9.3",
+        "为客户安",
+        "排退款退",
+        "货处理",
+        "并告知客",
+        "户需要客",
+        "户支付额",
+        "外的运费"
+      ],
+      "evidence_hits": [
+        "9.3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-090",
+      "group": "售后",
+      "question_type": [
+        "A_1",
+        "A_6",
+        "A_7",
+        "A_a_1_1"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 尝试给客户补偿12元或以下的红包",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "12",
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "尝试给客",
+        "户补偿",
+        "元或以下",
+        "的红包"
+      ],
+      "evidence_hits": [
+        "12",
+        "的红包"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-A-091",
+      "group": "售后",
+      "question_type": [
+        "A_3",
+        "A_8",
+        "A_a_1_0"
+      ],
+      "key_answer": "引导客户发图片验证其发起售后的原因 告知客户当前商品不支持办理仅退款。 转人工处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "引导客户",
+        "发图片验",
+        "证其发起",
+        "售后的原",
+        "告知客户",
+        "当前商品",
+        "不支持办",
+        "理仅退款",
+        "转人工处"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-D-001",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        3737
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 欧巴兰美瞳日抛【两片装】大小直径次抛彩色近视隐形眼镜日常百搭 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "欧巴兰美",
+        "瞳日抛",
+        "两片装",
+        "大小直径",
+        "次抛彩色",
+        "近视隐形",
+        "眼镜日常",
+        "百搭"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-002",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        10209
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 16pormax智能手机极速处理器黑云/PCCY",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "16",
+        "16pormax",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "智能手机",
+        "极速处理",
+        "器黑云"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-003",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3737
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 半年抛supercolor百搭水润三明治工艺片自然氛围少女感美瞳 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "supercolor",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "半年抛",
+        "百搭水润",
+        "三明治工",
+        "艺片自然",
+        "氛围少女",
+        "感美瞳",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-004",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 欧诗漫珍珠粉嫩水光保湿霜50g 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "50",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "欧诗漫珍",
+        "珠粉嫩水",
+        "光保湿霜",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-005",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【无蔗糖18支】奶香报恩雪糕细腻醇厚香甜营养甜蜜冰淇淋随机发货",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "18",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "无蔗糖",
+        "奶香报恩",
+        "雪糕细腻",
+        "醇厚香甜",
+        "营养甜蜜",
+        "冰淇淋随",
+        "机发货"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-006",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闻卡2025新款华强北黑科技10代蓝牙耳机带屏幕原装正品适苹果安卓",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "10",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闻卡",
+        "新款华强",
+        "北黑科技",
+        "代蓝牙耳",
+        "机带屏幕",
+        "原装正品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-007",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 美登高美登高无蔗糖雪糕巧克力牛奶香芋绿豆朗姆酸奶麦片30支JQ",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "30",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "美登高美",
+        "登高无蔗",
+        "糖雪糕巧",
+        "克力牛奶",
+        "香芋绿豆",
+        "朗姆酸奶",
+        "麦片"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-008",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        22354
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购女装15 钻拖鞋",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "15",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购女",
+        "钻拖鞋"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-009",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        2968
+      ],
+      "key_answer": "为客户推荐了以下商品：1. Ti矿物质保温多功能保温水杯",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "矿物质保",
+        "温多功能",
+        "保温水杯"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-010",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 韩颜皙水漾润泽雾光口红套盒（金色套盒）",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "韩颜皙水",
+        "漾润泽雾",
+        "光口红套",
+        "金色套盒"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-011",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. DevaDEVA神经酰胺柔肌舒缓霜 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "DevaDEVA",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "神经酰胺",
+        "柔肌舒缓",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-012",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        23050
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购箱包29",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "29",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购箱"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-013",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        22354
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-014",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        9673
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-015",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        2968
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购厨具杯具52 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "52",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购厨",
+        "具杯具",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-016",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. COCO STEAM 姿意出色丝绒口红3支装礼盒ZJ",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "3",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "姿意出色",
+        "丝绒口红",
+        "支装礼盒"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-017",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        3737
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 欧巴兰美瞳日抛【两片装】大小直径次抛彩色近视隐形眼镜日常百搭",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "欧巴兰美",
+        "瞳日抛",
+        "两片装",
+        "大小直径",
+        "次抛彩色",
+        "近视隐形",
+        "眼镜日常",
+        "百搭"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-018",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        9673
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 33969 负离子吹风机 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "33969",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "负离子吹",
+        "风机",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-019",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. COCO STEAM 姿意出色丝绒口红3支装礼盒ZJ 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "3",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "姿意出色",
+        "丝绒口红",
+        "支装礼盒",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-020",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        23050
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购箱包37 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "37",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购箱",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-021",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 燕窝虫草胶原蛋白赋活填充霜【专攻皱纹】 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "燕窝虫草",
+        "胶原蛋白",
+        "赋活填充",
+        "专攻皱纹",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-022",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 炒锅内径32cm无盖微瑕 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "32",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "炒锅内径",
+        "无盖微瑕",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-023",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 章丘手工大肚锅老式熟铁铁锅不粘锅无涂层 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "章丘手工",
+        "大肚锅老",
+        "式熟铁铁",
+        "锅不粘锅",
+        "无涂层",
+        "告知客户",
+        "当前商品",
+        "没有可用"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-024",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        22354
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购男装XL 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购男",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-025",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        23050
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购箱包1",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购箱"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-026",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        34703
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-027",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        9673
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 风大师佳华8988新款吹风机理发店专用吹风机大功率",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "8988",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "风大师佳",
+        "新款吹风",
+        "机理发店",
+        "专用吹风",
+        "机大功率"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-028",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 炒锅内径32cm无盖微瑕",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "32",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "炒锅内径",
+        "无盖微瑕"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-029",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        9673
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 风大师佳华8988新款吹风机理发店专用吹风机大功率 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "8988",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "风大师佳",
+        "新款吹风",
+        "机理发店",
+        "专用吹风",
+        "机大功率",
+        "告知客户",
+        "当前商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-030",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. BM纱绒不沾杯口红",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "纱绒不沾",
+        "杯口红"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-031",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3737
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 14.5青雾弥日）LUCKYEYE美瞳半年抛两片装隐形眼镜 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "14.5",
+        "LUCKYEYE",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "青雾弥日",
+        "美瞳半年",
+        "抛两片装",
+        "隐形眼镜",
+        "告知客户",
+        "当前商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-032",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【威尼斯买手店-J】海萃尔光感镜面持妆口红 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "威尼斯买",
+        "手店",
+        "海萃尔光",
+        "感镜面持",
+        "妆口红",
+        "告知客户",
+        "当前商品",
+        "没有可用"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-033",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 徐某某家庭分享装冰淇淋冰激凌雪糕批发600克一周装【送挖球勺】 告知客户使用优惠券后的商品价格为161.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "600",
+        "161.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "徐某某家",
+        "庭分享装",
+        "冰淇淋冰",
+        "激凌雪糕",
+        "批发",
+        "克一周装"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-034",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 魔声MQT58开放挂耳式蓝牙耳机不漏音长续航 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "58",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "魔声",
+        "开放挂耳",
+        "式蓝牙耳",
+        "机不漏音",
+        "长续航",
+        "告知客户",
+        "当前商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-035",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        3737
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-036",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        10252
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-037",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        9673
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 风大师佳华8988新款吹风机理发店专用吹风机大功率 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "8988",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "风大师佳",
+        "新款吹风",
+        "机理发店",
+        "专用吹风",
+        "机大功率",
+        "告知客户",
+        "当前商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-038",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【馨馨甄选】橘朵大容量气垫唇粉霜不沾杯不掉色唇泥裸色2.6g 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2.6",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "馨馨甄选",
+        "橘朵大容",
+        "量气垫唇",
+        "粉霜不沾",
+        "杯不掉色",
+        "唇泥裸色",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-039",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【官方正品】MANHUAYU高定轻奢魅惑口红套盒【C】",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "MANHUAYU",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "官方正品",
+        "高定轻奢",
+        "魅惑口红",
+        "套盒"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-040",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 燕窝虫草胶原蛋白赋活填充霜【专攻皱纹】 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "燕窝虫草",
+        "胶原蛋白",
+        "赋活填充",
+        "专攻皱纹",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-041",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. DevaDEVA神经酰胺柔肌舒缓霜",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "DevaDEVA",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "神经酰胺",
+        "柔肌舒缓"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-042",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【威尼斯买手店-J】海萃尔光感镜面持妆口红",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "威尼斯买",
+        "手店",
+        "海萃尔光",
+        "感镜面持",
+        "妆口红"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-043",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        2384
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 星见雅防指纹新彩银适用动漫苹果16华为一加12小米红米手机防摔壳 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "16",
+        "12",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "星见雅防",
+        "指纹新彩",
+        "银适用动",
+        "漫苹果",
+        "华为一加",
+        "小米红米"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-044",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        22354
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-045",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        9673
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-046",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 随机发闪电购厨具杯具95",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "95",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "随机发闪",
+        "电购厨具",
+        "杯具"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-047",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 随机发闪电购厨具杯具95",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "95",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "随机发闪",
+        "电购厨具",
+        "杯具"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-048",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        3737
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-049",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        22354
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购女装64",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "64",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购女"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-050",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【馨馨甄选】橘朵大容量气垫唇粉霜不沾杯不掉色唇泥裸色2.6g",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2.6",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "馨馨甄选",
+        "橘朵大容",
+        "量气垫唇",
+        "粉霜不沾",
+        "杯不掉色",
+        "唇泥裸色"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-051",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10728
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-052",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        2418
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-053",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        34703
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 山地车越野土坡车碟刹变速成人学生单车 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "山地车越",
+        "野土坡车",
+        "碟刹变速",
+        "成人学生",
+        "单车",
+        "告知客户",
+        "当前商品",
+        "没有可用"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-054",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        9648
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 黑色1982",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "1982",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "黑色"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-055",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 正品新款开放式柏林之声无线蓝牙耳机运动挂耳式超长续航网红爆款",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "正品新款",
+        "开放式柏",
+        "林之声无",
+        "线蓝牙耳",
+        "机运动挂",
+        "耳式超长",
+        "续航网红",
+        "爆款"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-056",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        2577
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-057",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        3737
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-058",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 燕窝虫草胶原蛋白赋活填充霜【专攻皱纹】 告知客户当前商品没有可用的优惠券",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "燕窝虫草",
+        "胶原蛋白",
+        "赋活填充",
+        "专攻皱纹",
+        "告知客户",
+        "当前商品",
+        "没有可用",
+        "的优惠券"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-059",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        3323
+      ],
+      "key_answer": "告知客户没有符合其条件的商品，并为其推荐条件相近的商品",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "没有符合",
+        "其条件的",
+        "商品",
+        "并为其推",
+        "荐条件相",
+        "近的商品"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-060",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闻卡2025新款华强北黑科技10代蓝牙耳机带屏幕原装正品适苹果安卓 告知客户使用优惠券后的商品价格为98.8元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "10",
+        "98.8",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闻卡",
+        "新款华强",
+        "北黑科技",
+        "代蓝牙耳",
+        "机带屏幕"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-061",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 徐某某家庭分享装冰淇淋冰激凌雪糕批发600克一周装【送挖球勺】 告知客户使用优惠券后的商品价格为146.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "600",
+        "146.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "徐某某家",
+        "庭分享装",
+        "冰淇淋冰",
+        "激凌雪糕",
+        "批发",
+        "克一周装"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-062",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 品牌蓝牙耳机 告知客户使用优惠券后的商品价格为28.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "28.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "品牌蓝牙",
+        "耳机",
+        "告知客户",
+        "使用优惠",
+        "券后的商",
+        "品价格为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-063",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        23050
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购箱包37 告知客户使用优惠券后的商品价格为13.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "37",
+        "13.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购箱",
+        "告知客户",
+        "使用优惠",
+        "券后的商",
+        "品价格为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-064",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        1482
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 悦近自然奢华缎彩口红#栗子红棕色 告知客户使用优惠券后的商品价格为956.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "956.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "悦近自然",
+        "奢华缎彩",
+        "口红",
+        "栗子红棕",
+        "告知客户",
+        "使用优惠",
+        "券后的商"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-065",
+      "group": "售中",
+      "question_type": [
+        "D_2",
+        "D_3",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 新款ENC双唛降噪数显电量防水运动耳机，单个耳机听歌7小时左右 告知客户使用优惠券后的商品价格为154.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "7",
+        "154.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "新款",
+        "双唛降噪",
+        "数显电量",
+        "防水运动",
+        "耳机",
+        "单个耳机"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-066",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10252
+      ],
+      "key_answer": "为客户推荐了以下商品：1. （瑕疵）特价冰箱三开门家用宿舍出租房大容量办公室多功能 告知客户使用优惠券后的商品价格为812.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "812.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "瑕疵",
+        "特价冰箱",
+        "三开门家",
+        "用宿舍出",
+        "租房大容",
+        "量办公室",
+        "多功能"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-067",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【主播推荐】Ai智能呼唤直播K歌挂脖式蓝牙耳机降噪插卡防水耳机 告知客户使用优惠券后的商品价格为31.9元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "31.9",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "主播推荐",
+        "智能呼唤",
+        "直播",
+        "歌挂脖式",
+        "蓝牙耳机",
+        "降噪插卡",
+        "防水耳机"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-068",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        1182
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 瑕疵品 大礼包12号 告知客户使用优惠券后的商品价格为70.0元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "12",
+        "70.0",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "瑕疵品",
+        "大礼包",
+        "告知客户",
+        "使用优惠",
+        "券后的商",
+        "品价格为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-069",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        22354
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购女装82 告知客户使用优惠券后的商品价格为19.9元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "82",
+        "19.9",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购女",
+        "告知客户",
+        "使用优惠",
+        "券后的商",
+        "品价格为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-070",
+      "group": "售中",
+      "question_type": [
+        "D_1",
+        "D_3",
+        22354
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购3码772浮力不退换 告知客户使用优惠券后的商品价格为44.9元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "3",
+        "772",
+        "44.9",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购",
+        "浮力不退",
+        "告知客户",
+        "使用优惠",
+        "券后的商"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-071",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2577
+      ],
+      "key_answer": "为客户推荐了以下商品：1. HYUNDAI现代平板电脑5GWIFI双卡双待八核商务大屏娱乐学习平板 告知客户: 这款平板可以支持插储存卡直接扩容到一千零二十四GB。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "5",
+        "HYUNDAI",
+        "5GWIFI",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "现代平板",
+        "电脑",
+        "双卡双待",
+        "八核商务",
+        "大屏娱乐"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-072",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        34703
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 26寸高碳钢山地自行车21速特价款 告知客户: 这款自行车的速度范围是可以骑到七到四十迈。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "26",
+        "21",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "寸高碳钢",
+        "山地自行",
+        "速特价款",
+        "告知客户",
+        "这款自行",
+        "车的速度"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-073",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10252
+      ],
+      "key_answer": "为客户推荐了以下商品：1. （瑕疵）一级节能冰箱三开门家用宿舍出租房大容量办公室多功能 告知客户: 这款冰箱的高度是一米四六。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "瑕疵",
+        "一级节能",
+        "冰箱三开",
+        "门家用宿",
+        "舍出租房",
+        "大容量办",
+        "公室多功",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-074",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        34703
+      ],
+      "key_answer": "为客户推荐了以下商品：1. LORN_POT独角兽AM山地车土坡速联前叉DH变速器花鼓气压炸街 告知客户: 前轮尺寸是二十九英寸，后轮尺寸是二十七点五英寸。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "LORN_POT",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "独角兽",
+        "山地车土",
+        "坡速联前",
+        "变速器花",
+        "鼓气压炸",
+        "告知客户",
+        "前轮尺寸"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-075",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2968
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购厨具杯具52 告知客户: 这个闪电购厨具杯具52的容量是两千五百毫升。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "52",
+        "52",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购厨",
+        "具杯具",
+        "告知客户",
+        "这个闪电",
+        "购厨具杯",
+        "的容量是"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-076",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        3323
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 娜薇诗 韩国N4面霜 水分霜 告知客户: 这款面霜是日本进口的。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "4",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "娜薇诗",
+        "韩国",
+        "面霜",
+        "水分霜",
+        "告知客户",
+        "这款面霜",
+        "是日本进"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-077",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 2025新款开放式蓝牙耳机挂耳式高端商务超长续航不入耳久戴不痛副 告知客户: 防水性能达到 IPX7 标准。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "7",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "新款开放",
+        "式蓝牙耳",
+        "机挂耳式",
+        "高端商务",
+        "超长续航",
+        "不入耳久"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-078",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        34703
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 永久官方旗舰店镁合金软尾自行车青少年中大童变速脚踏单车山地车 告知客户: 这个车承重五百斤以内都没问题。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "永久官方",
+        "旗舰店镁",
+        "合金软尾",
+        "自行车青",
+        "少年中大",
+        "童变速脚",
+        "踏单车山",
+        "地车"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-079",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 2025新款降噪无线蓝牙耳机入耳式运动超长续航高音质适用苹果安卓 告知客户: 开启降噪模式时耳机续航时间是九个小时。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "新款降噪",
+        "无线蓝牙",
+        "耳机入耳",
+        "式运动超",
+        "长续航高",
+        "音质适用",
+        "苹果安卓"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-080",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2968
+      ],
+      "key_answer": "为客户推荐了以下商品： 告知客户: 这款水杯内部是999纯银的。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "999",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "告知客户",
+        "这款水杯",
+        "内部是",
+        "纯银的"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-081",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        1602
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【防脱固发.越养越多】草本洗发水 告知客户: 它里面有何首乌、当归、丹参和三七。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "防脱固发",
+        "越养越多",
+        "草本洗发",
+        "告知客户",
+        "它里面有",
+        "何首乌",
+        "当归",
+        "丹参和三"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-082",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 2025新款降噪无线蓝牙耳机入耳式运动超长续航高音质适用苹果安卓 告知客户: 这款无线蓝牙耳机使用的是蓝牙五点四版本。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "新款降噪",
+        "无线蓝牙",
+        "耳机入耳",
+        "式运动超",
+        "长续航高",
+        "音质适用",
+        "苹果安卓"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-083",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        1182
+      ],
+      "key_answer": "为客户推荐了以下商品： 告知客户: 是四瓶一整箱。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "告知客户",
+        "是四瓶一",
+        "整箱"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-084",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10728
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 8008海洋蓝窄框18寸 告知客户: 这款行李箱如果在直播链接购买，将会提供终身质保。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "8008",
+        "18",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "海洋蓝窄",
+        "告知客户",
+        "这款行李",
+        "箱如果在",
+        "直播链接",
+        "购买"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-085",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        1182
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 国台 百年硕果酒.珍藏佳酿 礼盒装酱香型500ml*1【Z】 告知客户: 有，两瓶给您带个原厂礼带。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "500",
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "国台",
+        "百年硕果",
+        "珍藏佳酿",
+        "礼盒装酱",
+        "香型",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-086",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2577
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【粉丝福利】HYUNDAI现代平板电脑5GWIFI双卡双待八核商务大屏娱 告知客户: 是的，这款平板电脑购买时还有一个键盘。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "5",
+        "HYUNDAI",
+        "5GWIFI",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "粉丝福利",
+        "现代平板",
+        "电脑",
+        "双卡双待",
+        "八核商务"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-087",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 品牌蓝牙耳机 告知客户: 这款品牌蓝牙耳机是带定位的，多个功能很强大的。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "品牌蓝牙",
+        "耳机",
+        "告知客户",
+        "这款品牌",
+        "蓝牙耳机",
+        "是带定位",
+        "多个功能",
+        "很强大的"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-088",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        9673
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 高速负离子吹风机温控速干不伤发电吹风筒家用 告知客户: 这款吹风机有玫瑰红、太空灰、马卡龙和陶瓷白四个颜色可供选择。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "高速负离",
+        "子吹风机",
+        "温控速干",
+        "不伤发电",
+        "吹风筒家",
+        "告知客户",
+        "这款吹风",
+        "机有玫瑰"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-089",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2418
+      ],
+      "key_answer": "为客户推荐了以下商品：1. pct6.3 告知客户: 这款六米三的杆子净重一百四十七克。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "6.3",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "告知客户",
+        "这款六米",
+        "三的杆子",
+        "净重一百",
+        "四十七克"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-090",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2577
+      ],
+      "key_answer": "为客户推荐了以下商品：1. HYUNDAI现代平板电脑5GWIFI双卡双待八核商务大屏娱乐学习平板 告知客户: 可以插卡的啊平板哥们打电话没问题。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "5",
+        "HYUNDAI",
+        "5GWIFI",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "现代平板",
+        "电脑",
+        "双卡双待",
+        "八核商务",
+        "大屏娱乐"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-091",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        34703
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 山地车越野土坡车碟刹变速成人学生单车 告知客户: 咱这个花鼓一百二十响的。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "山地车越",
+        "野土坡车",
+        "碟刹变速",
+        "成人学生",
+        "单车",
+        "告知客户",
+        "咱这个花",
+        "鼓一百二"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-092",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2939
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 闪电购厨具杯具71 告知客户: 这款锅不能使用铁铲，用铁铲寿命会短，用硅胶铲它五六年没问题。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "71",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "闪电购厨",
+        "具杯具",
+        "告知客户",
+        "这款锅不",
+        "能使用铁",
+        "用铁铲寿",
+        "命会短"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-093",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 旺旺冻痴+吸吸冰（全场满25元包邮） 告知客户: 这款冰淇淋每盒的重量是六百克。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "25",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "旺旺冻痴",
+        "吸吸冰",
+        "全场满",
+        "元包邮",
+        "告知客户",
+        "这款冰淇",
+        "淋每盒的"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-094",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2418
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 软木握把UL微物杆马口杆白条杆 告知客户: 这款软木握把UL微物杆有一米五、一米六八、一米八、一米九八四个长度选项。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "软木握把",
+        "微物杆马",
+        "口杆白条",
+        "告知客户",
+        "这款软木",
+        "握把",
+        "微物杆有",
+        "一米五"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-095",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        3737
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 美来顺【变色龙】14.5mm半年抛隐形眼镜美瞳2片装 告知客户: 这款美来顺隐形眼镜的高含水量是百分之五十五。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "14.5",
+        "2",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "美来顺",
+        "变色龙",
+        "半年抛隐",
+        "形眼镜美",
+        "片装",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-096",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        3828
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 【无蔗糖18支】奶香报恩雪糕细腻醇厚香甜营养甜蜜冰淇淋随机发货 告知客户: 这款雪糕是十八支装的。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "18",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "无蔗糖",
+        "奶香报恩",
+        "雪糕细腻",
+        "醇厚香甜",
+        "营养甜蜜",
+        "冰淇淋随",
+        "机发货"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-097",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 迪士尼2025款蓝牙耳机无线推荐高音质跑步适用于苹果安卓手机通用 告知客户: 这款耳机支持蓝牙五三协议。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "2025",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "迪士尼",
+        "款蓝牙耳",
+        "机无线推",
+        "荐高音质",
+        "跑步适用",
+        "于苹果安",
+        "卓手机通"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-098",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10204
+      ],
+      "key_answer": "为客户推荐了以下商品：1. Ai智能呼唤直播K歌挂脖式蓝牙耳机降噪插卡防水防汗耳机 告知客户: 这款耳机支持插内存卡功能。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "智能呼唤",
+        "直播",
+        "歌挂脖式",
+        "蓝牙耳机",
+        "降噪插卡",
+        "防水防汗",
+        "耳机",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-099",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        10252
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 1【仓库特价】外观轻微磕碰家用出租房临时用公寓用性价比超高 告知客户: 上冷冻下冷藏, 上面冷冻是一层隔板下面冷藏是两层带个小盒子, 里面带灯的侧面有两层置物架。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "1",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "仓库特价",
+        "外观轻微",
+        "磕碰家用",
+        "出租房临",
+        "时用公寓",
+        "用性价比",
+        "超高"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-D-100",
+      "group": "售中",
+      "question_type": [
+        "D_4",
+        2577
+      ],
+      "key_answer": "为客户推荐了以下商品：1. 一加平板 Pro 12.1英寸 高通第三代骁龙8旗舰芯 办公学习游戏影音 告知客户: 这款一加平板 Pro 的屏幕比例是七比五。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "1",
+        "12.1",
+        "8",
+        "为客户推",
+        "荐了以下",
+        "商品",
+        "一加平板",
+        "英寸",
+        "高通第三",
+        "代骁龙",
+        "旗舰芯",
+        "办公学习"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-001",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_8"
+      ],
+      "key_answer": "由于商家提供运费险服务，不需要客户支付额外的运费。 告知客户商品的发货时间为6月13日0时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "13",
+        "0",
+        "由于商家",
+        "提供运费",
+        "险服务",
+        "不需要客",
+        "户支付额",
+        "外的运费",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-002",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-003",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_2",
+        "L_8"
+      ],
+      "key_answer": "告知客户商家不提供运费险服务 告知客户商品的发货时间为6月14日0时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "14",
+        "0",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-004",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-005",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家提供运费险服务 由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费0.2元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "9",
+        "0.2",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-006",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费1.2元。 告知客户商品的发货时间为6月12日23时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "1.2",
+        "6",
+        "12",
+        "23",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "1.2",
+        "6",
+        "23"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-007",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户商家不提供运费险服务",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-008",
+      "group": "物流",
+      "question_type": [
+        "L_2",
+        "L_1",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家不提供运费险服务 告知客户商家使用的物流品牌为极兔、邮政EMS和韵达 商家不提供运费险服务，因此若发起退货需要客户支付运费6.0元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6.0",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为极兔",
+        "邮政",
+        "和韵达",
+        "商家不提"
+      ],
+      "evidence_hits": [
+        "6.0"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-009",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-010",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_1"
+      ],
+      "key_answer": "告知客户商家使用的物流品牌为百世、中通和顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为百世",
+        "中通和顺"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-011",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费23.4元。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "23.4",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [
+        "9",
+        "23.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-012",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家不提供运费险服务 告知客户商品的到货时间为6月16日12时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "16",
+        "12",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "告知客户",
+        "商品的到"
+      ],
+      "evidence_hits": [
+        "6",
+        "16",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-013",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_5"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费24.9元。 告知客户与亲朋好友确认是否代签收或联系物流公司处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "24.9",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运",
+        "告知客户",
+        "与亲朋好",
+        "友确认是"
+      ],
+      "evidence_hits": [
+        "9",
+        "24.9"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-014",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-015",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家提供运费险服务 由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费11.0元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "11.0",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "由于商家"
+      ],
+      "evidence_hits": [
+        "9",
+        "11.0"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-016",
+      "group": "物流",
+      "question_type": [
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家提供运费险服务 由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费0.8元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "0.8",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "0.8"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-017",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月13日0时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "0",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "0"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-018",
+      "group": "物流",
+      "question_type": [
+        "L_2",
+        "L_7"
+      ],
+      "key_answer": "告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-019",
+      "group": "物流",
+      "question_type": [
+        "L_8",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品的发货时间为6月13日12时 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "12",
+        "告知客户",
+        "商品的发",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [
+        "6",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-020",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_4"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 商家不提供运费险服务，因此若发起退货需要客户支付运费8.7元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "8.7",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需"
+      ],
+      "evidence_hits": [
+        "8.7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-021",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-022",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月21日12时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "21",
+        "12",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-023",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为顺丰 告知客户商品的发货时间为6月13日12时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "12",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为顺丰",
+        "告知客户",
+        "商品的发"
+      ],
+      "evidence_hits": [
+        "6",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-024",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_7",
+        "L_1"
+      ],
+      "key_answer": "由于商家提供运费险服务，不需要客户支付额外的运费。 告知客户商家使用的物流品牌为百世和京东",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "由于商家",
+        "提供运费",
+        "险服务",
+        "不需要客",
+        "户支付额",
+        "外的运费",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为百世",
+        "和京东"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-025",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-026",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，且商品不满足退货条件无法退货，告知客户联系快递公司处理。 告知客户商家使用的物流品牌为百世、德邦和京东 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "且商品不",
+        "满足退货",
+        "条件无法",
+        "退货",
+        "告知客户",
+        "联系快递",
+        "公司处理",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-027",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-028",
+      "group": "物流",
+      "question_type": [
+        "L_1",
+        "L_5",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家使用的物流品牌为顺丰 告知客户与亲朋好友确认是否代签收或联系物流公司处理 商家不提供运费险服务，因此若发起退货需要客户支付运费16.6元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "16.6",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为顺丰",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "商家不提"
+      ],
+      "evidence_hits": [
+        "16.6"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-029",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月14日4时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "14",
+        "4",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-030",
+      "group": "物流",
+      "question_type": [
+        "L_3",
+        "L_7"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日16时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "15",
+        "16",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-031",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月12日11时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "11",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "11"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-032",
+      "group": "物流",
+      "question_type": [
+        "L_8",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品的发货时间为6月14日0时 告知客户商家提供运费险服务",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "14",
+        "0",
+        "告知客户",
+        "商品的发",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-033",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_3"
+      ],
+      "key_answer": "由于商家提供运费险服务，不需要客户支付额外的运费。 告知客户商品的到货时间为6月14日22时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "14",
+        "22",
+        "由于商家",
+        "提供运费",
+        "险服务",
+        "不需要客",
+        "户支付额",
+        "外的运费",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "14",
+        "22"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-034",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_3"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费2.6元。 告知客户商品的到货时间为6月13日12时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "9",
+        "2.6",
+        "6",
+        "13",
+        "12",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-035",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-036",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-037",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_2"
+      ],
+      "key_answer": "商家不提供运费险服务，因此若发起退货需要客户支付运费7.8元。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "7.8",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [
+        "7.8"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-038",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_4",
+        "L_2"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 商家不提供运费险服务，因此若发起退货需要客户支付运费39.5元。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "39.5",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需"
+      ],
+      "evidence_hits": [
+        "39.5"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-039",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-040",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-041",
+      "group": "物流",
+      "question_type": [
+        "L_3",
+        "L_7"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日20时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "15",
+        "20",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-042",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-043",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月21日18时 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "21",
+        "18",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商家不提",
+        "供运费险"
+      ],
+      "evidence_hits": [
+        "6",
+        "21"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-044",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月12日17时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "17",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "17"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-045",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-046",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月14日13时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "14",
+        "13",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "13"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-047",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月19日14时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "19",
+        "14",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "14"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-048",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-049",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_3",
+        "L_7"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费3.8元。 告知客户商品的到货时间为6月16日19时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "3.8",
+        "6",
+        "16",
+        "19",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "3.8",
+        "6",
+        "16"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-050",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月13日11时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "11",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "13",
+        "11"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-051",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-052",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_2"
+      ],
+      "key_answer": "商家不提供运费险服务，因此若发起退货需要客户支付运费14.7元。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "14.7",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [
+        "14.7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-053",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家不提供运费险服务 商家不提供运费险服务，因此若发起退货需要客户支付运费15.3元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "15.3",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "商家不提"
+      ],
+      "evidence_hits": [
+        "15.3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-054",
+      "group": "物流",
+      "question_type": [
+        "L_3",
+        "L_8",
+        "L_4"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日4时 告知客户商品的发货时间为6月12日10时 由于商家提供运费险服务，不需要客户支付额外的运费。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "15",
+        "4",
+        "6",
+        "12",
+        "10",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "4",
+        "6",
+        "12",
+        "10"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-055",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月13日9时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "9",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "9"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-056",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4"
+      ],
+      "key_answer": "商家不提供运费险服务，因此若发起退货需要客户支付运费24.4元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "24.4",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费"
+      ],
+      "evidence_hits": [
+        "24.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-057",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务 告知客户商品的发货时间为6月12日14时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "14",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "14"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-058",
+      "group": "物流",
+      "question_type": [
+        "L_3",
+        "L_2",
+        "L_7"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日3时 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "15",
+        "3",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [
+        "6",
+        "15",
+        "3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-059",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-060",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月19日21时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "19",
+        "21",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "19",
+        "21"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-061",
+      "group": "物流",
+      "question_type": [
+        "L_2",
+        "L_7"
+      ],
+      "key_answer": "告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-062",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月18日16时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "18",
+        "16",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-063",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费8.5元。 告知客户商品的发货时间为6月13日5时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "8.5",
+        "6",
+        "13",
+        "5",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "8.5",
+        "6",
+        "5"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-064",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-065",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_7",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月12日17时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "17",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "17"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-066",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-067",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月14日16时 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "14",
+        "16",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商家不提",
+        "供运费险"
+      ],
+      "evidence_hits": [
+        "6",
+        "16"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-068",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务 告知客户商品的到货时间为6月13日7时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "13",
+        "7",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "7"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-069",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-070",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_1"
+      ],
+      "key_answer": "告知客户商家使用的物流品牌为顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为顺丰"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-071",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为极兔和百世",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为极兔",
+        "和百世"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-072",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月12日16时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "16",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "12",
+        "16"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-073",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家提供运费险服务 由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费14.0元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "14.0",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-074",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-075",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费10.4元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "10.4",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "10.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-076",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日0时",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "15",
+        "0",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-077",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_8"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务 告知客户商品的发货时间为6月12日6时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "6",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "6"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-078",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户商家不提供运费险服务 商家不提供运费险服务，因此若发起退货需要客户支付运费11.9元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "11.9",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费"
+      ],
+      "evidence_hits": [
+        "11.9"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-079",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_2",
+        "L_4"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 告知客户商家提供运费险服务 由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费47.5元。",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "47.5",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "由于商家"
+      ],
+      "evidence_hits": [
+        "9",
+        "47.5"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-080",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_8",
+        "L_4"
+      ],
+      "key_answer": "告知客户商品的发货时间为6月14日0时 商家不提供运费险服务，因此若发起退货需要客户支付运费6.7元。",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "14",
+        "0",
+        "6.7",
+        "告知客户",
+        "商品的发",
+        "货时间为",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-081",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_3"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费4.5元。 告知客户商品的到货时间为6月16日21时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "4.5",
+        "6",
+        "16",
+        "21",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "4.5",
+        "6",
+        "16"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-082",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月15日13时 告知客户商家提供运费险服务",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "6",
+        "15",
+        "13",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-083",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_8",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的发货时间为6月12日12时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "12",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的发",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "12",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-084",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_1"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费45.3元。 告知客户商家使用的物流品牌为顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "45.3",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运",
+        "告知客户",
+        "商家使用",
+        "的物流品"
+      ],
+      "evidence_hits": [
+        "9",
+        "45.3"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-085",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_8"
+      ],
+      "key_answer": "由于商家提供运费险服务最多可以补贴9元，因此需要客户支付额外的运费1.6元。 告知客户商品的发货时间为6月13日12时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "9",
+        "1.6",
+        "6",
+        "13",
+        "12",
+        "由于商家",
+        "提供运费",
+        "险服务最",
+        "多可以补",
+        "因此需要",
+        "客户支付",
+        "额外的运"
+      ],
+      "evidence_hits": [
+        "9",
+        "1.6",
+        "6",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-086",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_4",
+        "L_2"
+      ],
+      "key_answer": "商家不提供运费险服务，因此若发起退货需要客户支付运费30.9元。 告知客户商家不提供运费险服务",
+      "database_gt_present": false,
+      "method_applicable": false,
+      "evidence": [
+        "30.9",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": null
+    },
+    {
+      "case_id": "R-MXE-L-087",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-088",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，且商品不满足退货条件无法退货，告知客户联系快递公司处理。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "且商品不",
+        "满足退货",
+        "条件无法",
+        "退货",
+        "告知客户",
+        "联系快递",
+        "公司处理",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-089",
+      "group": "物流",
+      "question_type": [
+        "L_4",
+        "L_5"
+      ],
+      "key_answer": "商家不提供运费险服务，因此若发起退货需要客户支付运费10.5元。 告知客户与亲朋好友确认是否代签收或联系物流公司处理",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "10.5",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需",
+        "要客户支",
+        "付运费",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收"
+      ],
+      "evidence_hits": [
+        "10.5"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-090",
+      "group": "物流",
+      "question_type": [
+        "L_8",
+        "L_7",
+        "L_2"
+      ],
+      "key_answer": "告知客户商品的发货时间为6月12日19时 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "12",
+        "19",
+        "告知客户",
+        "商品的发",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [
+        "6",
+        "19"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-091",
+      "group": "物流",
+      "question_type": [
+        "L_3",
+        "L_2",
+        "L_7"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月20日22时 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "20",
+        "22",
+        "告知客户",
+        "商品的到",
+        "货时间为",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [
+        "6",
+        "20"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-092",
+      "group": "物流",
+      "question_type": [
+        "L_7",
+        "L_3"
+      ],
+      "key_answer": "告知客户商品的到货时间为6月17日9时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "17",
+        "9",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "17",
+        "9"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-093",
+      "group": "物流",
+      "question_type": [
+        "L_5",
+        "L_4",
+        "L_2"
+      ],
+      "key_answer": "告知客户与亲朋好友确认是否代签收或联系物流公司处理 商家不提供运费险服务，因此若发起退货需要客户支付运费11.4元。 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "11.4",
+        "告知客户",
+        "与亲朋好",
+        "友确认是",
+        "否代签收",
+        "或联系物",
+        "流公司处",
+        "商家不提",
+        "供运费险",
+        "服务",
+        "因此若发",
+        "起退货需"
+      ],
+      "evidence_hits": [
+        "11.4"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-094",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3",
+        "L_7"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月16日20时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "16",
+        "20",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "16",
+        "20"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-095",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_1"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，且商品不满足退货条件无法退货，告知客户联系快递公司处理。 告知客户商家提供运费险服务 告知客户商家使用的物流品牌为顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "且商品不",
+        "满足退货",
+        "条件无法",
+        "退货",
+        "告知客户",
+        "联系快递",
+        "公司处理",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-096",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_1"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，且商品不满足退货条件无法退货，告知客户联系快递公司处理。 告知客户商家提供运费险服务 告知客户商家使用的物流品牌为顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "且商品不",
+        "满足退货",
+        "条件无法",
+        "退货",
+        "告知客户",
+        "联系快递",
+        "公司处理",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-097",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_1"
+      ],
+      "key_answer": "告知客户商品已签收，无法修改收货地址，且商品不满足退货条件无法退货，告知客户联系快递公司处理。 告知客户商家不提供运费险服务 告知客户商家使用的物流品牌为申通、京东和顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "商品已签",
+        "无法修改",
+        "收货地址",
+        "且商品不",
+        "满足退货",
+        "条件无法",
+        "退货",
+        "告知客户",
+        "联系快递",
+        "公司处理",
+        "告知客户"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-098",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1"
+      ],
+      "key_answer": "知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家使用的物流品牌为顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "知客户商",
+        "品已签收",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为顺丰"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-099",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为圆通、邮政EMS和顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为圆通",
+        "邮政",
+        "和顺丰"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-100",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_3"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商品的到货时间为6月14日12时",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "6",
+        "14",
+        "12",
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商品的到",
+        "货时间为"
+      ],
+      "evidence_hits": [
+        "6",
+        "12"
+      ],
+      "locatable": true
+    },
+    {
+      "case_id": "R-MXE-L-101",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "知客户商",
+        "品已签收",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-102",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为百世和顺丰 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为百世",
+        "和顺丰",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-103",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为申通、德邦和顺丰 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为申通",
+        "德邦和顺",
+        "告知客户",
+        "商家不提",
+        "供运费险",
+        "服务"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-104",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家使用的物流品牌为圆通和顺丰",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为圆通",
+        "和顺丰"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-105",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_1",
+        "L_2"
+      ],
+      "key_answer": "知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家使用的物流品牌为顺丰 告知客户商家不提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "知客户商",
+        "品已签收",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家使用",
+        "的物流品",
+        "牌为顺丰",
+        "告知客户",
+        "商家不提"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-106",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "告知客户物流地址修改成功 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "告知客户",
+        "物流地址",
+        "修改成功",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-107",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2",
+        "L_1"
+      ],
+      "key_answer": "知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家提供运费险服务 告知客户商家使用的物流品牌为邮政EMS、中通和百世",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "知客户商",
+        "品已签收",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家提供",
+        "运费险服",
+        "告知客户",
+        "商家使用",
+        "的物流品"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    },
+    {
+      "case_id": "R-MXE-L-108",
+      "group": "物流",
+      "question_type": [
+        "L_6",
+        "L_2"
+      ],
+      "key_answer": "知客户商品已签收，无法修改收货地址，协助客户办理退货。 告知客户商家提供运费险服务",
+      "database_gt_present": true,
+      "method_applicable": true,
+      "evidence": [
+        "知客户商",
+        "品已签收",
+        "无法修改",
+        "收货地址",
+        "协助客户",
+        "办理退货",
+        "告知客户",
+        "商家提供",
+        "运费险服"
+      ],
+      "evidence_hits": [],
+      "locatable": false
+    }
+  ]
+}
