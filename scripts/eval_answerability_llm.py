@@ -7,17 +7,19 @@
 
 新指标（本脚本）：
 - 全 299 题纳入，不剔除售中；
-- 每题按组构造 RAG 上下文：
-  售后/物流 = database_gt(order_info+logistics_info) + 用户首轮问法；
-  售中（db_gt 空）= 对话里的商品推荐上下文 + 首轮问法；
+- 每题按组构造 RAG 上下文（系统实际可得的知识）：
+  全部题 = database_gt(order_info+logistics_info+remark_info) + trajectory 的
+  <Observation> 工具查询返回（含运费/补偿红包/发图验证/拒绝补发等业务规则）；
+  售中无 db_gt 的题回退为对话里的商品推荐上下文；
+  不使用对话的 Assistant 回答（那是答案本身，用了等于抄答案）；
 - 真模型生成客服答案（openai/deepseek-chat，逐条记录 model 归属）；
 - LLM judge 判定 key_answer 的每个要点是否被生成答案语义覆盖，
   verdict=correct 当且仅当全部要点覆盖；输出要点级覆盖率 + 题目级正确率。
 
 诚实边界：
 - key_answer 为数据集自带的答案要点（真值），judge prompt 本仓自定、非 RAGAS 官方；
-- 生成上下文含数据库真值（开卷生成），测的是"给定数据能否答出要点"，
-  不是端到端检索+生成的联合准确率；检索定位能力由其他维度覆盖；
+- 生成上下文含数据库真值与工具轨迹返回（半开卷），测的是"给定系统可得数据
+  能否按业务规则答出全部要点"，不是端到端检索+生成的联合准确率；检索定位由其他维度覆盖；
 - 与旧"实体可定位率"口径不同，并列报告，禁止覆盖或混算；
 - degraded 调用不计入真模型分数。
 
@@ -259,7 +261,7 @@ def main() -> int:
         "evaluator": "scripts/eval_answerability_llm.py",
         "dataset": "Mix-ECom (arXiv 2509.23836) CC BY 4.0",
         "sha256": {g: sha256(p) for g, p in MIX.items()},
-        "method": "全299题纳入；database_gt/推荐上下文 RAG → DeepSeek 生成 → LLM judge 要点语义覆盖",
+        "method": "全299题纳入；database_gt + trajectory Observation 作 RAG 上下文 → DeepSeek 生成 → LLM judge 要点语义覆盖（不使用 Assistant 原答案）",
         "metric": "题目级 correct=全部要点覆盖；要点级覆盖率=covered点/总点",
         "model_names": sorted(models),
         "degraded_count": degraded,
@@ -272,7 +274,7 @@ def main() -> int:
         "by_group": by_group,
         "boundary": [
             "新指标与旧'实体可定位率48.66%'口径不同，并列报告禁止混算/覆盖",
-            "开卷生成（给数据库真值），测'给定数据能否答出要点'，非检索+生成联合准确率",
+            "半开卷生成（给数据库真值 + 工具轨迹 Observation，不给 Assistant 原答案），测'给定系统可得数据能否按规则答出全部要点'，非检索+生成联合准确率",
             "key_answer 为数据集自带要点；judge prompt 本仓自定非 RAGAS 官方",
             "售中100题旧指标方法不适用被剔除，本指标全量纳入",
             "degraded 调用不冒充真模型分数",

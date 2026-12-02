@@ -8,7 +8,7 @@
     "售中": "b6978ef6272fa8bd1815c727a830b16f0ccb76285fab1a91e63907d42dbb3bce",
     "物流": "01f6cad412553c65792e5b2c751fab95647eec6198cff003e5dde7e2390f22ff"
   },
-  "method": "全299题纳入；database_gt/推荐上下文 RAG → DeepSeek 生成 → LLM judge 要点语义覆盖",
+  "method": "全299题纳入；database_gt + trajectory Observation 作 RAG 上下文 → DeepSeek 生成 → LLM judge 要点语义覆盖（不使用 Assistant 原答案）",
   "metric": "题目级 correct=全部要点覆盖；要点级覆盖率=covered点/总点",
   "model_names": [
     "openai/deepseek-chat"
@@ -48,7 +48,7 @@
   },
   "boundary": [
     "新指标与旧'实体可定位率48.66%'口径不同，并列报告禁止混算/覆盖",
-    "开卷生成（给数据库真值），测'给定数据能否答出要点'，非检索+生成联合准确率",
+    "半开卷生成（给数据库真值 + 工具轨迹 Observation，不给 Assistant 原答案），测'给定系统可得数据能否按规则答出全部要点'，非检索+生成联合准确率",
     "key_answer 为数据集自带要点；judge prompt 本仓自定非 RAGAS 官方",
     "售中100题旧指标方法不适用被剔除，本指标全量纳入",
     "degraded 调用不冒充真模型分数"
