@@ -7,9 +7,9 @@
 3. DeepSeek 按 RAG 上下文生成中文答案；
 4. LLM judge 判语义等价。
 
-知识库 = ecom_qa_clean.json 2798 条真实中文客服问答（内存 FTS5，jieba 分词），
-复用生产 search() SQL。注意：这批 KB 与评测题同源同域，检索命中率高是预期的，
-目的是展示"有知识时"的完整链路，不代表真实生产知识覆盖率。
+知识库 = ecom_qa_clean.json 2798 条真实中文客服问答（内存 FTS5）。
+默认入库不分词（历史口径，可复现 21% 命中）；--index-tokenized 按生产
+base/knowledge/store.py:109 分词入库，修复 unicode61 整段中文零命中问题。
 
 输出：
 - reports/chinese_qa_table_100.json（原始明细）
@@ -121,6 +121,8 @@ def main() -> int:
     ap.add_argument("--key-file", default=str(KEY_FILE))
     ap.add_argument("--out-json", default=str(OUT_JSON))
     ap.add_argument("--out-xlsx", default=str(OUT_XLSX))
+    ap.add_argument("--index-tokenized", action="store_true",
+                    help="按生产 store.py 方式分词后入库 FTS5（修复 unicode61 整段中文问题）")
     args = ap.parse_args()
 
     load_key(Path(args.key_file), args.key_ref)
@@ -129,6 +131,16 @@ def main() -> int:
     sample = rng.sample(cases, min(args.limit, len(cases)))
     kb_rows = json.loads(KB.read_text(encoding="utf-8"))
     mem = build_memory_db(kb_rows)
+    if args.index_tokenized:
+        # 生产 base/knowledge/store.py:109 的入库方式：jieba 预分词后入 FTS5。
+        # 不分词时 unicode61 把整段中文当一个 token，中文词零命中（仅数字串偶然命中）。
+        mem.execute("DELETE FROM knowledge_fts")
+        mem.executemany(
+            "INSERT INTO knowledge_fts(text, chunk_id) VALUES(?,?)",
+            [(tokenize(f"用户：{r['user']}\n客服：{r['assistant']}"), str(i))
+             for i, r in enumerate(kb_rows, 1)],
+        )
+        mem.commit()
 
     snapshot = configure_model_mode(
         (TENANT,), args.base_url, args.key_ref, args.model_name)
