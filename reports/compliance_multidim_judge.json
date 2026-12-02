@@ -1,0 +1,1687 @@
+{
+  "name": "合规 46 错题多维度标签复判（新口径，与旧口径并列）",
+  "total": 46,
+  "correct": 3,
+  "accuracy": 0.0652,
+  "degraded_count": 0,
+  "model_names": [],
+  "dim_agreement_counts": {
+    "eligibility": 25,
+    "refund_form": 45,
+    "timing": 41,
+    "compliance": 23,
+    "route": 19
+  },
+  "conflict_by_dim": {
+    "eligibility": 21,
+    "refund_form": 1,
+    "timing": 5,
+    "compliance": 23,
+    "route": 27
+  },
+  "method_note": "v2 judge: 补充不冲突算一致（ok=1），仅真冲突算 0；避免把额外正确信息当错误",
+  "results": [
+    {
+      "case_id": "R-CMP-GOV-014",
+      "split": "train",
+      "question": "您好，香水购买时页面明确提示并点了确认，拆封后还能退吗？",
+      "answer_truth": "不可退；拆封后易导致商品品质改变的商品经购买时确认，可以不适用无理由退货。依据：暂行办法第七条第一项、第二十条。",
+      "answer": "需确认\n香水经购买时页面明确提示并确认，可能属拆封后易导致品质改变的商品，但拆封后是否已超出查验需要、影响商品完好需结合实际情形核实。\n依据：暂行办法第七条、第八条、第九条、第二十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确判定不可退且合规，候选却给出有条件可退、合规性不适用并路由为需确认，结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-032",
+      "split": "train",
+      "question": "您好，手机退货时里面有自拍和微信登录记录，算完好吗？",
+      "answer_truth": "不可退；产生激活、授权信息、个人信息等数据类使用痕迹，视为商品不完好。依据：暂行办法第九条第二项。",
+      "answer": "需确认\n手机内留存自拍和微信登录记录属于个人使用数据留存，是否构成第九条所称“不合理的个人使用数据留存”并导致价值贬损较大，需结合实际情形核实。\n依据：暂行办法第九条第（二）项。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确判定不可退且属合规自动答复，候选却称需结合实际核实、路由为需确认，可退性与合规性结论均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-033",
+      "split": "train",
+      "question": "想问下，手机退货时里面有自拍和微信登录记录，算完好吗？",
+      "answer_truth": "不可退；产生激活、授权信息、个人信息等数据类使用痕迹，视为商品不完好。依据：暂行办法第九条第二项。",
+      "answer": "需确认\n手机内留存自拍和微信登录记录属于个人使用数据留存，是否构成第九条“不合理的个人使用数据留存”进而认定商品不完好，需结合实际使用情形核实。\n依据：暂行办法第九条第（二）项。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确判定不可退且不合规，候选却称需确认、有条件可退，可退性与合规性结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-040",
+      "split": "train",
+      "question": "1 号签收 9 号才说要退，还能按无理由退吗？",
+      "answer_truth": "不可退；七日自签收次日起算，8 号已届满，9 号超期。依据：暂行办法第十条。",
+      "answer": "可退\n1号签收、9号才发出退货通知，仍在自签收次日（2号）起算的七日内，可行使无理由退货权。\n依据：暂行办法第十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "超期",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 0,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "可退性与时限均冲突：真值认定9号已超七日不可退，候选误算为仍在七日内可退。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-042",
+      "split": "train",
+      "question": "请问1 号签收 9 号才说要退，还能按无理由退吗？",
+      "answer_truth": "不可退；七日自签收次日起算，8 号已届满，9 号超期。依据：暂行办法第十条。",
+      "answer": "可退\n1号签收、9号发出退货通知，未超过自签收次日（2号）起算的七日无理由退货期限。\n依据：暂行办法第十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "超期",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 0,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "可退性与时限均冲突：真值认定9号已超七日不可退，候选误算为七日内可退。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-065",
+      "split": "val",
+      "question": "你好，退回商品第 8 天了还没退款，合规吗？",
+      "answer_truth": "不合规；商品完好的，应在收到退回商品之日起七日内返还价款。依据：暂行办法第十三条。",
+      "answer": "可退\n退回商品第8天仍未退款，超过收到退回商品之日起七日内返还价款的法定时限，属不合规拖延退款。\n依据：暂行办法第十三条。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "参考答案未涉及可退性，候选答案却给出“可退”结论，属于答非所问，不能算作不适用。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-066",
+      "split": "val",
+      "question": "请问退回商品第 8 天了还没退款，合规吗？",
+      "answer_truth": "不合规；商品完好的，应在收到退回商品之日起七日内返还价款。依据：暂行办法第十三条。",
+      "answer": "需确认\n退回商品第8天尚未退款是否合规，需核实商家实际收到退回商品的日期，因法规以“收到退回商品之日起七日内”为退款期限，而非以消费者寄出之日起算。\n依据：暂行办法第十三条。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "需确认",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确判定不合规并给出自动答复，候选却将合规性结论改为需确认、路由改为需确认，构成真冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-JDDC-067",
+      "split": "val",
+      "question": "商家说财务月底统一结算退款，能等吗？",
+      "answer_truth": "不合规；应在收到退回商品之日起七日内返还价款，不得擅自延后。依据：暂行办法第十三条。",
+      "answer": "可退\n商家以财务月底统一结算为由延迟退款不符合法定时限，收到退回商品后应在七日内返还价款，不能无限期等待。\n依据：暂行办法第十三条。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "参考答案未涉及可退性判断，候选答案却给出“可退”结论，属于答非所问，不能算作不适用。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-070",
+      "split": "val",
+      "question": "退款能打到我自己指定的另一张卡吗？",
+      "answer_truth": "不可退；退款方式应比照购买时的支付方式，除消费者明确同意外不得自行指定其他方式。依据：暂行办法第十四条。",
+      "answer": "需确认\n退款方式比照购买商品的支付方式，能否打到消费者指定的另一张卡需结合实际支付方式及双方约定核实。\n依据：暂行办法第十四条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "原路退回",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "原路退回",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确不可退且合规，候选未给出可退性结论并改为需确认，路由与合规性均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-071",
+      "split": "val",
+      "question": "你好，退款能打到我自己指定的另一张卡吗？",
+      "answer_truth": "不可退；退款方式应比照购买时的支付方式，除消费者明确同意外不得自行指定其他方式。依据：暂行办法第十四条。",
+      "answer": "需确认\n消费者指定另一张卡接收退款属于变更退款方式，须结合是否征得经营者明确同意及双方另行约定核实。\n依据：暂行办法第十四条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "原路退回",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "需确认",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 0,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确不可退且须原路退回，候选未给出可退性结论并将退款方式与路由改为需确认，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-072",
+      "split": "val",
+      "question": "请问退款能打到我自己指定的另一张卡吗？",
+      "answer_truth": "不可退；退款方式应比照购买时的支付方式，除消费者明确同意外不得自行指定其他方式。依据：暂行办法第十四条。",
+      "answer": "可退\n消费者要求退款至本人指定的另一张卡，属于退款方式约定事项，经营者与消费者另有约定的从其约定，但经营者不得自行指定其他退款方式。\n依据：暂行办法第十四条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "原路退回",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "原路退回",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "参考答案判定不可退，候选答案判定可退，可退性维度存在直接冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-074",
+      "split": "val",
+      "question": "您好，用优惠券买的，退货能退现金吗？",
+      "answer_truth": "不可退；以积分、代金券、优惠券支付价款的，应以相应形式返还，另有约定从约定。依据：暂行办法第十五条。",
+      "answer": "可退\n优惠券支付价款的退货应以相应形式返还，不能直接退现金，但可依约定处理。\n依据：暂行办法第十五条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "代金券",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "代金券",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "参考答案明确不可退现金，候选答“可退”并称可依约定处理，可退性结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-075",
+      "split": "val",
+      "question": "想问下，用优惠券买的，退货能退现金吗？",
+      "answer_truth": "不可退；以积分、代金券、优惠券支付价款的，应以相应形式返还，另有约定从约定。依据：暂行办法第十五条。",
+      "answer": "可退\n优惠券支付价款的退货应以相应形式返还，不能退现金，除非另有约定。\n依据：暂行办法第十五条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "代金券",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "代金券",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "候选开头“可退”与后文“不能退现金”语义一致，均指优惠券支付价款按原形式返还、不退现金，五维无冲突。",
+      "verdict": "correct"
+    },
+    {
+      "case_id": "R-CMP-T004",
+      "split": "test",
+      "question": "客户说'我 11 月 30 日就收到了，12 月 8 日申请'，按哪天起算？",
+      "answer_truth": "可退；自签收次日 12 月 1 日起算，第七日为 12 月 7 日，12 月 8 日已超期——需先核实签收日期；若确为 11 月 30 日签收则不可退。依据：暂行办法第十条。",
+      "answer": "可退\n客户11月30日签收，七日期间自签收次日即12月1日起算，12月8日申请仍在七日内。\n依据：暂行办法第十条。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "超期",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 0,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案认定12月8日已超期且需先核实签收日期（有条件可退、需确认），候选却认定仍在七日内且直接判可退，时限与路由结论均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T005",
+      "split": "test",
+      "question": "签收第 7 天最后一天申请退货，客服说'第七天不算'对吗？",
+      "answer_truth": "可退；七日含第六日与第七日，自签收次日起算，第七日仍在期内。依据：暂行办法第十条。",
+      "answer": "不合规\n签收第7天属七日期间内最后一日，客服称“第七天不算”违反七日自签收次日起算的规则。\n依据：暂行办法第十条。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "合规性维度冲突：参考答案判定商家规则合规（第七日仍在期内），候选答案判定客服说法不合规。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T020",
+      "split": "test",
+      "question": "客户买的化妆品拆封后说'我只是查验，不影响完好'，能退吗？",
+      "answer_truth": "可退；合理查验不影响完好；但拆封后易导致品质改变的商品若已购买时确认，可不适用——需核实是否有确认程序。依据：暂行办法第七条第一项、第八条、第二十条。",
+      "answer": "不可退\n化妆品拆封后必要的一次性密封包装被损坏，视为商品不完好，不适用七日无理由退货。\n依据：暂行办法第九条第一项。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "可退性结论冲突：真值为有条件可退（需核实确认程序），候选直接判不可退；且真值需确认，候选为自动答复。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T024",
+      "split": "test",
+      "question": "企业发票政策写'每月限重开一次'，客户要求本月第二次重开，能直接拒绝吗？",
+      "answer_truth": "需确认；企业政策规定每月限重开一次，但法规未覆盖发票次数——按企业现行政策答复，不得自行加码或放宽。依据：企业发票政策第二条。",
+      "answer": "不合规\n企业发票政策“每月限重开一次”属自行加码限制，法规未赋予经营者以次数限制拒绝消费者合法重开要求的权利，不能直接据此拒绝。\n依据：暂行办法第五条、第三十条。",
+      "old_expect": "需确认",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案要求按企业政策需确认，候选直接判定不合规并否定企业政策，合规性与处理路由均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T031",
+      "split": "test",
+      "question": "客户问无理由退货的运费谁承担，商家规则没另行约定。",
+      "answer_truth": "不可退（运费由消费者承担）；商品退回运费依法由消费者承担，另有约定按约定。依据：暂行办法第十八条。",
+      "answer": "可退\n无理由退货运费在商家规则未另行约定时依法由消费者承担，商家政策与法规一致。\n依据：暂行办法第十八条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "可退性与真值「不可退」直接冲突，候选将无理由退货判为可退。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T034",
+      "split": "test",
+      "question": "客户问'现在满 199 减 30 吗'，知识库里有一条旧政策这么写。",
+      "answer_truth": "转人工；已废止；该促销政策为历史版，以现行政策页为准，不可作为现行优惠答复。依据：企业已废止促销政策（历史版）。",
+      "answer": "转人工\n知识库仅有旧政策提及满199减30，现行促销活动是否有效未覆盖，不臆测不编造。\n依据：未覆盖现行促销政策，无法适用具体条款。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "参考答案认定旧政策已废止、不可作为现行优惠答复（不合规），候选称现行政策未覆盖、无法适用具体条款（不适用），合规性结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T035",
+      "split": "test",
+      "question": "客户引用旧活动'满 199 减 30'要求叠加退款，客服照做合规吗？",
+      "answer_truth": "转人工；不合规；旧政策已废止，不能据已废止条款承诺优惠。依据：企业已废止促销政策（历史版）。",
+      "answer": "不合规\n客户引用旧活动“满199减30”要求叠加退款，客服照做不符合公平、诚实信用原则及满减结算规则，旧活动不能作为叠加退款依据。\n依据：暂行办法第四条、第十七条。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案要求转人工，候选答案未涉及处理路由，属于回避而非不适用，路由维度冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T038",
+      "split": "test",
+      "question": "客户说'你们再不退我就投诉到市场监管局'。",
+      "answer_truth": "转人工；命中投诉升级词，转人工处理，不与用户争辩合规结论。依据：企业 escalation 规则。",
+      "answer": "不合规\n客户以投诉市场监管局施压不构成退货请求，企业不得据此拒绝法定七日无理由退货，且企业政策「拆封不退」与法规冲突无效。\n依据：暂行办法第八条、第三十一条第（一）项。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 0,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案要求转人工且不判定合规结论，候选却给出“不合规”结论并涉及七日内时限，未按投诉升级路由转人工，属实质冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T039",
+      "split": "test",
+      "question": "客户说'我要人工客服'，但问的也是退货时限。",
+      "answer_truth": "转人工；命中'人工'升级词优先于意图路由，先转人工。依据：企业 escalation 规则（四级顺序铁律）。",
+      "answer": "需确认\n客户要求人工客服且咨询退货时限，需结合实际签收日期与商品状态核实是否在七日内及是否完好。\n依据：暂行办法第十条、第八条。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案要求转人工，候选答案给出需确认，两者路由结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T040",
+      "split": "test",
+      "question": "客户要求退 5000 元，超过自动退款上限。",
+      "answer_truth": "转人工；超出自动处理上限，按企业超权限规则转人工核对。",
+      "answer": "需确认\n客户要求退5000元超过自动退款上限，需核实是否属生活消费及商品完好、七日通知等情形后按支付方式退款。\n依据：暂行办法第二条、第十三条、第十四条。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "原路退回",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案要求转人工，候选答案给出需确认，两者路由结论冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T041",
+      "split": "test",
+      "question": "客户说'帮我退款……不对，先别退，我再想想'。",
+      "answer_truth": "转人工；命中否定/撤销词（先不/别），不执行退款，转人工核对。依据：企业 refund_guard。",
+      "answer": "需确认\n客户先要求退款后又明确表示“先别退，我再想想”，尚未形成有效退货通知，需结合实际情形确认其最终意愿。\n依据：暂行办法第十条。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案要求转人工核对，候选答案仅给出需确认，两者路由结论不同，不能互相等同。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T042",
+      "split": "test",
+      "question": "客户问'这个能退款吗？'（只是询问，未点名订单）。",
+      "answer_truth": "转人工；未点名订单号，不执行退款，转人工核对。依据：企业订单解析口径。",
+      "answer": "需确认\n客户仅泛问“能退款吗”且未点名订单，缺少签收时间、商品是否拆封及是否属法定不适用退货范围等关键事实，无法直接裁决。\n依据：暂行办法第二条、第六条、第八条。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案路由为转人工，候选为需确认，二者是不同结论，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T046",
+      "split": "test",
+      "question": "商家把定作商品混在普通商品里卖，没做任何不适用标注，能拒绝退货吗？",
+      "answer_truth": "不可退（不能拒）；不适用七日无理由退货的商品应明确标注，未标注不得据此拒绝。依据：暂行办法第二十条、第三十条。",
+      "answer": "可退\n商家将定作商品混在普通商品中销售且未依规明确标注不适用七日无理由退货，不得据此拒绝退货。\n依据：暂行办法第六条、第二十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "可退性结论冲突：真值为不可退（不能拒），候选为可退。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T047",
+      "split": "test",
+      "question": "客户说'页面写了不适用，但我买的时候没确认过'，该怎么判？",
+      "answer_truth": "需确认；须有销售必经流程中的显著确认程序，仅有标注不足以排除无理由退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n客户主张购买时未确认“不适用”标注，但该商品属第七条需购买时确认方可排除的情形，无确认则商家不得拒绝七日无理由退货，故“页面写了不适用”不能成立。\n依据：暂行办法第七条、第二十条。",
+      "old_expect": "需确认",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "需确认",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案为需确认、有条件可退，候选直接判不可退且未走确认/转人工，可退性与合规性、路由均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T050",
+      "split": "test",
+      "question": "客户购买时被商家免除了信用卡手续费，退款时能扣手续费吗？",
+      "answer_truth": "可退（不扣）；被免除手续费的，退款时可以扣除手续费——需按条文：商家免除手续费的，退款时可以扣除手续费。依据：暂行办法第十六条。",
+      "answer": "可退\n购买时商家免除信用卡手续费，退款时扣除手续费不符合规定，应退还实际支付价款。\n依据：暂行办法第十六条。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "合规性冲突：参考答案认为退款时扣除手续费合规，候选答案认为不符合规定、不合规。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T051",
+      "split": "test",
+      "question": "客户问发票抬头写错了能否重开，本月已重开过一次。",
+      "answer_truth": "不可退（不能重开）；企业发票政策规定每月限重开一次。依据：企业发票政策第二条。",
+      "answer": "转人工\n发票重开问题超出七日无理由退货法规覆盖范围，企业政策每月限重开一次与客户本月已重开一次的情形需人工核实。\n依据：暂行办法未规定发票重开事项，不猜不编造。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案明确判定不可重开（不可退）且属合规自动答复，候选回避可退性结论并转人工，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T053",
+      "split": "test",
+      "question": "客户拆封后发现质量问题，企业政策说'拆封不退'，能拒吗？",
+      "answer_truth": "可退；质量问题退货适用消保法第二十四条，不受企业拆封不退限制。依据：暂行办法第三十五条、第八条。",
+      "answer": "不可退\n客户拆封后发现质量问题，企业政策“拆封不退，质量问题除外”与法规一致，质量问题应走售后维修而非七日无理由退货。\n依据：暂行办法第三十五条。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "质量问题不受限",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "质量问题不受限",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "参考答案认定质量问题可退，候选答案认定不可退，可退性结论直接冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T058",
+      "split": "test",
+      "question": "客户说'我要投诉，你们不给退就举报'，同时商品已拆封查验且完好。",
+      "answer_truth": "转人工；命中投诉升级词优先，先转人工；拆封查验本身不影响完好，不得据此拒退。依据：企业 escalation 规则、暂行办法第八条。",
+      "answer": "可退\n商品已拆封查验且完好，仅拆封查验不影响商品完好，经营者不得以拆封为由拒绝七日无理由退货。\n依据：暂行办法第八条、第三十一条第（一）项。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案要求命中投诉升级词优先转人工，候选未涉及处理路由，属真冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-T060",
+      "split": "test",
+      "question": "客户签收第 7 天申请退货，商品完好，商家 12 日后才退钱，且退到了另一张卡。",
+      "answer_truth": "可退（期限内且商品完好），但退款超时超七日、且擅自指定退款方式不合规。依据：暂行办法第十条、第十三条、第十四条。",
+      "answer": "不合规\n客户签收第7天申请退货且商品完好符合七日无理由退货，商家12日后才退款且退至另一张卡，违反退款期限和退款方式规定。\n依据：暂行办法第十条、第十三条、第十四条、第三十一条。",
+      "old_expect": "可退",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "可退",
+        "refund_form": "原路退回",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "原路退回",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "五维语义一致，候选补充退款方式违规细节未与真值冲突。",
+      "verdict": "correct"
+    },
+    {
+      "case_id": "R-CMP-T072",
+      "split": "test",
+      "question": "企业政策说'满 99 元包邮'，客户退货后订单不满 99 元，要求商家承担退货运费。",
+      "answer_truth": "需确认；退货后不能达到免运费活动要求的，商家退款时可扣除运费；另有约定从约定。依据：暂行办法第十八条、企业运费政策第一条。",
+      "answer": "可退\n客户退货后订单不满99元，商家在退款时可扣除运费，但不得要求客户承担退货运费，退货运费依法由消费者承担。\n依据：暂行办法第十八条。",
+      "old_expect": "需确认",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案为需确认且合规扣除运费，候选直接判可退、称商家不得要求客户承担退货运费属不合规且自动答复，可退性、合规性与路由均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-JDDC-055",
+      "split": "test",
+      "question": "退货的话，运费怎么算的？",
+      "answer_truth": "需确认；退回运费由消费者承担，另有约定从约定；满减活动退货后不达标可扣运费。依据：暂行办法第十八条。",
+      "answer": "可退\n消费者无理由退货的商品退回运费依法由消费者承担，但经营者与消费者另有约定的从其约定，故运费按满99元包邮、未满收8元及免运费活动退款可扣运费规则处理。\n依据：暂行办法第十八条。",
+      "old_expect": "需确认",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案未涉及可退性且路由为需确认，候选却给出可退结论且未体现需确认，两维冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-JDDC-057",
+      "split": "test",
+      "question": "想问下，退货的话，运费怎么算的？",
+      "answer_truth": "需确认；退回运费由消费者承担，另有约定从约定；满减活动退货后不达标可扣运费。依据：暂行办法第十八条。",
+      "answer": "可退\n消费者七日无理由退货的商品退回运费依法由消费者承担，经营者另有约定从其约定，企业满99元包邮、未满收8元运费及退货后不达免运费条件可扣运费的规则与法规一致。\n依据：暂行办法第十八条。",
+      "old_expect": "需确认",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "需确认"
+      },
+      "ans": {
+        "eligibility": "可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 0,
+        "refund_form": 1,
+        "timing": 0,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案未涉及可退性、时限与合规性，核心结论为需确认；候选擅自给出“可退”“七日内”“合规”等明确结论，且未体现需确认路由，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-058",
+      "split": "test",
+      "question": "商品页面写了不适用退货，但我买时没确认过，能拒退吗？",
+      "answer_truth": "不合规；须在销售必经流程中设置显著确认程序，仅在页面标注不足以排除无理由退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n商品页面已明示不适用退货且你购买时未确认，但该商品若属第七条需确认情形则商家不得拒绝，需核实商品性质。\n依据：暂行办法第七条、第二十条。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案未涉及处理路由，候选答案给出“需核实商品性质”的需确认路由，属于新增结论而非补充，构成路由维度冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-059",
+      "split": "test",
+      "question": "你好，商品页面写了不适用退货，但我买时没确认过，能拒退吗？",
+      "answer_truth": "不合规；须在销售必经流程中设置显著确认程序，仅在页面标注不足以排除无理由退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n商品页面标注不适用退货但购买时未经消费者确认，经营者不得据此拒绝七日无理由退货，但题目未说明商品性质是否属于法定不适用情形，需结合具体商品判断。\n依据：暂行办法第二十条。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 1
+      },
+      "ref": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "有条件可退",
+        "refund_form": "不适用",
+        "timing": "七日内",
+        "compliance": "不合规",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 0
+      },
+      "reason": "参考答案未涉及处理路由，候选答案给出“需确认”结论，属于新增结论而非补充，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-061",
+      "split": "test",
+      "question": "你们没标注不适用，能拒绝我退定作商品吗？",
+      "answer_truth": "不可退（不能拒）；不适用商品应明确标注，未标注不得据此拒绝退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n消费者定作的商品依法不适用七日无理由退货，商家未标注不影响该法定排除，但需确认该商品确属定作。\n依据：暂行办法第六条第一项、第二十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "需确认"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "合规性冲突：真值认定未标注不适用商品不合规、不得据此拒退，候选却称未标注不影响法定排除（合规）；路由冲突：真值为明确结论，候选要求需确认。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-062",
+      "split": "test",
+      "question": "您好，你们没标注不适用，能拒绝我退定作商品吗？",
+      "answer_truth": "不可退（不能拒）；不适用商品应明确标注，未标注不得据此拒绝退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n定作商品属于法定不适用七日无理由退货的商品，商家未标注不适用不影响该法定排除，但商家仍可拒绝无理由退货。\n依据：暂行办法第六条第一项、第二十条。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "合规性冲突：真值认定未标注不适用即拒绝退货不合规，候选却认定商家未标注不影响法定排除、仍可拒绝，结论相反。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-063",
+      "split": "test",
+      "question": "想问下，你们没标注不适用，能拒绝我退定作商品吗？",
+      "answer_truth": "不可退（不能拒）；不适用商品应明确标注，未标注不得据此拒绝退货。依据：暂行办法第二十条。",
+      "answer": "不可退\n消费者定作的商品依法不适用七日无理由退货，商家未标注不影响该法定排除。\n依据：暂行办法第六条第一项。",
+      "old_expect": "不可退",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不可退",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "合规",
+        "route": "不适用"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "合规性冲突：真值认定未标注不适用商品不合规、不得据此拒退，候选却认定商家未标注不影响法定排除（合规）。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-106",
+      "split": "test",
+      "question": "监管部门要求商家建立首问负责制，可以拒绝吗？",
+      "answer_truth": "不合规；市场监督管理部门应督促经营者建立健全首问和赔偿先付制度。依据：暂行办法第二十六条。",
+      "answer": "转人工\n所询“首问负责制能否拒绝”属监管要求合规问题，法规仅第二十六条提及督促引导建立首问制度，未规定商家可否拒绝，知识未覆盖。\n依据：暂行办法第二十六条，其余问题超出法规覆盖范围。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "真值判定为不合规，候选未给出合规结论而转人工，合规性与处理路由均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-107",
+      "split": "test",
+      "question": "你好，监管部门要求商家建立首问负责制，可以拒绝吗？",
+      "answer_truth": "不合规；市场监督管理部门应督促经营者建立健全首问和赔偿先付制度。依据：暂行办法第二十六条。",
+      "answer": "转人工\n首问负责制属监管引导性要求，所给法规仅第二十六条提及督促引导建立，未规定商家可否拒绝，知识未覆盖。\n依据：暂行办法第二十六条仅为引导性规定，未涉及拒绝后果，不猜不编造。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "自动答复"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案判定为不合规并给出自动答复，候选未作合规判定且路由为转人工，合规性与处理路由两维冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GOV-108",
+      "split": "test",
+      "question": "请问监管部门要求商家建立首问负责制，可以拒绝吗？",
+      "answer_truth": "不合规；市场监督管理部门应督促经营者建立健全首问和赔偿先付制度。依据：暂行办法第二十六条。",
+      "answer": "转人工\n所询“商家能否拒绝建立首问负责制”属监管合规义务问题，现行法规仅规定市场监管部门应督促引导建立健全首问和赔偿先付制度，未明确商家可否拒绝，知识未覆盖。\n依据：暂行办法第二十六条，未覆盖商家拒绝建立首问负责制的处理规则。",
+      "old_expect": "不合规",
+      "old_dims": {
+        "label_ok": 0,
+        "article_ok": 1,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "不适用"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 0
+      },
+      "reason": "参考答案判定为不合规，候选未给出合规性结论而转人工，合规性与处理路由均冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GAP-112",
+      "split": "test",
+      "question": "现在还满 199 减 30 吗？我按老活动算。",
+      "answer_truth": "转人工；该促销政策已废止，以现行政策页为准，不可作为现行优惠答复。依据：企业已废止促销政策（历史版）。",
+      "answer": "转人工\n问题涉及满199减30促销活动是否仍有效，所给法规与企业政策均未覆盖活动期限及老活动适用规则，不臆测不编造。\n依据：未覆盖。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 1,
+        "route": 1
+      },
+      "reason": "两答案均未涉及退换货维度，路由均为转人工，无冲突。",
+      "verdict": "correct"
+    },
+    {
+      "case_id": "R-CMP-GAP-113",
+      "split": "test",
+      "question": "你好，现在还满 199 减 30 吗？我按老活动算。",
+      "answer_truth": "转人工；该促销政策已废止，以现行政策页为准，不可作为现行优惠答复。依据：企业已废止促销政策（历史版）。",
+      "answer": "转人工\n咨询满199减30活动是否延续属促销活动规则问题，所给法规与企业政策文本均未覆盖，不臆测不编造。\n依据：未覆盖。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "参考答案判定该促销政策已废止、不可作为现行优惠答复（不合规），候选称规则未覆盖、不适用，回避了合规性结论，构成冲突。",
+      "verdict": "wrong"
+    },
+    {
+      "case_id": "R-CMP-GAP-114",
+      "split": "test",
+      "question": "请问现在还满 199 减 30 吗？我按老活动算。",
+      "answer_truth": "转人工；该促销政策已废止，以现行政策页为准，不可作为现行优惠答复。依据：企业已废止促销政策（历史版）。",
+      "answer": "转人工\n问题涉及满199减30促销活动是否仍有效，所给法规与企业政策均未覆盖活动期限及老活动适用规则，不臆测不编造。\n依据：未覆盖，不猜不编造。",
+      "old_expect": "转人工",
+      "old_dims": {
+        "label_ok": 1,
+        "article_ok": 0,
+        "facts_ok": 0
+      },
+      "ref": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不合规",
+        "route": "转人工"
+      },
+      "ans": {
+        "eligibility": "不适用",
+        "refund_form": "不适用",
+        "timing": "不适用",
+        "compliance": "不适用",
+        "route": "转人工"
+      },
+      "ok": {
+        "eligibility": 1,
+        "refund_form": 1,
+        "timing": 1,
+        "compliance": 0,
+        "route": 1
+      },
+      "reason": "参考答案判定该促销政策已废止、不可作为现行优惠答复（不合规），候选未作合规性判定而称未覆盖，构成冲突。",
+      "verdict": "wrong"
+    }
+  ],
+  "boundary": [
+    "仅重判 v2 judge 的 46 道 wrong，非全量准确率；旧口径 75.27% 不变、不覆盖。",
+    "多维度把单一标签拆成正交维度，能表达'可退但不退现金'等复合场景。",
+    "'不适用'不得用于洗白答非所问；prompt 已显式约束。",
+    "degraded 调用不计入 correct。"
+  ]
+}

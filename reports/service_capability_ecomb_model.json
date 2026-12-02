@@ -7,24 +7,24 @@
   "method": "<意图N>段精确短语触发 + 负向约束（多重集），AST 只读解析",
   "total": 53,
   "gold_actions_total": 115,
-  "pred_actions_total": 104,
-  "tp": 86,
+  "pred_actions_total": 106,
+  "tp": 88,
   "fp": 18,
-  "fn": 29,
-  "precision": 0.8269,
-  "recall": 0.7478,
-  "f1": 0.7854,
+  "fn": 27,
+  "precision": 0.8302,
+  "recall": 0.7652,
+  "f1": 0.7964,
   "visible_action_layer": {
     "note": "ECom-Bench gold 含画像派生的隐藏动作（manage_ecard 等），意图段文本无依据；只读用户目标的方法对其不可达，须分层报告，禁止当作能力缺口刷分。",
-    "visible_gold_actions": 101,
-    "hidden_gold_actions": 14,
-    "hidden_ratio": 0.1217,
-    "tp": 86,
+    "visible_gold_actions": 103,
+    "hidden_gold_actions": 12,
+    "hidden_ratio": 0.1043,
+    "tp": 88,
     "fp": 18,
     "fn": 15,
-    "precision": 0.8269,
-    "recall": 0.8515,
-    "f1": 0.839,
+    "precision": 0.8302,
+    "recall": 0.8544,
+    "f1": 0.8421,
     "reach_theorem": "文本可见动作上的 F1 是只读用户目标方法的可达上限；隐藏动作需接入用户画像/历史支付上下文才能召回，属另一层能力。"
   },
   "boundary": "工具调用 model 轨：ECom-Bench AST 只读解析，<意图N> 段精确触发词 + 负向约束 + 重复计数；与 rule_proxy 旧轨同分母 R-ECB 并列报告，禁止混算；动作名对齐粒度非端到端任务成功率，非参数级正确性判定。",
@@ -296,9 +296,12 @@
       },
       "actions_pred": {
         "manage_urgent": 1,
-        "register_cashback_by_review": 1
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
       },
-      "hit": {}
+      "hit": {
+        "schedule_service": 1
+      }
     },
     {
       "case_id": "R-ECB-M-017",
@@ -583,8 +586,12 @@
       "actions_gold": {
         "manage_order": 1
       },
-      "actions_pred": {},
-      "hit": {}
+      "actions_pred": {
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_order": 1
+      }
     },
     {
       "case_id": "R-ECB-M-034",

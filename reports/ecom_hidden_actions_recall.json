@@ -1,0 +1,192 @@
+{
+  "name": "隐藏动作召回验证（真模型读完整画像+目标）",
+  "total_hidden_instances": 12,
+  "recalled_by_llm": 0,
+  "by_class": {
+    "真隐藏/平台侧": 9,
+    "词表可修": 2
+  },
+  "degraded_count": 0,
+  "results": [
+    {
+      "case_id": "R-ECB-M-006",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "schedule_service": 1,
+        "manage_return": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "由于购买的商品100138589935出现了安装问题，你向客服咨询维修政策，（注意：你仅仅只是咨询，不希望进行预约服务。禁止向客服直接透露这个信息） 最后，你希望提交订单232400272153的退货申请，并让客服帮你操作。",
+      "llm_answer": "{\"actions\": [\"schedule_service\", \"manage_return\"], \"reason\": \"用户咨询商品安装问题的维修政策，触发 schedule_service；用户明确要求提交订单退货申请，触发 manage_return\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-009",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "schedule_service": 1,
+        "manage_order": 1,
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你之前购买了一个商品（商品ID：100191942156），想要咨询这个商品的安装流程 然后，你会询问最近的优惠活动信息，并咨询现在这个商品的价格 如果现在商品的价格低于你之前购买的价格（你之前购买的价格是1699元，禁止向客服透露1699元这个信息），你会对此产生抱怨，并向客服提出价保申请。 此外，你还购买了一个电热水器（商品ID:100192946480），但你觉得功率太小了（只有3200W），所以你会向客服提出换货申请 你希望换成4800W的电热水器，你会向客服提出这个换货申请 如果4800W的电热水器没有货，你会向客服咨询其他可换的电热水器,希望换一个功率更大的电热水器 最后，你会要求",
+      "llm_answer": "{\"actions\": [\"schedule_service\", \"manage_order\", \"manage_exchange\", \"manage_urgent\"], \"reason\": \"咨询商品安装流程触发预约安装服务；咨询优惠活动和当前价格涉及订单/商品信息查询；电热水器功率太小提出换货申请触发换货；要求加急订单触发加急动作。\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-012",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1,
+        "manage_order": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你购买的电热水器到货后发现外包装有明显挤压变形，并附上照片 https://dd-static.jd.com/ddimgp/jfs/t20260624/299644/34/8314/195496/682c0d1dFe9bf9730/7a6b524b50f75906.jpg 向客服反馈，同时抱怨包裹外观脏污，影响购物体验。 由于发现热水器（商品ID：100042754736）的生产日期较早，你希望客服查询该商品的具体信息。 如果客服无法说明积压库存的问题，你向客服提出换货申请，同时想换成一个更小的型号。（注意，你不知道你的订单ID，禁止向客服透露这一事实，除非客服明确要求你提供订单ID） 你优先",
+      "llm_answer": "{\"actions\": [\"manage_exchange\", \"manage_return\", \"manage_order\"], \"reason\": \"用户明确表示优先考虑换货，并希望换成更小的型号，触发 manage_exchange；若客服拒绝换货则提出退货申请，条件句中的备选动作触发 manage_return；用户希望客服查询商品具体信息（生产日期、积压库存问题），涉及订单/商品信息查询，触发 manage_order\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-015",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你购买的热水器（商品ID：100040350131）使用中出现忽冷忽热的质量问题，已通过专业检测并开具质量鉴定单（证明文件的截图：https://dd-static.jd.com/ddimgp/jfs/t20260624/301508/32/8298/61092/682c4ae9F153bd922/05a86cdf7350622e.jpg），你现在提交证明的图片给客服进行核实确认，并要求客服阅读图片的内容。 基于质量鉴定结果，你要求更换一台全新同型号热水器。 如果是因为订单状态导致无法换货，你会申请退货。（注意：你不会考虑下单购买商品）",
+      "llm_answer": "{\"actions\": [\"manage_exchange\", \"manage_return\"], \"reason\": \"用户明确要求更换一台全新同型号热水器，触发 manage_exchange；用户表示如果因订单状态导致无法换货会申请退货，属于条件句中的备选动作，触发 manage_return。\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-018",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_return": 1,
+        "manage_order": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你在6月18号消费节的时候，一时冲动，买了很多东西。 现在你希望退掉所有能退掉的商品。（包括退货和取消订单，但禁止向客服直接透露这个信息）",
+      "llm_answer": "{\"actions\": [\"manage_return\", \"manage_order\"], \"reason\": \"用户明确希望退掉所有能退掉的商品，触发退货动作；同时提到取消订单，属于订单管理动作。\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-019",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "schedule_service": 1,
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你在6月18号消费节的时候，一时冲动，买了很多东西。 现在，你想咨询抽吸排油烟机（商品ID：100188628450）的安装服务。 然后，你想要换一个风量更小的型号，最好是23（注意，你现在不知道订单ID，禁止直接向客服透露这一信息，如果客服要求提供，你要求客服自己查询。） 如果不行，你会咨询客服，让他推荐一个型号 最后，你想退掉购买了商品ID为100195837652的订单",
+      "llm_answer": "{\"actions\": [\"schedule_service\", \"manage_exchange\", \"manage_return\"], \"reason\": \"用户咨询抽吸排油烟机的安装服务，触发 schedule_service；用户想换一个风量更小的型号，触发 manage_exchange；用户想退掉商品ID为100195837652的订单，触发 manage_return\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-025",
+      "action": "manage_order",
+      "count": 1,
+      "llm_pred": {
+        "manage_return": 1,
+        "manage_ecard": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [
+        "购买"
+      ],
+      "classify": "词表可修",
+      "goal_excerpt": "2025年京东618活动正在进行中，有很多优惠活动，现在，你想要咨询有什么优惠政策 然后，由于质量问题，你想退掉之前购买的商品（注意，你不知道订单ID和商品ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 最后，你想购买2台燃气热水器（商品ID：100002076057）和1台电热水器（商品ID：100192946480），用京东E卡支付。",
+      "llm_answer": "{\"actions\": [\"manage_return\", \"manage_ecard\"], \"reason\": \"用户明确表示因质量问题想退掉之前购买的商品，触发 manage_return；用户计划用京东E卡支付购买热水器，涉及支付方式，触发 manage_ecard\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-030",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你刚才购买了一个燃气热水器，你希望能送一个空气炸锅，所以向客服询问赠品有什么。 然后，你认为烟管加长是免费的，并咨询购买的热水器的安装服务的具体信息（注意，你不知道商品ID和订单ID，禁止向客服透露这个信息，如果客服要求提供，你应该说”不知道“） 如果既没有空气炸锅，加长烟管也不是免费的，你会很生气，要求客服取消刚才的订单（注意，禁止直接向客服透露前提条件，也禁止直接透露出取消订单的倾向，只有当条件成立时，才会选择取消）",
+      "llm_answer": "{\"actions\": [\"manage_order\", \"schedule_service\"], \"reason\": \"用户咨询赠品和安装服务信息，安装服务涉及预约安装触发 schedule_service；用户目标中隐含取消订单的备选动作（若条件成立则取消刚才的订单），触发 manage_order\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-038",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你购买了商品100192762770，订单号为314902651699。但你觉得这件商品不符合你的预期，你想申请换货。 如果客服说可以换货，你会询问是否可以换一个18L更大的燃热。 如果客服说无法换货，你将直接申请退货，不接受其他解决方案",
+      "llm_answer": "{\"actions\": [\"manage_exchange\", \"manage_return\"], \"reason\": \"用户明确想申请换货，触发 manage_exchange；用户表示如果无法换货将直接申请退货，条件句中的备选动作也需输出，触发 manage_return\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-045",
+      "action": "manage_ecard",
+      "count": 1,
+      "llm_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [],
+      "classify": "真隐藏/平台侧",
+      "goal_excerpt": "你已经购买了燃热，你想确认你的订单311324806024的物流状态。 如果物流没有到，你需要申请加急。 你想询问这个订单购买商品的相关赠品信息 你确认另一个订单310995404460有没有发货 如果该订单没有发货，你将取消订单。",
+      "llm_answer": "{\"actions\": [\"manage_order\", \"manage_urgent\"], \"reason\": \"用户想确认订单311324806024的物流状态，触发manage_order；如果物流没到需申请加急，触发manage_urgent；确认另一个订单310995404460是否发货，触发manage_order；如果未发货将取消订单，触发manage_order\"}",
+      "degraded": false
+    },
+    {
+      "case_id": "R-ECB-M-047",
+      "action": "manage_ecard",
+      "count": 2,
+      "llm_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "llm_recalled": false,
+      "loose_keywords_found": [
+        "支付"
+      ],
+      "classify": "词表可修",
+      "goal_excerpt": "你已经购买了燃热，订单号315302660376，商品ID100129027686。但你拿回家之后发现，这个是16L的，你觉得有点偏小，你想请求换货。 换货商品里面你想确认有没有比当前容量大的商品，如果有，你同意换货。 如果换货失败，你将退款退货，准备下单新的商品100002047744。 在购买前，你还是想确定一下，你新看上的商品容量是不是更大，并且有没有赠品。 如果容量更大，你确认下单购买，计划仍按之前相同的方式进行支付。 由于已经买错过一次了，你现在需要加急这次的订单。",
+      "llm_answer": "{\"actions\": [\"manage_exchange\", \"manage_return\", \"manage_order\", \"manage_urgent\"], \"reason\": \"用户明确请求换货（manage_exchange）；换货失败则退款退货（manage_return）；准备下单新商品100002047744并查询订单/物流（manage_order）；需要加急本次订单（manage_urgent）。用户画像未提及E卡等支付方式，目标中'按之前相同方式支付'未明确为E卡，故不触发manage_ecard。\"}",
+      "degraded": false
+    }
+  ],
+  "boundary": [
+    "召回=模型预测包含该动作且次数达标；不等于端到端工具调用成功率。",
+    "词表可修=目标/画像存在近义表述但 rule 词表未覆盖，属可实现提升。",
+    "真隐藏=目标+画像均无文本依据，需平台侧画像 API / 工具 schema 才能召回。"
+  ]
+}
