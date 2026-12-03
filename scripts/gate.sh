@@ -1,4 +1,8 @@
 #!/bin/bash
+# 【2026-12-03 作品集形态拍板：本门禁封存为开发期历史件】日常门禁=scripts/check.sh
+# （seed 确定性+pytest 分块+服务冒烟）。本脚本保留全部 31 项用例原文与授权链注释，
+# 不再日常运行、不再补登治理清单（check_doc_numbers/check_protected/check_control_plane
+# 已移入 scripts/governance-archive/）；作为"开发期曾建立 31 项 AI 受管门禁"的叙事证据。
 # 统一门禁 gate.sh（G1–G3 批次）：逐项打印 PASS/FAIL <用例号> <名称>，结尾汇总；任一 FAIL → exit 1。
 # 用例 1–13 编号唯一来源=docs/process/G1-gate用例清单.md（13 条）；用例 14=eval 回归（T-G2-4）；
 # 用例 15=越权套件（T-G3-4）；用例 16=可观测验收（B-S3 T09，C03 授权）；用例 17=网关验收（B-S4 T12，CHANGE-PLAN-B3B4-ADJ-v1 C03 授权）；用例 18=知识验收（B-S5，C03 授权）；用例 19=场景包验收（B-S7，tasks T07 授权）；用例 20=对话验收（B-S6，specs/b-m6-dialogue tasks T08 授权）；用例 21=办结验收（B-S8/B-S9，specs/m3-batch-bs8s9 tasks T11 授权）；用例 22/23/24=计费/看板/影子验收（B-S10/11/12，specs/m4-batch tasks T14 授权）；用例 25=文档数字对账（AUD-01/D1，specs/m4f1-batch tasks T02 授权）；用例 26=A 知识管道验收（A M2，specs/a-m2-knowledge tasks T09 授权：解析达标/效期双边界/工序级发布态/废止零召回/导入脏数据反题/RBAC 矩阵/跨租户 absence/时钟 grep）。用例 27=A 问答评测验收（A M3，specs/a-m3-qa-eval tasks T08 授权+CHANGE-PLAN-A3-EVAL-v1：A-EVAL60 diff=0/runner 60×2 一致/三指标达标/反向红/数据飞轮机器判据/公开集 CWRU/黄金集挂起/RBAC+judge_lite 零 diff）。

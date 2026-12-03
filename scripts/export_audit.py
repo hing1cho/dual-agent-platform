@@ -33,7 +33,8 @@ from apps.service.judge import judge, load_pack  # noqa: E402
 from apps.service.recompute import recompute  # noqa: E402
 
 AUDIT_PATH = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
-CP_MANIFEST = os.path.join(REPO_ROOT, "scripts", "control_plane_manifest.txt")
+CP_MANIFEST = os.path.join(REPO_ROOT, "scripts", "governance-archive",
+                           "control_plane_manifest.txt")
 CONTRACT_VERSION = "横切技术契约 v0.1 + CHANGE-PLAN-S2-ADJ-v1"
 COVERAGE = ["input", "output", "judgment_basis", "config_version"]
 

@@ -9,18 +9,18 @@
 
 | 周 | 自动办结率 | 引用正确率 | 每单成本（分） | n | 修复标注 |
 |---|---|---|---|---|---|
-| W1 | 44.4% | 81.5% | 2.25 | 81 | — |
-| W2 | 55.9% | 80.9% | 1.79 | 68 | — |
-| W3 | 54.1% | 84.7% | 1.85 | 85 | — |
-| W4 | 50.6% | 84.3% | 1.98 | 83 | 修复事件：词表变更（+1 词） |
-| W5 | 51.0% | 83.7% | 1.96 | 104 | — |
-| W6 | 47.7% | 84.6% | 2.1 | 65 | — |
+| W1 | 48.1% | 81.5% | 2.08 | 81 | — |
+| W2 | 60.3% | 80.9% | 1.66 | 68 | — |
+| W3 | 60.0% | 84.7% | 1.67 | 85 | — |
+| W4 | 57.8% | 84.3% | 1.73 | 83 | 修复事件：词表变更（+1 词） |
+| W5 | 57.7% | 83.7% | 1.73 | 104 | — |
+| W6 | 52.3% | 84.6% | 1.91 | 65 | — |
 
 ## 逐周原始值（每点 {value, n, curve_version}）
 
-- W1：resolve_rate=44.4%（resolved 36/n=81），citation_rate=81.5%（cited 66/n=81），cost_per_order_cents=2.25（n=81），curve_version=curve-v1
-- W2：resolve_rate=55.9%（resolved 38/n=68），citation_rate=80.9%（cited 55/n=68），cost_per_order_cents=1.79（n=68），curve_version=curve-v1
-- W3：resolve_rate=54.1%（resolved 46/n=85），citation_rate=84.7%（cited 72/n=85），cost_per_order_cents=1.85（n=85），curve_version=curve-v1
-- W4：resolve_rate=50.6%（resolved 42/n=83），citation_rate=84.3%（cited 70/n=83），cost_per_order_cents=1.98（n=83），curve_version=curve-v1，修复事件
-- W5：resolve_rate=51.0%（resolved 53/n=104），citation_rate=83.7%（cited 87/n=104），cost_per_order_cents=1.96（n=104），curve_version=curve-v1
-- W6：resolve_rate=47.7%（resolved 31/n=65），citation_rate=84.6%（cited 55/n=65），cost_per_order_cents=2.1（n=65），curve_version=curve-v1
+- W1：resolve_rate=48.1%（resolved 39/n=81），citation_rate=81.5%（cited 66/n=81），cost_per_order_cents=2.08（n=81），curve_version=curve-v1
+- W2：resolve_rate=60.3%（resolved 41/n=68），citation_rate=80.9%（cited 55/n=68），cost_per_order_cents=1.66（n=68），curve_version=curve-v1
+- W3：resolve_rate=60.0%（resolved 51/n=85），citation_rate=84.7%（cited 72/n=85），cost_per_order_cents=1.67（n=85），curve_version=curve-v1
+- W4：resolve_rate=57.8%（resolved 48/n=83），citation_rate=84.3%（cited 70/n=83），cost_per_order_cents=1.73（n=83），curve_version=curve-v1，修复事件
+- W5：resolve_rate=57.7%（resolved 60/n=104），citation_rate=83.7%（cited 87/n=104），cost_per_order_cents=1.73（n=104），curve_version=curve-v1
+- W6：resolve_rate=52.3%（resolved 34/n=65），citation_rate=84.6%（cited 55/n=65），cost_per_order_cents=1.91（n=65），curve_version=curve-v1

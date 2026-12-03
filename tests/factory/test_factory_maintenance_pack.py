@@ -123,14 +123,6 @@ def test_registry_registered_machining_unchanged():
     assert os.path.exists(path) and _pack()["scenario"] == "maintenance"
 
 
-def test_control_plane_hash_unchanged():
-    """S1 F-13 硬验收：新增包+数据后控制面哈希检查通过（check_control_plane
-    manifest 全一致——代码零改动；registry/maintenance 行=T02 授权重算随任务）。"""
-    r = subprocess.run([sys.executable, "scripts/check_control_plane.py"],
-                       cwd=REPO_ROOT, capture_output=True, text=True)
-    assert r.returncode == 0, r.stdout + r.stderr
-
-
 def test_factory_demo_pack_id_unchanged():
     """评测零干扰结构性判据（D-T02-1）：factory_demo/factory_demo_2 的 pack_id
     恒 machining_query——maintenance 包不进任何种子租户配置，chat/评测路径零触碰。"""

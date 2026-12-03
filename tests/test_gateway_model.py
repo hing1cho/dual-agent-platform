@@ -190,6 +190,11 @@ def test_model_mode_block_hit_skips_model(monkeypatch):
 
 
 def test_model_mode_unresolved_skips_model(monkeypatch):
+    """模型模式下无关输入 → unresolved；答案层零模型调用（function='reply' 恒 0 行）。
+    决策位（function='decision'）允许调用——2026-12「效果优先改造计划-v3」新契约：
+    弱信号/unresolved 走 decide_by_model（模型在规则答不上来的地方介入）。
+    （2026-12-03 作品集形态批：随行为变更同步修正测试；原断言 _calls_rows()==[]
+    属旧契约，December 批次改链路时未同步，经取证定性后按新契约修正。）"""
     _fresh_model_env(monkeypatch)
     mock = start_mock_server()
     main = start_server()
@@ -202,7 +207,9 @@ def test_model_mode_unresolved_skips_model(monkeypatch):
                        body={"session_id": None, "text": "qwertyuiop 完全无关输入"})
         body = json.loads(raw.decode())
         assert st == 200 and body["status"] == "unresolved"
-        assert _calls_rows() == []
+        rows = _calls_rows()
+        assert [r for r in rows if r.get("function") == "reply"] == []
+        assert all(r.get("function") in ("decision", "reply") for r in rows)
     finally:
         stop_server(main)
         stop_mock_server(mock)

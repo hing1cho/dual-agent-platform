@@ -116,13 +116,6 @@ LIVE_SEED = os.path.join(REPO_ROOT, "data", "synthetic", "digital3c_seed.json")
 TENANT2_DB = os.path.join(REPO_ROOT, "data", "tenants", "retail_demo_2.db")
 
 
-def _control_plane_ok() -> bool:
-    """控制面哈希校验（与 gate 用例 10 同口径：跑 check_control_plane.py 取退出码）。"""
-    r = subprocess.run([sys.executable, os.path.join("scripts", "check_control_plane.py")],
-                       cwd=REPO_ROOT, capture_output=True)
-    return r.returncode == 0
-
-
 def _insert_seed_products():
     """种子数据入库（验收题"复制入库"的数据侧）：3C 商品进租户 2 库。"""
     with open(LIVE_SEED, encoding="utf-8") as f:
@@ -193,20 +186,17 @@ def test_fixtures_match_canonical_files():
 
 
 def test_f13_acceptance_add_pack_and_data_control_plane_unchanged(fresh):
-    """F-13 验收题核心：新增未预置场景=只复制包与数据文件入库，
-    控制面 manifest 哈希不变 + loader 可加载 + 切包后功能可跑 + 租户隔离 + 实验后复原。
+    """F-13 验收题核心（功能面）：新增未预置场景=只复制包与数据文件入库，
+    loader 可加载 + 切包后功能可跑 + 租户隔离 + 实验后复原。
+    （2026-12-03 作品集形态拍板：控制面哈希断言随治理层封存退役，功能面全保留。）
     """
     from tests.helpers import jbody, login, post
-    # 0) 基线：控制面哈希 PASS
-    assert _control_plane_ok()
     # 1) 复制新包+数据文件入库（从 fixtures 复制到活路径——真实复制动作）
     with open(FIXTURE_PACK, "rb") as a, open(LIVE_PACK, "wb") as b:
         b.write(a.read())
     with open(FIXTURE_SEED, "rb") as a, open(LIVE_SEED, "wb") as b:
         b.write(a.read())
-    # 2) 控制面哈希不变（manifest 不含 pack/数据文件）
-    assert _control_plane_ok()
-    # 3) loader 可加载 + 数据入库 + 租户 2 切包（直改库，演示口径）
+    # 2) loader 可加载 + 数据入库 + 租户 2 切包（直改库，演示口径）
     pack = load_pack(LIVE_PACK, expect_platform="service")
     assert pack["scenario"] == "digital3c"
     n = _insert_seed_products()
@@ -222,8 +212,10 @@ def test_f13_acceptance_add_pack_and_data_control_plane_unchanged(fresh):
         assert body["status"] == "resolved"
         assert "保修期为 365 天" in body["answer"] and "数码 3C 售后包" in body["answer"]
         st, raw = post(fresh, "/api/chat", token=token2,
-                       body={"session_id": None, "text": "耳机已激活了能退吗"})
+                       body={"session_id": None, "text": "耳机已激活了，我要退货退款"})
         body = jbody(raw)
+        # 2026-12「真实效果修复」新语义：block 词纯咨询语境放行（"能退吗"→知识检索），
+        # 诉求式（含"我要"）仍拦截——本用例改用诉求式保住「新包 block 词生效」叙事。
         assert body["status"] == "escalated"
         assert "不支持自动退换" in body["answer"]  # block_answer 来自新包
         st, raw = post(fresh, "/api/chat", token=token2,
@@ -241,23 +233,8 @@ def test_f13_acceptance_add_pack_and_data_control_plane_unchanged(fresh):
         assert "已为您登记退款诉求" in body["answer"]  # retail refund 模板
         assert "数码 3C 售后包" not in body["answer"]
     finally:
-        # 6) 实验后复原：包切回默认 + 实验数据移除 + 控制面仍 PASS
+        # 6) 实验后复原：包切回默认 + 实验数据移除
         _set_tenant_pack("retail_demo_2", "retail_aftersales")
         _remove_seed_products()
-    assert _control_plane_ok()
-
-
-def test_reverse_control_plane_change_turns_red(fresh):
-    """S4 反向：控制面任一文件变更 → manifest 校验红（用例 10 语义反向取证）。"""
-    target = os.path.join(REPO_ROOT, "base", "packs", "schema.py")
-    with open(target, "rb") as f:
-        original = f.read()
-    assert _control_plane_ok()
-    try:
-        with open(target, "ab") as f:
-            f.write(b"\n# acceptance-reverse-probe\n")
-        assert not _control_plane_ok()
-    finally:
-        with open(target, "wb") as f:
-            f.write(original)
-    assert _control_plane_ok()
+# test_reverse_control_plane_change_turns_red 已随治理层封存退役
+# （2026-12-03 作品集形态拍板；历史件=tests/governance-archive/）

@@ -9,7 +9,7 @@
     {
       "n": 81,
       "resolve_rate": {
-        "value": 44.4,
+        "value": 48.1,
         "n": 81
       },
       "citation_rate": {
@@ -17,10 +17,10 @@
         "n": 81
       },
       "cost_per_order_cents": {
-        "value": 2.25,
+        "value": 2.08,
         "n": 81
       },
-      "resolved_n": 36,
+      "resolved_n": 39,
       "cited_n": 66,
       "week": 1,
       "curve_version": "curve-v1",
@@ -29,7 +29,7 @@
     {
       "n": 68,
       "resolve_rate": {
-        "value": 55.9,
+        "value": 60.3,
         "n": 68
       },
       "citation_rate": {
@@ -37,10 +37,10 @@
         "n": 68
       },
       "cost_per_order_cents": {
-        "value": 1.79,
+        "value": 1.66,
         "n": 68
       },
-      "resolved_n": 38,
+      "resolved_n": 41,
       "cited_n": 55,
       "week": 2,
       "curve_version": "curve-v1",
@@ -49,7 +49,7 @@
     {
       "n": 85,
       "resolve_rate": {
-        "value": 54.1,
+        "value": 60.0,
         "n": 85
       },
       "citation_rate": {
@@ -57,10 +57,10 @@
         "n": 85
       },
       "cost_per_order_cents": {
-        "value": 1.85,
+        "value": 1.67,
         "n": 85
       },
-      "resolved_n": 46,
+      "resolved_n": 51,
       "cited_n": 72,
       "week": 3,
       "curve_version": "curve-v1",
@@ -69,7 +69,7 @@
     {
       "n": 83,
       "resolve_rate": {
-        "value": 50.6,
+        "value": 57.8,
         "n": 83
       },
       "citation_rate": {
@@ -77,10 +77,10 @@
         "n": 83
       },
       "cost_per_order_cents": {
-        "value": 1.98,
+        "value": 1.73,
         "n": 83
       },
-      "resolved_n": 42,
+      "resolved_n": 48,
       "cited_n": 70,
       "week": 4,
       "curve_version": "curve-v1",
@@ -89,7 +89,7 @@
     {
       "n": 104,
       "resolve_rate": {
-        "value": 51.0,
+        "value": 57.7,
         "n": 104
       },
       "citation_rate": {
@@ -97,10 +97,10 @@
         "n": 104
       },
       "cost_per_order_cents": {
-        "value": 1.96,
+        "value": 1.73,
         "n": 104
       },
-      "resolved_n": 53,
+      "resolved_n": 60,
       "cited_n": 87,
       "week": 5,
       "curve_version": "curve-v1",
@@ -109,7 +109,7 @@
     {
       "n": 65,
       "resolve_rate": {
-        "value": 47.7,
+        "value": 52.3,
         "n": 65
       },
       "citation_rate": {
@@ -117,10 +117,10 @@
         "n": 65
       },
       "cost_per_order_cents": {
-        "value": 2.1,
+        "value": 1.91,
         "n": 65
       },
-      "resolved_n": 31,
+      "resolved_n": 34,
       "cited_n": 55,
       "week": 6,
       "curve_version": "curve-v1",
