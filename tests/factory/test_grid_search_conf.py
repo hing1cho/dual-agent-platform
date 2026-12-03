@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import sys
+import pytest
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -17,6 +18,9 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 GA60_PATH = os.path.join(os.path.dirname(REPO), "golden", "GA60_v0.1.csv")
+# G-A60 黄金集=仓库外私藏（铁律 3 不入公开仓）：CI 独立 clone 无旁挂时诚实跳过，本地证据链环境正常执行
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(GA60_PATH), reason="G-A60 黄金集未旁挂（仓库外私藏，CI 无此文件）")
 BASELINE = (0.55, (0.45, 0.35, 0.20))  # 现基线（P4 平手取此）
 
 # 先验网格（S3 固定，不依结果调整）
