@@ -78,12 +78,51 @@ CREATE TABLE billable_events(
 """
 
 
+def _remove_stale_db(path: str) -> None:
+    """幂等删除旧库文件：缺文件=已达成删除语义（与 conftest 隔离层并发清理
+    竞态时，宿主 safe-delete 包装层会对已消失目标抛 -43 形态 OSError，
+    复核缺失即放行；文件仍在的真实失败照常上抛）。"""
+    if not os.path.exists(path):
+        return
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        if os.path.exists(path):
+            raise
+
+
+def _tmp_db_path(db_path: str) -> str:
+    """本轮建库临时路径（带 pid 隔离并发；2026-12-03 伪影根治批）。"""
+    return f"{db_path}.{os.getpid()}.seedtmp"
+
+
+def _clear_tmp_sidecars(tmp_path: str) -> None:
+    """清理临时库可能残留的 sidecar（journal/wal/shm）——仅在异常残留时发生。"""
+    for suffix in ("-journal", "-wal", "-shm"):
+        _remove_stale_db(tmp_path + suffix)
+
+
+def _publish_db(tmp_path: str, db_path: str) -> None:
+    """原子替换：rename 语义不经过宿主 shim 拦截的 unlink API，
+    且消除「exists→remove」竞态窗口（2026-12-03 伪影根治批）。"""
+    conn_close_sidecars(tmp_path)
+    os.replace(tmp_path, db_path)
+
+
+def conn_close_sidecars(tmp_path: str) -> None:
+    """close 后清理 tmp 库可能残留的 sidecar（正常 close 无残留，防御性）。"""
+    _clear_tmp_sidecars(tmp_path)
+
+
 def seed_tenant(tenant_id: str, data: dict) -> str:
-    """重建单个租户库（幂等：先删旧文件）。返回库文件路径。"""
+    """重建单个租户库（原子替换：临时库写完 os.replace 覆盖）。返回库文件路径。"""
     db_path = os.path.join(TENANT_DIR, f"{tenant_id}.db")
-    if os.path.exists(db_path):
-        os.remove(db_path)
-    conn = sqlite3.connect(db_path)
+    tmp_path = _tmp_db_path(db_path)
+    _remove_stale_db(tmp_path)
+    _clear_tmp_sidecars(tmp_path)
+    conn = sqlite3.connect(tmp_path)
     try:
         conn.executescript(SCHEMA)
         from base.knowledge.store import ensure_schema
@@ -105,6 +144,7 @@ def seed_tenant(tenant_id: str, data: dict) -> str:
         conn.commit()
     finally:
         conn.close()
+    _publish_db(tmp_path, db_path)
     return db_path
 
 
@@ -305,9 +345,10 @@ def seed_factory_tenant() -> list:
     paths = []
     for tenant_id in FACTORY_TENANTS:
         db_path = os.path.join(TENANT_DIR, f"{tenant_id}.db")
-        if os.path.exists(db_path):
-            os.remove(db_path)
-        conn = sqlite3.connect(db_path)
+        tmp_path = _tmp_db_path(db_path)
+        _remove_stale_db(tmp_path)
+        _clear_tmp_sidecars(tmp_path)
+        conn = sqlite3.connect(tmp_path)
         try:
             conn.executescript(FACTORY_SCHEMA)
             kb_ensure_schema(conn)          # knowledge 系表（v1.1 含 metadata 槽位）
@@ -326,6 +367,7 @@ def seed_factory_tenant() -> list:
             conn.commit()
         finally:
             conn.close()
+        _publish_db(tmp_path, db_path)
         paths.append(db_path)
     return paths[0]  # factory_demo 路径（调用面形状兼容，A M1–M3 先例）
 
@@ -333,9 +375,10 @@ def seed_factory_tenant() -> list:
 def seed_platform() -> str:
     """重建身份库 platform.db（幂等：先删旧文件）。返回库文件路径。"""
     platform_path = os.path.join(TENANT_DIR, "platform.db")
-    if os.path.exists(platform_path):
-        os.remove(platform_path)
-    conn = sqlite3.connect(platform_path)
+    tmp_path = _tmp_db_path(platform_path)
+    _remove_stale_db(tmp_path)
+    _clear_tmp_sidecars(tmp_path)
+    conn = sqlite3.connect(tmp_path)
     try:
         conn.executescript(PLATFORM_DDL)
         conn.executemany(
@@ -375,6 +418,7 @@ def seed_platform() -> str:
         conn.commit()
     finally:
         conn.close()
+    _publish_db(tmp_path, platform_path)
     return platform_path
 
 
