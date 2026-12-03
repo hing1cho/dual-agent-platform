@@ -195,12 +195,17 @@ def main():
     # manifest.json：口径版本 + 包内文件哈希（离线复算锚点）
     pack_doc = json.load(open(snap_pack, encoding="utf-8"))
     control_plane = {}
-    with open(CP_MANIFEST, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                h, p = line.split(None, 1)
-                control_plane[p.strip()] = h
+    # 控制面清单=治理层历史档案（2026-12-03 作品集形态退役至 ../archive/governance/）。
+    # CI 独立 clone 无旁挂档案时优雅降级：清单附页留空并如实注记，审计包主体不受影响。
+    if os.path.exists(CP_MANIFEST):
+        with open(CP_MANIFEST, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    h, p = line.split(None, 1)
+                    control_plane[p.strip()] = h
+    else:
+        control_plane = {"_note": "control_plane manifest 未旁挂（治理档案存于仓库外证据区），清单附页留空"}
     files = {
         "audit.jsonl": sha256_file(os.path.join(out_dir, "audit.jsonl")),
         "messages.json": sha256_file(os.path.join(out_dir, "messages.json")),
