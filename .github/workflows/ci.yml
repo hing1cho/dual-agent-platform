@@ -15,6 +15,6 @@ jobs:
       - name: Create venv
         run: python -m venv .venv
       - name: Install requirements (宽口径；lock 漂移检查=本地职责，跨平台 freeze 不可比)
-        run: .venv/bin/pip install -r requirements.txt
+        run: .venv/bin/pip install -r requirements.txt -r requirements-dev.txt
       - name: Run check.sh (与本地同一日常门禁)
         run: bash scripts/check.sh
