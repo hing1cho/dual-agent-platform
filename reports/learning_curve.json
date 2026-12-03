@@ -1,0 +1,130 @@
+{
+  "synthetic": 1,
+  "synthetic_notice": "合成演示数据 · 离线 judge 统计产物（非行为重放）· 每点带 n 与口径版本",
+  "curve_version": "curve-v1",
+  "seed": "20261118",
+  "weeks_total": 6,
+  "fix_week": 4,
+  "weeks": [
+    {
+      "n": 81,
+      "resolve_rate": {
+        "value": 48.1,
+        "n": 81
+      },
+      "citation_rate": {
+        "value": 81.5,
+        "n": 81
+      },
+      "cost_per_order_cents": {
+        "value": 2.08,
+        "n": 81
+      },
+      "resolved_n": 39,
+      "cited_n": 66,
+      "week": 1,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 68,
+      "resolve_rate": {
+        "value": 60.3,
+        "n": 68
+      },
+      "citation_rate": {
+        "value": 80.9,
+        "n": 68
+      },
+      "cost_per_order_cents": {
+        "value": 1.66,
+        "n": 68
+      },
+      "resolved_n": 41,
+      "cited_n": 55,
+      "week": 2,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 85,
+      "resolve_rate": {
+        "value": 60.0,
+        "n": 85
+      },
+      "citation_rate": {
+        "value": 84.7,
+        "n": 85
+      },
+      "cost_per_order_cents": {
+        "value": 1.67,
+        "n": 85
+      },
+      "resolved_n": 51,
+      "cited_n": 72,
+      "week": 3,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 83,
+      "resolve_rate": {
+        "value": 57.8,
+        "n": 83
+      },
+      "citation_rate": {
+        "value": 84.3,
+        "n": 83
+      },
+      "cost_per_order_cents": {
+        "value": 1.73,
+        "n": 83
+      },
+      "resolved_n": 48,
+      "cited_n": 70,
+      "week": 4,
+      "curve_version": "curve-v1",
+      "fix_event": true
+    },
+    {
+      "n": 104,
+      "resolve_rate": {
+        "value": 57.7,
+        "n": 104
+      },
+      "citation_rate": {
+        "value": 83.7,
+        "n": 104
+      },
+      "cost_per_order_cents": {
+        "value": 1.73,
+        "n": 104
+      },
+      "resolved_n": 60,
+      "cited_n": 87,
+      "week": 5,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    },
+    {
+      "n": 65,
+      "resolve_rate": {
+        "value": 52.3,
+        "n": 65
+      },
+      "citation_rate": {
+        "value": 84.6,
+        "n": 65
+      },
+      "cost_per_order_cents": {
+        "value": 1.91,
+        "n": 65
+      },
+      "resolved_n": 34,
+      "cited_n": 55,
+      "week": 6,
+      "curve_version": "curve-v1",
+      "fix_event": false
+    }
+  ]
+}

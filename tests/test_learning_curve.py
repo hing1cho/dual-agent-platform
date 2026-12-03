@@ -95,7 +95,7 @@ def test_fix_injection_changes_metrics_as_is():
 
 def test_denominator_freeze_clause_dual_registration():
     """AUD-15 分母冻结条款双落：specs 顶部条款+脚本头注释同在。"""
-    spec = open(os.path.join(REPO, "specs", "m4f1-batch", "specs.md"),
+    spec = open(os.path.join(REPO, "..", "specs", "m4f1-batch", "specs.md"),
                 encoding="utf-8").read()
     assert "分母冻结条款" in spec and "分母=当周会话数" in spec
     script = open(CURVE, encoding="utf-8").read()
