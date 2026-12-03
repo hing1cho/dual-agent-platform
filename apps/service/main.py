@@ -79,6 +79,11 @@ app.include_router(tool_actions_router.router)
 from apps.service.routers import compliance as compliance_router  # noqa: E402
 
 app.include_router(compliance_router.router)
+# 2026-12-03 访客试用端点（作品集形态·访客批）：免登录只读聊天 + 双层限流，
+# 静态访客页 /public（console.py 同款零逻辑托管）
+from apps.service.routers import public as public_router  # noqa: E402
+
+app.include_router(public_router.router)
 # FE1 T01 接线（specs/frontend-fe1 tasks T01 授权）：控制台静态托管路由器
 # （apps/service/static/console/ 零逻辑托管，observability.py:/widget 先例）
 from apps.service.routers import console as console_router  # noqa: E402

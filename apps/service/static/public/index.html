@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>访客体验 · ServiceAgent 演示</title>
+<style>
+:root {
+  --bg: #070a10; --panel: #0d131d; --card: #111a26; --line: #1d2a3d;
+  --text: #d7e3f4; --dim: #8fa3bd; --faint: #55677f;
+  --cyan: #22d3ee; --green: #34d399; --amber: #f5a524; --red: #f87171;
+  --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans);
+  min-height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 14px; padding: 14px 24px;
+  border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 13px; }
+header .lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 8px var(--green); animation: breathe 2s infinite; }
+@keyframes breathe { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+header .spacer { flex: 1; }
+header a { color: var(--dim); text-decoration: none; }
+header a:hover { color: var(--cyan); }
+.notice { margin: 18px 24px 0; font-family: var(--mono); font-size: 12px;
+  color: var(--faint); border: 1px dashed var(--line); border-radius: 10px;
+  padding: 10px 16px; line-height: 1.9; }
+.notice b { color: var(--amber); font-weight: 600; }
+#log { flex: 1; overflow-y: auto; padding: 24px; display: flex;
+  flex-direction: column; gap: 14px; max-width: 860px; width: 100%;
+  margin: 0 auto; }
+.msg { max-width: 92%; padding: 12px 16px; border-radius: 12px;
+  line-height: 1.9; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+.msg.user { align-self: flex-end; background: #14304a; border: 1px solid #1d4f76; }
+.msg.agent { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.msg.agent .src { display: block; margin-top: 8px; font-family: var(--mono);
+  font-size: 11px; color: var(--faint); }
+.msg.agent .src .syn { color: var(--amber); }
+.msg.sys { align-self: center; background: transparent; border: 1px dashed var(--line);
+  font-family: var(--mono); font-size: 12px; color: var(--faint); border-radius: 99px;
+  padding: 8px 18px; }
+.msg.sys.limited { color: var(--amber); border-color: rgba(245,165,36,.4); }
+.composer { display: flex; gap: 12px; padding: 18px 24px 26px; max-width: 860px;
+  width: 100%; margin: 0 auto; }
+.composer input { flex: 1; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; color: var(--text); font-size: 14px; padding: 13px 16px;
+  font-family: var(--sans); outline: none; }
+.composer input:focus { border-color: var(--cyan); }
+.composer input::placeholder { color: var(--faint); }
+.composer button { background: rgba(34,211,238,.12); border: 1px solid rgba(34,211,238,.4);
+  color: var(--cyan); border-radius: 10px; padding: 0 26px; font-size: 14px;
+  font-family: var(--sans); cursor: pointer; transition: all .2s; }
+.composer button:hover { background: rgba(34,211,238,.22); }
+.composer button:disabled { opacity: .5; cursor: not-allowed; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 24px 6px; max-width: 860px;
+  width: 100%; margin: 0 auto; }
+.chips button { background: transparent; border: 1px solid var(--line); color: var(--dim);
+  border-radius: 99px; padding: 6px 14px; font-size: 12px; cursor: pointer;
+  font-family: var(--sans); transition: all .2s; }
+.chips button:hover { border-color: var(--cyan); color: var(--cyan); }
+</style>
+</head>
+<body>
+<header>
+  <span class="lamp"></span>
+  <span>访客体验 · ServiceAgent（零售/电商客服）</span>
+  <span class="spacer"></span>
+  <a href="https://github.com/hing1cho/dual-agent-platform" target="_blank">GitHub ↗</a>
+</header>
+<div class="notice">
+  <b>演示环境 · 合成演示数据 · 规则替身判定（非模型）· 只计量不收费。</b><br>
+  本页免登录、免注册；体验限次（每 IP 10 次/小时，全站 200 次/天）。退款等写操作在演示环境不真实执行。
+</div>
+<div id="log"></div>
+<div class="chips">
+  <button data-q="耳机保修怎么查">耳机保修怎么查</button>
+  <button data-q="我要退款 订单 SO-1-001">我要退款 SO-1-001</button>
+  <button data-q="已激活的商品还能退吗">已激活的商品还能退吗</button>
+  <button data-q="我要投诉">我要投诉</button>
+</div>
+<div class="composer">
+  <input id="txt" maxlength="200" placeholder="输入客服问题（≤200 字），回车发送…" autocomplete="off">
+  <button id="send">发送</button>
+</div>
+<script>
+const log = document.getElementById("log");
+const txt = document.getElementById("txt");
+const btn = document.getElementById("btn-send") || document.getElementById("send");
+function add(cls, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.innerHTML = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+async function send() {
+  const q = txt.value.trim();
+  if (!q) return;
+  add("user", q.replace(/&/g,"&amp;").replace(/</g,"&lt;"));
+  txt.value = "";
+  btn.disabled = true;
+  const wait = add("sys", "判定中…");
+  try {
+    const r = await fetch("/api/public/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: q })
+    });
+    log.removeChild(wait);
+    const j = await r.json();
+    if (r.status === 429) {
+      add("sys limited", "⏸ " + (j.error?.message || "体验次数已达上限"));
+    } else if (r.status === 422) {
+      add("sys", "⚠ " + (j.error?.message || "输入不合规"));
+    } else if (r.status === 200) {
+      const src = j.mode === "model"
+        ? "判定:模型轨" : "判定:规则替身 <span class='syn'>（非模型判定·演示口径）</span>";
+      add("agent", (j.answer || "（空答复）").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        + `<span class="src">status=${j.status} · segment=${j.segment ?? "null"} · ${src}</span>`);
+    } else {
+      add("sys", "⚠ " + (j.error?.message || ("HTTP " + r.status)));
+    }
+  } catch (e) {
+    log.removeChild(wait);
+    add("sys", "⚠ 网络异常：" + e.message);
+  }
+  btn.disabled = false;
+  txt.focus();
+}
+btn.addEventListener("click", send);
+txt.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+document.querySelectorAll(".chips button").forEach(b =>
+  b.addEventListener("click", () => { txt.value = b.dataset.q; send(); }));
+add("sys", "欢迎体验。试试下面的快捷问题，或直接输入你的问题。");
+txt.focus();
+</script>
+</body>
+</html>
