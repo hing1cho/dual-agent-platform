@@ -1,9 +1,0 @@
-Building prefix dict from the default dictionary ...
-Loading model from cache /var/folders/vr/6t1gn5b55836bbc_c9h7nblm0000gn/T/jieba.cache
-Loading model cost 0.714 seconds.
-Prefix dict has been built successfully.
-进度 10/30
-进度 20/30
-进度 30/30
-
-已写 /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/reports/blind_eval_2026_v4/final_effect_verify.json

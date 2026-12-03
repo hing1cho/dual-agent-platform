@@ -108,7 +108,7 @@ def test_chat_default_pack_via_tenant_pack_id(fresh):
 
 # ============ T04：F-13 验收题（specs.md S4，核心判据） ============
 
-FIXTURES = os.path.join(REPO_ROOT, "specs", "b-m7-scenepack", "fixtures")
+FIXTURES = os.path.join(REPO_ROOT, "tests", "fixtures", "b-m7-scenepack")
 FIXTURE_PACK = os.path.join(FIXTURES, "pack-service-digital3c.json")
 FIXTURE_SEED = os.path.join(FIXTURES, "digital3c_seed.json")
 LIVE_PACK = os.path.join(REPO_ROOT, "apps", "service", "packs", "digital3c.json")

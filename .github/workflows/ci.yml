@@ -1,23 +1,22 @@
-# CI 工作流（G1 用例 11；SEC1 T10/S11 重写=venv+lock diff+gate 三步，用户 2026-11-21 拍板）：
-# 与本地**同一**门禁脚本 scripts/gate.sh（E8：CI 不许有第二套检查口径）。
-# 仓库暂无远端，推送后 push/pull_request 自动生效；GitHub 侧真跑=推送后人工核对
-# （范围外=远端验证，诚实登记）。
-# 本文件不含任何私藏/黄金集路径（E4）。
-name: gate
+# CI 工作流（2026-12-03 作品集形态拍板改版：与本地同一日常门禁 scripts/check.sh）。
+# 历史：开发期曾运行 gate.sh 31 项受管门禁（scripts/gate.sh 已封存为历史件，原文保留）。
+# 仓库暂无远端，推送后 push/pull_request 自动生效。
+# 本文件不含任何私藏/黄金集路径。
+name: check
 on: [push, pull_request]
 jobs:
-  gate:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"  # 契约 ≥3.10 兼容下限验证（本地 3.15 为主，诚实矩阵注记）
-      - name: Create venv (CI 三步之一：venv)
+          python-version: "3.12"  # 契约 ≥3.10 兼容下限验证（本地 3.15 为主）
+      - name: Create venv
         run: python -m venv .venv
-      - name: Install locked requirements (CI 三步之二：install)
+      - name: Install locked requirements
         run: .venv/bin/pip install -r requirements.txt
-      - name: Freeze == requirements.lock.txt (CI 三步之二：lock diff 漂移即红)
+      - name: Freeze == requirements.lock.txt (lock 漂移即红)
         run: .venv/bin/pip freeze > /tmp/frozen.txt && diff /tmp/frozen.txt requirements.lock.txt
-      - name: Run gate.sh (CI 三步之三：与本地同一门禁)
-        run: bash scripts/gate.sh
+      - name: Run check.sh (与本地同一日常门禁)
+        run: bash scripts/check.sh
