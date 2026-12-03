@@ -95,8 +95,11 @@ def test_fix_injection_changes_metrics_as_is():
 
 def test_denominator_freeze_clause_dual_registration():
     """AUD-15 分母冻结条款双落：specs 顶部条款+脚本头注释同在。"""
-    spec = open(os.path.join(REPO, "..", "specs", "m4f1-batch", "specs.md"),
-                encoding="utf-8").read()
+    import pytest
+    spec_path = os.path.join(REPO, "..", "specs", "m4f1-batch", "specs.md")
+    if not os.path.exists(spec_path):
+        pytest.skip("过程证据区（../specs）未旁挂——CI 独立 clone 场景，本地证据链环境正常执行")
+    spec = open(spec_path, encoding="utf-8").read()
     assert "分母冻结条款" in spec and "分母=当周会话数" in spec
     script = open(CURVE, encoding="utf-8").read()
     assert "分母冻结条款（AUD-15）" in script and "分母=当周会话数" in script
