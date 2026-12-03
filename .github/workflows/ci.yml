@@ -14,9 +14,7 @@ jobs:
           python-version: "3.12"  # 契约 ≥3.10 兼容下限验证（本地 3.15 为主）
       - name: Create venv
         run: python -m venv .venv
-      - name: Install locked requirements
+      - name: Install requirements (宽口径；lock 漂移检查=本地职责，跨平台 freeze 不可比)
         run: .venv/bin/pip install -r requirements.txt
-      - name: Freeze == requirements.lock.txt (lock 漂移即红)
-        run: .venv/bin/pip freeze > /tmp/frozen.txt && diff /tmp/frozen.txt requirements.lock.txt
       - name: Run check.sh (与本地同一日常门禁)
         run: bash scripts/check.sh
