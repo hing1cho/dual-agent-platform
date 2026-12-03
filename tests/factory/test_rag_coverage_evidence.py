@@ -26,6 +26,10 @@ sys.path.insert(0, REPO_ROOT)
 
 from apps.factory import rag  # noqa: E402
 from apps.factory.eval_golden import default_golden_path  # noqa: E402
+
+# G-A60 黄金集=仓库外私藏（铁律 3）：CI 独立 clone 无旁挂时诚实跳过
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(default_golden_path()), reason="G-A60 黄金集未旁挂（仓库外私藏）")
 from apps.factory.search import search_factory  # noqa: E402
 from base.knowledge.store import ensure_schema as kb_ensure_schema  # noqa: E402
 from base.knowledge.store import tokenize  # noqa: E402
