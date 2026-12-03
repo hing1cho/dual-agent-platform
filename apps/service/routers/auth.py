@@ -16,6 +16,7 @@ from apps.service.deps import (
     require_auth,
 )
 from base.tenants.auth import AuthError, SeatError, login_service, login_user, logout
+from base.tenants.paths import platform_path as _platform_path
 
 router = APIRouter()
 
@@ -73,8 +74,8 @@ def diag(request: Request):
         conn.close()
     return {
         "cwd": os.getcwd(),
-        "db_path": os.path.abspath("data/tenants/platform.db"),
-        "db_exists": os.path.exists("data/tenants/platform.db"),
+        "db_path": str(_platform_path()),
+        "db_exists": _platform_path().exists(),
         "auth_tokens_rows": n_tokens,
         "users_rows": n_users,
         "token_prefixes_in_db": first_tokens,

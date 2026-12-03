@@ -49,7 +49,8 @@ from base.dialogue.router import escalation_reason
 from base.gateway.gateway import load_tenant_config
 from base.packs.loader import LoadError
 from base.tenants.auth import AuthError, SeatError, login_user, logout
-from base.tenants.db import ScopeError, open_tenant_db
+from base.tenants.db import (
+    ScopeError, ensure_session_principal_column, open_tenant_db)
 
 router = APIRouter()
 
@@ -203,17 +204,26 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
     except ScopeError:
         return _error_response("E_TENANT_UNKNOWN", request_id)
     try:
+        # 短期记忆隔离：会话绑定 principal_id（跨租户/跨用户/不存在同响应）
+        ensure_session_principal_column(db)
+        principal_id = principal.get("principal_id")
+        if not principal_id:
+            _log_denied(request_id, tenant_id, "E_CROSS_TENANT", "missing_principal")
+            return _error_response("E_CROSS_TENANT", request_id)
         if session_id is None:
             session_id = f"sess-{uuid.uuid4().hex[:12]}"
-            db.execute("INSERT INTO sessions(id, tenant_id, created_at) VALUES(?,?,?)",
-                       (session_id, tenant_id,
-                        clock.now().isoformat(timespec="seconds")))
+            db.execute(
+                "INSERT INTO sessions(id, tenant_id, principal_id, created_at)"
+                " VALUES(?,?,?,?)",
+                (session_id, tenant_id, principal_id,
+                 clock.now().isoformat(timespec="seconds")))
             db.commit()
         else:
-            owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
-                               (session_id, tenant_id)).fetchone()
-            if not owned:
-                # 存在性不泄漏：他租户会话与不存在会话同一响应（S3）
+            owned = db.execute(
+                "SELECT principal_id FROM sessions WHERE id=? AND tenant_id=?",
+                (session_id, tenant_id)).fetchone()
+            if owned is None or owned[0] != principal_id:
+                # 存在性不泄漏：他租户/他用户/不存在会话同一响应（S3）
                 _log_denied(request_id, tenant_id, "E_CROSS_TENANT",
                             "cross_tenant_session")
                 return _error_response("E_CROSS_TENANT", request_id)

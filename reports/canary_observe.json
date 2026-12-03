@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-02T22:47:01+0800",
+  "mode": "canary",
+  "workers": 4,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "verdict": "PASS"
+  },
+  "checks": [
+    {
+      "case": "mode_is_canary",
+      "pass": true,
+      "detail": {
+        "mode": "canary"
+      }
+    },
+    {
+      "case": "canary_whitelist_write",
+      "pass": true,
+      "detail": {
+        "codes": {
+          "200": 20
+        },
+        "counts": {
+          "complaints": 0,
+          "handoffs": 20,
+          "after_sales": 0,
+          "tool_call_log": 40
+        },
+        "expect": {
+          "complaints": 0,
+          "handoffs": 20
+        },
+        "verdict": "OK - 白名单 handoff 真写、非白名单 complaint 不写"
+      }
+    },
+    {
+      "case": "audit_chain",
+      "pass": true,
+      "detail": {
+        "rows": 517,
+        "broken_at": null
+      }
+    },
+    {
+      "case": "no_server_error",
+      "pass": true,
+      "detail": {
+        "exception_lines": []
+      }
+    },
+    {
+      "case": "source_db_zero_pollution",
+      "pass": true,
+      "detail": {
+        "identical": true
+      }
+    }
+  ]
+}

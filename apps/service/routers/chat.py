@@ -37,7 +37,16 @@ from base import clock
 from base.audit.log import log_step
 from base.audit.trace import Trace
 from base.billing.meter import record_event
+# 效果优先 v3 / S2：决策位——只在规则 unresolved/escalated/弱信号时调用，
+# 真模型看用户原始问题；安全拦截/强信号/faq/rag 段零触碰。
+from base.dialogue.decision import decide_by_model
 from base.dialogue.reference import resolve_reference  # MT15 REF-ARCH T04：实体引用解析（纯函数）
+# 效果优先 v3 / S3：工具编排接线——决策位的 tool_plan 走 handle_question 的
+# dry_run / RELEASE_MODE 守卫，不再与对话链割裂。
+from base.ops.release import load_config as load_release_config, should_execute
+from base.tools.audit import tenant_scoped_path
+from base.tools.orchestrator import handle_question
+from base.tools.taxonomy import CATEGORIES as _TOOL_CATEGORIES
 from base.dialogue.router import escalation_reason, route
 from base.dialogue.window import assemble_window  # B-S14 T03：窗口装配器（纯函数）
 from base.gateway.gateway import (
@@ -57,7 +66,8 @@ from base.memory import (  # noqa: E402
 from base.packs.loader import LoadError
 from base.orders.service import collect_verification_sources
 from base.security.validate import collect_sources
-from base.tenants.db import ScopeError, open_tenant_db
+from base.tenants.db import (
+    ScopeError, ensure_session_principal_column, open_tenant_db)
 from base.workflow.shadow import SHADOW_ANSWER_PREFIX, shadow_config
 
 from apps.service.kb_facts import (  # R-UCIR200 结构化事实 KB 直路
@@ -138,19 +148,32 @@ def _load_gateway_config(tenant_id: str):
     return config, shadow_on
 
 
-def _resolve_session(db, session_id, tenant_id: str, request_id: str):
-    """段0.2 会话解析：缺省生成新会话；跨租户会话与不存在同响应（S4 存在性不泄漏）。"""
+def _resolve_session(db, session_id, tenant_id: str, principal_id: str,
+                     request_id: str):
+    """段0.2 会话解析：会话绑定 principal_id；跨租户/跨用户/不存在同响应。
+
+    短期记忆=会话级，隔离键从 tenant_id 收紧为 (tenant_id, principal_id)。
+    旧库缺列时幂等补列；历史会话 principal_id=NULL（不可证明归属）一律不可达，
+    不让猜中的 session_id 变成跨用户历史读取通道。
+    """
+    ensure_session_principal_column(db)
+    if not principal_id:
+        _log_denied(request_id, tenant_id, "E_CROSS_TENANT", "missing_principal")
+        return None, _error_response("E_CROSS_TENANT", request_id)
     if session_id is None:
         session_id = f"sess-{uuid.uuid4().hex[:12]}"
-        db.execute("INSERT INTO sessions(id, tenant_id, created_at) VALUES(?,?,?)",
-                   (session_id, tenant_id,
-                    clock.now().isoformat(timespec="seconds")))
+        db.execute(
+            "INSERT INTO sessions(id, tenant_id, principal_id, created_at)"
+            " VALUES(?,?,?,?)",
+            (session_id, tenant_id, principal_id,
+             clock.now().isoformat(timespec="seconds")))
         db.commit()
         return session_id, None
-    owned = db.execute("SELECT 1 FROM sessions WHERE id=? AND tenant_id=?",
-                       (session_id, tenant_id)).fetchone()
-    if not owned:
-        # 存在性不泄漏：他租户会话与不存在会话同一响应（S4）
+    owned = db.execute(
+        "SELECT principal_id FROM sessions WHERE id=? AND tenant_id=?",
+        (session_id, tenant_id)).fetchone()
+    if owned is None or owned[0] != principal_id:
+        # 存在性不泄漏：他租户/他用户/不存在会话同一响应（S4）
         _log_denied(request_id, tenant_id, "E_CROSS_TENANT", "cross_tenant_session")
         return None, _error_response("E_CROSS_TENANT", request_id)
     return session_id, None
@@ -189,20 +212,126 @@ def _judge(request_id, tenant_id, config, mode: str, text: str, PACK: dict, db, 
         else:
             route_result = route(resolved, db, PACK, mode=mode, request_id=request_id,
                                  tenant_id=tenant_id, config=config)
+            # 真实效果修复：意图关键词（退款/退/退货）会把"退款多久到账""拆封的
+            # 商品可以退吗"这类**知识咨询**误判成 task 动作段，模型在润色位给出
+            # "已为您登记退款"——答非所问。冻结的 route 判定不动（离线回归锁），
+            # 只在 chat 编排层纠正：疑问咨询 + strict 高质量命中（≤ -6）时改走
+            # 知识段（faq/rag），由相关性闸门与决策位负责回答。纯动作诉求
+            # ("我要退款 SO-1-001")无疑问词/无高质量知识命中→保持 task 零改动。
+            if route_result.get("task_signal") == "intent" and mode == "model":
+                from base.dialogue.router import _run_search
+                _strict = _run_search(db, resolved, allow_or_fallback=False)
+                _inquiry = any(w in resolved for w in
+                               ("多久", "吗", "么", "怎么算", "算不算", "是否",
+                                "如何", "政策", "规则", "上限", "多少"))
+                if (_inquiry and _strict and _strict[0]["score"] <= -6.0):
+                    from base.dialogue.router import _doc_type_map, _citation, _conf_from_score
+                    _top = _strict[0]
+                    _dt = _doc_type_map(db, [_top["doc_id"]]).get(_top["doc_id"])
+                    route_result = {
+                        "segment": "faq" if _dt == "faq" else "rag",
+                        "confidence": _conf_from_score(_top["score"]),
+                        "citations": [_citation(_top, _dt)],
+                        "task_signal": None, "router_mode": "rule_stand_in",
+                        "degraded": False, "degrade_reason": None, "label": "非模型判定",
+                        "retrieval_hits": [_top], "classify_call": None,
+                    }
             _emit_classify_span(trace, route_result)
             seg = route_result["segment"]
             if seg == "faq":
-                result, fragments = _faq_segment(db, route_result, mode)
+                result, fragments = _faq_segment(
+                    db, route_result, mode, request_id=request_id,
+                    tenant_id=tenant_id, config=config, text=resolved,
+                    relevance_gate=True)
             elif seg == "rag":
                 result, fragments = _rag_segment(request_id, tenant_id, config, mode,
-                                                 resolved, route_result, window=window)
+                                                 resolved, route_result, window=window,
+                                                 db=db, relevance_gate=True)
             elif seg == "task" and route_result["task_signal"] == "id":
                 result, fragments = _verify_segment(resolved, db, mode)
             else:
                 # task（意图关键词/模型分类）与低置信兜底：既有判定链路语义零改动
                 result = gateway_reply(request_id, tenant_id, config, resolved, PACK, db,
                                        trace, judge_fn=judge, history=window)
+            # 效果优先 v3 / S2 + 真实效果修复：任何非安全段判 unresolved 且
+            # mode=model 时，都让真模型看用户原始问题做决策（追问/动作/答复草稿）。
+            # 含 rag 段相关性闸门判"无可靠资料"的落点——不再硬答无关片段。
+            # 安全层命中分支（本函数顶部）不走这里——模型零参与不变。
+            if mode == "model" and result.get("status") == "unresolved":
+                result = _apply_decision(request_id, tenant_id, config, resolved,
+                                         PACK, db, result, window)
     return result, route_result, fragments
+
+
+def _apply_decision(request_id, tenant_id, config, text, PACK, db, result, window=None):
+    """决策位接入（效果优先 v3 / S2）。
+
+    只把模型的 draft_answer / 具体追问写进答复；**不写回 result["intent"]**——
+    意图写回会触发 refund 执行路径（资金写），本阶段绝不这么做。工具计划在
+    S3 单独接入 handle_question 的 dry_run 守卫后再启用。
+    """
+    trace_decision = {"called": True, "ok": False}
+    try:
+        dec = decide_by_model(request_id, tenant_id, config, text, PACK, db,
+                              window=window)
+    except Exception:  # 上游异常 = 降级，不静默冒充规则判定
+        dec = None
+    if dec is None:
+        result["degraded"] = True
+        result["degrade_reason"] = "decision_model_unavailable"
+        return result
+
+    trace_decision.update({"ok": True, "intent": dec.intent,
+                           "need_info": list(dec.need_info),
+                           "tool_plan": list(dec.tool_plan),
+                           "tier": dec.meta.get("tier")})
+    # 具体追问：need_info 非空时把"答不上来"换成"请补 X/Y"
+    answer = dec.draft_answer
+    if dec.need_info and not answer:
+        answer = "请补充：" + "、".join(dec.need_info)
+    result["answer"] = answer or result["answer"]
+    result["answer_source"] = "model_decision"
+    result["model"] = dec.meta.get("tier")
+    result["degraded"] = bool(dec.meta.get("degraded"))
+    result["degrade_reason"] = dec.meta.get("degrade_reason")
+    result["usage"] = dec.meta.get("usage") or result.get("usage")
+    result["cost_cents"] = dec.meta.get("cost_cents")
+    result["decision"] = trace_decision  # 只留痕，不改 hits/status
+    # S3：完整 Decision 透传给编排层执行段（不放进审计 detail，避免改审计形状）
+    result["_decision"] = dec
+    return result
+
+
+def _run_decision_tools(db, text, request_id, tenant_id, session_id,
+                        principal_id, decision, base_answer: str) -> str:
+    """S3：把决策位的 tool_plan 交给 handle_question，按 RELEASE_MODE 守卫执行。
+
+    返回 base_answer + 工具结果说明；写工具在 shadow/canary 非白名单下 dry_run，
+    说明里明确标注"计划"而非"已执行"——不把 planned 冒充 executed。
+    """
+    cfg = load_release_config()
+    write_tools = {t for k, v in _TOOL_CATEGORIES.items() for t in v["tools"]
+                   if t.startswith(("create_", "execute_"))}
+    dry_run = any(t in write_tools and not should_execute(tenant_id, t, True, cfg)
+                  for t in decision.tool_plan)
+    out = handle_question(
+        db, text, request_id=f"{request_id}-tools", tenant_id=tenant_id,
+        session_id=session_id, principal_id=principal_id, dry_run=dry_run,
+        category_override=decision.intent,
+        # 按租户分链：并发首写不再共用同一 state，跨租户互不阻塞/污染
+        audit_path=tenant_scoped_path("logs/tool_audit.jsonl", tenant_id),
+        trace_path=tenant_scoped_path("logs/tool_trace.jsonl", tenant_id),
+        state_path=tenant_scoped_path("logs/tool_audit.state", tenant_id),
+        refund_audit_path=tenant_scoped_path(
+            "logs/refund_exec_audit.jsonl", tenant_id))
+    planned = [p["tool"] for p in out.get("planned", [])]
+    executed = [s["tool"] for s in out.get("steps", [])
+                if s.get("executed")]
+    if dry_run:
+        note = f"（工具计划：{'、'.join(planned)}；当前发布档位未真实执行写操作。）"
+    else:
+        note = f"（已执行：{'、'.join(executed) or '无'}。）"
+    return f"{base_answer}\n{note}"
 
 
 def _emit_judged(trace, request_id, tenant_id, session_id, status, intent, result,
@@ -337,7 +466,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # 理论不可达（token 租户必注册）；保留 E_TENANT_UNKNOWN 码位（design §5）
         return _error_response("E_TENANT_UNKNOWN", request_id)
     try:
-        session_id, err = _resolve_session(db, session_id, tenant_id, request_id)
+        session_id, err = _resolve_session(
+            db, session_id, tenant_id, principal.get("principal_id"), request_id)
         if err is not None:
             return err
         (PACK, PACK_VERSION), err = _load_pack_or_err(tenant_id, request_id)
@@ -363,7 +493,7 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             # 判定层 _judge 仍只收当前 text（护栏 3 零触碰）。
             if os.environ.get("ENABLE_LONG_TERM_MEMORY") == "1":
                 _ensure_facts_schema(db)
-                facts = _load_facts(db, tenant_id)
+                facts = _load_facts(db, tenant_id, principal.get("principal_id"))
                 window = list(window) + _format_facts_for_window(facts)
         result, route_result, fragments = _judge(request_id, tenant_id, config,
                                                  mode, text, PACK, db, trace,
@@ -396,6 +526,19 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
             db, trace, request_id, principal, status, answer, refund_order,
             guard_reason, shadow_on, PACK,
             answer_from_rule=(result["mode"] != "model"))
+        # 效果优先 v3 / S3：决策位的 tool_plan → 工具编排执行。
+        # 守卫：只在 model 模式 + 有 Decision + tool_plan 非空时触发；
+        # 写工具按 RELEASE_MODE 档位（shadow/canary 下 dry_run，不真实写）；
+        # 输出只追加"已规划/已执行"说明，不覆盖判定答案与 status。
+        decision = result.get("_decision")
+        if decision is not None and decision.tool_plan:
+            try:
+                answer = _run_decision_tools(
+                    db, text, request_id, tenant_id, session_id,
+                    principal.get("principal_id"), decision, answer)
+            except Exception:  # 工具侧异常 → 保留原答复，不静默吞判定
+                trace.span("judged", "decision:tool_failed",
+                           {"reason": "tool_orchestration_error"})
         # F-05 输出校验+脱敏（渲染后、返回前；B-S6：检索片段文本并入溯源来源）
         answer = finalize_answer(answer,
                                  collect_sources(db, PACK) | set(fragments),
@@ -422,8 +565,8 @@ async def chat(req: Request, principal: dict = Depends(require_auth("chat:send")
         # 长期记忆抽取（opt-in）：只从当前 user text 抽，规则零模型、零金额。
         if os.environ.get("ENABLE_LONG_TERM_MEMORY") == "1":
             _ensure_facts_schema(db)
-            _upsert_facts(db, tenant_id, session_id, _extract_facts(text),
-                          clock.now())
+            _upsert_facts(db, tenant_id, principal.get("principal_id"),
+                          session_id, _extract_facts(text), clock.now())
         db.commit()
     finally:
         db.close()

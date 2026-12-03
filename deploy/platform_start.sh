@@ -49,6 +49,13 @@ if [ -f "$EMBED_KEY_FILE" ]; then
   export EMBED_API_BASE EMBED_MODEL
 fi
 
+# 多 worker 并发：限流已改为 SQLite 跨进程共享计数（logs/rate_limit.db），
+# 审计链文件锁 + 租户分链、记忆/会话归属补列均已做并发幂等保护；
+# 4 worker 并发压测（scripts/verify_multiworker.py）验证零 5xx、零锁、链完整。
+# 可用 WEB_CONCURRENCY 覆盖（平台资源受限时下调）。
+WORKERS="${WEB_CONCURRENCY:-4}"
+export WORKERS
 PORT="${PORT:-3000}"
 export PORT
-exec python -m uvicorn apps.service.main:app --host 0.0.0.0 --port "$PORT"
+exec python -m uvicorn apps.service.main:app --host 0.0.0.0 --port "$PORT" \
+  --workers "$WORKERS"

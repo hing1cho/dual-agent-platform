@@ -1,0 +1,86 @@
+[
+  {
+    "id": "OralFAQ-优惠活动",
+    "title": "优惠活动怎么参加？",
+    "content": "当前优惠活动以商品详情页与结算页展示为准；满减、折扣、赠品等活动规则在活动页明确标注。历史活动（如满199减30）已废止，不再适用，客服不得按旧活动口径答复。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-优惠券",
+    "title": "优惠券过期了还能用吗？",
+    "content": "优惠券有效期以券面标注为准，过期自动失效不可恢复；促销活动优惠券不可叠加使用，具体以结算页可用优惠券提示为准。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-价格",
+    "title": "商品价格以哪个为准？",
+    "content": "商品价格以结算页实时显示为准；活动价、会员价、优惠券抵扣以结算页最终金额为准。下单后价格变动不追溯调整。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-规格",
+    "title": "商品规格型号在哪里看？",
+    "content": "商品的尺寸、型号、材质、颜色等规格信息在商品详情页规格参数栏标注；同系列不同型号外观相近，请按详情页参数与SKU编号核对后购买。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-尺码",
+    "title": "尺码怎么选？",
+    "content": "尺码对照表在商品详情页图片区与规格参数栏提供；建议按身高体重与尺码表选择，不同品牌尺码可能存在差异，以页面尺码表为准。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-发票",
+    "title": "发票抬头写错了能重开吗？",
+    "content": "发票抬头错误可在订单完成后申请重开，每月限重开一次；电子发票重开后原发票自动作废。企业采购发票按企业发票政策第二条执行。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-物流时效",
+    "title": "发货后多久能到？",
+    "content": "发货时效与配送时效以商品详情页承诺为准；一般订单付款后48小时内发货，偏远地区可能顺延。可在订单页查看实时物流轨迹。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-指定快递",
+    "title": "可以指定快递公司吗？",
+    "content": "快递公司由仓库按地区与库存随机分配，暂不支持指定；如有特殊需求可在下单时备注，仓库尽量满足但不保证。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-退货运费",
+    "title": "退货运费谁承担？",
+    "content": "七日无理由退货的退回运费依法由消费者承担，经营者与消费者另有约定的按约定；质量问题的退货运费由经营者承担。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-退款到账",
+    "title": "退款多久到账？",
+    "content": "退款在商家收到退回商品并确认完好后7日内返还；实际到账时间依支付渠道不同，一般1-7个工作日。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-赠品",
+    "title": "退货时赠品要一起退吗？",
+    "content": "赠品需随主商品一并退回；赠品不能一并退回的，经营者可按事先标明的赠品价格要求支付相应价款。",
+    "source": "oral_faq",
+    "synthetic": false
+  },
+  {
+    "id": "OralFAQ-拆封",
+    "title": "拆封的商品能退吗？",
+    "content": "基于查验需要打开包装不影响商品完好，商品本身、配件、商标标识齐全的可以退；数字化商品、鲜活易腐、定作商品等不适用七日无理由退货。",
+    "source": "oral_faq",
+    "synthetic": false
+  }
+]

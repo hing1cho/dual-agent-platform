@@ -1,0 +1,1497 @@
+{
+  "name": "R-ECB 工具调用融合轨（规则底座 + DeepSeek 补集）",
+  "generated_at": "2026-12-02",
+  "evaluator": "scripts/eval_tooluse_hybrid.py",
+  "dataset": "ECom-Bench (EMNLP 2025 Industry)",
+  "sha256": "aa4df035b910e9480490cf7d52dd30f0ae159394818001250e3b8b08273acca0",
+  "method": "规则精确触发底座 + DeepSeek 补集（manage_ecard 等规则词表外动作）",
+  "model_contribution_note": "逐条记录 model_contribution；模型仅在其补集动作上增强，不冒充全部预测来自模型。对比纯规则轨 0.7964 看净增益。",
+  "model_names": [
+    "openai/deepseek-chat"
+  ],
+  "degraded_count": 0,
+  "total": 53,
+  "gold_actions_total": 115,
+  "pred_actions_total": 108,
+  "tp": 89,
+  "fp": 19,
+  "fn": 26,
+  "precision": 0.8241,
+  "recall": 0.7739,
+  "f1": 0.7982,
+  "boundary": [
+    "模型只看到用户目标段 + 8 动作定义，不看 gold/metadata.actions",
+    "规则后处理来自训练分析（负向短语/数量词），不读 test gold",
+    "动作名对齐粒度，非参数级/端到端成功率；degraded 计空动作",
+    "与规则轨/纯模型轨并列，禁止混算覆盖"
+  ],
+  "cases": [
+    {
+      "case_id": "R-ECB-H-001",
+      "actions_gold": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 2,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 2
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_urgent\",\"manage_order\",\"manage_order\",\"manage_order\",\"register_cashback_by_review\",\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-002",
+      "actions_gold": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-003",
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\",\"manage_order\",\"manage_urgent\",\"manage_invoice\"]"
+    },
+    {
+      "case_id": "R-ECB-H-004",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_ecard\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-005",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-006",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_return\"]"
+    },
+    {
+      "case_id": "R-ECB-H-007",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_invoice": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_urgent\",\"schedule_service\",\"manage_invoice\"]"
+    },
+    {
+      "case_id": "R-ECB-H-008",
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 2
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_ecard\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-009",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_urgent": 2,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\",\"manage_urgent\",\"manage_exchange\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-010",
+      "actions_gold": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1,
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_urgent": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_urgent\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-011",
+      "actions_gold": {},
+      "actions_pred_raw": {
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {},
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-012",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\",\"manage_return\"]"
+    },
+    {
+      "case_id": "R-ECB-H-013",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_ecard\",\"manage_order\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-014",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 2
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_ecard\",\"manage_order\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-015",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\",\"manage_return\"]"
+    },
+    {
+      "case_id": "R-ECB-H-016",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_urgent\",\"schedule_service\",\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-017",
+      "actions_gold": {
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 2
+      },
+      "actions_rule_base": {
+        "manage_return": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_return": 1,
+        "manage_urgent": 1,
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_urgent\",\"schedule_service\",\"register_cashback_by_review\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-018",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 2,
+        "manage_return": 2
+      },
+      "actions_pred_raw": {
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_return\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-019",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_return": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\",\"manage_exchange\",\"manage_return\"]"
+    },
+    {
+      "case_id": "R-ECB-H-020",
+      "actions_gold": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_exchange": 1,
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\",\"manage_exchange\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-021",
+      "actions_gold": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 2,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_order\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-022",
+      "actions_gold": {
+        "manage_order": 2,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 2,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_order\",\"manage_order\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-023",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 2,
+        "manage_order": 2,
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {
+        "manage_ecard": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 2,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_ecard\",\"manage_order\",\"manage_ecard\",\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-024",
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 2,
+        "manage_order": 2,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {
+        "manage_ecard": 1
+      },
+      "actions_pred": {
+        "manage_ecard": 2,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_ecard": 2,
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_ecard\",\"manage_return\",\"manage_order\",\"manage_ecard\"]"
+    },
+    {
+      "case_id": "R-ECB-H-025",
+      "actions_gold": {
+        "manage_ecard": 3,
+        "manage_order": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 2,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_return\",\"manage_order\",\"manage_order\",\"manage_order\",\"manage_ecard\"]"
+    },
+    {
+      "case_id": "R-ECB-H-026",
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 2
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_order\",\"manage_ecard\"]"
+    },
+    {
+      "case_id": "R-ECB-H-027",
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 2
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 2
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1
+      },
+      "hit": {
+        "manage_ecard": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_order\",\"manage_ecard\"]"
+    },
+    {
+      "case_id": "R-ECB-H-028",
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_urgent\",\"manage_invoice\"]"
+    },
+    {
+      "case_id": "R-ECB-H-029",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 2
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_ecard\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-030",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-031",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-032",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_return\",\"manage_order\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-033",
+      "actions_gold": {
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-034",
+      "actions_gold": {
+        "manage_exchange": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1
+      },
+      "hit": {
+        "manage_exchange": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\"]"
+    },
+    {
+      "case_id": "R-ECB-H-035",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-036",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-037",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-038",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_return": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_return": 1
+      },
+      "hit": {
+        "manage_return": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\",\"manage_return\"]"
+    },
+    {
+      "case_id": "R-ECB-H-039",
+      "actions_gold": {
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-040",
+      "actions_gold": {},
+      "actions_pred_raw": {
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {},
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-041",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-042",
+      "actions_gold": {
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\"]"
+    },
+    {
+      "case_id": "R-ECB-H-043",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-044",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_ecard\",\"manage_order\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-045",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 2,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_urgent\",\"manage_order\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-046",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "manage_order": 1,
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-047",
+      "actions_gold": {
+        "manage_ecard": 2,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1,
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_order": 1,
+        "manage_return": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\",\"manage_return\",\"manage_order\",\"manage_urgent\"]"
+    },
+    {
+      "case_id": "R-ECB-H-048",
+      "actions_gold": {
+        "schedule_service": 1
+      },
+      "actions_pred_raw": {
+        "schedule_service": 1
+      },
+      "actions_rule_base": {
+        "schedule_service": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "schedule_service": 1
+      },
+      "hit": {
+        "schedule_service": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"schedule_service\"]"
+    },
+    {
+      "case_id": "R-ECB-H-049",
+      "actions_gold": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_pred_raw": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "actions_rule_base": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_ecard": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"register_cashback_by_review\",\"manage_order\",\"manage_ecard\"]"
+    },
+    {
+      "case_id": "R-ECB-H-050",
+      "actions_gold": {
+        "manage_exchange": 1
+      },
+      "actions_pred_raw": {
+        "manage_exchange": 1
+      },
+      "actions_rule_base": {
+        "manage_exchange": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_exchange": 1
+      },
+      "hit": {
+        "manage_exchange": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_exchange\"]"
+    },
+    {
+      "case_id": "R-ECB-H-051",
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "actions_rule_base": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "manage_urgent": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_urgent": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_urgent\",\"manage_invoice\"]"
+    },
+    {
+      "case_id": "R-ECB-H-052",
+      "actions_gold": {
+        "manage_invoice": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "actions_rule_base": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1,
+        "register_cashback_by_review": 1
+      },
+      "hit": {
+        "manage_invoice": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_invoice\",\"manage_order\"]"
+    },
+    {
+      "case_id": "R-ECB-H-053",
+      "actions_gold": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "actions_pred_raw": {
+        "manage_invoice": 1,
+        "manage_order": 2
+      },
+      "actions_rule_base": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "model_contribution": {},
+      "actions_pred": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "hit": {
+        "manage_invoice": 1,
+        "manage_order": 1
+      },
+      "api_ok": true,
+      "degraded": false,
+      "model": "openai/deepseek-chat",
+      "raw_answer": "[\"manage_order\",\"manage_order\",\"manage_invoice\"]"
+    }
+  ]
+}

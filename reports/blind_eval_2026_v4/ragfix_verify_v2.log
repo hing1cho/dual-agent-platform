@@ -1,0 +1,38 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/vr/6t1gn5b55836bbc_c9h7nblm0000gn/T/jieba.cache
+Loading model cost 0.805 seconds.
+Prefix dict has been built successfully.
+
+Q: 这个问题我地址写得没问题，但包裹被送到别处了，怎么处理，咋整？
+  segment=rag status=unresolved source=model_decision
+  A: 您好，包裹被送到别处需要先核实物流轨迹和收货信息。请提供订单号，我帮您查询物流并处理。
+
+Q: 鞋子偏大还是偏小，这个参数是多少
+  segment=rag status=unresolved source=model_decision
+  A: 请问您咨询的是哪一款鞋子？麻烦提供商品名称或商品链接/型号，我帮您查询尺码偏大偏小的相关参数。
+
+Q: 袜子拆开试了一只，这个算使用过吗，晓得不？
+  segment=faq status=unresolved source=model_decision
+  A: 您好，袜子拆开试穿一只是否算“使用过”，需要结合商品是否影响二次销售来判断。请提供订单号，并说明试穿情况（是否仅试穿、是否清洗或弄脏），我帮您核实退货资格。
+
+Q: 露营新手需要哪些装备，帮我挑一个
+  segment=faq status=unresolved source=model_decision
+  A: 露营新手建议从基础装备入手：帐篷、睡袋、防潮垫、折叠桌椅、照明灯、炊具和收纳箱等。为了帮您更精准地挑选，请告诉我您的预算范围、露营人数和出行方式（自驾/徒步），我再为您推荐具体商品。
+
+Q: 敏感肌适合什么洗面奶，帮我挑一个，咋整？
+  segment=rag status=unresolved source=model_decision
+  A: 敏感肌选洗面奶建议优先看温和表活（如氨基酸类）、无香精无酒精、低刺激配方。我可以帮你查一下在售的敏感肌适用洗面奶，请稍等。
+
+Q: 拆封的商品可以退吗
+  segment=task status=resolved source=model
+  A: 您好，已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态为已发货。
+
+Q: 退款多久到账
+  segment=task status=resolved source=model
+  A: 已为您登记退款请求。您的订单 SO-1-001 当前状态为已发货。
+
+Q: 鞋子穿出去走了一圈，鞋底有灰，这个情况怎么算
+  segment=task status=unresolved source=model_decision
+  A: 您这双鞋已经穿出去走过，鞋底有灰，属于已使用/已拆封使用的情况，是否还能退货需要结合商品类型、购买时间和平台规则综合判断。请提供订单号、商品型号、购买时间，以及是否已提交过售后申请，我帮您核实。
+
+已写 /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/reports/blind_eval_2026_v4/ragfix_verify.json

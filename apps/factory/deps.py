@@ -26,7 +26,9 @@ from base.tenants.rbac import authorize
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（同 B 侧约定）
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
 TRACE_PATH = os.path.join("logs", "trace.jsonl")
-PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
+from base.tenants.paths import platform_path as _platform_path
+
+PLATFORM_PATH = str(_platform_path())
 FACTORY_REGISTRY_PATH = os.path.join("apps", "factory", "packs", "registry.json")
 
 

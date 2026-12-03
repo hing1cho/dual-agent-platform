@@ -49,7 +49,11 @@ from apps.factory.search import (  # noqa: E402
 from base.knowledge.store import create_document, ensure_schema as kb_ensure_schema  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TENANT_DIR = os.path.join(BASE, "data", "tenants")
+# 测试隔离：TENANT_DB_DIR 指向会话隔离副本，seed 子进程（reset_state）自动落隔离库；
+# 生产未设该变量时行为与历史完全一致。test_seed 用 monkeypatch 覆盖本变量仍生效。
+from base.tenants.paths import tenants_dir  # noqa: E402
+
+TENANT_DIR = str(tenants_dir())
 FIXED_TS = "2026-11-14T00:00:00"
 
 # 数据生成单一来源=scripts/gen_data.py（B-S5 T01：替换切片 1 内联种子逻辑；
@@ -64,7 +68,7 @@ CREATE TABLE orders(
   id TEXT PRIMARY KEY, product_id TEXT, status TEXT, amount_cents INTEGER,
   created_at TEXT, synthetic INTEGER DEFAULT 1);
 CREATE TABLE sessions(
-  id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);
+  id TEXT PRIMARY KEY, tenant_id TEXT, principal_id TEXT, created_at TEXT);
 CREATE TABLE messages(
   id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, text TEXT,
   request_id TEXT, created_at TEXT);
@@ -207,7 +211,7 @@ PLATFORM_SERVICE_ACCOUNTS = [
 
 FACTORY_SCHEMA = """
 CREATE TABLE sessions(
-  id TEXT PRIMARY KEY, tenant_id TEXT, created_at TEXT);
+  id TEXT PRIMARY KEY, tenant_id TEXT, principal_id TEXT, created_at TEXT);
 CREATE TABLE messages(
   id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, text TEXT,
   request_id TEXT, created_at TEXT);

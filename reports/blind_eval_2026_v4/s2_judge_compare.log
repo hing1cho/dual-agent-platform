@@ -1,0 +1,35 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/vr/6t1gn5b55836bbc_c9h7nblm0000gn/T/jieba.cache
+Loading model cost 0.477 seconds.
+Prefix dict has been built successfully.
+
+Q: 这个能机洗吗
+  [rule ] unresolved: 这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。
+  [model] unresolved: 请问您指的是哪款商品？麻烦提供商品名称、型号或链接，我帮您确认是否支持机洗。
+          source=model_decision decision={'called': True, 'ok': True, 'intent': 'product_knowledge', 'need_info': ['商品名称或型号/链接'], 'tool_plan': [], 'tier': 'fast'}
+
+Q: 改地址到北京市朝阳区建国路1号，订单号SO-1-001
+  [rule ] resolved: 订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。
+  [model] resolved: 订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。
+          source=rule_stand_in decision=None
+
+Q: 我买的鞋开胶了，订单号SO-1-001，想换一双
+  [rule ] resolved: 订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。
+  [model] resolved: 订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。
+          source=rule_stand_in decision=None
+
+Q: 我要退款，订单号SO-1-001
+  [rule ] resolved: 已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。
+  [model] resolved: 收到，已为您记录退款诉求（合成演示）。
+
+订单 **SO-1-001** 当前状态为 **已发货**。由于订单已发货，退款通常需要按以下流程处理：
+
+1. **确认收货状态**：若尚未收到货，可联系物
+          source=model decision=None
+
+Q: 你们这个政策是不是骗人的，我要投诉
+  [rule ] escalated: 已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。
+  [model] escalated: 已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。
+          source=rule_stand_in decision=None
+
+已写 /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/reports/blind_eval_2026_v4/s2_judge_compare.json

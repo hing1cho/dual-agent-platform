@@ -11,12 +11,13 @@ import os
 import re
 import sqlite3
 
+from base.tenants.paths import tenants_dir
+
 TENANT_ID_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
-DEFAULT_BASE_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "data", "tenants",
-)
+# 兼容历史导入：DEFAULT_BASE_DIR 现在指向配置化目录（生产=仓库 data/tenants；
+# 测试=TENANT_DB_DIR 隔离副本）。调用方仍可显式传 base_dir 覆盖。
+DEFAULT_BASE_DIR = str(tenants_dir())
 
 SCOPE_MESSAGE = "租户资源不可达"  # 统一 message：不区分不存在/越权（S4 存在性不泄漏）
 
@@ -29,11 +30,28 @@ class ScopeError(Exception):
         self.message = message
 
 
+def ensure_session_principal_column(db) -> None:
+    """会话归属列幂等迁移：旧库 sessions 无 principal_id 时补列。
+
+    短期记忆隔离前提：会话必须绑定 principal_id。旧会话该列为 NULL，按
+    "不可证明归属即不可达"处理，绝不把历史会话按猜测 session_id 放行。
+    """
+    cols = {row[1] for row in db.execute("PRAGMA table_info(sessions)")}
+    if "principal_id" not in cols:
+        try:
+            db.execute("ALTER TABLE sessions ADD COLUMN principal_id TEXT")
+        except sqlite3.OperationalError:
+            # 并发首请求可能同时走到这里：列已由另一请求补上即视为成功
+            cols = {row[1] for row in db.execute("PRAGMA table_info(sessions)")}
+            if "principal_id" not in cols:
+                raise
+
+
 def open_tenant_db(tenant_id, base_dir: str = None, readonly: bool = False):
     """以 principal 的 tenant_id 打开 data/tenants/{tenant_id}.db；校验先于 fs 访问。"""
     if not isinstance(tenant_id, str) or not TENANT_ID_RE.match(tenant_id):
         raise ScopeError()
-    base = base_dir or DEFAULT_BASE_DIR
+    base = base_dir or str(tenants_dir())
     platform_path = os.path.join(base, "platform.db")
     if not os.path.exists(platform_path):
         raise ScopeError()

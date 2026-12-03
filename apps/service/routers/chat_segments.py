@@ -10,6 +10,7 @@ from base.dialogue.router import (
     rag_rule_answer,
 )
 from base.gateway.gateway import model_generate
+from base.knowledge.relevance import answer_from_hits
 from base.orders.service import verify_order, verify_product
 from base.security.mask import mask_pii
 from base.security.validate import validate_numbers
@@ -46,21 +47,62 @@ def _stand_in_result(status: str, answer: str, intent, mode: str, *,
             "cost_cents": None}
 
 
-def _faq_segment(db, route_result: dict, mode: str):
-    """段1 FAQ 直答（design §2）：chunk 内容引用渲染；片段文本入溯源来源。"""
+def _faq_segment(db, route_result: dict, mode: str, *, request_id=None,
+                 tenant_id=None, config=None, text=None,
+                 relevance_gate: bool = False):
+    """段1 FAQ 直答（design §2）：chunk 内容引用渲染；片段文本入溯源来源。
+
+    真实效果修复：relevance_gate=True（chat.py 真实链路开启）时过相关性闸门——
+    OR 兜底弱命中也会污染 faq（问袜子拆封答"优惠券过期"）。无关/失败 →
+    unresolved 交决策位追问。默认 False 与既有行为逐字不变（测试/降级桩零改动）。
+    """
     hit = route_result["retrieval_hits"][0]
+    if mode == "model" and relevance_gate and config is not None:
+        rel = answer_from_hits(request_id, tenant_id, config, text or "", db)
+        if rel is None:
+            return (_stand_in_result(
+                "unresolved",
+                "这个问题我暂时没有可靠的资料可以回答，已记录，可转人工处理。",
+                "faq", mode, degraded=True,
+                degrade_reason="no_relevant_knowledge"), ())
+        answer_text, sources = rel
+        result = _stand_in_result("resolved",
+                                  answer_text + "（合成演示数据）", "faq", mode)
+        result["answer_source"] = "model"
+        return result, sources
     answer = faq_direct_answer(hit, route_result["router_mode"])
     return _stand_in_result("resolved", answer, "faq", mode), (hit["text"],)
 
 
 def _rag_segment(request_id, tenant_id, config, mode: str, text: str,
-                 route_result: dict, window=None):
+                 route_result: dict, window=None, *, db=None,
+                 relevance_gate: bool = False):
     """段2 RAG 回答（design §2）：mode=model 经模型基于片段生成（禁止新增数字），
     失败降级规则版（degraded 留痕不静默，S5）；片段文本入溯源来源。
     B-S14 T03（specs/b-s14-multiturn design §3）：window=窗口装配器输出（可 None）
     ——mode=model 分支经 model_generate(history=window) 传入多轮上下文；判定零触碰
-    （护栏 3），None=既有单条 user 行为逐字。"""
+    （护栏 3），None=既有单条 user 行为逐字。
+
+    真实效果修复：relevance_gate=True（chat.py 真实链路显式开启）时改走多候选
+    相关性判定，杜绝 OR 兜底弱命中片段被当权威知识（问露营装备答"签收48小时"、
+    问袜子拆封答"优惠券过期"）。默认 False 保留既有 path 供单测/窄路零改动。
+    """
     hits = route_result["retrieval_hits"]
+    if mode == "model" and relevance_gate and db is not None:
+        # 无关或上游失败 → answer_from_hits 返回 None → 落 unresolved 交决策位
+        # 追问，绝不退回规则版硬答无关片段（旧实现是把 loose[0] 原文直接渲染）。
+        rel = answer_from_hits(request_id, tenant_id, config, text, db)
+        if rel is None:
+            return (_stand_in_result(
+                "unresolved",
+                "这个问题我暂时没有可靠的资料可以回答，已记录，可转人工处理。",
+                "rag", mode, degraded=True,
+                degrade_reason="no_relevant_knowledge"), ())
+        answer_text, sources = rel
+        result = _stand_in_result("resolved",
+                                  answer_text + "（合成演示数据）", "rag", mode)
+        result["answer_source"] = "model"
+        return result, sources
     gen = None
     if mode == "model":
         system, user = rag_model_prompt(text, hits)
@@ -77,7 +119,7 @@ def _rag_segment(request_id, tenant_id, config, mode: str, text: str,
         result["usage"] = gen["usage"]
         result["cost_cents"] = gen["cost_cents"]
         return result, tuple(h["text"] for h in hits)
-    # 规则版（rule 模式；或 model 降级——degraded=true 留痕不静默，S5）
+    # 规则版（rule_stand_in 档位；或 model 降级——degraded 留痕不静默，S5）
     answer = rag_rule_answer(hits[0])
     return (_stand_in_result("resolved", answer, "rag", mode,
                              degraded=gen is not None,

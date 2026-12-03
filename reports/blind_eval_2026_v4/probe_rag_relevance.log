@@ -1,0 +1,34 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache /var/folders/vr/6t1gn5b55836bbc_c9h7nblm0000gn/T/jieba.cache
+Loading model cost 1.167 seconds.
+Prefix dict has been built successfully.
+
+Q: 袜子拆开试了一只这个算使用过吗
+  候选: ['KB-1-039', 'KB-1-021', 'KB-1-009', 'KB-1-012', 'KB-1-014', 'KB-1-015', 'KB-1-006', 'KB-1-004']
+  ok=True A: NO_RELEVANT_KNOWLEDGE
+
+Q: 鞋子偏大还是偏小这个参数是多少
+  候选: ['KB-1-026', 'KB-1-041', 'KB-1-023', 'KB-1-007', 'KB-1-042', 'KB-1-008']
+  ok=True A: NO_RELEVANT_KNOWLEDGE
+
+Q: 敏感肌适合什么洗面奶帮我挑一个
+  候选: ['KB-1-023', 'KB-1-007']
+  ok=True A: NO_RELEVANT_KNOWLEDGE
+
+Q: 露营新手需要哪些装备帮我挑一个
+  候选: ['KB-1-029', 'KB-1-046']
+  ok=True A: NO_RELEVANT_KNOWLEDGE
+
+Q: 拆封的商品可以退吗
+  候选: ['KB-1-024', 'KB-1-046']
+  ok=True A: 按拆封商品处理政策，拆封不退，质量问题除外。
+
+Q: 退款多久到账
+  候选: ['KB-1-010']
+  ok=True A: 审核通过后 3 个工作日内原路退回。
+
+Q: 订单状态停在已付款不知道有没有成功现在是什么状态
+  候选: ['KB-1-008', 'KB-1-023', 'KB-1-026', 'KB-1-018', 'KB-1-007', 'KB-1-033', 'KB-1-034', 'KB-1-038']
+  ok=True A: NO_RELEVANT_KNOWLEDGE
+
+已写 /Users/zuxing-mac/Desktop/平台方向论证-2026-11-14/demo/reports/blind_eval_2026_v4/probe_rag_relevance.json

@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-02T21:42:22+08:00",
+  "baseline_mode": "shadow",
+  "purpose": "HTTP 端到端验证：model 模式决策位在 shadow/full 档的写操作差异",
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "verdict": "PASS"
+  },
+  "checks": [
+    {
+      "case": "e2e_shadow_no_write",
+      "pass": true,
+      "detail": {
+        "status_code": 200,
+        "chat_status": "unresolved",
+        "answer": "已收到您的投诉，我们会尽快处理。\n（工具计划：create_complaint、create_handoff；当前发布档位未真实执行写操作。）",
+        "counts": {
+          "complaints": 0,
+          "handoffs": 0,
+          "tool_call_log": 0
+        }
+      }
+    },
+    {
+      "case": "e2e_full_real_write",
+      "pass": true,
+      "detail": {
+        "status_code": 200,
+        "chat_status": "unresolved",
+        "answer": "已收到您的投诉，我们会尽快处理。\n（已执行：create_complaint、create_handoff。）",
+        "counts": {
+          "complaints": 1,
+          "handoffs": 1,
+          "tool_call_log": 2
+        }
+      }
+    },
+    {
+      "case": "source_db_zero_pollution",
+      "pass": true,
+      "detail": {
+        "identical": true,
+        "before": {
+          "factory_demo.db": "6484bd3a02881dcf7ef9dcaf851231d89dad2d44ed5a8c5cf52ebf365d6c9189",
+          "factory_demo_2.db": "6551084f9a1444134caa1980a0a005fb429f0925fc10ce1a17cf26b5c7248673",
+          "general_chat_readonly_replay.db": "011ea5229620d8588c8110441cdbb26546b0e8ae859971578cc4717ad8c8f669",
+          "platform.db": "873f25e59076d92c5ebb7a7c66ab5ad66b883b0dd38f35a0b2309402bb29c31b",
+          "retail_demo_1.db": "475f2cb40e60c8d94ddb11b5e3a6ea9298c409f3879dccac2bd7b1461d646694",
+          "retail_demo_2.db": "f0f0021be0a529b48819f7b651c152e6ed658ae999a1d7639d0dafdbd8aaff46",
+          "tool_replay.db": "864f9cbc2fa9172d6170de314eb024d7611e7779d0849522a92456d8758565bf"
+        },
+        "after": {
+          "factory_demo.db": "6484bd3a02881dcf7ef9dcaf851231d89dad2d44ed5a8c5cf52ebf365d6c9189",
+          "factory_demo_2.db": "6551084f9a1444134caa1980a0a005fb429f0925fc10ce1a17cf26b5c7248673",
+          "general_chat_readonly_replay.db": "011ea5229620d8588c8110441cdbb26546b0e8ae859971578cc4717ad8c8f669",
+          "platform.db": "873f25e59076d92c5ebb7a7c66ab5ad66b883b0dd38f35a0b2309402bb29c31b",
+          "retail_demo_1.db": "475f2cb40e60c8d94ddb11b5e3a6ea9298c409f3879dccac2bd7b1461d646694",
+          "retail_demo_2.db": "f0f0021be0a529b48819f7b651c152e6ed658ae999a1d7639d0dafdbd8aaff46",
+          "tool_replay.db": "864f9cbc2fa9172d6170de314eb024d7611e7779d0849522a92456d8758565bf"
+        }
+      }
+    }
+  ]
+}

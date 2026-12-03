@@ -1,4 +1,4 @@
-"""跨会话长期记忆（facts）：确定性抽取 + 租户隔离存取 + 生成段注入。
+"""跨会话长期记忆（facts）：确定性抽取 + 用户级隔离存取 + 生成段注入。
 
 不做的事（纪律）：
 - 不进判定层（judge 护栏 3 只看当前 text，记忆不得改变分类）；
@@ -14,12 +14,13 @@
 """
 import json
 import re
+import sqlite3
 
 FACTS_DDL = """
 CREATE TABLE IF NOT EXISTS user_facts(
-  tenant_id TEXT, fact_key TEXT, fact_value TEXT,
+  tenant_id TEXT, principal_id TEXT, fact_key TEXT, fact_value TEXT,
   source_session TEXT, created_at TEXT, updated_at TEXT, synthetic INTEGER,
-  PRIMARY KEY(tenant_id, fact_key, fact_value));
+  PRIMARY KEY(tenant_id, principal_id, fact_key, fact_value));
 """
 
 _ORDER_RE = re.compile(r"\bSO-[A-Za-z0-9-]{2,}\b")
@@ -36,8 +37,32 @@ MAX_INJECT = 8
 
 
 def ensure_facts_schema(db) -> None:
-    """幂等建表（嵌入租户库；调用方负责提交）。"""
-    db.execute(FACTS_DDL)
+    """幂等建表/迁移：旧租户级表重建为用户级主键（调用方负责提交）。
+
+    旧行 principal_id=NULL 保留但不注入任何用户窗口——不可证明归属的记忆
+    不参与生成，避免把历史租户级数据泄漏给同租户任一用户。
+    """
+    cols = {row[1] for row in db.execute("PRAGMA table_info(user_facts)")}
+    if not cols:
+        db.execute(FACTS_DDL)
+        return
+    if "principal_id" in cols:
+        return
+    try:
+        db.execute("ALTER TABLE user_facts RENAME TO user_facts_legacy")
+        db.execute(FACTS_DDL)
+        db.execute(
+            "INSERT INTO user_facts"
+            "(tenant_id, principal_id, fact_key, fact_value, source_session,"
+            " created_at, updated_at, synthetic)"
+            " SELECT tenant_id, NULL, fact_key, fact_value, source_session,"
+            " created_at, updated_at, synthetic FROM user_facts_legacy")
+        db.execute("DROP TABLE user_facts_legacy")
+    except sqlite3.OperationalError:
+        # 并发首请求竞态：另一请求已重建为用户级表则视为成功，否则真失败上抛
+        cols = {row[1] for row in db.execute("PRAGMA table_info(user_facts)")}
+        if "principal_id" not in cols:
+            raise
 
 
 def extract_facts(text: str) -> list:
@@ -66,40 +91,49 @@ def extract_facts(text: str) -> list:
     return out[:MAX_FACTS_PER_TURN]
 
 
-def upsert_facts(db, tenant_id: str, session_id: str, facts: list, now) -> int:
-    """写入/幂等更新事实（租户隔离）；返回实际写入条数。"""
-    if not facts:
+def upsert_facts(db, tenant_id: str, principal_id: str, session_id: str,
+                 facts: list, now) -> int:
+    """写入/幂等更新事实（用户级隔离）；返回实际写入条数。
+
+    无 principal_id 一律不写——不可证明归属的记忆宁可丢弃，也不落成
+    "谁都能读到"的租户级事实。
+    """
+    if not facts or not principal_id:
         return 0
     ts = now.isoformat(timespec="seconds") if hasattr(now, "isoformat") else str(now)
     n = 0
     for key, value in facts:
         cur = db.execute(
             "SELECT 1 FROM user_facts"
-            " WHERE tenant_id=? AND fact_key=? AND fact_value=?",
-            (tenant_id, key, value)).fetchone()
+            " WHERE tenant_id=? AND principal_id=? AND fact_key=? AND fact_value=?",
+            (tenant_id, principal_id, key, value)).fetchone()
         if cur:
             db.execute(
                 "UPDATE user_facts SET updated_at=?, source_session=?, synthetic=1"
-                " WHERE tenant_id=? AND fact_key=? AND fact_value=?",
-                (ts, session_id, tenant_id, key, value))
+                " WHERE tenant_id=? AND principal_id=? AND fact_key=? AND fact_value=?",
+                (ts, session_id, tenant_id, principal_id, key, value))
         else:
             db.execute(
                 "INSERT INTO user_facts"
-                "(tenant_id, fact_key, fact_value, source_session,"
+                "(tenant_id, principal_id, fact_key, fact_value, source_session,"
                 " created_at, updated_at, synthetic)"
-                " VALUES(?,?,?,?,?,?,1)",
-                (tenant_id, key, value, session_id, ts, ts))
+                " VALUES(?,?,?,?,?,?,?,1)",
+                (tenant_id, principal_id, key, value, session_id, ts, ts))
             n += 1
     db.commit()
     return n
 
 
-def load_facts(db, tenant_id: str, limit: int = MAX_INJECT) -> list:
-    """读取该租户最近事实（按 updated_at 倒序，隔离键=tenant_id）。"""
+def load_facts(db, tenant_id: str, principal_id: str,
+               limit: int = MAX_INJECT) -> list:
+    """读取该用户最近事实（隔离键=tenant_id+principal_id）。"""
+    if not principal_id:
+        return []
     rows = db.execute(
-        "SELECT fact_key, fact_value FROM user_facts WHERE tenant_id=?"
+        "SELECT fact_key, fact_value FROM user_facts"
+        " WHERE tenant_id=? AND principal_id=?"
         " ORDER BY updated_at DESC, fact_key LIMIT ?",
-        (tenant_id, limit)).fetchall()
+        (tenant_id, principal_id, limit)).fetchall()
     return [(r[0], r[1]) for r in rows]
 
 

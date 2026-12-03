@@ -1,0 +1,58 @@
+[
+  {
+    "q": "这个问题我地址写得没问题，但包裹被送到别处了，怎么处理，咋整？",
+    "segment": "rag",
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "您好，地址无误但包裹被送到别处，属于配送异常。请提供订单号，我帮您核实物流轨迹并跟进处理。"
+  },
+  {
+    "q": "鞋子偏大还是偏小，这个参数是多少",
+    "segment": "rag",
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "请提供您咨询的鞋子名称或商品链接，以及想了解的具体尺码参数（如鞋码偏大偏小、内长等），我帮您核实。"
+  },
+  {
+    "q": "袜子拆开试了一只，这个算使用过吗，晓得不？",
+    "segment": "faq",
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "拆开试穿一只是否算“使用过”，需要结合商品是否影响二次销售来判断（例如吊牌、包装是否完好，袜子是否已实际穿着）。请提供订单号，并说明吊牌和包装是否完好，我帮您进一步核实退货资格。"
+  },
+  {
+    "q": "露营新手需要哪些装备，帮我挑一个",
+    "segment": null,
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "可以帮您挑选露营新手装备。为了推荐更合适，请告诉我：预算大概多少、几个人用、是过夜露营还是当天往返、主要在什么季节或环境使用？"
+  },
+  {
+    "q": "敏感肌适合什么洗面奶，帮我挑一个，咋整？",
+    "segment": "rag",
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "敏感肌选洗面奶建议优先看温和表活、无香精/酒精、低刺激配方。我可以帮你从商品库里筛选适合敏感肌的洗面奶，请稍等，我先查一下相关商品信息。"
+  },
+  {
+    "q": "拆封的商品可以退吗",
+    "segment": "faq",
+    "status": "resolved",
+    "source": "model",
+    "answer": "按拆封商品处理政策，拆封不退，质量问题除外。（合成演示数据）"
+  },
+  {
+    "q": "退款多久到账",
+    "segment": "faq",
+    "status": "resolved",
+    "source": "model",
+    "answer": "审核通过后 3 个工作日内原路退回。（合成演示数据）"
+  },
+  {
+    "q": "鞋子穿出去走了一圈，鞋底有灰，这个情况怎么算",
+    "segment": "task",
+    "status": "unresolved",
+    "source": "model_decision",
+    "answer": "鞋子已穿出并产生鞋底灰尘，属于影响二次销售的情形，是否可退需结合购买时间、商品状态和平台规则判定。请提供订单号、商品型号、购买时间，以及是否已提交售后申请，我帮您核实。"
+  }
+]

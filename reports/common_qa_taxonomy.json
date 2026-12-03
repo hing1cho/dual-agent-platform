@@ -1,0 +1,821 @@
+{
+  "name": "客服高频共性问答类型抽取（全量逐条版）",
+  "generated_at": "2026-12-02",
+  "method": "逐条读取全部训练/评测样本并逐条 classify_text；有显式标签的来源另记 label_category",
+  "total_rows": 35925,
+  "sources": {
+    "bitext": {
+      "label": "bitext",
+      "sha256": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434"
+    },
+    "chinese_ecomqa": {
+      "label": "chinese_ecomqa",
+      "sha256": "70513b8a5a6ec288d57f0645e68219ae78e429c6407c03eae97d2e594ff118b1"
+    },
+    "taobao_dialog": {
+      "label": "taobao_dialog",
+      "sha256": "8fb36b635df87a74bef8708e0def23993cd4006712769ff25438ee63d2fef011"
+    },
+    "ecom_cs_sample": {
+      "label": "ecom_cs_sample",
+      "sha256": "638a12ee5b09822386cdd5618c3f0cad4f2908d3f642ae7db7dff81d1c41a044"
+    },
+    "uci_retail": {
+      "label": "uci_retail",
+      "sha256": "21a2904ead4de7f5612e5429155dc58d0b8c73cff7c69d82afaf1de66e11720d"
+    },
+    "compliance_splits": {
+      "label": "compliance_splits",
+      "sha256": "1d3fafe4115a5bfffc1ff03b9a524345e333a09095bc646b89aa5cfddc999213"
+    },
+    "compliance_ret72": {
+      "label": "compliance_ret72",
+      "sha256": "849c4c696a72a73b957865cb8a928e9333b1e3bf4cc93fe327528655646b3719"
+    },
+    "edge_ai": {
+      "label": "edge_ai",
+      "sha256": "226c2b090aefcecb0e31d311ddb32876a8bf7e64974ae7251e9f7837f886b703"
+    },
+    "edge_template": {
+      "label": "edge_template",
+      "sha256": "0167e7e66a6c526a1eb71391e64db84cf378c123f2d083c8e285c2330a426a80"
+    },
+    "mixecom": {
+      "label": "mixecom/*.json",
+      "sha256": "582202e43f17f567250d2d40970b6ed86de57edfe65b531848d8845d38f21e19"
+    },
+    "chinese_100": {
+      "label": "chinese_100",
+      "sha256": "90c701370ef004c7c70ec86dbeb07f7e401bde05895abdbe3ecb840fc51dfab9"
+    },
+    "ecom_bench": {
+      "label": "ecom_bench",
+      "sha256": "aa4df035b910e9480490cf7d52dd30f0ae159394818001250e3b8b08273acca0"
+    },
+    "multiturn": {
+      "label": "multiturn",
+      "sha256": "febc2cc5f0b20dfb3548750a3cccff82bcb4bad54c47211ea4f23d46cd8787f8"
+    },
+    "current_pack": {
+      "label": "current_pack",
+      "sha256": "889e84dd4aac0a2cd9f67263c3ce4549889928e612160f5f4f98d20076224c87"
+    }
+  },
+  "source_counts": {
+    "bitext": 26872,
+    "chinese_ecomqa": 1800,
+    "taobao_dialog": 2798,
+    "ecom_cs_sample": 3320,
+    "uci_retail": 200,
+    "compliance_splits": 186,
+    "compliance_ret72": 72,
+    "edge_ai": 78,
+    "edge_template": 48,
+    "mixecom": 299,
+    "chinese_100": 100,
+    "ecom_bench": 115,
+    "multiturn": 28,
+    "current_pack": 9
+  },
+  "categories": [
+    {
+      "category": "general_chat",
+      "zh": "未归类口语碎片（只读检索降级）",
+      "sources": {
+        "bitext": 13130,
+        "chinese_ecomqa": 1249,
+        "taobao_dialog": 2060,
+        "ecom_cs_sample": 2531,
+        "uci_retail": 200,
+        "compliance_splits": 18,
+        "compliance_ret72": 6,
+        "edge_ai": 6,
+        "edge_template": 0,
+        "mixecom": 90,
+        "chinese_100": 69,
+        "ecom_bench": 0,
+        "multiturn": 7,
+        "current_pack": 2
+      },
+      "total_mentions": 19368,
+      "covered_by_sources": 12,
+      "tools": [
+        "search_kb",
+        "create_handoff"
+      ],
+      "note": "4787 条有效未归类走只读知识检索；未命中转人工交接（真实建单+审计），不编造、不自动执行资金/履约写。"
+    },
+    {
+      "category": "account",
+      "zh": "账号注册/登录/注销/订阅",
+      "sources": {
+        "bitext": 4936,
+        "chinese_ecomqa": 1,
+        "taobao_dialog": 0,
+        "ecom_cs_sample": 0,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 4937,
+      "covered_by_sources": 2,
+      "tools": [
+        "get_account_status",
+        "create_account_request"
+      ],
+      "note": "只建 pending 申请；不自动改账号状态。"
+    },
+    {
+      "category": "logistics",
+      "zh": "物流轨迹/配送时效/收不到货",
+      "sources": {
+        "bitext": 1754,
+        "chinese_ecomqa": 7,
+        "taobao_dialog": 324,
+        "ecom_cs_sample": 328,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 11,
+        "edge_template": 6,
+        "mixecom": 41,
+        "chinese_100": 13,
+        "ecom_bench": 1,
+        "multiturn": 10,
+        "current_pack": 3
+      },
+      "total_mentions": 2498,
+      "covered_by_sources": 11,
+      "tools": [
+        "get_logistics",
+        "verify_order"
+      ],
+      "note": "只读；无外部承运商 API 时返回本地沙库轨迹并标记 source=sandbox。"
+    },
+    {
+      "category": "payment_ecard",
+      "zh": "支付方式/E卡/余额/支付异常",
+      "sources": {
+        "bitext": 1948,
+        "chinese_ecomqa": 1,
+        "taobao_dialog": 23,
+        "ecom_cs_sample": 28,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 2,
+        "ecom_bench": 28,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 2030,
+      "covered_by_sources": 6,
+      "tools": [
+        "get_ecard_balance",
+        "create_payment_issue_ticket"
+      ],
+      "note": "余额只读；支付异常建工单，不自动扣款。"
+    },
+    {
+      "category": "refund_return",
+      "zh": "退款/退货/退款进度",
+      "sources": {
+        "bitext": 1382,
+        "chinese_ecomqa": 0,
+        "taobao_dialog": 56,
+        "ecom_cs_sample": 57,
+        "uci_retail": 0,
+        "compliance_splits": 68,
+        "compliance_ret72": 26,
+        "edge_ai": 26,
+        "edge_template": 18,
+        "mixecom": 12,
+        "chinese_100": 1,
+        "ecom_bench": 15,
+        "multiturn": 1,
+        "current_pack": 2
+      },
+      "total_mentions": 1664,
+      "covered_by_sources": 12,
+      "tools": [
+        "verify_order",
+        "get_refund_status",
+        "create_after_sales",
+        "execute_refund",
+        "create_handoff"
+      ],
+      "note": "资金写仅 execute_refund 且 ≤100 元；其余建售后单/查进度。"
+    },
+    {
+      "category": "product_knowledge",
+      "zh": "商品/品牌/规格/价格/库存知识",
+      "sources": {
+        "bitext": 962,
+        "chinese_ecomqa": 325,
+        "taobao_dialog": 56,
+        "ecom_cs_sample": 59,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 10,
+        "edge_template": 6,
+        "mixecom": 0,
+        "chinese_100": 2,
+        "ecom_bench": 0,
+        "multiturn": 7,
+        "current_pack": 2
+      },
+      "total_mentions": 1429,
+      "covered_by_sources": 9,
+      "tools": [
+        "verify_product",
+        "search_kb"
+      ],
+      "note": "价格库存来自核验服务，概念知识来自 RAG。"
+    },
+    {
+      "category": "invoice",
+      "zh": "发票开具/发票查验",
+      "sources": {
+        "bitext": 928,
+        "chinese_ecomqa": 3,
+        "taobao_dialog": 11,
+        "ecom_cs_sample": 11,
+        "uci_retail": 0,
+        "compliance_splits": 2,
+        "compliance_ret72": 2,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 1,
+        "ecom_bench": 7,
+        "multiturn": 1,
+        "current_pack": 0
+      },
+      "total_mentions": 966,
+      "covered_by_sources": 9,
+      "tools": [
+        "create_invoice_request",
+        "get_invoice_status"
+      ],
+      "note": "只建 pending 申请；不对税务系统做外部调用。"
+    },
+    {
+      "category": "address_change",
+      "zh": "修改收货地址",
+      "sources": {
+        "bitext": 760,
+        "chinese_ecomqa": 0,
+        "taobao_dialog": 3,
+        "ecom_cs_sample": 3,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 20,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 786,
+      "covered_by_sources": 4,
+      "tools": [
+        "create_address_change_request"
+      ],
+      "note": "只建 pending 申请，不直接改订单地址。"
+    },
+    {
+      "category": "human_handoff",
+      "zh": "转人工/联系客服",
+      "sources": {
+        "bitext": 440,
+        "chinese_ecomqa": 5,
+        "taobao_dialog": 7,
+        "ecom_cs_sample": 7,
+        "uci_retail": 0,
+        "compliance_splits": 4,
+        "compliance_ret72": 4,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 14,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 481,
+      "covered_by_sources": 7,
+      "tools": [
+        "create_handoff"
+      ],
+      "note": "真实写 handoffs 表。"
+    },
+    {
+      "category": "complaint_urgent",
+      "zh": "投诉/加急/赔偿/催单",
+      "sources": {
+        "bitext": 309,
+        "chinese_ecomqa": 1,
+        "taobao_dialog": 6,
+        "ecom_cs_sample": 6,
+        "uci_retail": 0,
+        "compliance_splits": 2,
+        "compliance_ret72": 2,
+        "edge_ai": 10,
+        "edge_template": 6,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 8,
+        "multiturn": 1,
+        "current_pack": 0
+      },
+      "total_mentions": 351,
+      "covered_by_sources": 10,
+      "tools": [
+        "create_complaint",
+        "create_handoff"
+      ],
+      "note": "建投诉单并转人工，不自动赔付。"
+    },
+    {
+      "category": "promotion_inquiry",
+      "zh": "优惠/议价/促销活动",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 18,
+        "taobao_dialog": 115,
+        "ecom_cs_sample": 115,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 7,
+        "ecom_bench": 7,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 262,
+      "covered_by_sources": 5,
+      "tools": [
+        "search_kb",
+        "create_handoff"
+      ],
+      "note": "活动规则只从知识库检索，不自动改价；无依据转人工。"
+    },
+    {
+      "category": "return_eligibility",
+      "zh": "退货资格合规判定（拆封/定制/时效/完好）",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 95,
+        "taobao_dialog": 12,
+        "ecom_cs_sample": 12,
+        "uci_retail": 0,
+        "compliance_splits": 83,
+        "compliance_ret72": 29,
+        "edge_ai": 10,
+        "edge_template": 6,
+        "mixecom": 10,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 1,
+        "current_pack": 0
+      },
+      "total_mentions": 258,
+      "covered_by_sources": 9,
+      "tools": [
+        "search_kb",
+        "create_handoff"
+      ],
+      "note": "法规/政策只从知识库检索；未覆盖一律转人工，不猜判定。"
+    },
+    {
+      "category": "product_recommend",
+      "zh": "商品推荐/选品咨询",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 19,
+        "taobao_dialog": 51,
+        "ecom_cs_sample": 53,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 98,
+        "chinese_100": 1,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 222,
+      "covered_by_sources": 5,
+      "tools": [
+        "search_kb",
+        "verify_product"
+      ],
+      "note": "推荐语料来自知识库；具体 SKU 价格库存走核验服务。"
+    },
+    {
+      "category": "order_cancel",
+      "zh": "取消订单/取消费用",
+      "sources": {
+        "bitext": 197,
+        "chinese_ecomqa": 0,
+        "taobao_dialog": 1,
+        "ecom_cs_sample": 1,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 2,
+        "chinese_100": 0,
+        "ecom_bench": 8,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 209,
+      "covered_by_sources": 5,
+      "tools": [
+        "create_cancel_request"
+      ],
+      "note": "只建 pending 申请；不自动取消履约。"
+    },
+    {
+      "category": "review_cashback",
+      "zh": "晒单/评价/返现登记",
+      "sources": {
+        "bitext": 102,
+        "chinese_ecomqa": 54,
+        "taobao_dialog": 13,
+        "ecom_cs_sample": 13,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 5,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 187,
+      "covered_by_sources": 5,
+      "tools": [
+        "create_cashback_registration"
+      ],
+      "note": "只建 pending 登记，不自动返钱。"
+    },
+    {
+      "category": "small_talk",
+      "zh": "闲聊/非业务（含天气/寒暄）",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 1,
+        "taobao_dialog": 34,
+        "ecom_cs_sample": 70,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 4,
+        "edge_template": 6,
+        "mixecom": 0,
+        "chinese_100": 1,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 116,
+      "covered_by_sources": 6,
+      "tools": [
+        "search_kb"
+      ],
+      "note": "非业务不建单不执行，只做知识检索留痕或友好回复。"
+    },
+    {
+      "category": "quality_issue",
+      "zh": "商品瑕疵/少件/错发/漏发",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 5,
+        "taobao_dialog": 19,
+        "ecom_cs_sample": 19,
+        "uci_retail": 0,
+        "compliance_splits": 6,
+        "compliance_ret72": 3,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 20,
+        "chinese_100": 3,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 75,
+      "covered_by_sources": 7,
+      "tools": [
+        "create_after_sales",
+        "create_complaint"
+      ],
+      "note": "建售后单；涉质量投诉另建投诉单，都不自动赔付。"
+    },
+    {
+      "category": "order_status",
+      "zh": "订单状态/订单金额核验",
+      "sources": {
+        "bitext": 24,
+        "chinese_ecomqa": 0,
+        "taobao_dialog": 3,
+        "ecom_cs_sample": 3,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 1,
+        "edge_template": 0,
+        "mixecom": 5,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 36,
+      "covered_by_sources": 5,
+      "tools": [
+        "verify_order"
+      ],
+      "note": "只读，数字必须来自核验服务。"
+    },
+    {
+      "category": "service_appointment",
+      "zh": "预约安装/维修/上门",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 9,
+        "taobao_dialog": 1,
+        "ecom_cs_sample": 1,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 13,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 24,
+      "covered_by_sources": 4,
+      "tools": [
+        "create_service_ticket"
+      ],
+      "note": "只建 pending 预约单，无外部派工系统。"
+    },
+    {
+      "category": "exchange",
+      "zh": "换货/调换/换新",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 1,
+        "taobao_dialog": 2,
+        "ecom_cs_sample": 2,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 9,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 14,
+      "covered_by_sources": 4,
+      "tools": [
+        "create_exchange_request"
+      ],
+      "note": "只建 pending 申请，不自动改履约。"
+    },
+    {
+      "category": "after_sales_progress",
+      "zh": "售后进度/争议处理",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 6,
+        "taobao_dialog": 1,
+        "ecom_cs_sample": 1,
+        "uci_retail": 0,
+        "compliance_splits": 3,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 1,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 12,
+      "covered_by_sources": 5,
+      "tools": [
+        "get_after_sales",
+        "get_refund_status",
+        "open_dispute"
+      ],
+      "note": "进度只读；争议写入 disputes 表。"
+    },
+    {
+      "category": "external_action",
+      "zh": "外部代办（承运商/短信/支付通道/税务/派工）",
+      "sources": {
+        "bitext": 0,
+        "chinese_ecomqa": 0,
+        "taobao_dialog": 0,
+        "ecom_cs_sample": 0,
+        "uci_retail": 0,
+        "compliance_splits": 0,
+        "compliance_ret72": 0,
+        "edge_ai": 0,
+        "edge_template": 0,
+        "mixecom": 0,
+        "chinese_100": 0,
+        "ecom_bench": 0,
+        "multiturn": 0,
+        "current_pack": 0
+      },
+      "total_mentions": 0,
+      "covered_by_sources": 0,
+      "tools": [
+        "create_handoff"
+      ],
+      "note": "无凭据不发起外部 API、不伪称已执行；只建转人工交接并明确边界话术。"
+    }
+  ],
+  "general_chat": {
+    "sources": {
+      "bitext": 13130,
+      "chinese_ecomqa": 1249,
+      "taobao_dialog": 2060,
+      "ecom_cs_sample": 2531,
+      "uci_retail": 200,
+      "compliance_splits": 18,
+      "compliance_ret72": 6,
+      "edge_ai": 6,
+      "edge_template": 0,
+      "mixecom": 90,
+      "chinese_100": 69,
+      "ecom_bench": 0,
+      "multiturn": 7,
+      "current_pack": 2
+    },
+    "total_mentions": 19368,
+    "ratio": 0.5391,
+    "effective_unclassified": 4787,
+    "effective_ratio": 0.1332,
+    "effective_by_source": {
+      "taobao_dialog": 2060,
+      "ecom_cs_sample": 2531,
+      "compliance_splits": 18,
+      "compliance_ret72": 6,
+      "edge_ai": 6,
+      "mixecom": 90,
+      "chinese_100": 69,
+      "multiturn": 7
+    },
+    "note": "general_chat 中多数（Bitext/CECOM/UCI/ECom-Bench）有显式标签可归类；effective_unclassified 才是既无标签也无关键词的真缺口"
+  },
+  "label_category_crosscheck": {
+    "bitext": {
+      "counts": {
+        "order_cancel": 2945,
+        "address_change": 1970,
+        "invoice": 1999,
+        "payment_ecard": 1998,
+        "refund_return": 2992,
+        "complaint_urgent": 1000,
+        "human_handoff": 1999,
+        "account": 6985,
+        "logistics": 2989,
+        "order_status": 998,
+        "review_cashback": 997
+      },
+      "text_counts": {
+        "general_chat": 13130,
+        "order_cancel": 197,
+        "product_knowledge": 962,
+        "logistics": 1754,
+        "address_change": 760,
+        "invoice": 928,
+        "payment_ecard": 1948,
+        "refund_return": 1382,
+        "complaint_urgent": 309,
+        "human_handoff": 440,
+        "account": 4936,
+        "review_cashback": 102,
+        "order_status": 24
+      }
+    },
+    "chinese_ecomqa": {
+      "counts": {
+        "product_knowledge": 1800
+      },
+      "text_counts": {
+        "product_knowledge": 325,
+        "general_chat": 1249,
+        "after_sales_progress": 6,
+        "promotion_inquiry": 18,
+        "human_handoff": 5,
+        "return_eligibility": 95,
+        "logistics": 7,
+        "product_recommend": 19,
+        "review_cashback": 54,
+        "complaint_urgent": 1,
+        "service_appointment": 9,
+        "invoice": 3,
+        "quality_issue": 5,
+        "exchange": 1,
+        "small_talk": 1,
+        "payment_ecard": 1,
+        "account": 1
+      }
+    },
+    "uci_retail": {
+      "counts": {
+        "order_cancel": 60,
+        "invoice": 70,
+        "product_knowledge": 70
+      },
+      "text_counts": {
+        "general_chat": 200
+      }
+    },
+    "ecom_bench": {
+      "counts": {
+        "complaint_urgent": 12,
+        "order_status": 27,
+        "review_cashback": 7,
+        "exchange": 6,
+        "invoice": 6,
+        "payment_ecard": 30,
+        "service_appointment": 17,
+        "refund_return": 10
+      },
+      "text_counts": {
+        "complaint_urgent": 8,
+        "exchange": 9,
+        "human_handoff": 14,
+        "service_appointment": 13,
+        "payment_ecard": 28,
+        "promotion_inquiry": 7,
+        "refund_return": 15,
+        "order_cancel": 8,
+        "invoice": 7,
+        "logistics": 1,
+        "review_cashback": 5
+      }
+    },
+    "current_pack": {
+      "counts": {
+        "refund_return": 3,
+        "logistics": 3,
+        "product_knowledge": 3
+      },
+      "text_counts": {
+        "refund_return": 2,
+        "general_chat": 2,
+        "logistics": 3,
+        "product_knowledge": 2
+      }
+    }
+  },
+  "coverage": {
+    "defined_categories": 22,
+    "categories_with_evidence": 21,
+    "categories_with_zero_evidence": [
+      "external_action"
+    ]
+  },
+  "boundary": [
+    "逐条计数是训练/评测样本的出现次数，不等于线上真实流量占比。",
+    "ecom_cs_sample 与 taobao_dialog 为同源对话的不同切片，跨源合计会重复计同一批用户语料，已分列不合并。",
+    "label_category 为数据集自带标签映射；category 为统一关键词归类；两者并列供复核，不混算。",
+    "general_chat 明细全量保留在 reports/common_qa_taxonomy_rows.jsonl，可逐条核查。"
+  ]
+}

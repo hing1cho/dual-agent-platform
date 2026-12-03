@@ -12,6 +12,7 @@
 import contextvars
 import datetime
 import os
+import sqlite3
 import time
 from collections import deque
 
@@ -93,19 +94,64 @@ class RateLimitError(Exception):
         self.tenant_id = tenant_id
 
 
-# 每租户滑动窗口（内存字典，进程生命周期；design §2）
+# 每租户滑动窗口（内存字典）：仅用于注入 now 的测试路径（契约 §3 时钟纪律）。
+# 生产多 worker 走跨进程 SQLite 计数，避免每进程各自计数导致限流被放大 worker 倍。
 _RATE_WINDOWS = {}
+RATE_DB_PATH = os.path.join("logs", "rate_limit.db")
+
+
+def _rate_db() -> sqlite3.Connection:
+    """跨 worker 共享的限流库（运行时数据，落在 logs/ 非源库）。"""
+    os.makedirs(os.path.dirname(RATE_DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(RATE_DB_PATH, timeout=5.0)
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS rate_window("
+            " tenant_id TEXT NOT NULL, ts REAL NOT NULL)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_rate_window ON rate_window(tenant_id, ts)")
+        conn.commit()
+    except sqlite3.OperationalError:
+        # 多 worker 首次建表竞态：表/索引已被另一进程创建即放行
+        pass
+    return conn
+
+
+def _check_rate_limit_shared(tenant_id: str, rate_limit_rps: int) -> None:
+    """跨进程滑动窗口：BEGIN IMMEDIATE 串行化 read-modify-write，1 秒窗。"""
+    conn = _rate_db()
+    try:
+        now = time.monotonic()
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("DELETE FROM rate_window WHERE ts <= ?", (now - 1.0,))
+        n = conn.execute(
+            "SELECT COUNT(*) FROM rate_window WHERE tenant_id=?",
+            (tenant_id,)).fetchone()[0]
+        if n >= rate_limit_rps:
+            conn.execute("ROLLBACK")
+            raise RateLimitError(tenant_id)
+        conn.execute("INSERT INTO rate_window(tenant_id, ts) VALUES(?,?)",
+                     (tenant_id, now))
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def check_rate_limit(tenant_id: str, rate_limit_rps: int, now=None) -> None:
-    """滑动窗口计数（1 秒窗）；超限抛 RateLimitError。now 可注入（契约 §3 时钟纪律）。"""
-    now = time.monotonic() if now is None else now
-    window = _RATE_WINDOWS.setdefault(tenant_id, deque())
-    while window and window[0] <= now - 1.0:
-        window.popleft()
-    if len(window) >= rate_limit_rps:
-        raise RateLimitError(tenant_id)
-    window.append(now)
+    """滑动窗口计数（1 秒窗）；超限抛 RateLimitError。
+
+    now 注入时走进程内路径（测试确定性、零副作用）；生产（now=None）走
+    SQLite 跨进程共享计数——多 worker 下窗口全局唯一，不再按进程放大。
+    """
+    if now is not None:
+        window = _RATE_WINDOWS.setdefault(tenant_id, deque())
+        while window and window[0] <= now - 1.0:
+            window.popleft()
+        if len(window) >= rate_limit_rps:
+            raise RateLimitError(tenant_id)
+        window.append(now)
+        return
+    _check_rate_limit_shared(tenant_id, rate_limit_rps)
 
 
 def _append_call_log(row: dict) -> None:
@@ -288,6 +334,15 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
     if history:
         call_messages = [{"role": h["role"], "content": h["text"]} for h in history]
         call_messages.append({"role": "user", "content": prompt})
+    # 真实效果修复：润色位此前无 system，模型把规则答案模板当"待分析文本"，
+    # 自由发挥成"合成演示理解摘要/信息摘要"，答非所问。加职责边界：只许把
+    # 既有规则答案改写成自然口吻，禁止新增事实/数字，禁止复述或分析模板。
+    polish_system = (
+        "你是客服话术润色器。用户会给你一句已经确定的客服答复。\n"
+        "只做一件事：把它改写成自然、礼貌的口吻后输出。\n"
+        "严禁新增任何事实、数字、订单状态、商品信息或承诺；严禁把它当作待分析的\n"
+        "文本去写摘要、复述、解释或推理；直接输出改写后的答复本身，不要任何前缀。"
+    )
 
     for tier in chain:
         if tier == "rule_stand_in":
@@ -299,7 +354,10 @@ def reply(request_id: str, tenant_id: str, config: dict, text: str, pack: dict, 
         try:
             answer, usage, cost = _model_call(tier, base_url, prompt,
                                               tenant_id, request_id, api_key=key,
-                                              messages=call_messages)
+                                              system=polish_system,
+                                              messages=(None if call_messages is None
+                                                        else [{"role": "system", "content": polish_system}]
+                                                        + call_messages))
             model_name = tier
             break
         except Exception:

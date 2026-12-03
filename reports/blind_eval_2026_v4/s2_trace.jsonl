@@ -1,0 +1,5 @@
+{"ts": "2026-12-02", "request_id": "s2-0", "tenant_id": "retail_demo_1", "session_id": "sess-s2-0", "answer_source": "rule_stand_in", "spans": [{"step": "judged", "name": "gateway:classify", "ts": "2026-12-02T19:34:16.608+08:00", "detail": {"mode": "model", "model": "fast", "degraded": false, "degrade_reason": null, "usage": {"prompt_tokens": 128, "completion_tokens": 15}, "cost_cents": 1}, "status": "ok"}]}
+{"ts": "2026-12-02", "request_id": "s2-1", "tenant_id": "retail_demo_1", "session_id": "sess-s2-1", "answer_source": "rule_stand_in", "spans": []}
+{"ts": "2026-12-02", "request_id": "s2-2", "tenant_id": "retail_demo_1", "session_id": "sess-s2-2", "answer_source": "rule_stand_in", "spans": []}
+{"ts": "2026-12-02", "request_id": "s2-3", "tenant_id": "retail_demo_1", "session_id": "sess-s2-3", "answer_source": "rule_stand_in", "spans": []}
+{"ts": "2026-12-02", "request_id": "s2-4", "tenant_id": "retail_demo_1", "session_id": "sess-s2-4", "answer_source": "rule_stand_in", "spans": []}

@@ -11,16 +11,32 @@ SHADOW_MODE_DEFAULT = 0
 SHADOW_THRESHOLD_DEFAULT = 0.8
 
 
+def _add_column_if_missing(conn: sqlite3.Connection, name: str, ddl: str) -> None:
+    """并发首请求安全补列：duplicate column 视为另一 worker 已补上（幂等）。
+
+    多 worker 同时启动时会各自 PRAGMA→ALTER；后到者会撞 duplicate column name。
+    捕获后复查列确实存在才放行，否则原样抛出（不吞真实错误）。
+    """
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(tenant_config)")}
+    if name in cols:
+        return
+    try:
+        conn.execute(f"ALTER TABLE tenant_config ADD COLUMN {name} {ddl}")
+        conn.commit()
+    except sqlite3.OperationalError:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(tenant_config)")}
+        if name not in cols:
+            raise
+
+
 def ensure_shadow_columns(conn: sqlite3.Connection) -> None:
     """platform.db tenant_config 只增列 shadow_mode/shadow_threshold（幂等）。"""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(tenant_config)")}
     if cols:
-        if "shadow_mode" not in cols:
-            conn.execute("ALTER TABLE tenant_config ADD COLUMN shadow_mode "
-                         f"INTEGER DEFAULT {SHADOW_MODE_DEFAULT}")
-        if "shadow_threshold" not in cols:
-            conn.execute("ALTER TABLE tenant_config ADD COLUMN shadow_threshold "
-                         f"REAL DEFAULT {SHADOW_THRESHOLD_DEFAULT}")
+        _add_column_if_missing(conn, "shadow_mode",
+                               f"INTEGER DEFAULT {SHADOW_MODE_DEFAULT}")
+        _add_column_if_missing(conn, "shadow_threshold",
+                               f"REAL DEFAULT {SHADOW_THRESHOLD_DEFAULT}")
         conn.commit()
 
 

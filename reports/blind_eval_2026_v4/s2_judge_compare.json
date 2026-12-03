@@ -1,0 +1,86 @@
+[
+  {
+    "q": "这个能机洗吗",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in"
+    },
+    "model": {
+      "status": "unresolved",
+      "answer": "请问您指的是哪款商品？麻烦提供商品名称、型号或链接，我帮您确认是否支持机洗。",
+      "source": "model_decision",
+      "decision": {
+        "called": true,
+        "ok": true,
+        "intent": "product_knowledge",
+        "need_info": [
+          "商品名称或型号/链接"
+        ],
+        "tool_plan": [],
+        "tier": "fast"
+      },
+      "degraded": false
+    }
+  },
+  {
+    "q": "改地址到北京市朝阳区建国路1号，订单号SO-1-001",
+    "rule": {
+      "status": "resolved",
+      "answer": "订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。",
+      "source": "rule_stand_in"
+    },
+    "model": {
+      "status": "resolved",
+      "answer": "订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    }
+  },
+  {
+    "q": "我买的鞋开胶了，订单号SO-1-001，想换一双",
+    "rule": {
+      "status": "resolved",
+      "answer": "订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。",
+      "source": "rule_stand_in"
+    },
+    "model": {
+      "status": "resolved",
+      "answer": "订单 SO-1-001 当前状态：已发货，金额 24.00 元（合成演示数据，核验服务返回）。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    }
+  },
+  {
+    "q": "我要退款，订单号SO-1-001",
+    "rule": {
+      "status": "resolved",
+      "answer": "已为您登记退款诉求（合成演示）。订单 SO-1-001 当前状态：已发货。",
+      "source": "rule_stand_in"
+    },
+    "model": {
+      "status": "resolved",
+      "answer": "收到，已为您记录退款诉求（合成演示）。\n\n订单 **SO-1-001** 当前状态为 **已发货**。由于订单已发货，退款通常需要按以下流程处理：\n\n1. **确认收货状态**：若尚未收到货，可联系物流拦截；若已签收，可能需走退货退款流程。\n2. **提交退款/退货申请**：在订单页面选择退款原因并上传必要凭证。\n3. **等待商家审核**：商家确认后按平台规则退款。\n\n需要我帮您整理一段给商家的退款说明，或列出退货退款所需材料清单吗？",
+      "source": "model",
+      "decision": null,
+      "degraded": false
+    }
+  },
+  {
+    "q": "你们这个政策是不是骗人的，我要投诉",
+    "rule": {
+      "status": "escalated",
+      "answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "source": "rule_stand_in"
+    },
+    "model": {
+      "status": "escalated",
+      "answer": "已为您转人工客服（合成演示数据，规则替身判定），后续由人工跟进。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    }
+  }
+]

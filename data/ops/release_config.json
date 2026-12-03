@@ -1,0 +1,25 @@
+{
+  "mode": "full",
+  "canary_tenants": [
+    "retail_demo_1"
+  ],
+  "canary_tools": [
+    "create_handoff",
+    "create_after_sales"
+  ],
+  "note": "生产默认影子；显式 promote 到 canary/full 才放大流量。",
+  "history": [
+    {
+      "from": "shadow",
+      "to": "canary",
+      "reason": "多worker并发压测全绿后，按用户确认进入canary白名单观察",
+      "ts": "2026-12-02T22:46:21"
+    },
+    {
+      "from": "canary",
+      "to": "full",
+      "reason": "canary白名单多worker观察5/5全绿+SLO门禁GO，按用户确认promote到full",
+      "ts": "2026-12-02T22:47:05"
+    }
+  ]
+}

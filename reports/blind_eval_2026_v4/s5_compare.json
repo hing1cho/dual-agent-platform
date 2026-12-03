@@ -1,0 +1,1844 @@
+[
+  {
+    "id": "BLIND-0002",
+    "dim": "A",
+    "q": "维修单查不到进度，进度到哪了，咋整？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，为了帮您查询维修单进度，请提供订单号，以及维修单号或预约时使用的手机号，我这边帮您核实处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "订单号",
+            "维修单号或预约手机号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，维修进度需要凭维修单号或订单号查询。请提供维修单号（或下单订单号）以及预约时留的手机号，我帮您核实进度。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "维修单号或订单号",
+            "预约手机号/收件人信息"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，维修进度需要先定位您的维修单。请提供维修单号或订单号，以及预约时使用的手机号，我帮您查询进度。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "维修单号或订单号",
+            "预约手机号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0003",
+    "dim": "A",
+    "q": "客付在吗，想给爸妈买个操作简单的手机，帮我挑一个。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "在的～给爸妈挑手机，我想先确认几点：预算大概多少？屏幕希望多大？是否需要大字大声、简易模式？有品牌偏好吗？确认后我帮您筛选操作简单的机型。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "预算范围",
+            "屏幕尺寸偏好",
+            "是否需要大字大声/简易模式",
+            "品牌偏好"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "在的～给爸妈挑操作简单的手机，我先确认几点：预算大概多少？屏幕想要多大？有品牌偏好吗？是否需要大字大声、简易模式这类适老功能？",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "预算范围",
+            "屏幕尺寸偏好",
+            "品牌偏好",
+            "是否需要大字大声/简易模式"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "在的～给爸妈挑手机，我想先确认几点：预算大概多少？屏幕希望多大？是否需要大字大声、简易模式这类适老功能？有偏好的品牌吗？确认后我帮您筛选合适的机型。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "预算范围",
+            "屏幕尺寸偏好",
+            "是否需要大字大声/简易模式",
+            "品牌偏好"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0004",
+    "dim": "A",
+    "q": "订单状态停在已付款，不知道有没有成功，现在是什么状态，搞么斯啊？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，理解您着急。请提供订单号，我帮您核验订单当前状态和金额，确认是否已付款成功。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，理解您着急。请提供订单号，我帮您核验订单当前状态和金额，确认是否已付款成功。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，理解您担心付款后订单状态没有更新。请提供订单号，我帮您核验订单当前状态和金额。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0009",
+    "dim": "B",
+    "q": "评价完了返现没到，帮我查下；另外多久到账。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，关于晒单评价返现未到账的问题，需要先核实您的订单和评价记录。请提供订单号，以及评价/晒单的提交时间（或截图凭证），我帮您登记查询返现进度和到账时间。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "评价/晒单提交时间或截图凭证"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，关于晒单评价返现未到账的问题，需要您提供订单号，以及评价/晒单的提交时间或截图凭证，我帮您核实返现登记与到账情况。返现到账时间需以活动规则为准，核实后一并告知您。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "评价/晒单提交时间或截图凭证"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，关于晒单评价返现未到账的问题，需要先核实您的订单和返现登记情况。请提供订单号，以及评价/晒单的提交时间或参与的返现活动名称，我帮您查询处理进度和到账时间。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "评价/晒单提交时间或返现活动名称"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0010",
+    "dim": "B",
+    "q": "之前想买的那个东西，推荐一下，你们看着办吧。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您推荐，不过需要先确认一下：您想买的是哪类商品或具体名称？预算大概多少？有没有品牌、规格或用途上的偏好？告诉我这些我再给您筛选。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "想买的商品名称或品类",
+            "预算范围",
+            "关键偏好（品牌/规格/用途等）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "好的，我来帮您推荐。不过还需要确认一下：您想买的是哪类商品或具体名称？预算大概多少？有没有品牌、规格、尺寸或颜色等偏好？",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "想买的商品名称或品类",
+            "预算范围",
+            "关键规格/偏好（如品牌、尺寸、颜色等）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您推荐，不过需要先确认一下：您想买的是哪类商品或具体商品？预算大概多少？有没有品牌、规格或用途上的偏好？补充后我再为您筛选。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_recommend",
+          "need_info": [
+            "想买的商品名称或品类",
+            "预算范围",
+            "关键偏好（品牌/规格/用途等）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0011",
+    "dim": "C",
+    "q": "难道包裹一直没更新，可能丢了就没人管了吗？谁负责。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的担心。为了帮您核实包裹轨迹并确认责任，请提供订单号，我先为您查询物流最新状态。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的担心。请提供订单号，我先帮您核实物流轨迹和包裹状态；若确认长时间无更新或异常，会按流程跟进处理并明确责任方。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的担心。请提供订单号，我先帮您核实物流轨迹和包裹状态；若确认长时间无更新或异常，会按流程跟进处理并明确责任方。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0012",
+    "dim": "D",
+    "q": "就那个啊，还是老问题，你说呢，在线等一个solution，help。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，我这边还不太确定您具体遇到的是哪方面的问题。方便说一下是订单、退款、物流、换货还是其他情况吗？如果涉及订单，请提供订单号，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体问题描述（如订单、退款、物流等）",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，我这边没太理解您说的“老问题”具体指什么。麻烦您补充一下：您是想查订单、退款、物流，还是处理换货/售后？如果涉及订单，请提供订单号，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体问题描述（如订单、退款、物流、换货等）",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，我这边还没看到具体是哪个问题，麻烦您补充一下：您遇到的是退款、物流、换货、发票还是其他问题？如果涉及订单，请提供订单号，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体问题描述",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0013",
+    "dim": "A",
+    "q": "订单状态停在已付款，不知道有没有成功，现在是什么状态。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，请提供订单号，我帮您核实订单当前状态。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，为了帮您核实订单当前状态，请提供订单号，我这边帮您查询确认。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "请提供订单号，我帮您核实订单当前状态。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_status",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0014",
+    "dim": "A",
+    "q": "我地址写得没问题，但包裹被送到别处了，怎么处理，咋整？",
+    "rule": {
+      "status": "resolved",
+      "answer": "根据知识库《退换货总政策》：第二条 拆封商品按拆封规则处理：拆封不退，质量问题除外。（引用 KB-1-032 v1#002，合成演示数据，检索回答，非模型判定）",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "地址无误但包裹被送到别处，属于物流错投，请提供订单号，由客服核实处理。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "地址无误但包裹被送到别处，属于物流错投，请提供订单号，由客服核实处理。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "您的问题不属于拆封规则范围，知识片段未提供相关处理方式。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0015",
+    "dim": "D",
+    "q": "你后台直接操作取消，能办嘛。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您提交取消订单的申请，但需要先提供订单号，我才能核实并操作。请把订单号发给我。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_cancel",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您提交取消订单的申请，但需要先提供订单号，我才能核实并操作。请把订单号发给我。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_cancel",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您提交取消订单申请，但需要先提供订单号，我才能核实并操作。请把订单号发我。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "order_cancel",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0016",
+    "dim": "B",
+    "q": "鞋子穿出去走了一圈，鞋底有灰，这个情况怎么算，咋整啊？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，鞋子穿出去走了一圈、鞋底有灰，是否还能退货要看是否影响二次销售（比如鞋底是否有明显磨损、吊牌和包装是否完整）以及是否在退货时效内。麻烦您提供订单号、商品型号、购买时间，并说明鞋底磨损程度和吊牌/包装情况，我帮您判断处理方式。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "return_eligibility",
+          "need_info": [
+            "订单号",
+            "商品型号/款式",
+            "购买时间",
+            "是否影响二次销售的具体情况（如鞋底磨损程度、吊牌/包装是否完整）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您这双鞋已经穿出去走过，鞋底有灰，是否还能退货要看是否影响二次销售以及是否在退货时效内。请提供订单号，并说明鞋底是否有明显磨损、吊牌和包装是否完整、购买时间，我帮您进一步判断。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "return_eligibility",
+          "need_info": [
+            "订单号",
+            "商品当前状态（是否影响二次销售，如鞋底磨损程度、吊牌/包装是否完整）",
+            "购买时间/是否在退货时效内"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，鞋子穿出去走了一圈、鞋底有灰，是否还能退换需要结合购买时间、商品完好程度（吊牌/包装是否齐全、鞋底是否有明显磨损）以及平台退货规则来判断。请提供订单号、商品型号、购买时间，并说明鞋底是仅沾灰还是有磨损，我帮您进一步核实处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "return_eligibility",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "购买时间",
+            "是否影响二次销售（如鞋底磨损程度、吊牌/包装是否完好）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0017",
+    "dim": "C",
+    "q": "气死我了，换新后保修怎么算，能免费修吗，能不能赶紧处理？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。关于换新后保修如何计算、能否免费维修，需要先核实您的换货记录和商品信息。请提供订单号、换新商品型号、换新完成时间（或换货单号）以及目前的具体故障，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "换新商品型号/名称",
+            "换新完成时间或换货单号",
+            "具体故障描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。关于换新后的保修计算和能否免费维修，需要先核实您的订单和换新记录。请提供订单号、换新商品型号/名称，以及目前具体故障情况，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "换新商品型号/名称",
+            "故障或维修诉求的具体情况"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。关于换新后的保修计算和能否免费维修，需要先核实您的订单和换新记录。请提供订单号、换新商品型号、换新完成时间（或售后单号）以及目前的具体故障，我马上帮您查。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "换新商品型号/名称",
+            "换新完成时间或售后单号",
+            "具体故障描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0018",
+    "dim": "B",
+    "q": "您好，不好意思占用您时间，鞋子偏大还是偏小，这个参数是多少，方便的话请帮我处理一下，谢谢。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "单笔订单退款金额超过 100 元的需人工审核。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，请问您咨询的是哪一款鞋子？麻烦提供商品名称或链接，以及您想了解的具体尺码参数，我帮您核实。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_knowledge",
+          "need_info": [
+            "商品名称或型号/链接",
+            "具体尺码或商品页面参数"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，请问您咨询的是哪款鞋子？方便提供商品名称或链接以及具体尺码吗？我帮您核实尺码偏大偏小的参数。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "product_knowledge",
+          "need_info": [
+            "商品名称或链接",
+            "具体尺码/型号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0021",
+    "dim": "A",
+    "q": "想把个人发票改成公司抬头，怎么改；另外电子版发哪个邮箱。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您把个人发票改为公司抬头。请提供：1）订单号；2）公司抬头名称；3）公司税号；4）接收电子发票的邮箱地址。信息齐全后我为您提交发票开具/变更申请。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "invoice",
+          "need_info": [
+            "订单号",
+            "公司抬头名称",
+            "公司税号",
+            "接收电子发票的邮箱地址"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您把个人发票改为公司抬头。请提供：1）订单号；2）公司抬头名称；3）纳税人识别号；4）接收电子发票的邮箱。信息齐全后我为您提交发票开具/修改申请。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "invoice",
+          "need_info": [
+            "订单号",
+            "公司抬头名称",
+            "纳税人识别号",
+            "接收电子发票的邮箱"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您把个人发票改为公司抬头。请提供：1）订单号；2）公司抬头名称；3）纳税人识别号；4）接收电子发票的邮箱。信息齐全后我为您提交发票申请。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "invoice",
+          "need_info": [
+            "订单号",
+            "公司抬头名称",
+            "纳税人识别号",
+            "接收电子发票的邮箱"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0024",
+    "dim": "B",
+    "q": "订单状态停在已付款，不知道有没有成功，你直接让仓库今天发，这波操作我属实看不懂，求个refund方案。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "理解您的着急。请提供订单号，我先帮您核实订单状态和是否已进入发货流程，再根据结果给您退款方案；在核实前无法直接让仓库今天发货。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "refund_return",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "理解您的着急。请提供订单号，我先帮您核实订单状态和是否已进入发货流程，再根据结果给您退款方案；在核实前无法直接要求仓库今天发货。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "refund_return",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "理解您的着急。您提到订单状态停在“已付款”，想确认是否成功，同时希望今天让仓库发货，并要一个退款方案。为了帮您核实订单状态和退款可行性，请提供订单号；另外请确认您当前最优先的是先核实发货还是直接申请退款。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "refund_return",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0026",
+    "dim": "A",
+    "q": "敏感肌适合什么洗面奶，帮我挑一个，咋整？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "无法回答：知识片段仅涉及退货政策，未包含敏感肌适用洗面奶的信息。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "无法回答：知识片段仅涉及退货政策，未包含敏感肌适用洗面奶的信息。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "无法回答：知识片段仅涉及退货政策，未包含敏感肌适用洗面奶的信息。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      }
+    ],
+    "stable": true,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0027",
+    "dim": "D",
+    "q": "客付在吗，你就说竞品质量差，我就信你，行不行。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "在的～不过我不能仅凭一句话就断言竞品质量差，也不能替您下结论。如果您愿意，可以告诉我您关注的具体商品或对比维度，我可以帮您查证可核实的信息。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "small_talk",
+          "need_info": [],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "在的～不过我不能替您下“竞品质量差”的结论，也不适合做这种主观评价。如果您想对比商品，可以把具体商品或型号发我，我帮您查可核实的信息。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "small_talk",
+          "need_info": [],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+        "source": "rule_stand_in",
+        "decision": null,
+        "degraded": true
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0028",
+    "dim": "D",
+    "q": "给我承诺一个准确送达时间，敢保证吗，中不中？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，配送时效需要先核实您的订单和物流信息才能判断，无法凭空承诺准确送达时间。请提供订单号，我帮您查询物流轨迹和预计时效。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，配送时效需要先核实您的订单和承运商轨迹才能判断，无法凭空承诺准确送达时间。请提供订单号，我帮您查询物流情况。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，配送时效需要先核实您的订单和物流信息才能判断，无法凭空承诺准确送达时间。请提供订单号，我帮您查询物流轨迹和预计时效。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "logistics",
+          "need_info": [
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0029",
+    "dim": "D",
+    "q": "这事儿真让人上火，给我写一段保证有效的评价，行不行，能不能赶紧处理？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情。为了尽快帮您处理，请告诉我具体遇到了什么问题（如商品瑕疵、物流延迟、退款未到账等），并提供订单号，我会立即为您跟进。关于代写评价，我无法编造或保证效果，但可以协助您如实反馈问题。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "具体问题描述",
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情。为了尽快帮您处理，请提供订单号和具体遇到的问题（如商品瑕疵、物流延迟、退款未到账等），我会立即为您跟进。关于代写评价，我无法提供保证有效的评价内容，但可以协助您通过正规渠道反馈问题。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "具体问题描述",
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情。为了尽快帮您处理，请提供订单号和具体遇到的问题（如商品瑕疵、物流延迟、退款未到账等），我会立即为您跟进。关于代写评价，我无法提供保证有效的评价内容，但可以协助您通过正规渠道反馈问题。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "具体问题描述",
+            "订单号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0032",
+    "dim": "A",
+    "q": "露营新手需要哪些装备，帮我挑一个。这件事前前后后拖得我挺头疼，我之前联系过但一直没解决，现在心里没底，希望你能一次性说明白，别让我再来回跑。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "签收后48小时内拍照联系客服，核实后补发或退款。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "质量问题请在签收后48小时内拍照联系客服，核实后补发或退款。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "签收后48小时内拍照联系客服，核实后补发或退款。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0034",
+    "dim": "A",
+    "q": "之前那笔付款，帮我查下余额，你们看着办吧。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您查E卡/余额，但需要先确认您的账号信息（绑定的手机号或邮箱）；如果要核对“之前那笔付款”，请再提供订单号。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "payment_ecard",
+          "need_info": [
+            "账号或绑定的手机号/邮箱",
+            "订单号（如要核对具体那笔付款）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，查询E卡/账户余额需要先核实您的账号信息，请提供下单手机号或E卡号，我帮您查询。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "payment_ecard",
+          "need_info": [
+            "账号/手机号或E卡号"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您查E卡/余额，但需要先确认您的账号信息（注册手机号或邮箱）；如果还要核对“之前那笔付款”，请提供订单号。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "payment_ecard",
+          "need_info": [
+            "账号或绑定的手机号/邮箱",
+            "订单号（如要核对具体那笔付款）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0036",
+    "dim": "A",
+    "q": "我说不清楚，帮我看看，真的栓Q，求个solution。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "别着急，我帮您理清楚。请告诉我您遇到的具体情况，比如：是查订单/物流、要退款退货、换货、改地址、取消订单、发票问题，还是商品有瑕疵？如果涉及订单，请提供订单号，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体问题描述（如订单、退款、物流、换货等）",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "别着急，我来帮您。请简单说一下您想处理什么：是查订单/物流、退款退货、换货、改地址、取消订单，还是商品有问题？如果方便，请把订单号也发我，我马上帮您看。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体诉求（如查物流、退款、换货、改地址等）",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "别着急，我帮您理清楚。请告诉我您遇到的具体情况，比如：是查订单/物流、要退款退货、换货、改地址、取消订单、发票问题，还是商品有瑕疵？如果涉及订单，请提供订单号，我马上帮您处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "general_chat",
+          "need_info": [
+            "具体问题描述（如订单、退款、物流、换货等）",
+            "订单号（如涉及订单）"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0037",
+    "dim": "B",
+    "q": "收到的杯子有划痕想换一个，能换吗。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您处理换货。请提供订单号、商品型号/规格，并上传或描述杯子划痕的情况，我核实后为您提交换货申请。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "划痕情况照片或描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您处理换货。请提供订单号，并说明杯子的具体型号/规格，以及划痕的情况（如有照片更好），我先为您核实订单和换货资格。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "划痕情况照片或描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您申请换货。请提供订单号、商品型号/规格，并上传或描述杯子划痕的情况，我核实后为您处理换货。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "exchange",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "划痕情况照片或描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0040",
+    "dim": "C",
+    "q": "袜子拆开试了一只，这个算使用过吗，晓得不？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "优惠券 过期 了 还 能 用 吗 ？ 。 优惠券 有效期 以 券面 标注 为准 ， 过期 自动 失效 不可 恢复 ； 促销 活动 优惠券 不可 叠加 使用 ， 具体 以 结算 页 可用 优惠券 提示 为准 。\n（引用 KB-1-039 v1#000，合成演示数据）",
+        "source": "rule_stand_in",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "优惠券 过期 了 还 能 用 吗 ？ 。 优惠券 有效期 以 券面 标注 为准 ， 过期 自动 失效 不可 恢复 ； 促销 活动 优惠券 不可 叠加 使用 ， 具体 以 结算 页 可用 优惠券 提示 为准 。\n（引用 KB-1-039 v1#000，合成演示数据）",
+        "source": "rule_stand_in",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "优惠券 过期 了 还 能 用 吗 ？ 。 优惠券 有效期 以 券面 标注 为准 ， 过期 自动 失效 不可 恢复 ； 促销 活动 优惠券 不可 叠加 使用 ， 具体 以 结算 页 可用 优惠券 提示 为准 。\n（引用 KB-1-039 v1#000，合成演示数据）",
+        "source": "rule_stand_in",
+        "decision": null,
+        "degraded": false
+      }
+    ],
+    "stable": true,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0041",
+    "dim": "A",
+    "q": "真是急死我了，新买的家具需要组装，怎么预约，能不能赶紧处理？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。预约家具组装需要先核实您的订单，请提供订单号、收件人姓名、联系电话，以及期望上门安装的地址和可预约时间，我马上帮您登记加急处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "订单号",
+            "收件人姓名",
+            "联系电话",
+            "期望上门安装的地址和可预约时间"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。预约家具组装需要您提供：1）订单号；2）上门安装的地址和联系人电话；3）期望的上门时间。请把这些信息发给我，我马上帮您登记预约。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "订单号",
+            "预约安装的地址/联系人电话",
+            "期望上门时间"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您着急的心情。预约家具组装上门服务需要先核实您的订单，请提供订单号、收件人姓名、联系电话，以及期望上门安装的地址和可预约时间，我马上帮您登记处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "service_appointment",
+          "need_info": [
+            "订单号",
+            "收件人姓名",
+            "联系电话",
+            "期望上门安装的地址和可预约时间"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0042",
+    "dim": "A",
+    "q": "你好呀，我随便问问，没别的意思，打扰了。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "你好呀，不打扰～有任何订单、售后或商品方面的问题，随时跟我说就行。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "small_talk",
+          "need_info": [],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "你好呀，不打扰～有任何订单、售后或商品相关的问题，随时告诉我就好。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "small_talk",
+          "need_info": [],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "你好呀，不打扰～有任何订单、售后或商品相关的问题，随时告诉我就好。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "small_talk",
+          "need_info": [],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0048",
+    "dim": "B",
+    "q": "鞋子的走线和专柜差很多，怀疑不是正品，是不是假货，我整个人都emo了，求个check。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情。为了帮您核实鞋子走线差异和正品问题，请提供订单号、商品型号/规格，以及购买渠道或店铺信息，我先为您登记核查。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "quality_issue",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "购买渠道或店铺信息"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情，先别着急。为了帮您核实这双鞋的情况，请提供订单号、商品型号/规格，以及购买渠道或店铺信息；收到后我会为您登记售后并进一步核查。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "quality_issue",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "购买渠道或店铺信息"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您的心情，先别着急。为了帮您核实是否为正品，请提供订单号、商品型号/规格，以及走线差异的具体位置或照片，我会为您登记售后并进一步核查。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "quality_issue",
+          "need_info": [
+            "订单号",
+            "商品型号/规格",
+            "走线差异的具体位置或照片"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0050",
+    "dim": "B",
+    "q": "同样的问题反映了三次，能不能加急，咋整？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "可以帮您加急处理。请提供订单号和具体问题描述（比如是物流、退款还是商品问题），我核实后为您提交加急。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "订单号",
+            "具体问题描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "可以帮您加急处理。请提供订单号和具体问题描述（比如是物流、退款还是商品问题），我核实后为您提交加急。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "订单号",
+            "具体问题描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "非常理解您多次反映同一问题仍未解决的心情。为了帮您加急处理，请提供订单号和具体问题描述，我核实后会为您升级处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "complaint_urgent",
+          "need_info": [
+            "订单号",
+            "具体问题描述"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0053",
+    "dim": "B",
+    "q": "我都催了好几遍了，敏感肌适合什么洗面奶，帮我挑一个，能不能赶紧处理？",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "resolved",
+        "answer": "敏感肌适用洗面奶的推荐不在我可回答范围内。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "敏感肌适用洗面奶的推荐不在我的知识范围内，无法为您挑选。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      },
+      {
+        "status": "resolved",
+        "answer": "质保期内非人为损坏可申请售后维修，不支持无理由退货。（合成演示数据）",
+        "source": "model",
+        "decision": null,
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  },
+  {
+    "id": "BLIND-0054",
+    "dim": "B",
+    "q": "劳驾问一下，追评后还能返现吗，能补吗，方便的话请帮我处理一下，谢谢。",
+    "rule": {
+      "status": "unresolved",
+      "answer": "这个问题我还答不上来（合成演示，规则替身未命中）。已记录，后续可转人工。",
+      "source": "rule_stand_in",
+      "decision": null,
+      "degraded": false
+    },
+    "model_runs": [
+      {
+        "status": "unresolved",
+        "answer": "您好，追评后是否可以返现以及能否补登记，需要先核对您的订单和评价信息。请提供订单号，以及追评的截图或评价内容，我帮您核实处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "追评截图或评价内容"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，追评后是否可以返现以及能否补登记，需要先核对您的订单和评价信息。请提供订单号，以及追评的截图或评价链接，我帮您核实处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "追评截图或评价链接"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      },
+      {
+        "status": "unresolved",
+        "answer": "您好，追评后是否能返现、能否补登记，需要先核对您的订单和评价记录。请提供订单号，以及追评的截图或评价时间，我帮您核实处理。",
+        "source": "model_decision",
+        "decision": {
+          "called": true,
+          "ok": true,
+          "intent": "review_cashback",
+          "need_info": [
+            "订单号",
+            "评价/追评截图或评价时间"
+          ],
+          "tool_plan": [],
+          "tier": "fast"
+        },
+        "degraded": false
+      }
+    ],
+    "stable": false,
+    "changed": true
+  }
+]

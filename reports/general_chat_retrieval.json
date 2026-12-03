@@ -1,0 +1,83 @@
+{
+  "name": "未归类口语碎片 → 只读知识检索回放",
+  "generated_at": "2026-12-02",
+  "kb_db": "data/tenants/general_chat_readonly_replay.db（retail_demo_1 内容副本；知识库逐字节一致，生产库不碰；本回放只用只读工具）",
+  "total": 4787,
+  "tool": "search_kb（risk=read, side_effect=False）",
+  "k": 3,
+  "strict_hit_rows": 55,
+  "strict_hit_ratio": 0.0115,
+  "loose_or_only_rows": 3649,
+  "loose_or_only_ratio": 0.7623,
+  "like_fallback_rows": 0,
+  "hit_definition": "有效命中=AND 精确命中(strict)；OR 兜底多由'的/了/吗/是'虚词触发，单列 loose_or_only 不作数",
+  "status_counts": {
+    "ok": 3704,
+    "not_found": 1083
+  },
+  "by_source": {
+    "taobao_dialog": {
+      "total": 2060,
+      "strict_hit": 2,
+      "loose_only": 1663
+    },
+    "ecom_cs_sample": {
+      "total": 2531,
+      "strict_hit": 47,
+      "loose_only": 1822
+    },
+    "compliance_splits": {
+      "total": 18,
+      "strict_hit": 0,
+      "loose_only": 15
+    },
+    "compliance_ret72": {
+      "total": 6,
+      "strict_hit": 0,
+      "loose_only": 3
+    },
+    "edge_ai": {
+      "total": 6,
+      "strict_hit": 0,
+      "loose_only": 3
+    },
+    "mixecom": {
+      "total": 90,
+      "strict_hit": 0,
+      "loose_only": 86
+    },
+    "chinese_100": {
+      "total": 69,
+      "strict_hit": 0,
+      "loose_only": 56
+    },
+    "multiturn": {
+      "total": 7,
+      "strict_hit": 6,
+      "loose_only": 1
+    }
+  },
+  "tool_call_log_rows_after": 0,
+  "audit": {
+    "path": "logs/general_chat_retrieval_audit.jsonl",
+    "chain": {
+      "rows": 4787,
+      "ok": true,
+      "broken_at": null
+    },
+    "trace": "logs/general_chat_retrieval_trace.jsonl"
+  },
+  "gates": {
+    "all_read_only": true,
+    "no_business_write": true,
+    "audit_chain_ok": true,
+    "audit_rows_cover_all": true,
+    "no_fabricated_hit": true
+  },
+  "all_gates_pass": true,
+  "boundary": [
+    "只读检索未命中不代表答案错误，代表知识库未覆盖该口语问法；不编造命中。",
+    "未归类口语大多为真实电商对话碎片（如型号询问、议价、寒暄），知识库覆盖有限属预期。",
+    "本回放只验证只读检索链路与留痕，不做答案质量评分。"
+  ]
+}

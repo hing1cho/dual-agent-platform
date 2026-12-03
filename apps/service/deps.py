@@ -26,7 +26,9 @@ from base.tenants.rbac import authorize
 REPO_ROOT = os.getcwd()  # 服务/脚本/测试必须从仓库根启动（design §1）
 AUDIT_PATH = os.path.join("logs", "audit.jsonl")
 TRACE_PATH = os.path.join("logs", "trace.jsonl")
-PLATFORM_PATH = os.path.join("data", "tenants", "platform.db")
+from base.tenants.paths import platform_path as _platform_path
+
+PLATFORM_PATH = str(_platform_path())
 DEFAULT_PACK_ID = "retail_aftersales"  # 无 tenant_config 行/空值时的代码默认（契约 §5 最低层）
 
 

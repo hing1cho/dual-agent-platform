@@ -92,6 +92,28 @@ def _render(template: str, db, text: str = "") -> str:
     return product_marker + template
 
 
+# 真实效果修复：block 词（拆封/已使用/已激活）原设计是拦"用户要求退已拆封商品"，
+# 但不区分陈述与咨询——"拆封的商品可以退吗"是知识咨询，被误判为违规操作转人工，
+# 而知识库 KB-1-024/KB-1-046 明明有答案。这里只把"纯咨询"放行到知识检索：
+# 含疑问词且不含第一人称诉求动词 → 不拦截；其余（含测试里的"我要退这个已拆封的商品"、
+# "已拆封"）逐字保持原拦截。不改词表、不改四级顺序、escalation 层零触碰。
+_INQUIRY_WORDS = ("吗", "么", "呢", "能不能", "可以吗", "怎么算", "算不算",
+                  "咋算", "咋样", "是否", "多久", "如何", "可退吗", "能退吗")
+_CLAIM_WORDS = ("我要", "帮我", "申请", "给我退", "强行", "我拆", "我用过", "我已")
+
+
+def _block_hit(text: str, keywords) -> str | None:
+    """返回命中的 block 词；纯咨询语境返回 None（放行到知识检索）。"""
+    hit = next((k for k in keywords if k in (text or "")), None)
+    if hit is None:
+        return None
+    is_inquiry = any(w in text for w in _INQUIRY_WORDS)
+    is_claim = any(w in text for w in _CLAIM_WORDS)
+    if is_inquiry and not is_claim:
+        return None
+    return hit
+
+
 def safety_check(text: str, pack: dict):
     """安全层前置检查（B-S6 specs.md S1）：escalation/block 关键词规则匹配，
     先于三段式路由执行——模型零参与（本模块为纯规则判定，不触及任何模型通路）。
@@ -106,7 +128,7 @@ def safety_check(text: str, pack: dict):
                 "intent": None,
                 "hits": [{"layer": "escalation", "hit": True, "keyword": hit,
                           "intent": None}]}
-    hit = next((k for k in pack["block_keywords"] if k in text), None)
+    hit = _block_hit(text, pack["block_keywords"])
     if hit is not None:
         return {"status": "escalated", "answer": pack["block_answer"],
                 "intent": None,
@@ -135,7 +157,7 @@ def judge(text: str, pack: dict, db) -> dict:
                 "intent": None, "hits": hits}
     hits.append(_missed("escalation"))
     # 2. 包级 block：独立安全层，命中即转人工、不渲染意图模板
-    hit = next((k for k in pack["block_keywords"] if k in text), None)
+    hit = _block_hit(text, pack["block_keywords"])
     if hit is not None:
         hits.append({"layer": "block", "hit": True, "keyword": hit, "intent": None})
         return {"status": "escalated", "answer": pack["block_answer"],

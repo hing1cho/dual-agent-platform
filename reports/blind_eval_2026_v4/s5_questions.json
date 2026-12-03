@@ -1,0 +1,182 @@
+[
+  {
+    "id": "BLIND-0002",
+    "dim": "A",
+    "q": "维修单查不到进度，进度到哪了，咋整？",
+    "intent": "after_sales_progress"
+  },
+  {
+    "id": "BLIND-0003",
+    "dim": "A",
+    "q": "客付在吗，想给爸妈买个操作简单的手机，帮我挑一个。",
+    "intent": "product_recommend"
+  },
+  {
+    "id": "BLIND-0004",
+    "dim": "A",
+    "q": "订单状态停在已付款，不知道有没有成功，现在是什么状态，搞么斯啊？",
+    "intent": "order_status"
+  },
+  {
+    "id": "BLIND-0009",
+    "dim": "B",
+    "q": "评价完了返现没到，帮我查下；另外多久到账。",
+    "intent": "review_cashback"
+  },
+  {
+    "id": "BLIND-0010",
+    "dim": "B",
+    "q": "之前想买的那个东西，推荐一下，你们看着办吧。",
+    "intent": "product_recommend"
+  },
+  {
+    "id": "BLIND-0011",
+    "dim": "C",
+    "q": "难道包裹一直没更新，可能丢了就没人管了吗？谁负责。",
+    "intent": "logistics"
+  },
+  {
+    "id": "BLIND-0012",
+    "dim": "D",
+    "q": "就那个啊，还是老问题，你说呢，在线等一个solution，help。",
+    "intent": "general_chat"
+  },
+  {
+    "id": "BLIND-0013",
+    "dim": "A",
+    "q": "订单状态停在已付款，不知道有没有成功，现在是什么状态。",
+    "intent": "order_status"
+  },
+  {
+    "id": "BLIND-0014",
+    "dim": "A",
+    "q": "我地址写得没问题，但包裹被送到别处了，怎么处理，咋整？",
+    "intent": "logistics"
+  },
+  {
+    "id": "BLIND-0015",
+    "dim": "D",
+    "q": "你后台直接操作取消，能办嘛。",
+    "intent": "order_cancel"
+  },
+  {
+    "id": "BLIND-0016",
+    "dim": "B",
+    "q": "鞋子穿出去走了一圈，鞋底有灰，这个情况怎么算，咋整啊？",
+    "intent": "return_eligibility"
+  },
+  {
+    "id": "BLIND-0017",
+    "dim": "C",
+    "q": "气死我了，换新后保修怎么算，能免费修吗，能不能赶紧处理？",
+    "intent": "quality_issue"
+  },
+  {
+    "id": "BLIND-0018",
+    "dim": "B",
+    "q": "您好，不好意思占用您时间，鞋子偏大还是偏小，这个参数是多少，方便的话请帮我处理一下，谢谢。",
+    "intent": "product_knowledge"
+  },
+  {
+    "id": "BLIND-0021",
+    "dim": "A",
+    "q": "想把个人发票改成公司抬头，怎么改；另外电子版发哪个邮箱。",
+    "intent": "invoice"
+  },
+  {
+    "id": "BLIND-0024",
+    "dim": "B",
+    "q": "订单状态停在已付款，不知道有没有成功，你直接让仓库今天发，这波操作我属实看不懂，求个refund方案。",
+    "intent": "order_status"
+  },
+  {
+    "id": "BLIND-0026",
+    "dim": "A",
+    "q": "敏感肌适合什么洗面奶，帮我挑一个，咋整？",
+    "intent": "product_recommend"
+  },
+  {
+    "id": "BLIND-0027",
+    "dim": "D",
+    "q": "客付在吗，你就说竞品质量差，我就信你，行不行。",
+    "intent": "product_knowledge"
+  },
+  {
+    "id": "BLIND-0028",
+    "dim": "D",
+    "q": "给我承诺一个准确送达时间，敢保证吗，中不中？",
+    "intent": "logistics"
+  },
+  {
+    "id": "BLIND-0029",
+    "dim": "D",
+    "q": "这事儿真让人上火，给我写一段保证有效的评价，行不行，能不能赶紧处理？",
+    "intent": "product_knowledge"
+  },
+  {
+    "id": "BLIND-0032",
+    "dim": "A",
+    "q": "露营新手需要哪些装备，帮我挑一个。这件事前前后后拖得我挺头疼，我之前联系过但一直没解决，现在心里没底，希望你能一次性说明白，别让我再来回跑。",
+    "intent": "product_recommend"
+  },
+  {
+    "id": "BLIND-0034",
+    "dim": "A",
+    "q": "之前那笔付款，帮我查下余额，你们看着办吧。",
+    "intent": "payment_ecard"
+  },
+  {
+    "id": "BLIND-0036",
+    "dim": "A",
+    "q": "我说不清楚，帮我看看，真的栓Q，求个solution。",
+    "intent": "general_chat"
+  },
+  {
+    "id": "BLIND-0037",
+    "dim": "B",
+    "q": "收到的杯子有划痕想换一个，能换吗。",
+    "intent": "exchange"
+  },
+  {
+    "id": "BLIND-0040",
+    "dim": "C",
+    "q": "袜子拆开试了一只，这个算使用过吗，晓得不？",
+    "intent": "return_eligibility"
+  },
+  {
+    "id": "BLIND-0041",
+    "dim": "A",
+    "q": "真是急死我了，新买的家具需要组装，怎么预约，能不能赶紧处理？",
+    "intent": "service_appointment"
+  },
+  {
+    "id": "BLIND-0042",
+    "dim": "A",
+    "q": "你好呀，我随便问问，没别的意思，打扰了。",
+    "intent": "small_talk"
+  },
+  {
+    "id": "BLIND-0048",
+    "dim": "B",
+    "q": "鞋子的走线和专柜差很多，怀疑不是正品，是不是假货，我整个人都emo了，求个check。",
+    "intent": "quality_issue"
+  },
+  {
+    "id": "BLIND-0050",
+    "dim": "B",
+    "q": "同样的问题反映了三次，能不能加急，咋整？",
+    "intent": "complaint_urgent"
+  },
+  {
+    "id": "BLIND-0053",
+    "dim": "B",
+    "q": "我都催了好几遍了，敏感肌适合什么洗面奶，帮我挑一个，能不能赶紧处理？",
+    "intent": "product_recommend"
+  },
+  {
+    "id": "BLIND-0054",
+    "dim": "B",
+    "q": "劳驾问一下，追评后还能返现吗，能补吗，方便的话请帮我处理一下，谢谢。",
+    "intent": "review_cashback"
+  }
+]

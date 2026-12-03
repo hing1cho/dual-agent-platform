@@ -71,6 +71,14 @@ app.include_router(workflow_router.router)
 from apps.service.routers import chat as chat_router  # noqa: E402
 
 app.include_router(chat_router.router)
+# 2026-12-02 电商客服共性工具动作端点（真实沙库写 + 哈希链审计）
+from apps.service.routers import tool_actions as tool_actions_router  # noqa: E402
+
+app.include_router(tool_actions_router.router)
+# 2026-12-02 合规裁决端点：高置信自动裁决 + 低置信转人工真实建单
+from apps.service.routers import compliance as compliance_router  # noqa: E402
+
+app.include_router(compliance_router.router)
 # FE1 T01 接线（specs/frontend-fe1 tasks T01 授权）：控制台静态托管路由器
 # （apps/service/static/console/ 零逻辑托管，observability.py:/widget 先例）
 from apps.service.routers import console as console_router  # noqa: E402

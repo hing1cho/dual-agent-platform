@@ -1,0 +1,29 @@
+{
+  "_说明": "纯接口名词白名单：只含字面量/字段名/格式，不含任何\"什么输入该输出什么\"的行为结论。金标必须由出题方依据规格文档独立推导。本版仅覆盖 assemble_window。",
+  "role字面量": [
+    "user",
+    "assistant"
+  ],
+  "assemble_window输入字段": [
+    "history",
+    "session_id",
+    "budget_chars",
+    "max_turns"
+  ],
+  "history行字段": [
+    "id",
+    "session_id",
+    "role",
+    "text",
+    "created_at"
+  ],
+  "window输出字段": [
+    "turn_seq",
+    "role",
+    "text"
+  ],
+  "PII脱敏占位符示例": [
+    "***",
+    "<masked>"
+  ]
+}
