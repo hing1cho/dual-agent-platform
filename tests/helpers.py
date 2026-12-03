@@ -60,8 +60,10 @@ def reset_state():
     subprocess.run([sys.executable, os.path.join("data", "synthetic", "seed.py")],
                    cwd=REPO_ROOT, check=True)
     # 截断清空代替 os.remove（2026-12-03 伪影根治批：宿主沙箱 shim 拦截 unlink
-    # 且每用例删除会累计触发批量守卫；截断语义等价=空文件+0 行审计）
+    # 且每用例删除会累计触发批量守卫；截断语义等价=空文件+0 行审计）。
+    # makedirs 先行：CI 全新 checkout 无 logs/（gitignored 不入库），open("w") 不建父目录。
     audit = os.path.join(REPO_ROOT, "logs", "audit.jsonl")
+    os.makedirs(os.path.dirname(audit), exist_ok=True)
     with open(audit, "w"):
         pass
 
